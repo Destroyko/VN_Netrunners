@@ -1,6 +1,6 @@
 """Плакаты: приведение картинок к палитре игры и сборка blend-ассетов для сцен.
 
-    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6]
+    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6] [--blur 8] [--only <часть имени>]
 
 Берёт картинки из `assets/_source/posters/` (png, jpg), для каждой:
 1. уменьшает до `--long` пикселей по длинной стороне, слегка сглаживает мелкий шум;
@@ -12,6 +12,10 @@
    blend, поэтому его можно подключать (Append) в любую сцену. Объект и материал помечены как ассеты.
 
 Фотографии с градиентами нужно больше цветов (`--colors 14`), плоским рисункам хватает 6–8; `--only` обрабатывает один файл.
+`--blur` — замыленность в пикселях (радиус гауссова размытия при длинной стороне 1500): на сцене плакат занимает 200–300 px,
+и мелкая детализация бросается в глаза на фоне упрощённой мебели; 0 — без размытия, 6–10 — мягко, 14 и больше — сильно.
+Фотографии с градиентами нужно больше цветов (`--colors 14`), плоским рисункам хватает 6–8; `--only` обрабатывает один файл,
+`--out <папка>` — пробный прогон: только обработанные картинки в папку, ассеты не трогаются.
 Исходники не меняются. Лицензии фото — `docs/art/licenses.md`. Запускается во встроенном Python Blender (там есть numpy).
 """
 
@@ -106,6 +110,28 @@ def smooth(rgb):
         for dx in range(3):
             out += p[dy:dy + rgb.shape[0], dx:dx + rgb.shape[1]]
     return out / 9.0
+
+
+def blur(pixels, radius):
+    """Гауссово размытие цвета (альфа не трогается), радиус в пикселях; границы заливок смягчаются."""
+    if radius <= 0:
+        return pixels
+    sigma = float(radius) / 2.0
+    half = int(np.ceil(sigma * 3))
+    k = np.exp(-(np.arange(-half, half + 1) ** 2) / (2 * sigma * sigma))
+    k /= k.sum()
+    rgb = pixels[:, :, :3]
+    for axis in (0, 1):
+        pad = [(0, 0)] * 3
+        pad[axis] = (half, half)
+        p = np.pad(rgb, pad, mode="edge")
+        out = np.zeros_like(rgb)
+        for i, w in enumerate(k):
+            sl = [slice(None)] * 3
+            sl[axis] = slice(i, i + rgb.shape[axis])
+            out += w * p[tuple(sl)]
+        rgb = out
+    return np.concatenate([rgb, pixels[:, :, 3:4]], axis=2).astype(np.float32)
 
 
 def palettize(rgba, colors):
@@ -205,7 +231,9 @@ def main():
     long_side = int(argv[argv.index("--long") + 1]) if "--long" in argv else 1500
     size = float(argv[argv.index("--size") + 1]) if "--size" in argv else 0.6
     only = argv[argv.index("--only") + 1] if "--only" in argv else ""
-    os.makedirs(OUT, exist_ok=True)
+    blur_px = float(argv[argv.index("--blur") + 1]) if "--blur" in argv else 8.0
+    out_dir = argv[argv.index("--out") + 1] if "--out" in argv else ""
+    os.makedirs(out_dir if out_dir else OUT, exist_ok=True)
     files = sorted(f for f in os.listdir(SRC) if f.lower().endswith((".png", ".jpg", ".jpeg")) and only in f)
     report = []
     for f in files:
@@ -213,8 +241,12 @@ def main():
         rgba, w, h = load_raw(os.path.join(SRC, f), long_side)
         has_alpha = bool(rgba[:, :, 3].min() < 0.98)
         pixels, used = palettize(rgba, colors)
-        png = os.path.join(OUT, name + ".png")
+        pixels = blur(pixels, blur_px)
+        png = os.path.join(out_dir if out_dir else OUT, name + ".png")
         save_png(pixels, png)
+        if out_dir:        # пробный прогон: только картинка, ассеты не трогаем
+            report.append((f, name, w, h, has_alpha, used))
+            continue
         blend = os.path.join(SRC, "poster_%s.blend" % name)
         build_asset(name, png, w, h, size, has_alpha, blend)
         report.append((f, name, w, h, has_alpha, used))
