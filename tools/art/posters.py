@@ -1,6 +1,6 @@
 """Плакаты: приведение картинок к палитре игры и сборка blend-ассетов для сцен.
 
-    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6] [--blur 8] [--only <часть имени>]
+    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6] [--blur 8] [--margin 0.04] [--frame 0.012] [--sat 0.75] [--mix 0.12] [--wall graphite] [--only <часть имени>]
 
 Берёт картинки из `assets/_source/posters/` (png, jpg), для каждой:
 1. уменьшает до `--long` пикселей по длинной стороне, слегка сглаживает мелкий шум;
@@ -16,6 +16,10 @@
 и мелкая детализация бросается в глаза на фоне упрощённой мебели; 0 — без размытия, 6–10 — мягко, 14 и больше — сильно.
 Фотографии с градиентами нужно больше цветов (`--colors 14`), плоским рисункам хватает 6–8; `--only` обрабатывает один файл,
 `--out <папка>` — пробный прогон: только обработанные картинки в папку, ассеты не трогаются.
+Вид на стене (решено 29.11.2026): `--sat` — насыщенность (1 — как есть), `--mix` — доля цвета стены `--wall` (имя цвета палитры),
+которой плакат смешивается с комнатой: чёрное становится графитовым, белое кремовым; `--margin` — кремовое поле по краю
+(доля короткой стороны, 0 — без поля); `--frame` — ширина графитовой рамки в метрах (0 — без рамки и без тени). Рамка с толщиной и
+мягкая тень под ней входят в ассет.
 Исходники не меняются. Лицензии фото — `docs/art/licenses.md`. Запускается во встроенном Python Blender (там есть numpy).
 """
 
@@ -148,6 +152,43 @@ def palettize(rgba, colors):
     return result, [names[i] for i in chosen]
 
 
+def tone(pixels, sat, mix, wall_rgb):
+    """Приглушает плакат под комнату: насыщенность ниже и подмешивание цвета стены."""
+    rgb = pixels[:, :, :3]
+    lum = (rgb * np.array([0.2126, 0.7152, 0.0722])).sum(axis=2, keepdims=True)
+    rgb = lum + (rgb - lum) * sat
+    rgb = rgb * (1.0 - mix) + np.array(wall_rgb) * mix
+    return np.concatenate([np.clip(rgb, 0.0, 1.0), pixels[:, :, 3:4]], axis=2).astype(np.float32)
+
+
+def add_margin(pixels, frac, paper_rgb):
+    """Кремовое поле по краю, как у печатного плаката; картинка с прозрачностью ложится на бумагу."""
+    h, w, _ = pixels.shape
+    m = int(round(min(w, h) * frac))
+    if m <= 0:
+        return pixels
+    out = np.empty((h + 2 * m, w + 2 * m, 4), dtype=np.float32)
+    out[:, :, :3] = np.array(paper_rgb)
+    out[:, :, 3] = 1.0
+    a = pixels[:, :, 3:4]
+    out[m:m + h, m:m + w, :3] = pixels[:, :, :3] * a + np.array(paper_rgb) * (1.0 - a)
+    return out
+
+
+def shadow_pixels(pw, ph, sh):
+    """Мягкая тень: чёрный цвет, альфа — размытый прямоугольник плаката в плоскости (pw+2sh)×(ph+2sh) м."""
+    long_side = 192.0
+    k = long_side / max(pw + 2 * sh, ph + 2 * sh)
+    w, h = int(round((pw + 2 * sh) * k)), int(round((ph + 2 * sh) * k))
+    alpha = np.zeros((h, w, 3), dtype=np.float32)
+    m = int(round(sh * k))
+    alpha[m:h - m, m:w - m] = 1.0
+    alpha = blur(np.concatenate([alpha, np.ones((h, w, 1), dtype=np.float32)], axis=2), sh * k * 0.7)[:, :, :1]
+    out = np.zeros((h, w, 4), dtype=np.float32)
+    out[:, :, 3:4] = alpha
+    return out
+
+
 def save_png(pixels, path):
     h, w, _ = pixels.shape
     img = bpy.data.images.new("pz_out", w, h, alpha=True)
@@ -161,13 +202,7 @@ def save_png(pixels, path):
 
 # ---------- ассет --------------------------------------------------------------------
 
-def build_asset(name, png_path, w, h, size, has_alpha, blend_path):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    img = bpy.data.images.load(png_path)
-    img.name = "poster_" + name
-    img.colorspace_settings.name = "sRGB"
-    img.pack()
-
+def poster_material(name, img, has_alpha):
     mat = bpy.data.materials.new("poster_" + name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -202,37 +237,128 @@ def build_asset(name, png_path, w, h, size, has_alpha, blend_path):
         nt.links.new(mix.outputs[0], out.inputs["Surface"])
     else:
         nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return mat
 
-    # плоскость: длинная сторона `size` метров, лицом к -Y (как стены комнаты героя), начало в центре
+
+def shadow_material(name, png_path):
+    img = bpy.data.images.load(png_path)
+    img.name = "poster_shadow_" + name
+    img.colorspace_settings.name = "Non-Color"
+    img.pack()
+    mat = bpy.data.materials.new("poster_shadow_" + name)
+    mat.use_nodes = True
+    mat.surface_render_method = "BLENDED"
+    nt = mat.node_tree
+    nt.nodes.clear()
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    strength = nt.nodes.new("ShaderNodeMath")
+    strength.operation = "MULTIPLY"
+    strength.inputs[1].default_value = 0.5
+    nt.links.new(tex.outputs["Alpha"], strength.inputs[0])
+    dark = nt.nodes.new("ShaderNodeEmission")
+    dark.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(strength.outputs[0], mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(dark.outputs[0], mix.inputs[2])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def frame_material():
+    mat = bpy.data.materials.new("poster_frame")
+    mat.use_nodes = True
+    light = C.build(mat.node_tree, P.srgb(P.COLORS["graphite"]), kind="plastic")
+    C.surface(mat, "plastic")
+    mat.diffuse_color = (*light, 1.0)
+    return mat
+
+
+def quad(bm, x0, x1, z0, z1, y, flip, uv_layer, material_index):
+    """Плоский прямоугольник в плоскости XZ на глубине y, UV на всю площадь."""
+    vs = [bm.verts.new((x0, y, z0)), bm.verts.new((x1, y, z0)), bm.verts.new((x1, y, z1)), bm.verts.new((x0, y, z1))]
+    face = bm.faces.new(vs)
+    for loop, co in zip(face.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        loop[uv_layer].uv = co
+    face.material_index = material_index
+    return face
+
+
+def box(bm, x0, x1, y0, y1, z0, z1, material_index):
+    """Параллелепипед рамки: y0 — задняя грань (к стене), y1 — передняя (к зрителю, -Y)."""
+    cube = bmesh.ops.create_cube(bm, size=1.0)
+    for v in cube["verts"]:
+        v.co.x = x0 + (v.co.x + 0.5) * (x1 - x0)
+        v.co.y = y0 + (v.co.y + 0.5) * (y1 - y0)
+        v.co.z = z0 + (v.co.z + 0.5) * (z1 - z0)
+    for f in set(f for v in cube["verts"] for f in v.link_faces):
+        f.material_index = material_index
+
+
+def build_asset(name, png_path, w, h, size, has_alpha, blend_path, frame_w, shadow_path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    img = bpy.data.images.load(png_path)
+    img.name = "poster_" + name
+    img.colorspace_settings.name = "sRGB"
+    img.pack()
+    mats = [poster_material(name, img, has_alpha)]
+    if frame_w > 0:
+        mats.append(frame_material())
+        mats.append(shadow_material(name, shadow_path))
+
+    # бумага: длинная сторона `size` метров, лицом к -Y (как стены комнаты героя), начало в центре
     long_side = float(max(w, h))
     pw, ph = size * w / long_side, size * h / long_side
     bm = bmesh.new()
-    verts = [bm.verts.new((x, 0.0, z)) for x, z in ((-pw / 2, -ph / 2), (pw / 2, -ph / 2), (pw / 2, ph / 2), (-pw / 2, ph / 2))]
-    face = bm.faces.new(verts)
     uv = bm.loops.layers.uv.new("UVMap")
-    for loop, co in zip(face.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-        loop[uv].uv = co
+    quad(bm, -pw / 2, pw / 2, -ph / 2, ph / 2, -0.0015, False, uv, 0)
+    if frame_w > 0:
+        fw, depth = frame_w, 0.014
+        ox, oz = pw / 2 + fw, ph / 2 + fw
+        # рамка снаружи бумаги: четыре планки, передняя грань перед бумагой на 1 см
+        box(bm, -ox, ox, 0.001, -depth, oz - fw, oz, 1)
+        box(bm, -ox, ox, 0.001, -depth, -oz, -oz + fw, 1)
+        box(bm, -ox, -ox + fw, 0.001, -depth, -oz + fw, oz - fw, 1)
+        box(bm, ox - fw, ox, 0.001, -depth, -oz + fw, oz - fw, 1)
+        # тень позади рамки, чуть ниже: плоскость больше рамки на 3 см
+        sh = 0.03
+        quad(bm, -ox - sh, ox + sh, -oz - sh - 0.008, oz + sh - 0.008, 0.0025, False, uv, 2)
     mesh = bpy.data.meshes.new("poster_" + name)
     bm.to_mesh(mesh)
     bm.free()
-    mesh.materials.append(mat)
+    for m in mats:
+        mesh.materials.append(m)
     ob = bpy.data.objects.new("poster_" + name, mesh)
     bpy.context.scene.collection.objects.link(ob)
     ob.visible_shadow = False
-    ob["poster_size_m"] = (round(pw, 3), round(ph, 3))
+    ob["poster_size_m"] = (round(pw + 2 * frame_w, 3), round(ph + 2 * frame_w, 3))
     ob.asset_mark()
-    mat.asset_mark()
+    mats[0].asset_mark()
     bpy.ops.wm.save_as_mainfile(filepath=blend_path, compress=True)
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    colors = int(argv[argv.index("--colors") + 1]) if "--colors" in argv else 8
-    long_side = int(argv[argv.index("--long") + 1]) if "--long" in argv else 1500
-    size = float(argv[argv.index("--size") + 1]) if "--size" in argv else 0.6
-    only = argv[argv.index("--only") + 1] if "--only" in argv else ""
-    blur_px = float(argv[argv.index("--blur") + 1]) if "--blur" in argv else 8.0
-    out_dir = argv[argv.index("--out") + 1] if "--out" in argv else ""
+
+    def opt(flag, default, cast=float):
+        return cast(argv[argv.index(flag) + 1]) if flag in argv else default
+
+    colors = int(opt("--colors", 8, int))
+    long_side = int(opt("--long", 1500, int))
+    size = opt("--size", 0.6)
+    only = opt("--only", "", str)
+    blur_px = opt("--blur", 8.0)
+    margin = opt("--margin", 0.04)
+    frame_w = opt("--frame", 0.012)
+    sat = opt("--sat", 0.75)
+    mix = opt("--mix", 0.12)
+    wall = opt("--wall", "graphite", str)
+    out_dir = opt("--out", "", str)
+    hexrgb = lambda hx: [int(hx[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
+    wall_rgb, paper_rgb = hexrgb(P.COLORS[wall]), hexrgb(P.COLORS["cream"])
     os.makedirs(out_dir if out_dir else OUT, exist_ok=True)
     files = sorted(f for f in os.listdir(SRC) if f.lower().endswith((".png", ".jpg", ".jpeg")) and only in f)
     report = []
@@ -241,15 +367,23 @@ def main():
         rgba, w, h = load_raw(os.path.join(SRC, f), long_side)
         has_alpha = bool(rgba[:, :, 3].min() < 0.98)
         pixels, used = palettize(rgba, colors)
+        pixels = tone(pixels, sat, mix, wall_rgb)
         pixels = blur(pixels, blur_px)
+        if margin > 0:
+            pixels = add_margin(pixels, margin, paper_rgb)
+            has_alpha = False
+        h, w = pixels.shape[:2]
         png = os.path.join(out_dir if out_dir else OUT, name + ".png")
         save_png(pixels, png)
-        if out_dir:        # пробный прогон: только картинка, ассеты не трогаем
-            report.append((f, name, w, h, has_alpha, used))
+        shadow_png = os.path.join(out_dir if out_dir else OUT, name + "_shadow.png")
+        long_px = float(max(w, h))
+        if frame_w > 0:
+            save_png(shadow_pixels(size * w / long_px + 2 * frame_w, size * h / long_px + 2 * frame_w, 0.03), shadow_png)
+        report.append((f, name, w, h, has_alpha, used))
+        if out_dir:        # пробный прогон: только картинки, ассеты не трогаем
             continue
         blend = os.path.join(SRC, "poster_%s.blend" % name)
-        build_asset(name, png, w, h, size, has_alpha, blend)
-        report.append((f, name, w, h, has_alpha, used))
+        build_asset(name, png, w, h, size, has_alpha, blend, frame_w, shadow_png)
         print("[posters] %s -> %s (%dx%d, цветов палитры: %d): %s" % (f, name, w, h, len(used), ", ".join(used)))
     print("[posters] готово: %d" % len(report))
 

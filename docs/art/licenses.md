@@ -43,11 +43,11 @@
 
 | Файл в проекте | Исходный файл | Автор | Ссылка на фото | Дата скачивания | Где используется | Как изменено | Людей, знаков, чужих работ в кадре нет |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `assets/_source/posters/poster_alghozy_Av2dv4LkbSs.blend` | `alghozy-Av2dv4LkbSs-unsplash.png` | alghozy | unsplash.com/photos/Av2dv4LkbSs | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, `tools/art/posters.py` | да: силуэт человека, узнаваемых лиц и знаков нет |
-| `assets/_source/posters/poster_masantocreative_tu8UHcHumDA.blend` | `masantocreative-tu8UHcHumDA-unsplash.png` | masantocreative | unsplash.com/photos/tu8UHcHumDA | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, `tools/art/posters.py` | иллюстрация (чужое произведение, автор указан); есть иероглифы, логотипов нет |
-| `assets/_source/posters/poster_kinjal_sanchaniya_8VWfXOIX4l0.blend` | `kinjal-sanchaniya-8VWfXOIX4l0-unsplash.png` | kinjal sanchaniya | unsplash.com/photos/8VWfXOIX4l0 | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, `tools/art/posters.py` | иллюстрация (чужое произведение, автор указан); человек нарисован, не фотография |
+| `assets/_source/posters/poster_alghozy_Av2dv4LkbSs.blend` | `alghozy-Av2dv4LkbSs-unsplash.png` | alghozy | unsplash.com/photos/Av2dv4LkbSs | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, приглушён, рамка и поле, `tools/art/posters.py` | да: силуэт человека, узнаваемых лиц и знаков нет |
+| `assets/_source/posters/poster_masantocreative_tu8UHcHumDA.blend` | `masantocreative-tu8UHcHumDA-unsplash.png` | masantocreative | unsplash.com/photos/tu8UHcHumDA | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, приглушён, рамка и поле, `tools/art/posters.py` | иллюстрация (чужое произведение, автор указан); есть иероглифы, логотипов нет |
+| `assets/_source/posters/poster_kinjal_sanchaniya_8VWfXOIX4l0.blend` | `kinjal-sanchaniya-8VWfXOIX4l0-unsplash.png` | kinjal sanchaniya | unsplash.com/photos/8VWfXOIX4l0 | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, приглушён, рамка и поле, `tools/art/posters.py` | иллюстрация (чужое произведение, автор указан); человек нарисован, не фотография |
 | `assets/_source/posters/poster_mario_gogh_go3wQCG0HFQ.blend` | `mario-gogh-go3wQCG0HFQ-unsplash.jpg` | mario gogh | unsplash.com/photos/go3wQCG0HFQ | 29.11.2026 | плакаты на стенах (сцены Blender) | 10 цветов палитры, `tools/art/posters.py` | да: гитары, надписей и логотипов не различить |
-| `assets/_source/posters/poster_nik_s9RNW9irZVo.blend` | `nik-s9RNW9irZVo-unsplash.png` | nik | unsplash.com/photos/s9RNW9irZVo | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, `tools/art/posters.py` | да: виниловая пластинка, знаков нет |
+| `assets/_source/posters/poster_nik_s9RNW9irZVo.blend` | `nik-s9RNW9irZVo-unsplash.png` | nik | unsplash.com/photos/s9RNW9irZVo | 29.11.2026 | плакаты на стенах (сцены Blender) | 7 цветов палитры, приглушён, рамка и поле, `tools/art/posters.py` | да: виниловая пластинка, знаков нет |
 
 ## Титры
 
