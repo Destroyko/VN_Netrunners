@@ -70,7 +70,7 @@ PHASES = {
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
                 "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
-                "sheer": 0.2, "garland": 4.0, "bulb": 2.5, "desk": 18.0, "monitor": 0.2, "screen": 0.9, "fill": 0.0,
+                "sheer": 0.2, "garland": 2.5, "bulb": 1.8, "desk": 18.0, "monitor": 0.2, "screen": 0.9, "fill": 0.0,
                 "floor": 0.07, "tint": 0.85, "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65,
                 "vignette": 0.3},
 }
