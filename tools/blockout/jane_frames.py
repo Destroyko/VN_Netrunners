@@ -49,6 +49,7 @@ SCREEN_SLOT = 1                       # грань экрана — слот 1 (
 # зелёные приглашения. Свет экрана почти нейтральный: зелёный засвечивал комнату (разработчик, 30.11.2026)
 GARLAND_COLOR = (1.0, 0.72, 0.32)     # тёплый жёлтый
 LAMP_COLOR = (0.82, 0.9, 1.0)         # холодный белый
+LAMP_REACH = 1.1                      # м: дальше лампа не светит — стол, а не комната
 SCREEN_BG = (0.110, 0.118, 0.137)     # #1C1E23
 SCREEN_TEXT = (0.780, 0.796, 0.824)   # #C7CBD2
 SCREEN_PROMPT = (0.431, 0.620, 0.416) # #6E9E6A
@@ -61,7 +62,8 @@ CURTAIN_BACK = 0.12                   # свет со спины штор — д
 LED_COLOR = (0.58, 0.30, 1.0)
 # Источник у задника мониторов (стена x 3,46, задник ≈ 3,54) и выше самой ленты, угол 105°: лента
 # в 4 см от стены давала на ней узкую полосу, а нужно пятно, рассеянное по стене (разработчик)
-LED = {"centre": (3.535, 6.50, 1.02), "size": (1.2, 0.4), "spread": 105.0}
+# Лента смотрит на стену и вверх (aim): свет поднимается по стене к плакатам (разработчик)
+LED = {"centre": (3.535, 6.50, 1.10), "size": (1.2, 0.4), "spread": 105.0, "aim": (-1.0, 0.0, 0.8)}
 
 # Фазы: как в room_frames.PHASES, плюс garland (Вт на лампочку) и bulb (свечение колбы), desk (Вт лампы),
 # monitor (Вт света перед экраном), screen (яркость картинки экрана). Днём свет — окно и солнце, а не
@@ -72,11 +74,11 @@ PHASES = {
                 "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
                 "vignette": 0.2, "sun": ((1.0, 0.94, 0.82), 9.0, (-0.5, -0.75, -0.45), 0.6)},
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
-                "sheer": 0.6, "garland": 1.5, "bulb": 1.2, "desk": 18.0, "monitor": 0.2, "screen": 1.0, "led": 10.0, "fill": 6.0,
+                "sheer": 0.6, "garland": 1.5, "bulb": 1.2, "desk": 15.0, "monitor": 0.2, "screen": 1.0, "led": 14.0, "fill": 6.0,
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
                 "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
-                "sheer": 0.2, "garland": 0.0, "bulb": 0.0, "desk": 18.0, "monitor": 0.2, "screen": 0.9, "led": 25.0, "fill": 0.0,
+                "sheer": 0.2, "garland": 0.0, "bulb": 0.0, "desk": 15.0, "monitor": 0.2, "screen": 0.9, "led": 35.0, "fill": 0.0,
                 "floor": 0.07, "tint": 0.85, "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65,
                 "vignette": 0.3},
 }
@@ -247,9 +249,10 @@ def clear():
     if lamp is not None:
         lamp.hide_render = False                     # build_light гасит все источники, лампа ассета — тоже
         if "_jf_light" in lamp:
-            energy, color, size, size_y, shape, spread = json.loads(lamp["_jf_light"])
+            energy, color, size, size_y, shape, spread, custom, cutoff = json.loads(lamp["_jf_light"])
             L = lamp.data
             L.energy, L.color, L.shape, L.size, L.size_y, L.spread = energy, color, shape, size, size_y, spread
+            L.use_custom_distance, L.cutoff_distance = custom, cutoff
             del lamp["_jf_light"]
 
 
@@ -326,12 +329,15 @@ def build_light(phase, pc=True):
     lamp = bpy.data.objects.get(DESK_LAMP)
     if lamp is not None and ph["desk"] > 0.0:
         L = lamp.data
-        lamp["_jf_light"] = json.dumps([L.energy, list(L.color), L.size, L.size_y, L.shape, L.spread])
+        lamp["_jf_light"] = json.dumps([L.energy, list(L.color), L.size, L.size_y, L.shape, L.spread,
+                                        L.use_custom_distance, L.cutoff_distance])
         L.shape = "RECTANGLE"
         L.size, L.size_y = 0.45, 0.04
         L.energy = ph["desk"]
         L.color = LAMP_COLOR
-        L.spread = math.radians(45.0)
+        L.spread = math.radians(30.0)          # уже и ближе (разработчик): пятно только на столе
+        L.use_custom_distance = True
+        L.cutoff_distance = LAMP_REACH
         L.specular_factor = 0.0
         lamp.hide_render = False
         head = bpy.data.objects.get(LAMP_HEAD[0])
@@ -342,7 +348,7 @@ def build_light(phase, pc=True):
 
     # лента за мониторами светит на стену
     if ph.get("led", 0.0) > 0.0:
-        R.area("rf_led", LED["centre"], LED["size"], LED_COLOR, ph["led"], (-1.0, 0.0, 0.0),
+        R.area("rf_led", LED["centre"], LED["size"], LED_COLOR, ph["led"], LED["aim"],
                      spread=LED["spread"], specular=0.0)
 
     # мониторы: свечение экрана без блика и рассеянный свет перед ним
