@@ -58,8 +58,7 @@ FURNISH = [
     (BATH, ["det_bath_tub", "det_bath_sink", "det_bath_mirror", "det_bath_mat", "det_bath_lamp"]),
     (("r", 3.0, 0.51, 1.31, 3.89), ["det_wc_toilet"]),   # унитаз спиной к северной стене
     (HALL, ["det_doormat", "det_intercom"]),
-    (("t", 0.0, 0.0), ["det_picture_1", "det_picture_2"]),
-    (("t", 0.25, -0.40), ["det_picture_4"]),            # на южной стене коридора, правее наличника арки
+    # картины-заглушки коридора заменены плакатами (коллекция «Коридор · плакаты», вне layout2)
 ]
 RUNNER_X = (2.4, 6.3)                                    # дорожка до коврика у двери
 
