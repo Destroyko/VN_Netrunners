@@ -35,7 +35,7 @@ T_IN = 0.12            # перегородка
 T_OUT = 0.25           # наружная стена (как у северной стены комнат)
 
 ARCH = (2.3, 3.8, 2.3)            # арка коридор -> кухня-гостиная: x0, x1, верх (проход между кухней и гостиной)
-BATH_DOOR = (3.3, 4.0, 2.1)       # дверь санузла по y: y0, y1, верх
+BATH_DOOR = (3.0, 3.9, 2.1)       # дверь санузла по y: по центру стены коридора (2.66..4.24), ширина как у комнат
 FRONT_DOOR = (3.0, 4.0, 2.1)      # входная дверь по y
 WIN_Z = (0.76, 1.96)              # окно: как в комнате героя (модель «окно»)
 WIN_W = 1.38
@@ -274,6 +274,147 @@ def paint(ob, material, test):
             p.material_index = idx
 
 
+# Двери и их проёмы: (объект двери, объект полотна или None — полотно внутри модели,
+# стена, ось вдоль стены, проём от, до, верх). Полотно стоит посередине стены толщиной 12 см;
+# без коробки из коридора видны тёмные торцы проёма, и они читаются как щель.
+DOORS = [
+    ("det_door_room_hero.001", "det_door_room_hero", "ext_n_sill0.005", "x", 2.3, 3.191, 2.1),
+    ("det_door_kitchen", None, "ext_n_sill0.005", "x", 4.3, 5.2, 2.1),
+    ("l2_door_bath", None, "l2_bath_e", "y", BATH_DOOR[0], BATH_DOOR[1], BATH_DOOR[2]),
+    ("l2_door_front", None, "l2_ext_e", "y", FRONT_DOOR[0], FRONT_DOOR[1], FRONT_DOOR[2]),
+]
+M_FRAME = "pal_wall_cream"       # цвет наличников
+LEAF_GAP = 0.002                 # зазор полотна в коробке, м
+
+
+def leaf_span(ob, axis):
+    """Границы полотна вдоль стены: самый высокий деревянный остров модели."""
+    me = ob.data
+    mw = ob.matrix_world
+    ai = "xyz".index(axis)
+    best = None
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    seen = set()
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        stack, isl = [v], []
+        while stack:
+            x = stack.pop()
+            if x.index in seen:
+                continue
+            seen.add(x.index)
+            isl.append(x)
+            stack.extend(e.other_vert(x) for e in x.link_edges)
+        ws = [mw @ x.co for x in isl]
+        h = max(w.z for w in ws) - min(w.z for w in ws)
+        mats = {me.materials[f.material_index].name for x in isl for f in x.link_faces}
+        if h > 2.0 and not any(m.startswith("pal_wall") for m in mats):
+            span = (min(w[ai] for w in ws), max(w[ai] for w in ws))
+            if best is None or span[1] - span[0] > best[1] - best[0]:
+                best = span
+    bm.free()
+    return best
+
+
+def fit_leaf(door, leaf, axis, a0, a1):
+    """Растянуть полотно по проёму (с зазором LEAF_GAP) и поставить дверь по его центру."""
+    target = leaf or door
+    lo, hi = leaf_span(target, axis) if leaf is None else (bbox(target)[0]["xyz".index(axis)], bbox(target)[1]["xyz".index(axis)])
+    k = (a1 - a0 - 2 * LEAF_GAP) / (hi - lo)
+    # ось масштаба объекта, которая в мире смотрит вдоль стены
+    rot = target.matrix_world.to_3x3().normalized()
+    ai = "xyz".index(axis)
+    local = max(range(3), key=lambda i: abs(rot.col[i][ai]))
+    if abs(k - 1.0) > 1e-4:
+        target.scale[local] *= k
+    lo, hi = leaf_span(target, axis) if leaf is None else (bbox(target)[0][ai], bbox(target)[1][ai])
+    shift = (a0 + a1) / 2 - (lo + hi) / 2
+    for ob in {door, target}:
+        ob.location[ai] += shift
+
+
+def paint_reveals(wall_ob, axis, a0, a1, top):
+    """Торцы проёма (бока и низ перемычки) — цветом наличника: так проём читается как дверная коробка."""
+    paint(wall_ob, M_FRAME, lambda p, n: (
+        (abs(n["xyz".index(axis)]) > 0.9 and min(abs(p["xyz".index(axis)] - a0), abs(p["xyz".index(axis)] - a1)) < 0.01 and p.z < top)
+        or (abs(n.z) > 0.9 and abs(p.z - top) < 0.01 and a0 < p["xyz".index(axis)] < a1)))
+
+
+def fix_normals(ob):
+    """Нормали наружу. У части старых стен грани вывёрнуты: цел-шейдер считает их отвёрнутыми
+    от света и красит тёмным — в проёме двери это выглядело как щель."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+
+
+def round_handles(me):
+    """Скруглить ручку: пластина с полукруглыми концами, шейка и рычаг — круглые в сечении.
+
+    Ручка в модели — три бруска металла. Каждый брусок скругляется фаской по рёбрам вдоль
+    своей длинной оси. Меш общий у копий двери — делаем один раз (метка на меше).
+    """
+    if me.get("handles_rounded"):
+        return
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    metal = {i for i, m in enumerate(me.materials) if m and m.name.startswith("pal_metal")}
+    seen = set()
+    islands = []
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        stack, isl = [v], []
+        while stack:
+            x = stack.pop()
+            if x.index in seen:
+                continue
+            seen.add(x.index)
+            isl.append(x)
+            stack.extend(e.other_vert(x) for e in x.link_edges)
+        if all(f.material_index in metal for x in isl for f in x.link_faces):
+            islands.append(isl)
+    # толщина полотна — по оси, где у модели меньше всего размах: это нормаль двери
+    span = [max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3)]
+    normal = 0 if span[0] < span[1] else 1
+    tangent = 1 - normal
+    for isl in islands:
+        d = [max(v.co[i] for v in isl) - min(v.co[i] for v in isl) for i in range(3)]
+        if d[2] > 0.1:            # пластина: скругляем рёбра вдоль нормали
+            along, r = normal, 0.49 * min(d[tangent], d[2])
+        elif d[tangent] > 0.08:   # рычаг: рёбра вдоль длины
+            along, r = tangent, 0.49 * min(d[normal], d[2])
+        else:                     # шейка
+            along, r = normal, 0.49 * min(d[tangent], d[2])
+        edges = {e for v in isl for e in v.link_edges}
+        sel = []
+        for e in edges:
+            vec = (e.verts[1].co - e.verts[0].co)
+            if vec.length > 1e-6 and abs(vec.normalized()[along]) > 0.99:
+                sel.append(e)
+        if sel:
+            bmesh.ops.bevel(bm, geom=sel, offset=r, offset_type="OFFSET", segments=6,
+                            profile=0.5, affect="EDGES", clamp_overlap=True)
+    bm.to_mesh(me)
+    bm.free()
+    me["handles_rounded"] = True
+
+
+def doors():
+    for door_n, leaf_n, wall_n, axis, a0, a1, top in DOORS:
+        door = bpy.data.objects[door_n]
+        leaf = bpy.data.objects[leaf_n] if leaf_n else None
+        fit_leaf(door, leaf, axis, a0, a1)
+        fix_normals(bpy.data.objects[wall_n])
+        paint_reveals(bpy.data.objects[wall_n], axis, a0, a1, top)
+        round_handles(door.data)
+
+
 def main():
     scene = bpy.context.scene
     arch = bpy.data.collections["architecture"]
@@ -334,7 +475,7 @@ def main():
         move_to(ob, ceilings)
 
     # --- двери: модели из прежней планировки
-    d = copy("det_door_wc", "l2_door_bath", c, math.pi / 2)
+    d = copy("det_door_kitchen", "l2_door_bath", c, math.pi / 2)   # как у Джейн; наличник и ручка — в коридор
     place(d, BATH_X1 + 0.06, (BATH_DOOR[0] + BATH_DOOR[1]) / 2, 0.0)
     d = copy("det_door_front", "l2_door_front", c)
     place(d, EAST + 0.15, (FRONT_DOOR[0] + FRONT_DOOR[1]) / 2, 0.0)
@@ -378,6 +519,9 @@ def main():
                 p = src.matrix_world.translation
                 ob.location = Vector((cx1 - (p.x - cx0), cy1 - (p.y - cy0), p.z))
                 ob.rotation_euler.z = src.rotation_euler.z + math.pi
+
+    # --- двери: полотно точно по проёму, торцы проёма цвета наличника, круглые ручки
+    doors()
 
     # --- текстуры стен комнат: одна плотность узора на материал
     for n in WALLS_TO_FIX:
