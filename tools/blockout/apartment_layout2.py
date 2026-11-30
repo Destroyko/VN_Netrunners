@@ -59,7 +59,7 @@ FURNISH = [
     (("r", 3.0, 0.51, 1.31, 3.89), ["det_wc_toilet"]),   # унитаз спиной к северной стене
     (HALL, ["det_doormat", "det_intercom"]),
     (("t", 0.0, 0.0), ["det_picture_1", "det_picture_2"]),
-    (("t", 0.0, -0.40), ["det_picture_4"]),             # на южной стене коридора, за аркой
+    (("t", 0.25, -0.40), ["det_picture_4"]),            # на южной стене коридора, правее наличника арки
 ]
 RUNNER_X = (2.4, 6.3)                                    # дорожка до коврика у двери
 
@@ -405,6 +405,29 @@ def round_handles(me):
     me["handles_rounded"] = True
 
 
+CASING_W = 0.07      # наличник: ширина и толщина — как у моделей дверей
+CASING_T = 0.015
+
+
+def arch_casing(c):
+    """Наличник вокруг арки с обеих сторон стены и торцы проёма цветом наличника — как у дверей."""
+    a0, a1, top = ARCH
+    y_lo, y_hi = CORR_Y0 - 0.06, CORR_Y0 + 0.06          # грани стены коридора
+    bm = bmesh.new()
+    slots = {M_FRAME: 0, M_EDGE: 0}       # все грани планок — цвета наличника
+    for y0, y1 in ((y_lo - CASING_T, y_lo), (y_hi, y_hi + CASING_T)):
+        wbox(bm, a0 - CASING_W, y0, 0.0, a0, y1, top + CASING_W, {}, slots)     # левая планка
+        wbox(bm, a1, y0, 0.0, a1 + CASING_W, y1, top + CASING_W, {}, slots)     # правая
+        wbox(bm, a0, y0, top, a1, y1, top + CASING_W, {}, slots)                # верхняя
+    me = bpy.data.meshes.new("l2_arch_casing")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat(M_FRAME))
+    ob = bpy.data.objects.new("l2_arch_casing", me)
+    c.objects.link(ob)
+    paint_reveals(bpy.data.objects["l2_corr_s"], "x", a0, a1, top)
+
+
 def doors():
     for door_n, leaf_n, wall_n, axis, a0, a1, top in DOORS:
         door = bpy.data.objects[door_n]
@@ -522,6 +545,7 @@ def main():
 
     # --- двери: полотно точно по проёму, торцы проёма цвета наличника, круглые ручки
     doors()
+    arch_casing(c)
 
     # --- текстуры стен комнат: одна плотность узора на материал
     for n in WALLS_TO_FIX:
