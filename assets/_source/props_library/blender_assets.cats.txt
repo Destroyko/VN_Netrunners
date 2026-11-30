@@ -1,0 +1,13 @@
+# This is an Asset Catalog Definition file for Blender.
+#
+# Empty lines and lines starting with `#` will be ignored.
+# The first non-ignored line should be the version indicator.
+# Other lines are of the format "UUID:catalog/path/for/assets:simple catalog name"
+
+VERSION 1
+
+45b4f7db-3138-56a0-811b-d4a42f4ac2c5:Одежда:Одежда
+218f6e07-6198-59ff-bf39-625f61b17f2d:Одежда/Верх:Одежда-Верх
+fb6da1b5-c341-58fb-9685-47ffbbf700c9:Одежда/Низ:Одежда-Низ
+d736925a-c640-5a64-9519-6e78dea129b9:Одежда/Обувь:Одежда-Обувь
+f8c06a27-c2fe-5000-87df-687d0cdd9187:Одежда/Аксессуары:Одежда-Аксессуары
