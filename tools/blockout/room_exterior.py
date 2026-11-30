@@ -558,62 +558,45 @@ def apply_phase(phase):
     return True
 
 
-# Неоновые вывески на домах напротив (30.11.2026): ночной цветной свет в окна героя и Джейн — окна
-# обеих комнат смотрят в одну сторону, поэтому вывески и их свет общие. Вывеска — светящийся контур
-# (x центра, z центра, ширина, высота, цвет), на фасаде ближнего ряда; ряд front стоит в 40 м
-NEON_SIGNS = [
-    (27.0, 10.6, 9.0, 2.6, (0.95, 0.22, 0.85)),     # пурпурная — на крыше девятиэтажки (верх z ≈ 8,2)
-    (-6.0, -1.4, 5.0, 1.6, (0.25, 0.50, 1.00)),     # синяя — на крыше пятиэтажки ниже окна
-]
-NEON_TUBE = 0.28                                    # толщина трубки, м
-# Свет вывесок в комнатах. Настоящая вывеска в 40 м комнату почти не освещает, поэтому источник —
-# большой прямоугольник ближе к окнам. Направление почти фронтальное, чуть со стороны пурпурной
-# вывески (запад, +x) и сверху: по прямой на вывеску луч шёл круто сбоку и его срезал оконный откос
-NEON_LIGHT = {"colour": (0.62, 0.38, 1.0), "size": (6.0, 4.0), "dist": 9.0, "target": (3.6, WALL_Y - 0.2, 1.4),
-              "dir": (0.3, 1.0, 0.18)}
-NEON_PHASE = {"day": 0.0, "evening": 0.35, "night": 1.0}     # сила вывесок и их света по фазе
-NEON_POWER = 6000.0                                  # Вт света в окна при силе 1
+# Ночной свет улицы в окна героя и Джейн (30.11.2026). Окна обеих комнат смотрят в одну сторону,
+# поэтому свет общий: его вызывают room_frames.py и jane_frames.py. Обычная застройка, не киберпанк
+# (разработчик): светят только фонари у дороги и луна; окна квартир напротив комнату не освещают.
+# Фонари стоят внизу (квартира на 7-м этаже), их тёплый натриевый свет входит в окно снизу и ложится на
+# потолок и верх стен у окна. Настоящий фонарь в 20 м внизу почти не светит в комнату, поэтому источник —
+# большой прямоугольник ближе к окну по тому же направлению
+STREET_LIGHT = {"colour": (1.0, 0.62, 0.30), "size": (8.0, 3.0), "dist": 8.0,
+                "target": (3.6, WALL_Y - 0.2, 1.4), "dir": (0.0, 1.0, -0.42)}   # от окна к фонарю: наружу и вниз
+STREET_POWER = 1500.0                               # Вт при силе 1
+MOON = {"colour": (0.60, 0.70, 1.0), "power": 0.25, "dir": (0.25, -1.0, -0.65), "angle": 0.5}   # куда идёт луч
+STREET_PHASE = {"day": 0.0, "evening": 0.4, "night": 1.0}   # сила фонарей по фазе (луна — только ночью)
 
 
-def neon(phase, light=True):
-    """Вывески и их свет для фазы; объекты rf_neon_* убирает clear() скриптов кадров."""
-    k = NEON_PHASE.get("day" if phase == "morning" else phase, 0.0)
-    if k <= 0.0:
-        return []
+def street_light(phase):
+    """Фонари снизу и луна для фазы; объекты rf_street_*, rf_moon убирает clear() скриптов кадров."""
+    import mathutils
+    ph = "day" if phase == "morning" else phase
+    k = STREET_PHASE.get(ph, 0.0)
     coll = bpy.context.scene.collection
-    y = WALL_Y + ROWS[0]["y"] - 0.05                    # перед фасадом ближнего ряда
     made = []
-    for i, (cx, cz, w, h, col) in enumerate(NEON_SIGNS):
-        mat = bpy.data.materials.get("rf_neon_%d" % i) or bpy.data.materials.new("rf_neon_%d" % i)
-        mat.use_nodes = True
-        nt = mat.node_tree
-        nt.nodes.clear()
-        em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Color"].default_value = (*col, 1.0)
-        em.inputs["Strength"].default_value = 6.0 * k
-        out = nt.nodes.new("ShaderNodeOutputMaterial")
-        nt.links.new(em.outputs[0], out.inputs["Surface"])
-        t = NEON_TUBE
-        bars = [(cx - w / 2, cx + w / 2, cz + h / 2 - t, cz + h / 2), (cx - w / 2, cx + w / 2, cz - h / 2, cz - h / 2 + t),
-                (cx - w / 2, cx - w / 2 + t, cz - h / 2, cz + h / 2), (cx + w / 2 - t, cx + w / 2, cz - h / 2, cz + h / 2),
-                (cx - w / 4, cx + w / 4, cz - t / 2, cz + t / 2)]          # средняя полоса — «надпись»
-        for j, (x0, x1, z0, z1) in enumerate(bars):
-            ob = _plane_y("rf_neon_%d_%d" % (i, j), x0, x1, z0, z1, y, mat, coll)
-            ob.visible_shadow = False
-            made.append(ob)
-    if light:
-        import mathutils
-        tgt = mathutils.Vector(NEON_LIGHT["target"])
-        d = mathutils.Vector(NEON_LIGHT["dir"]).normalized()
-        la = bpy.data.lights.new("rf_neon_light", "AREA")
+    if k > 0.0:
+        tgt = mathutils.Vector(STREET_LIGHT["target"])
+        d = mathutils.Vector(STREET_LIGHT["dir"]).normalized()
+        la = bpy.data.lights.new("rf_street", "AREA")
         la.shape = "RECTANGLE"
-        la.size, la.size_y = NEON_LIGHT["size"]
-        la.color = NEON_LIGHT["colour"]
-        la.energy = NEON_POWER * k
+        la.size, la.size_y = STREET_LIGHT["size"]
+        la.color = STREET_LIGHT["colour"]
+        la.energy = STREET_POWER * k
         la.specular_factor = 0.0
-        ob = bpy.data.objects.new("rf_neon_light", la)
-        ob.location = tgt + d * NEON_LIGHT["dist"]
+        ob = bpy.data.objects.new("rf_street", la)
+        ob.location = tgt + d * STREET_LIGHT["dist"]
         ob.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+        coll.objects.link(ob)
+        made.append(ob)
+    if ph == "night":
+        la = bpy.data.lights.new("rf_moon", "SUN")
+        la.color, la.energy, la.angle, la.specular_factor = MOON["colour"], MOON["power"], math.radians(MOON["angle"]), 0.0
+        ob = bpy.data.objects.new("rf_moon", la)
+        ob.rotation_euler = mathutils.Vector(MOON["dir"]).to_track_quat("-Z", "Y").to_euler()
         coll.objects.link(ob)
         made.append(ob)
     return made

@@ -272,7 +272,7 @@ def build_light(phase, pc=True):
         if o.type == "LIGHT":
             o.hide_render = True
     X.apply_phase(phase)
-    X.neon(phase)                                    # вывески напротив — те же, что у комнаты героя
+    X.street_light(phase)                            # фонари внизу и луна — те же, что у комнаты героя
     C.unify_light_groups()
     C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
     W.apply()
