@@ -409,33 +409,75 @@ CASING_W = 0.07      # наличник: ширина и толщина — ка
 CASING_T = 0.015
 
 
-def arch_casing(c):
-    """Наличник вокруг арки с обеих сторон стены и торцы проёма цветом наличника — как у дверей."""
-    a0, a1, top = ARCH
-    y_lo, y_hi = CORR_Y0 - 0.06, CORR_Y0 + 0.06          # грани стены коридора
+def casing(name, wall_ob, axis, a0, a1, top, c):
+    """Наличник вокруг проёма с обеих сторон стены: внутренний край точно по краю проёма.
+
+    Свой наличник у моделей дверей стоял от проёма с зазором, и после подгонки полотна между
+    ними проглядывала стена — поэтому наличник строится от проёма, а у моделей он удалён.
+    """
+    lo, hi = bbox(wall_ob)
+    n = "y" if axis == "x" else "x"
+    ni = "xyz".index(n)
+    faces = (lo[ni], hi[ni])                               # обе грани стены
     bm = bmesh.new()
     slots = {M_FRAME: 0, M_EDGE: 0}       # все грани планок — цвета наличника
-    for y0, y1 in ((y_lo - CASING_T, y_lo), (y_hi, y_hi + CASING_T)):
-        wbox(bm, a0 - CASING_W, y0, 0.0, a0, y1, top + CASING_W, {}, slots)     # левая планка
-        wbox(bm, a1, y0, 0.0, a1 + CASING_W, y1, top + CASING_W, {}, slots)     # правая
-        wbox(bm, a0, y0, top, a1, y1, top + CASING_W, {}, slots)                # верхняя
-    me = bpy.data.meshes.new("l2_arch_casing")
+
+    def board(t0, t1, z0, z1, d0, d1):
+        if axis == "x":
+            wbox(bm, t0, d0, z0, t1, d1, z1, {}, slots)
+        else:
+            wbox(bm, d0, t0, z0, d1, t1, z1, {}, slots)
+
+    for d0, d1 in ((faces[0] - CASING_T, faces[0]), (faces[1], faces[1] + CASING_T)):
+        board(a0 - CASING_W, a0, 0.0, top + CASING_W, d0, d1)
+        board(a1, a1 + CASING_W, 0.0, top + CASING_W, d0, d1)
+        board(a0, a1, top, top + CASING_W, d0, d1)
+    me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
     me.materials.append(mat(M_FRAME))
-    ob = bpy.data.objects.new("l2_arch_casing", me)
+    ob = bpy.data.objects.new(name, me)
     c.objects.link(ob)
-    paint_reveals(bpy.data.objects["l2_corr_s"], "x", a0, a1, top)
+    paint_reveals(wall_ob, axis, a0, a1, top)
 
 
-def doors():
+def strip_casing(me):
+    """Убрать из модели двери её собственный наличник (острова цвета наличника)."""
+    if me.get("casing_removed"):
+        return
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    frame = {i for i, m in enumerate(me.materials) if m and m.name == M_FRAME}
+    seen, kill = set(), []
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        stack, isl = [v], []
+        while stack:
+            x = stack.pop()
+            if x.index in seen:
+                continue
+            seen.add(x.index)
+            isl.append(x)
+            stack.extend(e.other_vert(x) for e in x.link_edges)
+        if all(f.material_index in frame for x in isl for f in x.link_faces):
+            kill.extend(isl)
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    bm.to_mesh(me)
+    bm.free()
+    me["casing_removed"] = True
+
+
+def doors(c):
     for door_n, leaf_n, wall_n, axis, a0, a1, top in DOORS:
         door = bpy.data.objects[door_n]
         leaf = bpy.data.objects[leaf_n] if leaf_n else None
         fit_leaf(door, leaf, axis, a0, a1)
         fix_normals(bpy.data.objects[wall_n])
-        paint_reveals(bpy.data.objects[wall_n], axis, a0, a1, top)
         round_handles(door.data)
+        strip_casing(door.data)
+        casing("l2_casing_" + door_n.replace("det_door_", "").replace("l2_door_", ""),
+               bpy.data.objects[wall_n], axis, a0, a1, top, c)
 
 
 def main():
@@ -544,8 +586,8 @@ def main():
                 ob.rotation_euler.z = src.rotation_euler.z + math.pi
 
     # --- двери: полотно точно по проёму, торцы проёма цвета наличника, круглые ручки
-    doors()
-    arch_casing(c)
+    doors(c)
+    casing("l2_arch_casing", bpy.data.objects["l2_corr_s"], "x", ARCH[0], ARCH[1], ARCH[2], c)
 
     # --- текстуры стен комнат: одна плотность узора на материал
     for n in WALLS_TO_FIX:
