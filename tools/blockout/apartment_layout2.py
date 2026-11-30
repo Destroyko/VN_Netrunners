@@ -511,21 +511,28 @@ def skirting(c):
         ("y", x_w, BATH_Y0 - 0.06, CORR_Y0 - 0.06, +1, SKIRT_LIVE, []),
         ("x", CORR_Y0 - 0.06, x_w, EAST, -1, SKIRT_LIVE, [(ARCH[0] - pad, ARCH[1] + pad)]),
     ]
+    # потолочный плинтус коридора: две ступени (узкая высокая и широкая низкая) читаются как карниз;
+    # коридор виден в кадре вместе с потолком, и без него стык стены и потолка плоский, как в макете
+    cornice = [(0.015, H - 0.07, H), (0.04, H - 0.035, H)]
     for room, material in (("corr", SKIRT_CORR), ("live", SKIRT_LIVE)):
         bm = bmesh.new()
         slots = {material: 0, M_EDGE: 0}
         for axis, at, a0, a1, sign, m, gaps in runs:
             if m != material:
                 continue
-            lo, hi = (at, at + SKIRT_T) if sign > 0 else (at - SKIRT_T, at)
-            cur = a0
-            for g0, g1 in sorted(gaps) + [(a1, a1)]:
-                if g0 - cur > 0.01:
-                    if axis == "x":
-                        wbox(bm, cur, lo, 0.0, g0, hi, SKIRT_H, {}, slots)
-                    else:
-                        wbox(bm, lo, cur, 0.0, hi, g0, SKIRT_H, {}, slots)
-                cur = max(cur, g1)
+            profiles = [(SKIRT_T, 0.0, SKIRT_H, gaps)]
+            if room == "corr":
+                profiles += [(t, z0, z1, []) for t, z0, z1 in cornice]   # над дверями разрывов нет
+            for t, z0, z1, gg in profiles:
+                lo, hi = (at, at + t) if sign > 0 else (at - t, at)
+                cur = a0
+                for g0, g1 in sorted(gg) + [(a1, a1)]:
+                    if g0 - cur > 0.01:
+                        if axis == "x":
+                            wbox(bm, cur, lo, z0, g0, hi, z1, {}, slots)
+                        else:
+                            wbox(bm, lo, cur, z0, hi, g0, z1, {}, slots)
+                    cur = max(cur, g1)
         me = bpy.data.meshes.new("l2_skirting_" + room)
         bm.to_mesh(me)
         bm.free()

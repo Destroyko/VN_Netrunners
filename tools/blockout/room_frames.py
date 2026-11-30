@@ -259,7 +259,15 @@ def clear_post():
         bpy.data.node_groups.remove(ng)
 
 
-def post(vignette, frame=None):
+# Затенение в углах и у оснований предметов (ambient occlusion) — проход рендера, а не узел в шейдере:
+# внутри Shader to RGB EEVEE отдаёт AO единицей (23.11.2026), а проход считается по геометрии и от
+# цел-шейдера не зависит. AO — сила (0 выключает, 0,8 уже грязно); AO_LOSS — сколько теряет каждый
+# канал в полной тени: красный больше, синий меньше, тень холоднее — как у шейдера (раздел «Свет и тени»)
+AO = 0.5
+AO_LOSS = (1.0, 0.9, 0.7)
+
+
+def post(vignette, frame=None, ao=AO):
     """Постобработка кадра в компоновщике: размытие улицы за окном и мягкая виньетка.
 
     Улица — всё, что глубже `ext_depth` кадра: она размывается нормированной сверткой, то есть
@@ -270,10 +278,11 @@ def post(vignette, frame=None):
     clear_post()
     spec = CAMERAS.get(frame or "", {})
     blur_px = spec.get("ext_blur", 0.0) * sc.render.resolution_x / 1920.0
-    if (vignette <= 0.0 and blur_px <= 0.0) or sc.compositing_node_group is not None:
+    if (vignette <= 0.0 and blur_px <= 0.0 and ao <= 0.0) or sc.compositing_node_group is not None:
         return
     vl = bpy.context.view_layer
     vl.use_pass_z = True
+    vl.use_pass_ambient_occlusion = ao > 0.0
     ng = bpy.data.node_groups.new("rf_post", "CompositorNodeTree")
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     n = ng.nodes
@@ -297,6 +306,21 @@ def post(vignette, frame=None):
         node.inputs["Size"].default_value = (px, px)
         ng.links.new(src, node.inputs["Image"])
         return node.outputs[0]
+
+    if ao > 0.0:
+        # k = ao·(1 − AO): 0 на открытом месте, до ao в углу; множитель канала = 1 − k·AO_LOSS
+        k = n.new("ShaderNodeMath")
+        k.operation = "MULTIPLY_ADD"
+        k.inputs[1].default_value = -ao
+        k.inputs[2].default_value = ao
+        ng.links.new(rl.outputs["Ambient Occlusion"], k.inputs[0])
+        tint = n.new("ShaderNodeMix")
+        tint.data_type = "RGBA"
+        tint.blend_type = "MIX"
+        tint.inputs[6].default_value = (1.0, 1.0, 1.0, 1.0)
+        tint.inputs[7].default_value = (1.0 - AO_LOSS[0], 1.0 - AO_LOSS[1], 1.0 - AO_LOSS[2], 1.0)
+        ng.links.new(k.outputs[0], tint.inputs[0])
+        colour = mix("MULTIPLY", colour, tint.outputs[2])
 
     if blur_px > 0.0:
         far = n.new("ShaderNodeMath")
