@@ -67,13 +67,14 @@ LED_COLOR = (0.58, 0.30, 1.0)
 LED = {"centre": (3.535, 6.50, 0.90), "size": (1.2, 0.08), "spread": 105.0, "aim": (-1.0, 0.0, 0.5)}
 
 # Фазы: как в room_frames.PHASES, плюс garland (Вт на лампочку) и bulb (свечение колбы), desk (Вт лампы),
-# monitor (Вт света перед экраном), screen (яркость картинки экрана). Днём свет — окно и солнце, а не
+# monitor (Вт света перед экраном), screen (яркость картинки экрана). Солнце у Джейн фронтальнее, чем у героя:
+# с тенью рамы косой луч гасила глубина рамы, и солнца в комнате не оставалось. Днём свет — окно и солнце, а не
 # подсветка: при fill 10 и floor 0,5 комната светилась равномерно, «небо в комнате» (разработчик)
 PHASES = {
     "day":     {"sky": ((0.62, 0.72, 0.90), 0.06), "window": ((1.00, 0.97, 0.92), 650.0),
                 "sheer": 1.6, "garland": 0.0, "bulb": 0.0, "desk": 0.0, "monitor": 0.15, "screen": 1.2, "led": 0.0, "fill": 2.0,
                 "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
-                "vignette": 0.2, "sun": ((1.0, 0.94, 0.82), 9.0, (-0.5, -0.75, -0.45), 0.6)},
+                "vignette": 0.2, "sun": ((1.0, 0.94, 0.82), 9.0, (-0.15, -0.85, -0.5), 0.6)},
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
                 "sheer": 0.6, "garland": 0.0, "bulb": 0.0, "desk": 15.0, "monitor": 0.2, "screen": 1.0, "led": 14.0, "fill": 6.0,
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
@@ -273,6 +274,7 @@ def build_light(phase, pc=True):
             o.hide_render = True
     X.apply_phase(phase)
     X.street_light(phase)                            # фонари внизу и луна — те же, что у комнаты героя
+    X.frame_shadows(("окно.001",))                   # тень рамы окна (стекло тень не отбрасывает)
     C.unify_light_groups()
     C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
     W.apply()
@@ -321,7 +323,7 @@ def build_light(phase, pc=True):
             la.color = GARLAND_COLOR
             la.shadow_soft_size = 0.03
             la.specular_factor = 0.0
-            la.use_shadow = False                    # 31 тень — дорого, а под потолком тени не видно
+            la.use_shadow = True                     # 12 лампочек: тень от карниза и штор дешёвая и нужна
             la.use_custom_distance = True
             la.cutoff_distance = 1.6
             ob = bpy.data.objects.new("rf_bulb_%02d" % k, la)

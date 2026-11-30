@@ -602,6 +602,47 @@ def street_light(phase):
     return made
 
 
+WINDOWS = ("окно", "окно.001")      # окна комнат героя и Джейн: рама и стекло — один объект
+
+
+def frame_shadows(names=WINDOWS):
+    """Тень от оконных рам без тени от стекла (30.11.2026).
+
+    Окно целиком тени не отбрасывает (soften_window_glass): стекло глушило свет окна и солнце, а
+    прозрачная тень стекла в EEVEE не сработала — ни Transparent Shadow, ни Is Shadow Ray. Но вместе со
+    стеклом пропадала и тень рамы. Здесь на время рендера ставится копия окна только с рамой: камере она
+    не видна и отбрасывает одну тень. Объекты rf_frame_* убирает clear() скриптов кадров."""
+    import bmesh as bm_
+    made = []
+    for name in names:
+        src = bpy.data.objects.get(name)
+        if src is None:
+            continue
+        me = src.data.copy()
+        me.name = "rf_frame_" + name
+        b = bm_.new()
+        b.from_mesh(me)
+        glass = {i for i, s in enumerate(src.material_slots) if s.material and "glass" in s.material.name}
+        bm_.ops.delete(b, geom=[f for f in b.faces if f.material_index in glass], context="FACES")
+        b.to_mesh(me)
+        b.free()
+        ob = bpy.data.objects.new("rf_frame_" + name, me)
+        ob.matrix_world = src.matrix_world
+        for m in src.modifiers:                      # фаска и сглаживание — как у окна
+            nm = ob.modifiers.new(m.name, m.type)
+            for attr in ("width", "segments", "limit_method", "angle_limit"):
+                if hasattr(m, attr):
+                    setattr(nm, attr, getattr(m, attr))
+            if m.type == "NODES":
+                nm.node_group = m.node_group
+        ob.visible_camera = False
+        ob.visible_diffuse = ob.visible_glossy = ob.visible_transmission = ob.visible_volume_scatter = False
+        ob.visible_shadow = True
+        bpy.context.scene.collection.objects.link(ob)
+        made.append(ob)
+    return made
+
+
 def soften_window_glass():
     """Стекло окна героя почти прозрачное: у общего стекла палитры плотный блик, и днём
     небо с лампами отражались в нём сплошной белой пеленой, закрывая дома напротив."""
