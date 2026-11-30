@@ -472,6 +472,7 @@ def build_light(phase, pc=True):
 
     X.apply_phase(phase)                   # вид из окна: дома, небо, огни окон
     X.street_light(phase)                  # фонари внизу и луна (общие с комнатой Джейн)
+    X.frame_shadows(("окно",))             # тень рамы окна; стекло тень не отбрасывает
 
     C.unify_light_groups()                 # материалы из браузера ассетов несут свои копии узла
     C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
