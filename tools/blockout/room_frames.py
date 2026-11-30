@@ -378,6 +378,110 @@ def set_pc(on):
     return True
 
 
+# Подсветка системного блока (30.11.2026, разработчик: комната героя скучная рядом с комнатой Джейн, а это
+# первое впечатление от игры). В крышке сетка, но сквозных отверстий в модели нет, поэтому свет «изнутри» —
+# плоскость над крышкой: решётка светящихся точек (перфорация), ярче над двумя кулерами. Цвет — акцент
+# комнаты героя teal_vivid (palette.ROOMS, accent): контраст с оранжевым покрывалом и тёплым торшером.
+# Светится, только когда ПК включён. CASE_GLOW по фазе: (сила свечения сетки, Вт света вокруг корпуса)
+CASE = "Cube.024"
+CASE_COLOR = "teal_vivid"
+CASE_GLOW = {"day": (2.5, 0.0), "evening": (6.0, 7.0), "night": (6.0, 7.0)}
+CASE_HOLES = (14, 34)                # точек перфорации поперёк и вдоль крышки
+CASE_FANS = ((0.5, 0.3), (0.5, 0.7))  # центры кулеров в долях крышки
+
+
+def case_glow(phase):
+    """Свечение сквозь сетку крышки и слабый свет вокруг корпуса; объекты rf_case_* убирает clear()."""
+    glow, power = CASE_GLOW.get("day" if phase == "morning" else phase, (0.0, 0.0))
+    ob = bpy.data.objects.get(CASE)
+    if ob is None or glow <= 0.0:
+        return
+    bpy.context.view_layer.update()
+    cs = [ob.matrix_world @ mathutils.Vector(c) for c in ob.bound_box]
+    x0, x1 = min(c.x for c in cs), max(c.x for c in cs)
+    y0, y1 = min(c.y for c in cs), max(c.y for c in cs)
+    top = max(c.z for c in cs)
+    inset = 0.02
+    bm = bmesh.new()
+    vs = [bm.verts.new(v) for v in ((x0 + inset, y0 + inset, top + 0.0008), (x1 - inset, y0 + inset, top + 0.0008),
+                                    (x1 - inset, y1 - inset, top + 0.0008), (x0 + inset, y1 - inset, top + 0.0008))]
+    bm.faces.new(vs)
+    me = bpy.data.meshes.new("rf_case_grille")
+    bm.to_mesh(me)
+    bm.free()
+    grille = bpy.data.objects.new("rf_case_grille", me)
+    bpy.context.scene.collection.objects.link(grille)
+    grille.visible_shadow = False
+    grille.visible_diffuse = grille.visible_glossy = False
+
+    col = P.srgb(P.COLORS[CASE_COLOR])
+    mat = bpy.data.materials.get("rf_case_grille") or bpy.data.materials.new("rf_case_grille")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L(tc.outputs["Generated"], sep.inputs[0])
+
+    def m(op, a, b=None, clamp=False):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        n.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L(v, n.inputs[i])
+        return n.outputs[0]
+
+    # перфорация: в каждой клетке круглая точка
+    fu = m("SUBTRACT", m("FRACT", m("MULTIPLY", sep.outputs["X"], CASE_HOLES[0])), 0.5)
+    fv = m("SUBTRACT", m("FRACT", m("MULTIPLY", sep.outputs["Y"], CASE_HOLES[1])), 0.5)
+    r = m("SQRT", m("ADD", m("MULTIPLY", fu, fu), m("MULTIPLY", fv, fv)))
+    hole = m("LESS_THAN", r, 0.24)
+    # кулеры: яркость от центра круга к краю; крышка вытянута вдоль y — расстояние в метрах
+    w, h = (x1 - x0 - 2 * inset), (y1 - y0 - 2 * inset)
+    fan = None
+    for cx, cy in CASE_FANS:
+        dx = m("MULTIPLY", m("SUBTRACT", sep.outputs["X"], cx), w)
+        dy = m("MULTIPLY", m("SUBTRACT", sep.outputs["Y"], cy), h)
+        d = m("SQRT", m("ADD", m("MULTIPLY", dx, dx), m("MULTIPLY", dy, dy)))
+        f = m("SUBTRACT", 1.0, m("DIVIDE", d, 0.075), clamp=True)     # кулер ~14 см
+        fan = f if fan is None else m("MAXIMUM", fan, f)
+    fan = m("ADD", m("MULTIPLY", m("POWER", fan, 1.5), 0.95), 0.05)  # между кулерами почти темно
+    mask = m("MULTIPLY", hole, fan)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*col, 1.0)
+    em.inputs["Strength"].default_value = glow
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    L(mask, mix.inputs[0])
+    L(tr.outputs[0], mix.inputs[1])
+    L(em.outputs[0], mix.inputs[2])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    L(mix.outputs[0], out.inputs["Surface"])
+    try:
+        mat.surface_render_method = "BLENDED"
+    except Exception:
+        pass
+    me.materials.append(mat)
+
+    if power > 0.0:
+        la = bpy.data.lights.new("rf_case_light", "POINT")
+        la.energy = power
+        la.color = col
+        la.shadow_soft_size = 0.06
+        la.specular_factor = 0.0
+        la.use_custom_distance = True
+        la.cutoff_distance = 1.3
+        lo = bpy.data.objects.new("rf_case_light", la)
+        lo.location = ((x0 + x1) / 2, (y0 + y1) / 2, top + 0.05)
+        bpy.context.scene.collection.objects.link(lo)
+
+
 def screen_quad(cam):
     """Углы экрана в кадре (доли 0..1, начало слева сверху) для слоя экрана в игре.
 
@@ -481,6 +585,8 @@ def build_light(phase, pc=True):
     wcol, wpow = ph["window"]
     # блик окна отключён: светящийся прямоугольник за стеклом отражался в нём и заливал вид белым
     area("rf_window", WINDOW["centre"], WINDOW["size"], wcol, wpow, (0.0, -1.0, 0.0), specular=0.0)
+    if pc:
+        case_glow(phase)                   # подсветка системного блока сквозь сетку крышки
     if ph["monitor"] > 0.0 and pc:
         mon = area("rf_monitor", MONITOR["centre"], MONITOR["size"], (0.80, 0.84, 0.92),
                    ph["monitor"], (0.0, -1.0, -0.15), spread=70.0, specular=0.0)
