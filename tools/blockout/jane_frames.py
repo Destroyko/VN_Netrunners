@@ -45,24 +45,32 @@ LAMP_HEAD = ("lamp_head_low.003", "pal_paper_cream.001")   # рассеиват�
 MONITORS = ("monitor_27", "monitor_27.001")
 SCREEN_SLOT = 1                       # грань экрана — слот 1 (pal_plastic_snow.001), смотрит на +x
 
-# Цвета. Экран — фон хакерской ОС с её мягким зелёным, приглушённые к серому (data/themes/hacker)
+# Цвета. Экран — консоль хакерской ОС на весь экран (data/themes/hacker): тёмный фон, серые строки,
+# зелёные приглашения. Свет экрана почти нейтральный: зелёный засвечивал комнату (разработчик, 30.11.2026)
 GARLAND_COLOR = (1.0, 0.72, 0.32)     # тёплый жёлтый
 LAMP_COLOR = (0.82, 0.9, 1.0)         # холодный белый
-SCREEN_COLOR = (0.30, 0.42, 0.38)
-SCREEN_LIGHT = (0.55, 0.75, 0.68)
+SCREEN_BG = (0.110, 0.118, 0.137)     # #1C1E23
+SCREEN_TEXT = (0.780, 0.796, 0.824)   # #C7CBD2
+SCREEN_PROMPT = (0.431, 0.620, 0.416) # #6E9E6A
+SCREEN_LIGHT = (0.62, 0.70, 0.72)
+# sheer в PHASES — сколько света пропускают шторы. Просвечивание ловит свет с обеих сторон, и вечером
+# гирлянда перед тканью пересвечивала её верх, поэтому сила зависит от того, светло ли за окном
+CURTAIN_BACK = 0.12                   # свет со спины штор — доля силы окна
 
-# Фазы: как в room_frames.PHASES, плюс garland (Вт на лампочку), desk (Вт лампы), monitor (Вт на экран)
+# Фазы: как в room_frames.PHASES, плюс garland (Вт на лампочку) и bulb (свечение колбы), desk (Вт лампы),
+# monitor (Вт света перед экраном), screen (яркость картинки экрана). Днём свет — окно и солнце, а не
+# подсветка: при fill 10 и floor 0,5 комната светилась равномерно, «небо в комнате» (разработчик)
 PHASES = {
-    "day":     {"sky": ((0.62, 0.72, 0.90), 0.1), "window": ((1.00, 0.97, 0.92), 300.0),
-                "garland": 0.0, "desk": 0.0, "monitor": 0.6, "screen": 0.6, "fill": 10.0,
-                "floor": 0.5, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
-                "vignette": 0.2},
+    "day":     {"sky": ((0.62, 0.72, 0.90), 0.06), "window": ((1.00, 0.97, 0.92), 650.0),
+                "sheer": 1.6, "garland": 0.0, "bulb": 0.0, "desk": 0.0, "monitor": 0.15, "screen": 1.2, "fill": 2.0,
+                "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
+                "vignette": 0.2, "sun": ((1.0, 0.94, 0.82), 9.0, (-0.5, -0.75, -0.45), 0.6)},
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
-                "garland": 5.0, "desk": 18.0, "monitor": 0.6, "screen": 0.8, "fill": 8.0,
+                "sheer": 0.6, "garland": 1.5, "bulb": 1.2, "desk": 18.0, "monitor": 0.2, "screen": 1.0, "fill": 6.0,
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
                 "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
-                "garland": 5.0, "desk": 18.0, "monitor": 0.6, "screen": 0.8, "fill": 0.0,
+                "sheer": 0.2, "garland": 4.0, "bulb": 2.5, "desk": 18.0, "monitor": 0.2, "screen": 0.9, "fill": 0.0,
                 "floor": 0.07, "tint": 0.85, "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65,
                 "vignette": 0.3},
 }
@@ -110,7 +118,79 @@ def restore_slots(ob):
         del ob[key]
 
 
-def sheer(mat_name, amount=0.6):
+def console_image(w=640, h=400, seed=7):
+    """Консоль на весь экран: строки текста полосками-«словами», без букв — на экране в кадре
+    они всё равно в пару пикселей. Сид постоянный: картинка одна и та же при каждом рендере."""
+    import random
+    import numpy as np
+    img = bpy.data.images.get("rf_console")
+    if img is not None and tuple(img.size) == (w, h):
+        return img
+    if img is not None:
+        bpy.data.images.remove(img)
+    rnd = random.Random(seed)
+    px = np.empty((h, w, 4), dtype=np.float32)
+    px[:, :] = (*SCREEN_BG, 1.0)
+    line, bar, margin = 12, 4, 14
+    y = h - margin - bar                           # строки сверху вниз (у Blender начало внизу)
+    while y > margin:
+        prompt = rnd.random() < 0.22
+        x = margin
+        if prompt:                                 # приглашение: зелёный блок, потом команда
+            px[y:y + bar, x:x + 30] = (*SCREEN_PROMPT, 1.0)
+            x += 38
+        end = margin + int((w - 2 * margin) * rnd.uniform(0.15, 0.95 if not prompt else 0.5))
+        dim = 1.0 if prompt else rnd.choice((0.55, 0.7, 0.85))
+        col = tuple(c * dim + b * (1 - dim) for c, b in zip(SCREEN_TEXT, SCREEN_BG))
+        while x < end:
+            word = rnd.randint(8, 46)
+            px[y:y + bar, x:min(x + word, end)] = (*col, 1.0)
+            x += word + 6
+        y -= line * (2 if rnd.random() < 0.08 else 1)
+    px[y + line:y + line + bar + 4, margin:margin + 8] = (*SCREEN_PROMPT, 1.0)   # курсор
+    img = bpy.data.images.new("rf_console", w, h)
+    img.pixels.foreach_set(px.reshape(-1))
+    img.pack()
+    return img
+
+
+def screen_material(strength):
+    """Экран: картинка консоли свечением, без блика — матовый дисплей."""
+    mat = bpy.data.materials.get("rf_jane_screen") or bpy.data.materials.new("rf_jane_screen")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = console_image()
+    tex.interpolation = "Linear"
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = strength
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def screen_uv(ob):
+    """Развёртка грани экрана на всю картинку: u слева направо, если смотреть на экран, v снизу вверх."""
+    me = ob.data
+    if not me.uv_layers:
+        me.uv_layers.new(name="UVMap")
+    uv = me.uv_layers.active.data
+    mw = ob.matrix_world
+    for p in me.polygons:
+        if p.material_index != SCREEN_SLOT:
+            continue
+        nrm = (mw.to_3x3() @ p.normal).normalized()
+        right = mathutils.Vector((0.0, 0.0, 1.0)).cross(nrm).normalized()   # «вправо» для смотрящего на экран
+        pts = [(mw @ me.vertices[me.loops[li].vertex_index].co) for li in p.loop_indices]
+        us = [q.dot(right) for q in pts]
+        vs = [q.z for q in pts]
+        for li, u, v in zip(p.loop_indices, us, vs):
+            uv[li].uv = ((u - min(us)) / (max(us) - min(us)), (v - min(vs)) / (max(vs) - min(vs)))
+
+
+def sheer(mat_name, amount):
     """Копия материала штор, которая пропускает свет: Translucent подмешан к Diffuse перед Shader to RGB."""
     src = bpy.data.materials.get(mat_name)
     if src is None:
@@ -124,7 +204,7 @@ def sheer(mat_name, amount=0.6):
     nt = mat.node_tree
     for node in list(nt.nodes):
         if node.type == "BSDF_DIFFUSE":
-            s2rgb = next((lk.to_node for lk in node.outputs[0].links if lk.to_node.type == "SHADER_TO_RGB"), None)
+            s2rgb = next((lk.to_node for lk in node.outputs[0].links if lk.to_node.type == "SHADERTORGB"), None)
             if s2rgb is None:
                 continue
             tr = nt.nodes.new("ShaderNodeBsdfTranslucent")
@@ -191,19 +271,36 @@ def build_light(phase, pc=True):
     R.area("rf_window", WINDOW["centre"], WINDOW["size"], wcol, wpow, (0.0, -1.0, 0.0), specular=0.0)
     cur = bpy.data.objects.get(CURTAIN)
     if cur is not None:
+        # шторы висят по бокам окна, за ними стена: светлому снаружи до ткани не дойти. Свет со
+        # спины штор — тонкая полоса между тканью и стеной шириной с карниз, светит в комнату
+        bpy.context.view_layer.update()
+        cs = [cur.matrix_world @ mathutils.Vector(c) for c in cur.bound_box]
+        x0, x1 = min(c.x for c in cs), max(c.x for c in cs)
+        z0, z1 = min(c.z for c in cs), max(c.z for c in cs)
+        back = R.area("rf_curtain_back", ((x0 + x1) / 2, max(c.y for c in cs) + 0.015, (z0 + z1) / 2),
+                      (x1 - x0, z1 - z0), wcol, wpow * CURTAIN_BACK, (0.0, -1.0, 0.0), specular=0.0)
+        back.rotation_euler = mathutils.Vector((0.0, -1.0, 0.0)).to_track_quat("-Z", "Z").to_euler()
         for i, sl in enumerate(cur.material_slots):
             if sl.material and sl.material.name.startswith("pal_fabric"):
-                m = sheer(sl.material.name)
+                m = sheer(sl.material.name, ph["sheer"])
                 if m is not None:
                     swap_slot(cur, i, m)
     R.area("rf_fill", (5.2, 5.9, 2.55), (2.4, 2.4), (1.0, 0.95, 0.9), ph["fill"], (0.0, 0.0, -1.0))
+    sun = ph.get("sun")                              # как у комнаты героя: окно в той же северной стене
+    if sun:
+        scol, spower, sdir, sangle = sun
+        la = bpy.data.lights.new("rf_sun", "SUN")
+        la.color, la.energy, la.angle, la.specular_factor = scol, spower, math.radians(sangle), 0.0
+        ob = bpy.data.objects.new("rf_sun", la)
+        ob.rotation_euler = mathutils.Vector(sdir).to_track_quat("-Z", "Y").to_euler()
+        sc.collection.objects.link(ob)
 
     # гирлянда
     if ph["garland"] > 0.0:
         bulb = bpy.data.meshes.get(BULB)
         if bulb is not None and "_jf_mats" not in bulb:
             bulb["_jf_mats"] = [m.name if m else "" for m in bulb.materials]
-            glow = glow_material("rf_garland_glow", GARLAND_COLOR, 3.0)
+            glow = glow_material("rf_garland_glow", GARLAND_COLOR, ph["bulb"])
             for i in range(len(bulb.materials)):
                 bulb.materials[i] = glow
         for k, p in enumerate(bulb_points()):
@@ -239,11 +336,12 @@ def build_light(phase, pc=True):
 
     # мониторы: свечение экрана без блика и рассеянный свет перед ним
     if pc and ph["monitor"] > 0.0:
-        screen = glow_material("rf_jane_screen", SCREEN_COLOR, ph["screen"])
+        screen = screen_material(ph["screen"])
         for n in MONITORS:
             ob = bpy.data.objects.get(n)
             if ob is None:
                 continue
+            screen_uv(ob)
             swap_slot(ob, SCREEN_SLOT, screen)
             face = next(p for p in ob.data.polygons if p.material_index == SCREEN_SLOT)
             c = ob.matrix_world @ face.center
