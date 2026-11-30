@@ -27,6 +27,7 @@ GAP = 0.02        # спинка позади переда (+Y)
 BOTTOM = 0.3      # низ вещи над полом
 HEM_NG = "VN_cloth_hem"
 HEM_R = 0.0025    # радиус окантовки, м
+OPEN_GAP = 0.004  # половина зазора распахнутого переда: больше порога сварки «Зеркала» (1 мм)
 
 # Настройки «Ткани» по образцу пресетов Blender
 CLOTH = {
@@ -37,7 +38,11 @@ CLOTH = {
 
 O, S, A = "open", "sew", "axis"
 GARMENTS = [
-    # имя, коллекция, x размещения, ткань, материал, контур
+    # имя, коллекция, x размещения, ткань, материал, контур, необязательно — параметры:
+    #   open_front — перед распахнут (вешают расстёгнутым; застёгивают только на персонаже),
+    #   open_below — распахнут ниже этой высоты (капюшон над прорезью остаётся цельным),
+    #   hole — контур прорези в переде (лицо в капюшоне), спинка под ней целая,
+    #   single — один слой без спинки (фартук, шарф)
     ("cloth_jeans", "Одежда · низ", 2.0, "denim", "pal_fabric_blue_mid", [
         ((0.0, 1.02), O), ((-0.21, 1.02), S), ((-0.25, 0.84), S), ((-0.22, 0.45), S),
         ((-0.21, 0.0), O), ((-0.03, 0.0), S), ((-0.05, 0.45), S), ((-0.05, 0.68), S),
@@ -56,11 +61,39 @@ GARMENTS = [
     ("cloth_jacket", "Одежда · верх", 7.5, "denim", "pal_fabric_steel_dark", [
         ((0.0, 0.0), O), ((-0.29, 0.0), S), ((-0.29, 0.42), S), ((-0.84, 0.50), O),
         ((-0.84, 0.62), S), ((-0.25, 0.68), S), ((-0.09, 0.72), S), ((-0.10, 0.78), O),
-        ((0.0, 0.78), A)]),
+        ((0.0, 0.78), A)], {"open_front": True}),
     ("cloth_coat", "Одежда · верх", 9.5, "wool", "pal_fabric_brown_dark", [
         ((0.0, 0.0), O), ((-0.36, 0.0), S), ((-0.30, 0.78), S), ((-0.85, 0.86), O),
         ((-0.85, 0.99), S), ((-0.26, 1.05), S), ((-0.09, 1.09), S), ((-0.11, 1.16), O),
-        ((0.0, 1.16), A)]),
+        ((0.0, 1.16), A)], {"open_front": True}),
+    # худи: капюшон — продолжение спинки, в переде прорезь для лица до горловины
+    ("cloth_hoodie", "Одежда · верх", 11.5, "cotton", "pal_fabric_grey", [
+        ((0.0, 0.0), O), ((-0.27, 0.0), S), ((-0.27, 0.46), S), ((-0.80, 0.54), O),
+        ((-0.80, 0.63), S), ((-0.22, 0.66), S), ((-0.09, 0.69), S), ((-0.17, 0.80), S),
+        ((-0.18, 0.92), S), ((-0.13, 1.01), S), ((-0.05, 1.05), S), ((0.0, 1.05), A)],
+     {"hole": [(0.0, 0.60), (-0.07, 0.66), (-0.12, 0.78), (-0.13, 0.90), (-0.09, 0.98),
+               (-0.03, 1.01), (0.0, 1.01)]}),
+    ("cloth_hooded_jacket", "Одежда · верх", 13.5, "denim", "pal_fabric_green_dark", [
+        ((0.0, 0.0), O), ((-0.29, 0.0), S), ((-0.29, 0.44), S), ((-0.84, 0.52), O),
+        ((-0.84, 0.64), S), ((-0.24, 0.68), S), ((-0.10, 0.71), S), ((-0.18, 0.82), S),
+        ((-0.19, 0.94), S), ((-0.14, 1.03), S), ((-0.05, 1.07), S), ((0.0, 1.07), A)],
+     {"hole": [(0.0, 0.62), (-0.08, 0.68), (-0.13, 0.80), (-0.14, 0.92), (-0.10, 1.00),
+               (-0.03, 1.03), (0.0, 1.03)], "open_front": True, "open_below": 1.03}),
+    # халат бариста: до бедра, короткий рукав, распахнут
+    ("cloth_cafe_smock", "Одежда · верх", 15.2, "cotton", "pal_fabric_cream", [
+        ((0.0, 0.0), O), ((-0.30, 0.0), S), ((-0.30, 0.50), S), ((-0.50, 0.58), O),
+        ((-0.48, 0.70), S), ((-0.22, 0.74), S), ((-0.09, 0.77), S), ((-0.10, 0.82), O),
+        ((0.0, 0.82), A)], {"open_front": True}),
+    # фартук: один слой — нагрудник, лямка через шею, завязки на поясе
+    ("cloth_apron", "Одежда · аксессуары", 16.8, "cotton", "pal_fabric_brown_mid", [
+        ((0.0, 0.0), O), ((-0.30, 0.0), O), ((-0.30, 0.55), O), ((-0.62, 0.55), O),
+        ((-0.62, 0.59), O), ((-0.30, 0.59), O), ((-0.30, 0.62), O), ((-0.13, 0.72), O),
+        ((-0.13, 0.90), O), ((-0.04, 1.30), O), ((0.0, 1.30), A), ((0.0, 1.26), O),
+        ((-0.09, 0.92), O), ((0.0, 0.92), A)], {"single": True}),
+    # шарф: один слой 1,6 × 0,2 м
+    ("cloth_scarf", "Одежда · аксессуары", 18.4, "wool", "pal_fabric_red_dark", [
+        ((0.0, 0.0), O), ((-0.80, 0.0), O), ((-0.80, 0.20), O), ((0.0, 0.20), A)],
+     {"single": True}),
 ]
 
 
@@ -89,7 +122,7 @@ def nearest_on_outline(edges, p):
     return best[1], best[2]
 
 
-def build_mesh(outline):
+def build_mesh(outline, opts):
     pts = [Vector(p) for p, _ in outline]
     poly = [tuple(p) for p in pts]
     edges = [(pts[i], pts[(i + 1) % len(pts)], outline[i][1]) for i in range(len(pts))]
@@ -184,16 +217,68 @@ def build_mesh(outline):
         if lab == S:
             sew_edges.append((a, b))
 
-    for v in bm.verts:
-        v.co.z += BOTTOM - zmin
+    if opts.get("single"):                  # один слой: фартук, шарф
+        for v in bm.verts:
+            v.co.z += BOTTOM - zmin
+        for f in bm.faces:
+            f.smooth = True
+        return bm, 0
+
+    front_faces = list(bm.faces)
+    front_verts = list(bm.verts)          # vert_map у duplicate ведёт в обе стороны — перед берём отсюда
     ret = bmesh.ops.duplicate(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces))
     vmap = ret["vert_map"]
     for g in ret["geom"]:
         if isinstance(g, bmesh.types.BMVert):
             g.co.y += GAP
     bmesh.ops.reverse_faces(bm, faces=[g for g in ret["geom"] if isinstance(g, bmesh.types.BMFace)])
+
+    # прорезь в переде (лицо в капюшоне): спинка целая, перед без граней внутри контура прорези
+    hole = opts.get("hole")
+    if hole:
+        hpts = [Vector(p) for p in hole]
+        hpoly = [tuple(p) for p in hpts]
+        hedges = [(hpts[i], hpts[(i + 1) % len(hpts)], O) for i in range(len(hpts))
+                  if not (abs(hpts[i].x) < 1e-6 and abs(hpts[(i + 1) % len(hpts)].x) < 1e-6)]
+        dead = [f for f in front_faces
+                if inside(hpoly, f.calc_center_median().x, f.calc_center_median().z)]
+        bmesh.ops.delete(bm, geom=dead, context="FACES")
+        alive = {v for f in bm.faces for v in f.verts}
+        front_v = {v for v in front_verts if v in alive}
+        hb = {v for v in front_v if any(e.is_boundary for e in v.link_edges)} - outer - seam
+
+        def hsnap(v):
+            q, _ = nearest_on_outline(hedges, Vector((v.co.x, v.co.z)))
+            v.co.x, v.co.z = q.x, q.y
+        for v in hb:
+            hsnap(v)
+        hpin = set()
+        for p in hpts:
+            if abs(p.x) < 1e-6 or not hb:
+                continue
+            v = min(hb - hpin or hb, key=lambda v: (Vector((v.co.x, v.co.z)) - p).length)
+            v.co.x, v.co.z = p.x, p.y
+            hpin.add(v)
+        for _ in range(20):
+            for v in hb - hpin:
+                nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+                if len(nb) == 2:
+                    v.co = v.co * 0.5 + (nb[0].co + nb[1].co) * 0.25
+                    hsnap(v)
+        sew_edges = [(a, b) for a, b in sew_edges if a in alive and b in alive and bm.edges.get((a, b))]
+        seam = {v for v in seam if v in alive}
+
+    # распахнутый перед: вершины переда на оси отходят от неё, «Зеркало» их не сваривает
+    if opts.get("open_front"):
+        below = opts.get("open_below")
+        for v in seam:
+            if v.is_valid and (below is None or v.co.z < below - 1e-6):
+                v.co.x = -OPEN_GAP
+
     for a, b in sew_edges:
         bm.faces.new((a, b, vmap[b], vmap[a]))
+    for v in bm.verts:
+        v.co.z += BOTTOM - zmin
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         f.smooth = True
@@ -236,14 +321,14 @@ def hem_group():
     return ng
 
 
-def make(name, coll_name, x, fabric, mat, outline):
+def make(name, coll_name, x, fabric, mat, outline, opts=None):
     old = bpy.data.objects.get(name)
     if old is not None:
         me_old = old.data
         bpy.data.objects.remove(old)
         if me_old.users == 0:
             bpy.data.meshes.remove(me_old)
-    bm, sewn = build_mesh(outline)
+    bm, sewn = build_mesh(outline, opts or {})
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
