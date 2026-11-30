@@ -479,6 +479,62 @@ def doors(c):
                bpy.data.objects[wall_n], axis, a0, a1, top, c)
 
 
+SKIRT_H = 0.03       # плинтус: как в комнатах героя и Джейн
+SKIRT_T = 0.012
+SKIRT_CORR = M_FRAME                 # в коридоре — цвета наличников: двери и низ стен одной линией
+SKIRT_LIVE = "pal_wood_steel_light"  # в кухне-гостиной светлый: серое дерево пола и кремовые стены его съели бы
+
+
+def skirting(c):
+    """Плинтус по граням стен коридора и кухни-гостиной, с разрывами у дверей и арки.
+
+    Отрезок: (ось стены, координата грани, от, до, куда смотрит грань: +1/-1, материал).
+    Разрыв у проёма — на ширину наличника, плинтус упирается в него. Санузел без плинтуса: не в MVP.
+    """
+    for ob in list(c.objects):
+        if ob.name.startswith("l2_skirting"):
+            bpy.data.objects.remove(ob, do_unlink=True)
+    x_w, x_e = BATH_X1 + 0.12, EAST          # грани стен коридора (замерены лучом)
+    y_s, y_n = CORR_Y0 + 0.06, 4.24
+    pad = CASING_W
+    gaps_n = [(d[4] - pad, d[5] + pad) for d in DOORS if d[3] == "x"]   # двери комнат в северной стене
+    runs = [
+        ("x", y_n, x_w, x_e, -1, SKIRT_CORR, gaps_n),
+        ("x", y_s, x_w, x_e, +1, SKIRT_CORR, [(ARCH[0] - pad, ARCH[1] + pad)]),
+        ("y", x_w, y_s, y_n, +1, SKIRT_CORR, [(BATH_DOOR[0] - pad, BATH_DOOR[1] + pad)]),
+        ("y", x_e, y_s, y_n, -1, SKIRT_CORR, [(FRONT_DOOR[0] - pad, FRONT_DOOR[1] + pad)]),
+        # кухня-гостиная: запад, юг, восток, санузел (две стены), коридор с аркой
+        ("y", 0.15, SOUTH, BATH_Y0 - 0.06, +1, SKIRT_LIVE, []),
+        ("x", SOUTH, 0.15, EAST, +1, SKIRT_LIVE, []),
+        ("y", EAST, SOUTH, CORR_Y0 - 0.06, -1, SKIRT_LIVE, []),
+        ("x", BATH_Y0 - 0.06, 0.15, x_w, -1, SKIRT_LIVE, []),
+        ("y", x_w, BATH_Y0 - 0.06, CORR_Y0 - 0.06, +1, SKIRT_LIVE, []),
+        ("x", CORR_Y0 - 0.06, x_w, EAST, -1, SKIRT_LIVE, [(ARCH[0] - pad, ARCH[1] + pad)]),
+    ]
+    for room, material in (("corr", SKIRT_CORR), ("live", SKIRT_LIVE)):
+        bm = bmesh.new()
+        slots = {material: 0, M_EDGE: 0}
+        for axis, at, a0, a1, sign, m, gaps in runs:
+            if m != material:
+                continue
+            lo, hi = (at, at + SKIRT_T) if sign > 0 else (at - SKIRT_T, at)
+            cur = a0
+            for g0, g1 in sorted(gaps) + [(a1, a1)]:
+                if g0 - cur > 0.01:
+                    if axis == "x":
+                        wbox(bm, cur, lo, 0.0, g0, hi, SKIRT_H, {}, slots)
+                    else:
+                        wbox(bm, lo, cur, 0.0, hi, g0, SKIRT_H, {}, slots)
+                cur = max(cur, g1)
+        me = bpy.data.meshes.new("l2_skirting_" + room)
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(mat(material))
+        ob = bpy.data.objects.new("l2_skirting_" + room, me)
+        c.objects.link(ob)
+        world_uv(ob, tile=1.0)
+
+
 def main():
     scene = bpy.context.scene
     arch = bpy.data.collections["architecture"]
@@ -591,6 +647,7 @@ def main():
     # --- двери: полотно точно по проёму, торцы проёма цвета наличника, круглые ручки
     doors(c)
     casing("l2_arch_casing", bpy.data.objects["l2_corr_s"], "x", ARCH[0], ARCH[1], ARCH[2], c)
+    skirting(c)
 
     # --- текстуры стен комнат: одна плотность узора на материал
     for n in WALLS_TO_FIX:
@@ -603,4 +660,8 @@ def main():
         EAST * (BATH_Y0 - SOUTH) + (EAST - BATH_X1) * (CORR_Y0 - BATH_Y0)))
 
 
-main()
+# LAYOUT2_ONLY="skirting" в пространстве имён exec — только плинтусы, остальная сцена (и ручные правки) не трогается
+if globals().get("LAYOUT2_ONLY") == "skirting":
+    skirting(coll(COLL, bpy.data.collections["architecture"]))
+else:
+    main()
