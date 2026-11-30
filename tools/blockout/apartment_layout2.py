@@ -488,6 +488,10 @@ def main():
         bpy.data.objects.remove(ob, do_unlink=True)
     ref = bpy.data.collections[REF]
     ceilings = bpy.data.collections["ceilings"]
+    # потолки живут в `ceilings`, а не в `layout2`, — без этого повторный запуск плодит .001, .002…
+    for ob in list(ceilings.objects):
+        if ob.name.startswith(("l2_bath_ceil", "l2_living_ceil")):
+            bpy.data.objects.remove(ob, do_unlink=True)
 
     # --- старое южнее комнат: в справочную коллекцию (не удаляем — вдруг пригодится)
     for n in ("in_s_s0", "in_s_lin0", "in_s_s1", "in_s_lin1", "in_s_s2", "in_s_lin2", "in_s_end",
