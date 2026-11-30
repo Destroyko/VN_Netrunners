@@ -56,21 +56,25 @@ SCREEN_LIGHT = (0.62, 0.70, 0.72)
 # sheer в PHASES — сколько света пропускают шторы. Просвечивание ловит свет с обеих сторон, и вечером
 # гирлянда перед тканью пересвечивала её верх, поэтому сила зависит от того, светло ли за окном
 CURTAIN_BACK = 0.12                   # свет со спины штор — доля силы окна
+# Светодиодная лента за мониторами: источника не видно, на стене за столом фиолетовое пятно.
+# Фиолетовый — дополнительный к жёлто-зелёному (обои, шторы): контраст, а не грязь (разработчик, 30.11.2026)
+LED_COLOR = (0.58, 0.30, 1.0)
+LED = {"centre": (3.50, 6.50, 1.02), "size": (1.2, 0.05)}   # между задником мониторов и стеной x 3,46
 
 # Фазы: как в room_frames.PHASES, плюс garland (Вт на лампочку) и bulb (свечение колбы), desk (Вт лампы),
 # monitor (Вт света перед экраном), screen (яркость картинки экрана). Днём свет — окно и солнце, а не
 # подсветка: при fill 10 и floor 0,5 комната светилась равномерно, «небо в комнате» (разработчик)
 PHASES = {
     "day":     {"sky": ((0.62, 0.72, 0.90), 0.06), "window": ((1.00, 0.97, 0.92), 650.0),
-                "sheer": 1.6, "garland": 0.0, "bulb": 0.0, "desk": 0.0, "monitor": 0.15, "screen": 1.2, "fill": 2.0,
+                "sheer": 1.6, "garland": 0.0, "bulb": 0.0, "desk": 0.0, "monitor": 0.15, "screen": 1.2, "led": 0.0, "fill": 2.0,
                 "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
                 "vignette": 0.2, "sun": ((1.0, 0.94, 0.82), 9.0, (-0.5, -0.75, -0.45), 0.6)},
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
-                "sheer": 0.6, "garland": 1.5, "bulb": 1.2, "desk": 18.0, "monitor": 0.2, "screen": 1.0, "fill": 6.0,
+                "sheer": 0.6, "garland": 1.5, "bulb": 1.2, "desk": 18.0, "monitor": 0.2, "screen": 1.0, "led": 4.0, "fill": 6.0,
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
                 "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
-                "sheer": 0.2, "garland": 2.5, "bulb": 1.8, "desk": 18.0, "monitor": 0.2, "screen": 0.9, "fill": 0.0,
+                "sheer": 0.2, "garland": 0.0, "bulb": 0.0, "desk": 18.0, "monitor": 0.2, "screen": 0.9, "led": 10.0, "fill": 0.0,
                 "floor": 0.07, "tint": 0.85, "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65,
                 "vignette": 0.3},
 }
@@ -262,6 +266,7 @@ def build_light(phase, pc=True):
         if o.type == "LIGHT":
             o.hide_render = True
     X.apply_phase(phase)
+    X.neon(phase)                                    # вывески напротив — те же, что у комнаты героя
     C.unify_light_groups()
     C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
     W.apply()
@@ -277,9 +282,8 @@ def build_light(phase, pc=True):
         cs = [cur.matrix_world @ mathutils.Vector(c) for c in cur.bound_box]
         x0, x1 = min(c.x for c in cs), max(c.x for c in cs)
         z0, z1 = min(c.z for c in cs), max(c.z for c in cs)
-        back = R.area("rf_curtain_back", ((x0 + x1) / 2, max(c.y for c in cs) + 0.015, (z0 + z1) / 2),
+        R.area("rf_curtain_back", ((x0 + x1) / 2, max(c.y for c in cs) + 0.015, (z0 + z1) / 2),
                       (x1 - x0, z1 - z0), wcol, wpow * CURTAIN_BACK, (0.0, -1.0, 0.0), specular=0.0)
-        back.rotation_euler = mathutils.Vector((0.0, -1.0, 0.0)).to_track_quat("-Z", "Z").to_euler()
         for i, sl in enumerate(cur.material_slots):
             if sl.material and sl.material.name.startswith("pal_fabric"):
                 m = sheer(sl.material.name, ph["sheer"])
@@ -334,6 +338,11 @@ def build_light(phase, pc=True):
                 if sl.material and sl.material.name == LAMP_HEAD[1]:
                     swap_slot(head, i, glow_material("rf_desk_glow", LAMP_COLOR, 2.0))
 
+    # лента за мониторами светит на стену
+    if ph.get("led", 0.0) > 0.0:
+        R.area("rf_led", LED["centre"], LED["size"], LED_COLOR, ph["led"], (-1.0, 0.0, 0.0),
+                     spread=170.0, specular=0.0)
+
     # мониторы: свечение экрана без блика и рассеянный свет перед ним
     if pc and ph["monitor"] > 0.0:
         screen = screen_material(ph["screen"])
@@ -348,7 +357,6 @@ def build_light(phase, pc=True):
             nrm = (ob.matrix_world.to_3x3() @ face.normal).normalized()
             mon = R.area("rf_screen_" + n, c + nrm * 0.03, (0.55, 0.3), SCREEN_LIGHT, ph["monitor"],
                          nrm, spread=90.0, specular=0.0)
-            mon.rotation_euler = nrm.to_track_quat("-Z", "Z").to_euler()   # длинная сторона — горизонтально
             mon.data.use_custom_distance = True
             mon.data.cutoff_distance = 1.2
 

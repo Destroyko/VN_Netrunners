@@ -471,6 +471,7 @@ def build_light(phase, pc=True):
         lamp_cones(ph["lamp"] * 1.2, ph["lamp_color"])
 
     X.apply_phase(phase)                   # вид из окна: дома, небо, огни окон
+    X.neon(phase)                          # неоновые вывески напротив и их свет в окно (общие с комнатой Джейн)
 
     C.unify_light_groups()                 # материалы из браузера ассетов несут свои копии узла
     C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
