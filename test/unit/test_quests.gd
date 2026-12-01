@@ -20,7 +20,7 @@ func _mail_ids() -> Array:
 func _reach_decide() -> void:
 	Quests.start(QUEST)
 	EventBus.node_connected.emit(NODE)
-	EventBus.file_copied.emit(NODE, "/home/zametka.txt")
+	EventBus.file_downloaded.emit(NODE, "/home/zametka.txt")
 
 
 # --- Старт ----------------------------------------------------------------------
@@ -45,9 +45,9 @@ func test_objectives_close_by_bus_events() -> void:
 	assert_eq(GameState.get_quest_stage(QUEST), "get_in", "не тот узел")
 	EventBus.node_connected.emit(NODE)
 	assert_eq(GameState.get_quest_stage(QUEST), "collect")
-	EventBus.file_copied.emit(NODE, "/home/privet.txt")
+	EventBus.file_downloaded.emit(NODE, "/home/privet.txt")
 	assert_eq(GameState.get_quest_stage(QUEST), "collect", "не тот файл")
-	EventBus.file_copied.emit(NODE, "/home/zametka.txt")
+	EventBus.file_downloaded.emit(NODE, "/home/zametka.txt")
 	assert_eq(GameState.get_quest_stage(QUEST), "decide")
 	assert_true(_mail_ids().has("mail_test_courier_decide"))
 

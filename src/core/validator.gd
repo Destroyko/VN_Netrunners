@@ -10,7 +10,7 @@ extends RefCounted
 const OBJECTIVE_TYPES: PackedStringArray = [
 	"hack_node",
 	"read_file",
-	"copy_file",
+	"download_file",
 	"delete_file",
 	"wipe_logs",
 	"mask_backup",

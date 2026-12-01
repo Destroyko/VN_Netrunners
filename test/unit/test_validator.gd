@@ -52,7 +52,7 @@ func _good_quest() -> Dictionary:
 				"id": "collect",
 				"objectives": [
 					{"type": "hack_node", "node": "node_husband_pc"},
-					{"type": "copy_file", "node": "node_husband_pc", "file": "/home/photos/hotel.jpg"},
+					{"type": "download_file", "node": "node_husband_pc", "file": "/home/photos/hotel.jpg"},
 				],
 			},
 			{

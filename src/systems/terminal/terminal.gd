@@ -401,6 +401,7 @@ func _dispatch(text: String, confirmed: bool, result: TermResult) -> TermResult:
 		"cat": _files.cat(args, result)
 		"cp": _files.cp(args, result, confirmed)
 		"put": _files.put(args, result, confirmed)
+		"get": _files.get_file(args, result, confirmed)
 		"mv": _files.mv(args, result, confirmed)
 		"edit": _files.edit(args, result)
 		"rm": _files.rm(args, result, confirmed)

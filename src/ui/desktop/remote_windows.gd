@@ -101,12 +101,12 @@ func paste() -> void:
 		drop_file(FileBrowser.clipboard)
 
 
-## Файл из трансляции брошен на свой стол — скачать к себе, как `cp` с узла.
+## Файл из трансляции брошен на свой стол — скачать к себе, как `get`.
 func drop_file(data: Dictionary) -> void:
 	if _terminal.session.target_id() != str(data.get("node", "")):
 		return
 	# Брошенный на стол файл ложится на стол — в папку рабочего стола, а не в «Загрузки».
-	run_command("cp \"%s\" %s/" % [str(data["remote_file"]), Terminal.DESKTOP_DIR])
+	run_command("get \"%s\" %s/" % [str(data["remote_file"]), Terminal.DESKTOP_DIR])
 
 
 ## После каждой команды окно сверяется с консолью: вошли — стол цели, отменили вход или

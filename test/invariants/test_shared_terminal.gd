@@ -10,8 +10,8 @@ const OpenIssue = preload("res://test/invariants/open_issue.gd")
 
 func test_files_window_keeps_the_console_question() -> void:
 	enter("node_training_pc")
-	run("cp /home/zametka.txt")
-	run("cp /home/zametka.txt")
+	run("get /home/zametka.txt")
+	run("get /home/zametka.txt")
 	assert_true(t.has_question(), "консоль спросила «заменить?»")
 	t.execute_local("rm /home/readme.txt")
 	assert_true(t.has_question(), "вопрос консоли ждёт ответа и после действия в окне")

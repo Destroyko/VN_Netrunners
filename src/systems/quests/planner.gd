@@ -103,8 +103,8 @@ static func objective_text(objective: Dictionary) -> String:
 			return "Положить %s на %s" % [file, at]
 		"delete_file":
 			return "Удалить %s на %s" % [file, at]
-		"copy_file":
-			return "Скопировать %s с %s" % [file, at]
+		"download_file":
+			return "Скачать %s с %s" % [file, at]
 		"read_file":
 			return "Прочитать %s на %s" % [file, at]
 		"hack_node":

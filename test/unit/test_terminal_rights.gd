@@ -186,45 +186,45 @@ func _enter_husband() -> void:
 	enter("node_husband_pc")
 
 
-func test_cp_on_a_node_downloads_to_dump_by_default() -> void:
+func test_get_downloads_to_downloads_by_default() -> void:
 	_enter_husband()
 	run("cd photos")
 	var before: int = minute()
-	run("cp hotel.jpg")
+	run("get hotel.jpg")
 	assert_true(t.home_fs().has_file("/home/downloads/hotel.jpg"))
 	assert_eq(minute(), before + 5, "2400 КБ по 500 КБ в минуту")
-	assert_signal_emitted(EventBus, "file_copied")
+	assert_signal_emitted(EventBus, "file_downloaded")
 
 
 func test_downloaded_copy_keeps_its_file_id() -> void:
 	# По file_id квесты находят файл, куда бы игрок его ни спрятал (quest-format.md).
 	_enter_husband()
-	run("cp photos/hotel.jpg")
+	run("get photos/hotel.jpg")
 	assert_true(t.home_fs().has_file_id("file_evidence_hotel"))
 
 
 func test_download_to_a_chosen_folder() -> void:
 	_enter_husband()
-	run("cp photos/semya.jpg komprot/")
+	run("get photos/semya.jpg komprot/")
 	assert_true(t.home_fs().has_file("/home/downloads/komprot/semya.jpg"))
 
 
 func test_second_download_asks_before_replacing() -> void:
 	_enter_husband()
-	run("cp photos/hotel.jpg")
-	assert_string_contains(run("cp photos/hotel.jpg"), "заменить? (y/n)")
+	run("get photos/hotel.jpg")
+	assert_string_contains(run("get photos/hotel.jpg"), "заменить? (y/n)")
 	assert_string_contains(run("y"), "заменено")
 
 
 func test_download_is_not_logged_as_a_write() -> void:
 	_enter_husband()
-	run("cp photos/hotel.jpg")
+	run("get photos/hotel.jpg")
 	assert_eq(logbook("node_husband_pc").categories(), PackedStringArray([Logbook.CATEGORY_SESSION]))
 
 
 func test_guest_cannot_download_from_sys() -> void:
 	enter("node_office_server")
-	assert_string_contains(run("cp /sys/backup/klienty.db"), "доступ запрещён")
+	assert_string_contains(run("get /sys/backup/klienty.db"), "доступ запрещён")
 
 
 func test_download_that_does_not_fit_the_trace_is_cut() -> void:
@@ -239,7 +239,7 @@ func test_download_that_does_not_fit_the_trace_is_cut() -> void:
 	run("connect 92.44.18.3")
 	t.spend(t.session.trace_left() - 3, TermResult.new())
 
-	var text: String = run("cp photos/hotel.jpg")
+	var text: String = run("get photos/hotel.jpg")
 	assert_string_contains(text, "ошибка передачи: соединение прервано")
 	assert_string_contains(text, "трейс завершён: соединение с узлом разорвано")
 	assert_false(t.home_fs().has_file("/home/downloads/hotel.jpg"))
@@ -255,8 +255,30 @@ func test_small_download_fits_the_trace() -> void:
 	run("gridrunner")
 	solve_puzzle()
 	run("connect 92.44.18.3")
-	run("cp photos/hotel.jpg")
+	run("get photos/hotel.jpg")
 	assert_true(t.home_fs().has_file("/home/downloads/hotel.jpg"), "5 минут при 41 остававшихся — укладывается")
+
+
+# --- cp и get (решено 01.12.2026) ----------------------------------------------
+
+func test_get_needs_a_connection() -> void:
+	assert_string_contains(run("get readme.txt"), "нет подключения к узлу")
+
+
+func test_guest_cannot_cp_on_a_node() -> void:
+	enter("node_training_pc")
+	assert_string_contains(run("cp /home/zametka.txt /home/kopiya.txt"), "доступ запрещён")
+	assert_false(Filesystem.for_node("node_training_pc").has_file("/home/kopiya.txt"))
+
+
+func test_admin_cp_copies_on_the_node_and_leaves_a_trace() -> void:
+	enter_as_admin("node_training_pc")
+	run("cp /home/zametka.txt /home/kopiya.txt")
+	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/kopiya.txt"), "копия — на узле")
+	assert_false(t.home_fs().has_file("/home/downloads/zametka.txt"), "к себе не скачивается")
+	assert_true(logbook("node_training_pc").categories().has(Logbook.CATEGORY_FILE_CREATED))
+	assert_signal_emitted(EventBus, "file_copied")
+	assert_signal_not_emitted(EventBus, "file_downloaded")
 
 
 func test_put_uploads_a_file_and_leaves_a_trace() -> void:
@@ -349,7 +371,7 @@ func test_firewall_blocks_downloads_after_entry() -> void:
 	_inside_office_past_the_login_only()
 	assert_true(t.session.has_connection(), "внутрь пустили")
 	var before: int = minute()
-	assert_string_contains(run("cp /home/users/list.txt"), "заблокирована фаерволом")
+	assert_string_contains(run("get /home/users/list.txt"), "заблокирована фаерволом")
 	assert_eq(minute(), before, "за отказ время не берём")
 	assert_false(t.home_fs().has_file(Terminal.DUMP_DIR + "/list.txt"))
 	assert_string_contains(run("cat /home/users/list.txt"), "Сотрудники", "смотреть можно")
@@ -358,7 +380,7 @@ func test_firewall_blocks_downloads_after_entry() -> void:
 func test_cracked_firewall_lets_files_out() -> void:
 	_inside_office_past_the_login_only()
 	Network.for_game().access.mark_cracked("node_office_server", "svc_vpn", t.now())
-	assert_false(run("cp /home/users/list.txt").contains("заблокирована"))
+	assert_false(run("get /home/users/list.txt").contains("заблокирована"))
 	assert_true(t.home_fs().has_file(Terminal.DUMP_DIR + "/list.txt"))
 
 
@@ -482,7 +504,7 @@ func test_rent_bill_is_for_a_room() -> void:
 
 func test_download_whole_folder_from_node() -> void:
 	enter("node_job5_pc")
-	var text: String = run("cp /home/proekt")
+	var text: String = run("get /home/proekt")
 	assert_true(t.home_fs().has_file(Terminal.DUMP_DIR + "/proekt/perepiska.txt"), "папка узла — к себе целиком")
 	assert_string_contains(text, "передано файлов: 3 из 3")
 

@@ -100,24 +100,37 @@ func cat(args: PackedStringArray, result: TermResult) -> void:
 	_t.spend(_t.minutes_of("terminal_command"), result)
 
 
-## `cp`: на узле скачивает файл на свой ПК (по умолчанию в /home/dump), дома копирует
-## в пределах своей машины. Маска (`*.txt`) — все подходящие файлы каталога.
+## `cp`: копирует в пределах машины, где игрок сейчас (решено 01.12.2026: скачивание —
+## отдельная команда `get`). На чужом узле — только с правами администратора, и новый файл
+## оставляет запись в логе узла, как `put`. Маска (`*.txt`) — все подходящие файлы каталога.
 func cp(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 	args = _without_flags(args)
-	if _t.is_remote():
-		_download(args, result, confirmed)
-		return
 	if args.size() < 2:
-		Terminal.usage(result, "cp <файл> <путь>")
+		Terminal.usage(result, "cp <файл> <куда>")
 		return
-	var plan: Array = _plan(_t.fs(), _t.cwd(), args, _t.cwd(), args[1])
-	if _run_plan(_t.fs(), _t.fs(), _t.cwd(), plan, true, confirmed, result).size() > 0:
-		_t.spend(_t.minutes_of("terminal_command"), result)
+	if _guest_on_node(result):
+		return
+	var fs: Filesystem = _t.fs()
+	var plan: Array = _plan(fs, _t.cwd(), args, _t.cwd(), args[1])
+	var done: Array = _run_plan(fs, fs, _t.cwd(), plan, true, confirmed, result)
+	if done.is_empty():
+		return
+	for step: Dictionary in done:
+		var written: String = str(step["to"])
+		EventBus.file_copied.emit(_t.node_id(), written)
+		if _t.is_remote() and not _in_logs(written):
+			_t.note(Logbook.CATEGORY_FILE_CREATED, "создан файл %s" % FsPath.name_of(written))
+	_t.spend(_t.minutes_of("terminal_command"), result)
 
 
-func _download(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
+## `get`: скачать файл с узла на свой ПК, по умолчанию в /home/downloads. Пара к `put`.
+func get_file(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
+	args = _without_flags(args)
+	if not _t.is_remote():
+		result.add("нет подключения к узлу")
+		return
 	if args.is_empty():
-		Terminal.usage(result, "cp <файл> <путь>")
+		Terminal.usage(result, "get <файл> [куда]")
 		return
 	# Фаервол узла режет исходящее: смотреть можно, вынести нельзя (hacking.md, «Стены»).
 	if _t.net.firewall_up(_t.node_id(), _t.now()):
@@ -144,7 +157,7 @@ func _download(args: PackedStringArray, result: TermResult, confirmed: bool) -> 
 			return
 		var done: Array = _run_plan(remote, _t.home_fs(), cwd, plan, _t.admin(), true, finished)
 		for step: Dictionary in done:
-			EventBus.file_copied.emit(node, str(step["from"])))
+			EventBus.file_downloaded.emit(node, str(step["from"])))
 
 
 ## `put`: положить файл со своего ПК на узел (маска — все подходящие). Запись на цели оставляет
@@ -178,12 +191,12 @@ func put(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 		var done: Array = _run_plan(home, _t.fs(), home_cwd, plan, _t.admin(), true, finished)
 		for step: Dictionary in done:
 			var written: String = str(step["to"])
-			EventBus.file_copied.emit(node, written)
+			EventBus.file_uploaded.emit(node, written)
 			if not _in_logs(written):
 				_t.note(Logbook.CATEGORY_FILE_CREATED, "создан файл %s" % FsPath.name_of(written)))
 
 
-# --- Передача файлов: один путь для cp и put -------------------------------------
+# --- Передача файлов: один путь для cp, get и put -------------------------------------
 
 ## Что откуда куда: [{from, to_arg, to}]. Аргумент — файл или маска (`*`, `?`) в каталоге.
 ## `base` — куда класть, если места назначения не указали; `local_to` — для `cp` у себя: место

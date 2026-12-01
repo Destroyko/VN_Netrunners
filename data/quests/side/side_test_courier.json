@@ -14,7 +14,7 @@
     },
     {
       "id": "collect",
-      "objectives": [{ "type": "copy_file", "node": "node_training_pc", "file": "/home/zametka.txt" }],
+      "objectives": [{ "type": "download_file", "node": "node_training_pc", "file": "/home/zametka.txt" }],
       "optional": [
         { "type": "wipe_logs", "node": "node_training_pc", "on_done": [{ "money": 10 }] }
       ]

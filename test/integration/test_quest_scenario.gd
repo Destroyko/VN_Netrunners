@@ -10,7 +10,7 @@ func test_quest_from_brief_to_payment() -> void:
 
 	enter("node_training_pc")
 	assert_eq(GameState.get_quest_stage("side_test_courier"), "collect", "вошёл на узел")
-	run("cp /home/zametka.txt")
+	run("get /home/zametka.txt")
 	assert_eq(GameState.get_quest_stage("side_test_courier"), "decide", "скопировал нужный файл")
 
 	var letter: Dictionary = Mailbox.inbox()[0]

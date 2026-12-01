@@ -130,7 +130,7 @@ func test_job4_deliver_report_to_boss_by_mail() -> void:
 	_unlock("side_job_4")
 	assert_true(Mailbox.contacts().has("boss@firma.local"), "адрес босса — из письма коллеги")
 	run("connect 203.0.113.41")
-	run("cp /home/work/otchet_nedelya.doc")
+	run("get /home/work/otchet_nedelya.doc")
 	run("dc")
 	# Отправить боссу со своего ПК: вложение — скачанный отчёт.
 	var attachment: String = Terminal.DUMP_DIR + "/otchet_nedelya.doc"
@@ -152,7 +152,7 @@ func test_job6_hidden_copy_shows_only_after_done() -> void:
 	assert_string_contains(str(said["text"]), "одним глазком", "намёк — мысль вслух при первом входе")
 	var keys: Array = Quests.visible_objectives("side_job_6").map(func(o: Dictionary) -> String: return str(o["key"]))
 	assert_false(keys.has("p0"), "скрытая цель не видна, пока не сделана")
-	run("cp /home/corp/baza_klientov.db")
+	run("get /home/corp/baza_klientov.db")
 	keys = Quests.visible_objectives("side_job_6").map(func(o: Dictionary) -> String: return str(o["key"]))
 	assert_true(keys.has("p0"), "сделал — появилась в чекпоинтах")
 	assert_true(GameState.has_flag("world.job6_kept"))
@@ -162,7 +162,7 @@ func test_job6_closes_by_deleting_without_choice() -> void:
 	_start_job_chain()
 	_unlock("side_job_6")
 	run("connect 203.0.113.61")
-	run("cp /home/work/proekt_itog.doc")
+	run("get /home/work/proekt_itog.doc")
 	run("rm /home/corp/baza_klientov.db")
 	_report()
 	assert_true(GameState.is_quest_completed("side_job_6"), "выбора нет: удалил и отписался — заказ закрыт")

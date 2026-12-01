@@ -90,7 +90,7 @@ data/
 
 ## Словарь (стандартные типы)
 
-Цели (`objective.type`): `hack_node`, `read_file`, `copy_file`, `delete_file`, `wipe_logs` (почистить логи узла), `mask_backup` (вычистить файл из архивов узла), `talk`, `visit_location`, `wait_until`, `deliver` (отправить файл / сообщение), `read_mail` (прочитана последняя доставленная копия письма `mail`; прочитанная заранее — тоже считается, старая прочитанная при новой непрочитанной — нет), `complete_quest` (закончился квест `quest`), `edit_file` (в файле `path` на узле `node` есть текст `contains` — исправил отчёт командой `edit`). У любой цели может быть `title` — так она называется в трекере; без него текст собирается по типу (`Planner.objective_text`).
+Цели (`objective.type`): `hack_node`, `read_file`, `download_file` (скачал командой `get`), `delete_file`, `wipe_logs` (почистить логи узла), `mask_backup` (вычистить файл из архивов узла), `talk`, `visit_location`, `wait_until`, `deliver` (отправить файл / сообщение), `read_mail` (прочитана последняя доставленная копия письма `mail`; прочитанная заранее — тоже считается, старая прочитанная при новой непрочитанной — нет), `complete_quest` (закончился квест `quest`), `edit_file` (в файле `path` на узле `node` есть текст `contains` — исправил отчёт командой `edit`). У любой цели может быть `title` — так она называется в трекере; без него текст собирается по типу (`Planner.objective_text`).
 
 ### Квест из мини-квестов (M3, 17.11.2026)
 
@@ -142,7 +142,7 @@ data/
       "objectives": [
         { "type": "hack_node", "node": "husband_phone" },
         { "type": "hack_node", "node": "husband_pc" },
-        { "type": "copy_file", "node": "husband_pc", "file": "/home/photos/hotel.jpg" }
+        { "type": "download_file", "node": "husband_pc", "file": "/home/photos/hotel.jpg" }
       ],
       "optional": [
         { "type": "read_file", "node": "wife_pc", "file": "/home/browser/history.txt",
@@ -247,7 +247,7 @@ data/
     "file": { "sample": "/home/report.txt" },
     "pay":  { "from": [80, 120, 150] }
   },
-  "stages": [ { "id": "get", "objectives": [ { "type": "copy_file", "node": "{node}", "file": "{file}" } ] } ],
+  "stages": [ { "id": "get", "objectives": [ { "type": "download_file", "node": "{node}", "file": "{file}" } ] } ],
   "outcomes": { "done": { "effects": [ { "money": "{pay}" } ] } }
 }
 ```
@@ -311,7 +311,7 @@ data/
 | Цель | Чем закрывается |
 | --- | --- |
 | `hack_node` | Вход на узел (`node_connected`), в том числе по логину заказчика |
-| `read_file` / `copy_file` / `delete_file` | `file_read` / `file_copied` / `file_deleted` с этим узлом и путём на узле |
+| `read_file` / `download_file` / `delete_file` | `file_read` / `file_downloaded` / `file_deleted` с этим узлом и путём на узле |
 | `wipe_logs` | Отключение от узла, когда в его логе осталась только запись о сеансе |
 | `deliver` | Герой отправил письмо на `to`; с `what` — во вложении файл с этим `file_id`, без `what` — любое письмо («отписаться», 17.11.2026) |
 | `wait_until` | Выполнены условия `until` (проверяется раз в игровой час) |
