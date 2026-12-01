@@ -342,6 +342,7 @@ def make(name, coll_name, x, fabric, mat, outline, opts=None):
     mi.use_clip = True
     mi.use_mirror_merge = True
     cl = ob.modifiers.new("Ткань", "CLOTH")
+    cl.show_viewport = cl.show_render = False   # включается у той вещи, которую сейчас симулируют
     c = CLOTH[fabric]
     s = cl.settings
     s.quality = 10
