@@ -81,7 +81,7 @@
 
   "inventory": {
     "_note": "Слоты контейнеров (docs/gameplay/inventory.md): каждая штука — свой слот, стопок нет. pc_usb — гнездо ПК, одна флешка.",
-    "slots": {"hero": 30, "room_storage": 50, "fridge": 30, "pc_usb": 1}
+    "slots": {"hero": 5, "room_storage": 50, "fridge": 30, "pc_usb": 1}
   },
 
   "shop": {

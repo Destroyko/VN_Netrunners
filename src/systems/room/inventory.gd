@@ -20,7 +20,7 @@ const PC: String = "pc_usb"
 const CONTAINERS: PackedStringArray = [HERO, STORAGE, FRIDGE, PC]
 ## Названия контейнеров для игрока.
 const TITLES: Dictionary = {HERO: "Инвентарь", STORAGE: "Шкаф", FRIDGE: "Холодильник", PC: "Системный блок"}
-const DEFAULT_SLOTS: Dictionary = {HERO: 30, STORAGE: 50, FRIDGE: 30, PC: 1}
+const DEFAULT_SLOTS: Dictionary = {HERO: 5, STORAGE: 50, FRIDGE: 30, PC: 1}
 
 ## Виды вещей из items.json. Еда — отдельная категория (`food`), её виды — товары магазина.
 const KIND_RESTORE: String = "restore"  # резервный носитель

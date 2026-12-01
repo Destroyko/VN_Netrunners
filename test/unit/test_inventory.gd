@@ -13,7 +13,7 @@ func test_each_thing_is_its_own_slot() -> void:
 	Inventory.add(Inventory.HERO, "food_noodles")
 	Inventory.add(Inventory.HERO, "food_noodles")
 	assert_eq(Inventory.list(Inventory.HERO).size(), 2)
-	assert_eq(Inventory.free_slots(Inventory.HERO), 28, "30 слотов из balance.json")
+	assert_eq(Inventory.free_slots(Inventory.HERO), 3, "5 слотов из balance.json")
 
 
 func test_full_container_takes_nothing() -> void:
