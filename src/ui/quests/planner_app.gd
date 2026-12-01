@@ -41,7 +41,7 @@ func refresh() -> void:
 			_text(line)
 	var tasks: Array = Planner.tasks()
 	if tasks.is_empty() and bills.is_empty():
-		_text("Задач нет.")
+		_text(Loc.t("Задач нет."))
 	var group: String = ""
 	for id: String in tasks:
 		if Planner.group_of(id) != group:
@@ -54,7 +54,7 @@ func refresh() -> void:
 func _week() -> void:
 	var first: int = Planner.week_start()
 	var items: Array = Planner.week_items()
-	_header("Неделя")
+	_header(Loc.t("Неделя"))
 	for day: int in range(first, first + 7):
 		var due: Array = items.filter(func(item: Dictionary) -> bool: return int(item["day"]) == day)
 		var marker: String = "▶ " if day == GameState.day else "   "
@@ -81,7 +81,7 @@ func _task(id: String) -> void:
 	var track := Button.new()
 	track.name = "Track"
 	var tracked: bool = Planner.tracked() == id
-	track.text = "В трекере" if tracked else "Следить"
+	track.text = Loc.t("В трекере") if tracked else Loc.t("Следить")
 	track.disabled = tracked
 	track.pressed.connect(Planner.track.bind(id))
 	head.add_child(track)
@@ -95,7 +95,7 @@ func _task(id: String) -> void:
 		var line := Label.new()
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.text = "%s %s%s" % ["✓" if bool(step["done"]) else "•", str(step["text"]),
-			" (необязательно)" if bool(step["optional"]) else ""]
+			Loc.t(" (необязательно)") if bool(step["optional"]) else ""]
 		if bool(step["done"]):
 			line.theme_type_variation = "DimLabel"
 		box.add_child(line)

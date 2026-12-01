@@ -110,7 +110,7 @@ static func use_door(object_id: String) -> Dictionary:
 	if not PASSAGES.has(str(door.get("kind", ""))):
 		return {"ok": false, "text": ""}
 	if not Conditions.check_all(door.get("open_requires", []) as Array):
-		return {"ok": false, "text": str(door.get("locked_text", DEFAULT_LOCKED_TEXT))}
+		return {"ok": false, "text": str(door.get("locked_text", Loc.t(DEFAULT_LOCKED_TEXT)))}
 	return {"ok": enter(str(door.get("to", ""))), "text": ""}
 
 

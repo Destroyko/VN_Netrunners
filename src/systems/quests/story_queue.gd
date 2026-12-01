@@ -58,12 +58,12 @@ static func _drain() -> void:
 			steps += 1
 			if steps > limit:
 				push_warning("StoryQueue: больше %d событий за разбор — правила зовут друг друга по кругу; остаток выброшен" % limit)
-				SessionLog.write("story", "разбор прерван: больше %d событий" % limit)
+				SessionLog.write("story", Loc.t("разбор прерван: больше %d событий") % limit)
 				_queue.clear()
 				break
 			var event: Dictionary = _queue.pop_front()
 			if not event.is_empty():
-				SessionLog.write("story", "событие %s" % str(event.get("event", "")))
+				SessionLog.write("story", Loc.t("событие %s") % str(event.get("event", "")))
 				Triggers.fire(event)
 			Quests.on_event(event)
 		# Очередь пуста — цели «по состоянию» один раз; они могли поставить новые события.

@@ -18,16 +18,16 @@ func _init() -> void:
 	var card_rows := VBoxContainer.new()
 	card_rows.add_theme_constant_override("separation", 0)
 	card.add_child(card_rows)
-	card_rows.add_child(_caption("Баланс", "SmallLabel"))
+	card_rows.add_child(_caption(Loc.t("Баланс"), "SmallLabel"))
 	_balance = Label.new()
 	_balance.name = "Balance"
 	_balance.add_theme_font_size_override("font_size", 26)
 	card_rows.add_child(_balance)
-	add_child(_caption("Счета"))
+	add_child(_caption(Loc.t("Счета")))
 	_bills = VBoxContainer.new()
 	_bills.name = "Bills"
 	add_child(_bills)
-	add_child(_caption("История"))
+	add_child(_caption(Loc.t("История")))
 	_history = ItemList.new()
 	_history.name = "History"
 	_history.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -50,7 +50,7 @@ func refresh() -> void:
 	var open: Array = Economy.unpaid()
 	if open.is_empty():
 		var none := Label.new()
-		none.text = "Неоплаченных счетов нет"
+		none.text = Loc.t("Неоплаченных счетов нет")
 		none.theme_type_variation = "DimLabel"
 		_bills.add_child(none)
 	for b: Dictionary in open:
@@ -69,14 +69,14 @@ func _bill_row(b: Dictionary) -> HBoxContainer:
 	row.name = "Bill_" + str(b["id"])
 	var text := Label.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var line: String = "%s — %d ₽, до %s" % [str(b["title"]), Economy.total_of(b), Clock.format_date(int(b["due_day"]))]
+	var line: String = Loc.t("%s — %d ₽, до %s") % [str(b["title"]), Economy.total_of(b), Clock.format_date(int(b["due_day"]))]
 	if Economy.is_overdue(b):
-		line += " — просрочено, пеня %d ₽" % int(b["penalty"])
+		line += Loc.t(" — просрочено, пеня %d ₽") % int(b["penalty"])
 	text.text = line
 	row.add_child(text)
 	var pay := Button.new()
 	pay.name = "Pay"
-	pay.text = "Оплатить"
+	pay.text = Loc.t("Оплатить")
 	pay.theme_type_variation = "AccentButton"
 	pay.disabled = not GameState.can_afford(Economy.total_of(b))
 	pay.pressed.connect(func() -> void: Economy.pay(str(b["id"])))

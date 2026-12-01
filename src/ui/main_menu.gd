@@ -17,7 +17,7 @@ func _ready() -> void:
 	settings.apply(get_window())
 
 	_continue_button.disabled = SaveSystem.latest().is_empty()
-	_continue_button.tooltip_text = "" if not _continue_button.disabled else "Сохранений пока нет"
+	_continue_button.tooltip_text = "" if not _continue_button.disabled else Loc.t("Сохранений пока нет")
 	_continue_button.pressed.connect(_on_continue)
 
 	$Rows/NewGame.pressed.connect(_on_new_game)
@@ -35,7 +35,7 @@ func _ready() -> void:
 func _ask_language(settings: AppSettings) -> void:
 	var dialog := AcceptDialog.new()
 	dialog.name = "LanguageDialog"
-	dialog.title = "Язык / Language"
+	dialog.title = Loc.t("Язык / Language")
 	dialog.dialog_close_on_escape = false
 	var choice := OptionButton.new()
 	choice.name = "Language"

@@ -46,14 +46,14 @@ func setup(request: Dictionary) -> void:
 
 	var exit := Button.new()
 	exit.name = "Exit"
-	exit.text = "Выйти"
+	exit.text = Loc.t("Выйти")
 	exit.pressed.connect(abandon)
 	add_child(exit)
 
 
 static func _header(request: Dictionary) -> String:
 	if request.has("port"):
-		return "%s · порт %d" % [str(request.get("address", request.get("node", ""))), int(request["port"])]
+		return Loc.t("%s · порт %d") % [str(request.get("address", request.get("node", ""))), int(request["port"])]
 	return str(request.get("node", ""))
 
 
@@ -72,5 +72,5 @@ func _on_finished(gained: int) -> void:
 	if _done:
 		return
 	_done = true
-	SessionLog.write("puzzle", "итог: слоёв %d" % gained)
+	SessionLog.write("puzzle", Loc.t("итог: слоёв %d") % gained)
 	finished.emit(gained)

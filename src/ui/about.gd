@@ -12,13 +12,13 @@ extends Control
 func _ready() -> void:
 	$Rows/Back.pressed.connect(_on_back)
 	_text.text = "\n".join([
-		"Версия: %s" % ProjectSettings.get_setting("application/config/version", "0.0.0"),
-		"Движок: Godot %s" % Engine.get_version_info().get("string", "?"),
+		Loc.t("Версия: %s") % ProjectSettings.get_setting("application/config/version", "0.0.0"),
+		Loc.t("Движок: Godot %s") % Engine.get_version_info().get("string", "?"),
 		"",
-		"Сюжетный симулятор жизни хакера.",
-		"Все взломы, программы и команды вымышленные.",
+		Loc.t("Сюжетный симулятор жизни хакера."),
+		Loc.t("Все взломы, программы и команды вымышленные."),
 		"",
-		"Лицензии ассетов — в титрах (появятся к релизу).",
+		Loc.t("Лицензии ассетов — в титрах (появятся к релизу)."),
 	])
 
 

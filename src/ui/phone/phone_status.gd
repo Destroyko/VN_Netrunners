@@ -17,8 +17,8 @@ func _init() -> void:
 	name = "Status"
 	add_theme_constant_override("separation", 8)
 	_time = _label("Time")
-	_energy = _bar("Energy", "Энергия", Color("#7fd36b"))
-	_satiety = _bar("Satiety", "Сытость", Color("#e8a24a"))
+	_energy = _bar("Energy", Loc.t("Энергия"), Color("#7fd36b"))
+	_satiety = _bar("Satiety", Loc.t("Сытость"), Color("#e8a24a"))
 	_money = _label("Money")
 	_money.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -44,11 +44,11 @@ func refresh() -> void:
 	_time.text = "%02d:%02d" % [Clock.hour(), Clock.minute_of_hour()]
 	_energy.max_value = Needs.energy_max()
 	_energy.value = Needs.energy()
-	_energy.tooltip_text = "Энергия: %d / %d" % [int(Needs.energy()), int(Needs.energy_max())]
+	_energy.tooltip_text = Loc.t("Энергия: %d / %d") % [int(Needs.energy()), int(Needs.energy_max())]
 	(_satiety.get_parent() as Control).visible = Gates.is_open(Gates.HUNGER)
 	_satiety.max_value = Needs.satiety_max()
 	_satiety.value = Needs.satiety()
-	_satiety.tooltip_text = "Сытость: %d / %d" % [int(Needs.satiety()), int(Needs.satiety_max())]
+	_satiety.tooltip_text = Loc.t("Сытость: %d / %d") % [int(Needs.satiety()), int(Needs.satiety_max())]
 	_money.text = "%d ₽" % GameState.money
 	var unread: int = unread_total()
 	_unread.text = "● %d" % unread if unread > 0 else ""

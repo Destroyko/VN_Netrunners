@@ -9,7 +9,7 @@ extends RefCounted
 ## Сообщения разработчику (`push_error`, валидаторы, консоль F1) в шаблон не идут.
 
 ## Код, который видит только разработчик: проверки данных и консоль разработчика.
-const SKIP_CODE: PackedStringArray = ["res://src/debug/", "validator.gd", "puzzle_report.gd"]
+const SKIP_CODE: PackedStringArray = ["res://src/debug/", "validator.gd", "puzzle_report.gd", "balance_sim.gd"]
 ## Строки кода с этими вызовами — сообщения разработчику.
 const DEV_CALLS: PackedStringArray = ["push_error", "push_warning", "printerr", "print(", "assert"]
 

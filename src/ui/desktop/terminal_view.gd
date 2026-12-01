@@ -72,7 +72,7 @@ func _build() -> void:
 	trace_back.bg_color = _paint.colors["background"] as Color
 	trace_row.add_theme_constant_override("separation", 8)
 	var trace_label := Label.new()
-	trace_label.text = " ТРЕЙС "
+	trace_label.text = Loc.t(" ТРЕЙС ")
 	trace_label.add_theme_font_override("font", _mono_font())
 	trace_label.add_theme_color_override("font_color", _paint.colors["warn"] as Color)
 	trace_row.add_child(trace_label)
@@ -195,7 +195,7 @@ func _process(delta: float) -> void:
 		_busy = true
 		_entry.editable = false
 		_line.text = progress_text(Clock.fast_progress()) + "
-" + _paint.dim(CANCEL_HINT)
+" + _paint.dim(Loc.t(CANCEL_HINT))
 		return
 	if _busy:
 		_busy = false

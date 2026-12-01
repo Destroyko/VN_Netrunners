@@ -141,7 +141,7 @@ func toggle_journal() -> void:
 			name = DialogueText.with_names(str((DataLoader.characters().get(speaker, {}) as Dictionary).get("name", speaker)))
 		var prefix: String = "→ " if bool(entry.get("choice", false)) else ("%s: " % name if not name.is_empty() else "")
 		lines.append("%s%s" % [prefix, str(entry.get("text", ""))])
-	_journal_list.text = "\n".join(lines) if not lines.is_empty() else "Пока пусто."
+	_journal_list.text = "\n".join(lines) if not lines.is_empty() else Loc.t("Пока пусто.")
 
 
 func _fill_choices(run: DialogueRun) -> void:
@@ -300,7 +300,7 @@ func _build() -> void:
 	journal_box.add_theme_constant_override("separation", 8)
 	_journal.add_child(journal_box)
 	var title := Label.new()
-	title.text = "Журнал реплик (H — закрыть)"
+	title.text = Loc.t("Журнал реплик (H — закрыть)")
 	title.theme_type_variation = "HeaderLabel"
 	journal_box.add_child(title)
 	journal_box.add_child(HSeparator.new())

@@ -96,30 +96,30 @@ static func objective_text(objective: Dictionary) -> String:
 	var at: String = _address(str(objective.get("node", "")))
 	match str(objective.get("type", "")):
 		"read_mail":
-			return "Проверить почту"
+			return Loc.t("Проверить почту")
 		"deliver":
-			return "Написать на %s" % str(objective.get("to", ""))
+			return Loc.t("Написать на %s") % str(objective.get("to", ""))
 		"file_at":
-			return "Положить %s на %s" % [file, at]
+			return Loc.t("Положить %s на %s") % [file, at]
 		"delete_file":
-			return "Удалить %s на %s" % [file, at]
+			return Loc.t("Удалить %s на %s") % [file, at]
 		"download_file":
-			return "Скачать %s с %s" % [file, at]
+			return Loc.t("Скачать %s с %s") % [file, at]
 		"read_file":
-			return "Прочитать %s на %s" % [file, at]
+			return Loc.t("Прочитать %s на %s") % [file, at]
 		"hack_node":
-			return "Подключиться к %s" % at
+			return Loc.t("Подключиться к %s") % at
 		"wipe_logs":
-			return "Почистить логи на %s" % at
+			return Loc.t("Почистить логи на %s") % at
 		"talk":
-			return "Поговорить"
+			return Loc.t("Поговорить")
 		"visit_location":
 			var location: Dictionary = Locations.def_of(str(objective.get("location", "")))
-			return "Прийти: %s" % str(location.get("title", objective.get("location", "")))
+			return Loc.t("Прийти: %s") % str(location.get("title", objective.get("location", "")))
 		"complete_quest":
 			return title_of(str(objective.get("quest", "")))
 		"wait_until":
-			return "Дождаться"
+			return Loc.t("Дождаться")
 	return str(objective.get("type", ""))
 
 
@@ -148,7 +148,7 @@ static func week_items(day: int = GameState.day) -> Array:
 		var due: int = Quests.due_day(id)
 		# 0 — у квеста нет срока (неделя первых дней игры начинается раньше дня 1).
 		if due > 0 and due >= first and due < first + 7:
-			items.append({"day": due, "group": group_of(id), "text": "Срок: " + title_of(id)})
+			items.append({"day": due, "group": group_of(id), "text": Loc.t("Срок: ") + title_of(id)})
 	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
 	return items
 
@@ -157,6 +157,6 @@ static func week_items(day: int = GameState.day) -> Array:
 static func bills() -> Array:
 	var lines: Array = []
 	for b: Dictionary in Economy.unpaid():
-		var overdue: String = " (просрочен)" if Economy.is_overdue(b) else ""
-		lines.append("%s — %d ₽, до %s%s" % [str(b["title"]), Economy.total_of(b), Clock.format_date(int(b["due_day"])), overdue])
+		var overdue: String = Loc.t(" (просрочен)") if Economy.is_overdue(b) else ""
+		lines.append(Loc.t("%s — %d ₽, до %s%s") % [str(b["title"]), Economy.total_of(b), Clock.format_date(int(b["due_day"])), overdue])
 	return lines

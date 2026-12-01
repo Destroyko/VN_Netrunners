@@ -136,14 +136,6 @@ msgstr ""
 msgid "ошибка: файл не зашифрован"
 msgstr ""
 
-#: res://src/systems/economy/balance_sim.gd:101
-msgid "День | Дата           | Утро ₽ | Заказ      | +Доход | −Еда | −Аренда | Вечер ₽ | Долг | Сыт  | Энерг"
-msgstr ""
-
-#: res://src/systems/economy/balance_sim.gd:115
-msgid "Итого за %d дн.: доход %d, еда %d, аренда %d, на руках %d, долг %d."
-msgstr ""
-
 #: res://src/systems/economy/economy.gd:119
 msgid "Аренда комнаты"
 msgstr ""

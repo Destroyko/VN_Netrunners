@@ -127,10 +127,10 @@ func _build() -> void:
 	# Заголовки окон — шрифтом заголовков (моноширинный, «машинный»), текст внутри — обычным.
 	_title_label.add_theme_font_override("font", GameTheme.font("heading"))
 	_title_bar.add_child(_title_label)
-	_buttons.append(_add_title_button(WindowButton.Kind.MINIMIZE, "Свернуть", minimize))
-	_maximize_button = _add_title_button(WindowButton.Kind.MAXIMIZE, "Развернуть", toggle_maximize)
+	_buttons.append(_add_title_button(WindowButton.Kind.MINIMIZE, Loc.t("Свернуть"), minimize))
+	_maximize_button = _add_title_button(WindowButton.Kind.MAXIMIZE, Loc.t("Развернуть"), toggle_maximize)
 	_buttons.append(_maximize_button)
-	_buttons.append(_add_title_button(WindowButton.Kind.CLOSE, "Закрыть", close))
+	_buttons.append(_add_title_button(WindowButton.Kind.CLOSE, Loc.t("Закрыть"), close))
 
 	# Содержимое не липнет к рамке: поле вокруг тела окна.
 	_margin = MarginContainer.new()
@@ -340,7 +340,7 @@ func toggle_maximize() -> void:
 		size = target.size
 	is_maximized = not is_maximized
 	_maximize_button.kind = WindowButton.Kind.RESTORE if is_maximized else WindowButton.Kind.MAXIMIZE
-	_maximize_button.tooltip_text = "Восстановить" if is_maximized else "Развернуть"
+	_maximize_button.tooltip_text = Loc.t("Восстановить") if is_maximized else Loc.t("Развернуть")
 	_apply_theme()
 	state_changed.emit(self)
 

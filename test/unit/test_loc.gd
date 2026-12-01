@@ -13,6 +13,8 @@ func before_each() -> void:
 	_translation.add_message("файл не найден: %s", "file not found: %s")
 	_translation.add_message("терминал занят", "terminal busy")
 	_translation.add_message("Блокнот", "Notepad")
+	_translation.add_message("не найден", "not found")
+	_translation.add_message("сб", "Sat")
 
 
 func after_each() -> void:
@@ -90,6 +92,20 @@ func test_po_file_in_user_folder_is_picked_up() -> void:
 	Loc._loaded.erase("xx")
 	DirAccess.remove_absolute(dir.path_join("game.po"))
 	DirAccess.remove_absolute(dir)
+
+
+func test_highlight_finds_translated_marks() -> void:
+	# Подсветка ищет кусочки вывода — при другом языке их перевод.
+	_switch_to_english()
+	assert_eq(TerminalHighlight.role_of("file not found: a.txt"), "error")
+
+
+func test_weekday_condition_matches_translated_data() -> void:
+	# «сб» в данных переводится при чтении — условие сравнивает с переведённым днём.
+	_switch_to_english()
+	var today: String = Clock.WEEKDAYS[int(Clock.date_of(GameState.day)["weekday"])]
+	var in_data: String = Loc.t(today)
+	assert_true(Conditions.check({"weekday": in_data}))
 
 
 # --- Сборщик шаблона ------------------------------------------------------------

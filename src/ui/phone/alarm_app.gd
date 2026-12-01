@@ -21,7 +21,7 @@ func _init() -> void:
 	row.name = "Alarm"
 	add_child(row)
 	var label := Label.new()
-	label.text = "Будильник:"
+	label.text = Loc.t("Будильник:")
 	row.add_child(label)
 	_hour = SpinBox.new()
 	_hour.name = "Hour"
@@ -34,17 +34,17 @@ func _init() -> void:
 	row.add_child(_minute)
 	_sleep = Button.new()
 	_sleep.name = "Sleep"
-	_sleep.text = "Спать"
+	_sleep.text = Loc.t("Спать")
 	_sleep.pressed.connect(_rest.bind(Rest.MODE_SLEEP))
 	add_child(_sleep)
 	_wait = Button.new()
 	_wait.name = "Wait"
-	_wait.text = "Подождать"
+	_wait.text = Loc.t("Подождать")
 	_wait.pressed.connect(_rest.bind(Rest.MODE_WAIT))
 	add_child(_wait)
 	_hint = Label.new()
 	_hint.name = "Hint"
-	_hint.text = "Будильник включается перед сном."
+	_hint.text = Loc.t("Будильник включается перед сном.")
 	add_child(_hint)
 	var alarm: int = Rest.default_alarm()
 	set_alarm(alarm / 60, alarm % 60)

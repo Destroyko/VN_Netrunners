@@ -43,7 +43,7 @@ func play(kind: String, level: int, seed_value: int) -> bool:
 		layers_total = int(PuzzleLevels.matrix(level)["sequences"])
 		puzzle = MatrixPuzzle.generate_round(level, seed_value, 0)
 	show({
-		"type": "puzzle", "kind": kind, "node": "тренировка", "service": kind,
+		"type": "puzzle", "kind": kind, "node": Loc.t("тренировка"), "service": kind,
 		"layers_done": 0, "layers_total": layers_total, "puzzle": puzzle,
 		"rounds": layers_total, "seed": seed_value, "difficulty": level,
 	}, null)
@@ -56,7 +56,7 @@ func show(request: Dictionary, view: TerminalView) -> void:
 		return
 	# Головоломка воспроизводится по виду, ступени и сиду — их и пишем в журнал.
 	var puzzle_obj: Object = request.get("puzzle") as Object
-	SessionLog.write("puzzle", "открыта: %s, ступень %s, сид %s, узел %s, порт %s" % [
+	SessionLog.write("puzzle", Loc.t("открыта: %s, ступень %s, сид %s, узел %s, порт %s") % [
 		request.get("kind", ""), request.get("difficulty", request.get("level", "?")),
 		puzzle_obj.get("puzzle_seed") if puzzle_obj != null else "?",
 		request.get("node", ""), request.get("port", "-"),
@@ -64,7 +64,7 @@ func show(request: Dictionary, view: TerminalView) -> void:
 	_practice = view == null
 	var window := DesktopWindow.new()
 	window.app_id = APP_ID
-	window.title = "Взлом"
+	window.title = Loc.t("Взлом")
 	window.set_minimum(Vector2(420, 460))
 	window.closed.connect(func(_w: DesktopWindow) -> void:
 		# Окно уже закрывается: итог отдаём, а второй раз закрывать не надо.

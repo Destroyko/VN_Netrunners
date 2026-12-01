@@ -108,7 +108,7 @@ func setup(game: DumpPuzzle, password: String = "") -> void:
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_note)
 	_next_button = Button.new()
-	_next_button.text = "Дальше"
+	_next_button.text = Loc.t("Дальше")
 	_next_button.visible = false
 	_next_button.pressed.connect(func() -> void: finished.emit(_outcome))
 	add_child(_next_button)
@@ -155,12 +155,12 @@ func tick_timer(seconds: float) -> void:
 	if _done or _time_left <= 0.0:
 		return
 	_time_left = maxf(0.0, _time_left - seconds)
-	_timer_label.text = "осталось %d:%02d" % [int(ceil(_time_left)) / 60, int(ceil(_time_left)) % 60]
+	_timer_label.text = Loc.t("осталось %d:%02d") % [int(ceil(_time_left)) / 60, int(ceil(_time_left)) % 60]
 	if _time_left <= 0.0:
 		_done = true
 		_hovered = -1
 		_grid.modulate = Color(1.0, 0.4, 0.4)
-		_note.text = "Время вышло."
+		_note.text = Loc.t("Время вышло.")
 		_outcome = 0
 		_next_button.visible = true
 		_refresh()
@@ -179,7 +179,7 @@ func click(row: int, col: int) -> Dictionary:
 	if _done:
 		return {}
 	var result: Dictionary = puzzle.pick(puzzle.top + row, col)
-	SessionLog.write("puzzle", "дамп: строка потока %d, столбец %d → %s (поймано %d)" % [
+	SessionLog.write("puzzle", Loc.t("дамп: строка потока %d, столбец %d → %s (поймано %d)") % [
 		puzzle.top + row, col, result["result"], int(result["stage"])])
 	# После клика лупа гаснет: подсвеченный кусок либо пойман, либо уже не нужен.
 	# Загорится снова, когда мышь перейдёт на другую клетку.
@@ -192,7 +192,7 @@ func click(row: int, col: int) -> Dictionary:
 		DumpPuzzle.PICK_DONE:
 			_done = true
 			_grid.modulate = Color(0.5, 1.0, 0.6)
-			_note.text = "Хэш собран." if _password.is_empty() else "Хэш собран. Пароль: %s" % _password.to_upper()
+			_note.text = Loc.t("Хэш собран.") if _password.is_empty() else Loc.t("Хэш собран. Пароль: %s") % _password.to_upper()
 			if not _password.is_empty():
 				_note.add_theme_font_override("font", PasswordPanel._mono())
 				_note.add_theme_font_size_override("font_size", TARGET_FONT_SIZE)

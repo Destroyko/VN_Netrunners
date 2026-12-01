@@ -201,12 +201,12 @@ static func linked_quests(mail_id: String) -> PackedStringArray:
 static func delete_block(uid: String) -> String:
 	var e: Dictionary = entry(uid)
 	if e.is_empty():
-		return "нет такого письма"
+		return Loc.t("нет такого письма")
 	for quest_id: String in linked_quests(str(e["id"])):
 		if Quests.is_active(quest_id):
-			return "письмо нужно для задачи «%s»" % Planner.title_of(quest_id)
+			return Loc.t("письмо нужно для задачи «%s»") % Planner.title_of(quest_id)
 	if not available_replies(uid).is_empty():
-		return "на письмо ещё не ответили"
+		return Loc.t("на письмо ещё не ответили")
 	return ""
 
 

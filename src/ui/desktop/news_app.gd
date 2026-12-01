@@ -49,7 +49,7 @@ func refresh() -> void:
 		_list.add_item("%s%s" % [mark, str(def.get("headline", ""))])
 		_ids.append(str(e["id"]))
 	if _ids.is_empty():
-		_body.text = "Пока новостей нет"
+		_body.text = Loc.t("Пока новостей нет")
 
 
 func open(id: String) -> void:

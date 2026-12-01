@@ -45,7 +45,7 @@ func _init() -> void:
 	_body.add_child(_thread_view)
 	_placeholder = Label.new()
 	_placeholder.name = "Placeholder"
-	_placeholder.text = "Выберите чат"
+	_placeholder.text = Loc.t("Выберите чат")
 	_placeholder.theme_type_variation = "DimLabel"
 	_placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_placeholder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -57,7 +57,7 @@ func _init() -> void:
 	_thread_view.add_child(head)
 	_back = Button.new()
 	_back.name = "Back"
-	_back.text = "‹ Чаты"
+	_back.text = Loc.t("‹ Чаты")
 	_back.flat = true
 	_back.pressed.connect(show_chats)
 	head.add_child(_back)
@@ -141,7 +141,7 @@ func _fill_chats() -> void:
 	if contacts.is_empty():
 		var empty := Label.new()
 		empty.name = "Empty"
-		empty.text = "Сообщений нет."
+		empty.text = Loc.t("Сообщений нет.")
 		_chats.add_child(empty)
 		return
 	for contact: String in contacts:
@@ -203,7 +203,7 @@ static func last_preview(contact: String) -> String:
 	var entry: Dictionary = items[items.size() - 1] as Dictionary
 	var text: String = Messenger.text_of(entry)
 	if str(entry.get("kind", "")) == Messenger.OUT:
-		text = "Вы: " + text
+		text = Loc.t("Вы: ") + text
 	return text if text.length() <= PREVIEW_CHARS else text.left(PREVIEW_CHARS - 1) + "…"
 
 

@@ -212,13 +212,13 @@ func _redraw() -> void:
 		var plugged: Dictionary = Room.inserted()
 		for line: Array in INSTALL_LINES:
 			if progress >= float(line[0]):
-				shown.append(str(line[1]))
+				shown.append(Loc.t(str(line[1])))
 		if not plugged.is_empty():
-			shown.insert(mini(POST_LINES.size() + 1, shown.size()), "носитель: %s" % Inventory.label_of(plugged))
+			shown.insert(mini(POST_LINES.size() + 1, shown.size()), Loc.t("носитель: %s") % Inventory.label_of(plugged))
 		_bar.text = TerminalView.progress_text(progress).replace("[lb]", "[").replace("[rb]", "]")
 	else:
 		if post >= 0.95:
-			shown.append("загружена тема: %s" % GameTheme.pc_theme_id())
+			shown.append(Loc.t("загружена тема: %s") % GameTheme.pc_theme_id())
 		_bar.text = ""
 	_text.text = "\n".join(shown)
 
@@ -328,7 +328,7 @@ func _build() -> void:
 
 	_off = Button.new()
 	_off.name = "PowerOff"
-	_off.text = "Выключить питание"
+	_off.text = Loc.t("Выключить питание")
 	_off.focus_mode = Control.FOCUS_NONE
 	_off.pressed.connect(func() -> void: PcPower.abort_boot())
 	add_child(_off)

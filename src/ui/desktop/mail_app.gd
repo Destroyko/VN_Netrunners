@@ -64,7 +64,7 @@ func _build_side() -> void:
 	add_child(_side)
 	var write := Button.new()
 	write.name = "Write"
-	write.text = "Написать"
+	write.text = Loc.t("Написать")
 	write.theme_type_variation = "AccentButton"
 	# Компактная кнопка в углу панели, а не полоса во всю колонку.
 	write.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -139,7 +139,7 @@ func _build_reader() -> void:
 	_letter.add_child(actions)
 	_back = Button.new()
 	_back.name = "Back"
-	_back.text = "← Назад"
+	_back.text = Loc.t("← Назад")
 	_back.theme_type_variation = "FlatButton"
 	_back.focus_mode = Control.FOCUS_NONE
 	_back.pressed.connect(close_letter)
@@ -150,14 +150,14 @@ func _build_reader() -> void:
 	# «Ответить» — своё письмо отправителю: тема уже стоит, можно приложить файлы.
 	_answer = Button.new()
 	_answer.name = "Answer"
-	_answer.text = "Ответить"
+	_answer.text = Loc.t("Ответить")
 	_answer.visible = false
 	_answer.focus_mode = Control.FOCUS_NONE
 	_answer.pressed.connect(func() -> void: answer(_open_uid))
 	actions.add_child(_answer)
 	_delete = Button.new()
 	_delete.name = "Delete"
-	_delete.text = "Удалить"
+	_delete.text = Loc.t("Удалить")
 	_delete.focus_mode = Control.FOCUS_NONE
 	_delete.pressed.connect(func() -> void: delete_open())
 	actions.add_child(_delete)
@@ -247,8 +247,8 @@ func _mark_folder() -> void:
 
 func refresh() -> void:
 	var unread: int = Mailbox.unread_count()
-	(_folder_buttons[FOLDER_INBOX] as Button).text = "Входящие" + (" (%d)" % unread if unread > 0 else "")
-	(_folder_buttons[FOLDER_SENT] as Button).text = "Отправленные"
+	(_folder_buttons[FOLDER_INBOX] as Button).text = Loc.t("Входящие") + (" (%d)" % unread if unread > 0 else "")
+	(_folder_buttons[FOLDER_SENT] as Button).text = Loc.t("Отправленные")
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -262,13 +262,13 @@ func refresh() -> void:
 		var sent: Array = Mailbox.sent()
 		for i: int in range(sent.size() - 1, -1, -1):
 			var s: Dictionary = sent[i]
-			_rows.add_child(_letter_row("sent:%d" % i, "mail_sent", "Кому: " + str(s["to"]), str(s["subject"]),
+			_rows.add_child(_letter_row("sent:%d" % i, "mail_sent", Loc.t("Кому: ") + str(s["to"]), str(s["subject"]),
 				int(s["day"]), int(s["minute"]), false))
 	_empty.visible = _rows.get_child_count() == 0
 	_empty.text = "Писем нет
 Новые письма появятся здесь" if _folder == FOLDER_INBOX 		else "Отправленных нет
 Письма, которые вы отправите, появятся здесь"
-	_placeholder.text = "Выберите письмо слева" if _rows.get_child_count() > 0 else ""
+	_placeholder.text = Loc.t("Выберите письмо слева") if _rows.get_child_count() > 0 else ""
 	if _open_uid.is_empty() or (_folder == FOLDER_INBOX and Mailbox.entry(_open_uid).is_empty()):
 		_open_uid = ""
 	_layout()
@@ -364,18 +364,18 @@ func open(uid: String) -> void:
 	for i: int in files.size():
 		var button := Button.new()
 		button.name = "Save_%d" % i
-		button.text = "Сохранить к себе: %s" % str((files[i] as Dictionary).get("name", ""))
+		button.text = Loc.t("Сохранить к себе: %s") % str((files[i] as Dictionary).get("name", ""))
 		button.icon = GameTheme.glyph("attach", _theme_id)
 		button.add_theme_constant_override("icon_max_width", 16)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(func() -> void:
 			var path: String = Mailbox.save_attachment(uid, i)
-			_status.text = "сохранено: " + path if not path.is_empty() else "")
+			_status.text = Loc.t("сохранено: ") + path if not path.is_empty() else "")
 		_attachments.add_child(button)
 	_clear(_replies)
 	if not str(e["reply"]).is_empty():
-		_status.text = "Отвечено"
+		_status.text = Loc.t("Отвечено")
 	for r: Dictionary in Mailbox.available_replies(uid):
 		var reply := Button.new()
 		reply.name = "Reply_" + str(r["id"])
@@ -393,14 +393,14 @@ func open_sent(index: int) -> void:
 	_compose.visible = false
 	var s: Dictionary = Mailbox.sent()[index]
 	_open_uid = "sent:%d" % index
-	_from.text = "Кому: %s  ·  %s" % [str(s["to"]), Clock.format_date(int(s["day"]))]
+	_from.text = Loc.t("Кому: %s  ·  %s") % [str(s["to"]), Clock.format_date(int(s["day"]))]
 	_subject.text = str(s["subject"])
 	_body.text = str(s["body"])
 	_status.text = ""
 	_clear(_attachments)
 	for file: Variant in s.get("files", []) as Array:
 		var label := Label.new()
-		label.text = "Вложение: " + str(file).get_file()
+		label.text = Loc.t("Вложение: ") + str(file).get_file()
 		label.theme_type_variation = "DimLabel"
 		_attachments.add_child(label)
 	_clear(_replies)
@@ -416,7 +416,7 @@ func _refresh_actions() -> void:
 	_answer.visible = not sent and not Mailbox.reply_draft(_open_uid).is_empty()
 	var block: String = "" if sent else Mailbox.delete_block(_open_uid)
 	_delete.disabled = not block.is_empty()
-	_delete.tooltip_text = "Удалить письмо" if block.is_empty() else "Нельзя удалить: " + block
+	_delete.tooltip_text = Loc.t("Удалить письмо") if block.is_empty() else Loc.t("Нельзя удалить: ") + block
 
 
 ## Удалить открытое письмо (правило — в `Mailbox`). Удалилось — читалка пустеет.

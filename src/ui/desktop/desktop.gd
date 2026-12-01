@@ -217,7 +217,7 @@ func _make_icon(app: Dictionary) -> Button:
 	if not is_available(app):
 		button.modulate = Color(1, 1, 1, 0.45)
 	button.disabled = not is_available(app)
-	button.tooltip_text = "" if is_available(app) else "Пока недоступно"
+	button.tooltip_text = "" if is_available(app) else Loc.t("Пока недоступно")
 	button.pressed.connect(open_app.bind(str(app["id"])))
 	return button
 
@@ -322,7 +322,7 @@ func open_editor(request: Dictionary, view: TerminalView) -> DesktopWindow:
 	terminal.begin_edit(node, path)
 	var window := DesktopWindow.new()
 	window.app_id = "editor"
-	window.title = "Блокнот — %s" % FsPath.name_of(str(request["path"]))
+	window.title = Loc.t("Блокнот — %s") % FsPath.name_of(str(request["path"]))
 	window.set_minimum(Vector2(360, 260))
 	var editor := FileEditor.new()
 	editor.setup(request)
@@ -356,7 +356,7 @@ func _refresh_news_icon() -> void:
 	if icon == null:
 		return
 	var unread: int = News.unread_count()
-	icon.text = "Новости (%d)" % unread if unread > 0 else "Новости"
+	icon.text = Loc.t("Новости (%d)") % unread if unread > 0 else Loc.t("Новости")
 
 
 ## Непрочитанные письма — числом на иконке: «Почта (2)».
@@ -365,7 +365,7 @@ func _refresh_mail_icon() -> void:
 	if icon == null:
 		return
 	var unread: int = Mailbox.unread_count()
-	icon.text = "Почта (%d)" % unread if unread > 0 else "Почта"
+	icon.text = Loc.t("Почта (%d)") % unread if unread > 0 else Loc.t("Почта")
 
 
 func _add_debug_console() -> void:
@@ -479,7 +479,7 @@ func _make_content(app_id: String) -> Control:
 		_connect_view(view)
 		return view
 	var label := Label.new()
-	label.text = "Здесь будет приложение «%s».\nВ M1 это заглушка." % str(app_definition(app_id).get("title", app_id))
+	label.text = Loc.t("Здесь будет приложение «%s».\nВ M1 это заглушка.") % str(app_definition(app_id).get("title", app_id))
 	label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -799,7 +799,7 @@ func _make_emergency(lines: PackedStringArray) -> Control:
 
 	var back := Button.new()
 	back.name = "BackToRoom"
-	back.text = "Отойти от компьютера"
+	back.text = Loc.t("Отойти от компьютера")
 	back.pressed.connect(func() -> void: leave_to(Screens.ROOM))
 	box.add_child(back)
 

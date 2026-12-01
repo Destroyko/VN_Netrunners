@@ -60,8 +60,8 @@ func run_local(line: String) -> String:
 ## «Удалить» в меню: окно спрашивает само (ISS-007): «Вы действительно хотите удалить файл …?»,
 ## для системного — «…системный файл …?». «Да» удаляет без второго вопроса.
 func confirm_delete(path: String) -> void:
-	var kind: String = "системный файл" if _terminal.home_fs().is_system(path) else "файл"
-	_ask("Вы действительно хотите удалить %s %s?" % [kind, FsPath.name_of(path)], func(yes: bool) -> void:
+	var kind: String = Loc.t("системный файл") if _terminal.home_fs().is_system(path) else Loc.t("файл")
+	_ask(Loc.t("Вы действительно хотите удалить %s %s?") % [kind, FsPath.name_of(path)], func(yes: bool) -> void:
 		if not yes:
 			return
 		_terminal.execute_local("rm \"%s\"" % path)
@@ -75,8 +75,8 @@ func _ask(question: String, answered: Callable) -> void:
 	var dialog := ConfirmationDialog.new()
 	dialog.name = "HomeConfirm"
 	dialog.dialog_text = question
-	dialog.ok_button_text = "Да"
-	dialog.cancel_button_text = "Нет"
+	dialog.ok_button_text = Loc.t("Да")
+	dialog.cancel_button_text = Loc.t("Нет")
 	dialog.confirmed.connect(func() -> void:
 		dialog.queue_free()
 		answered.call(true))

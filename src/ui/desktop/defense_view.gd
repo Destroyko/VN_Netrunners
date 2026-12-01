@@ -36,7 +36,7 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 	_hint = Label.new()
 	_hint.name = "Hint"
 	_hint.theme_type_variation = "DimLabel"
-	_hint.text = "сканирование: probe"
+	_hint.text = Loc.t("сканирование: probe")
 	add_child(_hint)
 	show_node(node)
 
@@ -68,12 +68,12 @@ static func blocks_of(info: Dictionary, known: int) -> Array[Dictionary]:
 	var all: Array[Dictionary] = []
 	for service: Dictionary in info.get("services", []) as Array:
 		var open: bool = bool(service["cracked"])
-		all.append({"title": "порт %d\n%s" % [int(service["port"]), str(service["name"])],
-			"state": "открыт" if open else "закрыт", "good": open})
+		all.append({"title": Loc.t("порт %d\n%s") % [int(service["port"]), str(service["name"])],
+			"state": Loc.t("открыт") if open else Loc.t("закрыт"), "good": open})
 	var trace: int = int(info.get("trace_minutes", 0))
-	all.append({"title": "мониторинг", "state": ("трейс %d мин" % trace) if trace > 0 else "нет", "good": trace <= 0})
+	all.append({"title": Loc.t("мониторинг"), "state": (Loc.t("трейс %d мин") % trace) if trace > 0 else Loc.t("нет"), "good": trace <= 0})
 	var ids: bool = bool(info.get("ids", false))
-	all.append({"title": "анализ подозрит. действий", "state": "есть" if ids else "нет", "good": not ids})
+	all.append({"title": Loc.t("анализ подозрит. действий"), "state": Loc.t("есть") if ids else Loc.t("нет"), "good": not ids})
 	return all.slice(0, mini(known, all.size()))
 
 

@@ -41,13 +41,13 @@ func _add_text_speed() -> void:
 	var row := HBoxContainer.new()
 	row.name = "TextSpeedRow"
 	var label := Label.new()
-	label.text = "Скорость текста"
+	label.text = Loc.t("Скорость текста")
 	label.custom_minimum_size = Vector2(160, 0)
 	row.add_child(label)
 	var speed := OptionButton.new()
 	speed.name = "TextSpeed"
 	for item: Dictionary in AppSettings.TEXT_SPEEDS:
-		speed.add_item(str(item["title"]))
+		speed.add_item(Loc.t(str(item["title"])))
 		speed.set_item_metadata(speed.item_count - 1, float(item["cps"]))
 		if is_equal_approx(float(item["cps"]), _settings.text_speed):
 			speed.select(speed.item_count - 1)
@@ -67,7 +67,7 @@ func _add_language() -> void:
 	var row := HBoxContainer.new()
 	row.name = "LanguageRow"
 	var label := Label.new()
-	label.text = "Язык"
+	label.text = Loc.t("Язык")
 	label.custom_minimum_size = Vector2(160, 0)
 	row.add_child(label)
 	var choice := OptionButton.new()
@@ -90,7 +90,7 @@ func _add_language() -> void:
 ## его выбирает тот, кто тянул окно мышкой.
 func _fill_resolutions() -> void:
 	_resolution.clear()
-	_resolution.add_item("По размеру окна")
+	_resolution.add_item(Loc.t("По размеру окна"))
 	_resolution.set_item_metadata(0, AppSettings.RESOLUTION_WINDOW)
 
 	var screen: Vector2i = (
@@ -118,7 +118,7 @@ func _on_resolution_selected(index: int) -> void:
 ## Масштаб интерфейса: «Авто» плюс фиксированные значения (docs/tech/resolution.md).
 func _fill_ui_scales() -> void:
 	_ui_scale.clear()
-	_ui_scale.add_item("Авто")
+	_ui_scale.add_item(Loc.t("Авто"))
 	_ui_scale.set_item_metadata(0, AppSettings.UI_SCALE_AUTO)
 	for scale: float in AppSettings.UI_SCALES:
 		_ui_scale.add_item("%d%%" % roundi(scale * 100.0))

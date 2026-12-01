@@ -31,7 +31,7 @@ func _init() -> void:
 func _ready() -> void:
 	EventBus.message_received.connect(func(uid: String, _id: String) -> void: on_message(uid))
 	EventBus.decrypt_done.connect(func(path: String, _result: String) -> void:
-		on_system("Расшифровка завершена", FsPath.name_of(path)))
+		on_system(Loc.t("Расшифровка завершена"), FsPath.name_of(path)))
 
 
 ## Системное уведомление (фоновая задача закончилась). Клик просто убирает его.
@@ -77,7 +77,7 @@ func _toast(contact: String, title: String, text: String) -> PanelContainer:
 	panel.custom_minimum_size = Vector2(WIDTH, 0)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	panel.tooltip_text = "Открыть чат" if not contact.is_empty() else ""
+	panel.tooltip_text = Loc.t("Открыть чат") if not contact.is_empty() else ""
 	var style := StyleBoxFlat.new()
 	style.bg_color = GameTheme.color("panel", theme_id)
 	style.border_color = GameTheme.color("accent", theme_id)

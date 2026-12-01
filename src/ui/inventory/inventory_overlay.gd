@@ -253,7 +253,7 @@ func _fill_details() -> void:
 		child.queue_free()
 	if _selected.is_empty():
 		var hint := Label.new()
-		hint.text = "Выберите предмет"
+		hint.text = Loc.t("Выберите предмет")
 		hint.theme_type_variation = "DimLabel"
 		_details.add_child(hint)
 		return
@@ -269,7 +269,7 @@ func _fill_details() -> void:
 	_details.add_child(name_label)
 	var about_text: String = Inventory.about(kind)
 	if Inventory.is_locked(entry):
-		about_text += ("\n" if not about_text.is_empty() else "") + "Квестовый предмет."
+		about_text += ("\n" if not about_text.is_empty() else "") + Loc.t("Квестовый предмет.")
 	if not about_text.is_empty():
 		var about := Label.new()
 		about.name = "About"
@@ -282,15 +282,15 @@ func _fill_details() -> void:
 	row.add_theme_constant_override("separation", 8)
 	_details.add_child(row)
 	if Inventory.is_food(kind) and Gates.is_open(Gates.HUNGER):
-		_action(row, "Eat", "Съесть", func() -> void: Inventory.eat(_selected))
+		_action(row, "Eat", Loc.t("Съесть"), func() -> void: Inventory.eat(_selected))
 	# Переложить — в другой открытый контейнер (из инвентаря туда, оттуда — в инвентарь).
 	var target: String = _other if here == Inventory.HERO else Inventory.HERO
 	if not target.is_empty() and target != here and Inventory.accepts(target, kind):
-		_action(row, "Move", "→ " + str(Inventory.TITLES.get(target, target)), move_to.bind(_selected, target))
+		_action(row, "Move", "→ " + Loc.t(str(Inventory.TITLES.get(target, target))), move_to.bind(_selected, target))
 	if is_case_open() and case_panel.can_insert({"inventory_uid": _selected}):
-		_action(row, "Insert", "Вставить", case_panel.insert.bind(_selected))
+		_action(row, "Insert", Loc.t("Вставить"), case_panel.insert.bind(_selected))
 	if not Inventory.is_food(kind):
-		_action(row, "Rename", "Переименовать", func() -> void:
+		_action(row, "Rename", Loc.t("Переименовать"), func() -> void:
 			_renaming = _selected
 			_confirm_discard = ""
 			_fill_details())
@@ -298,27 +298,27 @@ func _fill_details() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
-	var discard: Button = _action(row, "Discard", "Выбросить", func() -> void:
+	var discard: Button = _action(row, "Discard", Loc.t("Выбросить"), func() -> void:
 		_confirm_discard = _selected
 		_renaming = ""
 		_fill_details())
 	_style_danger(discard, false)
 	if Inventory.is_locked(entry):
 		discard.disabled = true
-		discard.tooltip_text = "Квестовый предмет: пока задача не закончена, не выбросить."
+		discard.tooltip_text = Loc.t("Квестовый предмет: пока задача не закончена, не выбросить.")
 	if _confirm_discard == _selected:
 		var confirm := HBoxContainer.new()
 		confirm.name = "Confirm"
 		confirm.add_theme_constant_override("separation", 8)
 		_details.add_child(confirm)
 		var ask := Label.new()
-		ask.text = "Выбросить насовсем?"
+		ask.text = Loc.t("Выбросить насовсем?")
 		ask.theme_type_variation = "DangerLabel"
 		ask.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		confirm.add_child(ask)
-		var yes: Button = _action(confirm, "Yes", "Да", func() -> void: _status.text = Inventory.discard(_selected))
+		var yes: Button = _action(confirm, "Yes", Loc.t("Да"), func() -> void: _status.text = Inventory.discard(_selected))
 		_style_danger(yes, true)
-		_action(confirm, "No", "Нет", func() -> void:
+		_action(confirm, "No", Loc.t("Нет"), func() -> void:
 			_confirm_discard = ""
 			_fill_details())
 	if _renaming == _selected:
@@ -334,7 +334,7 @@ func _fill_details() -> void:
 		edit.text_submitted.connect(_rename)
 		rename_row.add_child(edit)
 		# Кнопка для мыши; Enter в поле делает то же.
-		_action(rename_row, "RenameOk", "Сохранить", func() -> void: _rename(edit.text))
+		_action(rename_row, "RenameOk", Loc.t("Сохранить"), func() -> void: _rename(edit.text))
 		edit.grab_focus.call_deferred()
 		edit.select_all.call_deferred()
 
@@ -409,7 +409,7 @@ func _build() -> void:
 	head.name = "Head"
 	column.add_child(head)
 	var title := Label.new()
-	title.text = "Инвентарь (I)"
+	title.text = Loc.t("Инвентарь (I)")
 	title.theme_type_variation = "HeaderLabel"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
@@ -417,7 +417,7 @@ func _build() -> void:
 	close_button.name = "Close"
 	close_button.text = "×"
 	close_button.theme_type_variation = "FlatButton"
-	close_button.tooltip_text = "Закрыть (Esc)"
+	close_button.tooltip_text = Loc.t("Закрыть (Esc)")
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.custom_minimum_size = Vector2(32, 32)
 	close_button.add_theme_font_size_override("font_size", 20)
@@ -445,7 +445,7 @@ func _build() -> void:
 	column.add_child(_status)
 	_slot_menu = PopupMenu.new()
 	_slot_menu.name = "SlotMenu"
-	_slot_menu.add_item("Вставить", 0)
+	_slot_menu.add_item(Loc.t("Вставить"), 0)
 	_slot_menu.id_pressed.connect(func(_id: int) -> void: case_panel.insert(str(_slot_menu.get_meta("uid", ""))))
 	add_child(_slot_menu)
 	# Окно системного блока — справа; закрыл его — закрылся и инвентарь.

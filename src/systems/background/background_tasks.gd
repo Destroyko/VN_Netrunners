@@ -47,7 +47,7 @@ static func start_decrypt(path: String) -> Dictionary:
 		return {"ok": false, "reason": checked}
 	# Одна расшифровка за раз (разработчик): выбор, что вскрывать первым, — часть игры.
 	if not tasks().is_empty():
-		return {"ok": false, "reason": "ошибка: уже выполняется расшифровка: %s" % FsPath.name_of(str(tasks()[0]["path"]))}
+		return {"ok": false, "reason": Loc.t("ошибка: уже выполняется расшифровка: %s") % FsPath.name_of(str(tasks()[0]["path"]))}
 	var minutes: int = decrypt_minutes(int(home.file_data(path).get("size_kb", 0)))
 	GameState.set_var(VAR_TASKS, [{"path": path, "finish_at": Clock.total_minutes() + minutes}])
 	return {"ok": true, "minutes": minutes}
@@ -60,10 +60,10 @@ static func decrypt_with_key(path: String, key_path: String) -> Dictionary:
 	if not checked.is_empty():
 		return {"ok": false, "reason": checked}
 	if not home.has_file(key_path):
-		return {"ok": false, "reason": "файл не найден: %s" % FsPath.name_of(key_path)}
+		return {"ok": false, "reason": Loc.t("файл не найден: %s") % FsPath.name_of(key_path)}
 	var key_id: String = str(home.file_data(key_path).get("key_id", ""))
 	if key_id.is_empty() or key_id != str(home.file_data(path).get("key_id", "")):
-		return {"ok": false, "reason": "ошибка: ключ не подходит к файлу %s" % FsPath.name_of(path)}
+		return {"ok": false, "reason": Loc.t("ошибка: ключ не подходит к файлу %s") % FsPath.name_of(path)}
 	return {"ok": true, "path": _produce(home, path)}
 
 
@@ -110,9 +110,9 @@ static func result_name(path: String, data: Dictionary) -> String:
 
 static func _check_encrypted(home: Filesystem, path: String) -> String:
 	if not home.has_file(path):
-		return "файл не найден: %s" % FsPath.name_of(path)
+		return Loc.t("файл не найден: %s") % FsPath.name_of(path)
 	if not bool(home.file_data(path).get("encrypted", false)):
-		return "ошибка: файл не зашифрован"
+		return Loc.t("ошибка: файл не зашифрован")
 	return ""
 
 

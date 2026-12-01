@@ -48,10 +48,10 @@ static func migrate(state: Dictionary, target: int = GameState.SAVE_VERSION, by_
 	var data: Dictionary = state.duplicate(true)
 	var version: int = int(data.get("version", 1))
 	if version > target:
-		return {"ok": false, "state": data, "error": "сейв из более новой версии игры (%d > %d)" % [version, target]}
+		return {"ok": false, "state": data, "error": Loc.t("сейв из более новой версии игры (%d > %d)") % [version, target]}
 	while version < target:
 		if not table.has(version):
-			return {"ok": false, "state": data, "error": "нет миграции с версии %d" % version}
+			return {"ok": false, "state": data, "error": Loc.t("нет миграции с версии %d") % version}
 		data = (table[version] as Callable).call(data) as Dictionary
 		version += 1
 		data["version"] = version

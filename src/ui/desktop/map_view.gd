@@ -294,10 +294,10 @@ func card_text(id: String) -> String:
 	lines.append("[b]%s[/b]" % (address if not address.is_empty() else id))
 	var title: String = str(entry.get("title", ""))
 	if id == Network.HOME_ID:
-		title = "Мой ПК" if title.is_empty() else title
+		title = Loc.t("Мой ПК") if title.is_empty() else title
 	if not title.is_empty():
 		lines.append(title)
-	lines.append("[color=#%s]%s[/color]" % [dim, DEVICE_TITLES.get(device_of(id), "")])
+	lines.append("[color=#%s]%s[/color]" % [dim, Loc.t(str(DEVICE_TITLES.get(device_of(id), "")))])
 	lines.append("[color=#%s]%s[/color]" % [_state_color(id, colors).to_html(false), state_of(id)])
 	return "\n".join(lines)
 
@@ -314,12 +314,12 @@ func here() -> String:
 
 func state_of(id: String) -> String:
 	if terminal != null and id == here():
-		return "вы здесь"
+		return Loc.t("вы здесь")
 	if id == Network.HOME_ID:
-		return "свой компьютер"
+		return Loc.t("свой компьютер")
 	if bool((_entries.get(id, {}) as Dictionary).get("hacked", false)):
-		return "доступ получен"
-	return "доступа нет"
+		return Loc.t("доступ получен")
+	return Loc.t("доступа нет")
 
 
 func _state_color(id: String, colors: Dictionary) -> Color:

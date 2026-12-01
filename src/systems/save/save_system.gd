@@ -38,10 +38,10 @@ const BUSY_ERROR: String = "идёт программа"
 ## Что сказать игроку после сохранения.
 static func result_text(error: String) -> String:
 	if error.is_empty():
-		return "игра сохранена"
+		return Loc.t("игра сохранена")
 	if error == BUSY_ERROR:
-		return "сохранить нельзя: идёт программа"
-	return "ошибка сохранения: " + error
+		return Loc.t("сохранить нельзя: идёт программа")
+	return Loc.t("ошибка сохранения: ") + error
 
 
 static func can_save() -> bool:
@@ -54,7 +54,7 @@ static func save(slot: String) -> String:
 	if not DirAccess.dir_exists_absolute(dir):
 		var made: int = DirAccess.make_dir_recursive_absolute(dir)
 		if made != OK:
-			return "не удалось создать каталог сейвов (%d)" % made
+			return Loc.t("не удалось создать каталог сейвов (%d)") % made
 	var data: Dictionary = {
 		"meta": {
 			"slot": slot,
@@ -70,14 +70,14 @@ static func save(slot: String) -> String:
 	var tmp: String = path_of(slot) + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
-		return "не удалось записать сейв (%d)" % FileAccess.get_open_error()
+		return Loc.t("не удалось записать сейв (%d)") % FileAccess.get_open_error()
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
 	if FileAccess.file_exists(path_of(slot)):
 		DirAccess.remove_absolute(path_of(slot))
 	var moved: int = DirAccess.rename_absolute(tmp, path_of(slot))
 	if moved != OK:
-		return "не удалось сохранить сейв (%d)" % moved
+		return Loc.t("не удалось сохранить сейв (%d)") % moved
 	EventBus.game_saved.emit(slot)
 	return ""
 
@@ -85,14 +85,14 @@ static func save(slot: String) -> String:
 ## Прочитать сейв, не применяя: {ok, data, error}. Битый файл или версия из будущего — ok=false.
 static func read(slot: String) -> Dictionary:
 	if not exists(slot):
-		return {"ok": false, "data": {}, "error": "сейва нет"}
+		return {"ok": false, "data": {}, "error": Loc.t("сейва нет")}
 	var text: String = FileAccess.get_file_as_string(path_of(slot))
 	var json := JSON.new()
 	if text.is_empty() or json.parse(text) != OK or not (json.data is Dictionary):
-		return {"ok": false, "data": {}, "error": "сейв повреждён"}
+		return {"ok": false, "data": {}, "error": Loc.t("сейв повреждён")}
 	var data: Dictionary = json.data as Dictionary
 	if not (data.get("state") is Dictionary):
-		return {"ok": false, "data": {}, "error": "в сейве нет состояния игры"}
+		return {"ok": false, "data": {}, "error": Loc.t("в сейве нет состояния игры")}
 	var migrated: Dictionary = SaveMigrations.migrate(data["state"] as Dictionary)
 	if not bool(migrated["ok"]):
 		return {"ok": false, "data": {}, "error": str(migrated["error"])}

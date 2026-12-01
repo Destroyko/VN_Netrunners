@@ -172,7 +172,7 @@ func read(path: String, is_admin: bool = false) -> FsResult:
 	if data.has("text"):
 		return FsResult.ok(target, str(data["text"]))
 	# Не текст: картинка, база, архив. Читать нечего, но это не ошибка — игрок видит, что это.
-	return FsResult.ok(target, "[двоичный файл, %d КБ]" % int(data.get("size_kb", 0)))
+	return FsResult.ok(target, Loc.t("[двоичный файл, %d КБ]") % int(data.get("size_kb", 0)))
 
 
 func change_dir(cwd: String, arg: String, is_admin: bool = false) -> FsResult:

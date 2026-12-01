@@ -106,20 +106,21 @@ func output(line: String, role: String = "") -> String:
 ## Смысл строки ответа: "error", "ok", "warn", "dim", "path" (каталог в списке) или "text".
 static func role_of(line: String) -> String:
 	var low: String = line.to_lower()
-	# Каталог в выводе ls — одно слово с «/» на конце: цветом путей, как в настоящей консоли.
+	# Метки — кусочки русского вывода; при другом языке ищется их перевод (переводчик переводит
+	# и кусочки — они есть в шаблоне). Каталог в выводе ls — одно слово с «/» на конце: цветом путей, как в настоящей консоли.
 	if line.ends_with("/") and not line.strip_edges().contains(" "):
 		return "path"
 	for mark: String in ERROR_MARKS:
-		if low.contains(mark):
+		if low.contains(Loc.t(mark).to_lower()):
 			return "error"
 	for mark: String in WARN_MARKS:
-		if low.contains(mark):
+		if low.contains(Loc.t(mark).to_lower()):
 			return "warn"
 	for mark: String in OK_MARKS:
-		if low.contains(mark):
+		if low.contains(Loc.t(mark).to_lower()):
 			return "ok"
 	for mark: String in DIM_MARKS:
-		if low.begins_with(mark):
+		if low.begins_with(Loc.t(mark).to_lower()):
 			return "dim"
 	return "text"
 
