@@ -37,20 +37,20 @@ const WIDTHS: Array[int] = [10]
 static func show(args: PackedStringArray, result: TermResult) -> void:
 	if args.is_empty():
 		# Программы в общий список не входят: их показывает `progs`, а `help <программа>` работает.
-		result.add_as(TermTable.row(["КОМАНДА", "ОПИСАНИЕ"], WIDTHS), "dim")
+		result.add_as(TermTable.row([Loc.t("КОМАНДА"), Loc.t("ОПИСАНИЕ")], WIDTHS), "dim")
 		for name: String in COMMANDS.keys():
 			if name == "decrypt" and not Gates.is_open(Gates.AUTOCRACK):
 				continue
-			result.add(TermTable.row([name, (COMMANDS[name] as Array)[1]], WIDTHS))
+			result.add(TermTable.row([name, Loc.t(str((COMMANDS[name] as Array)[1]))], WIDTHS))
 		return
 
 	var name: String = args[0].to_lower()
 	if COMMANDS.has(name) and not (name == "decrypt" and not Gates.is_open(Gates.AUTOCRACK)):
 		var entry: Array = COMMANDS[name] as Array
-		result.add(str(entry[0]))
-		result.add(str(entry[1]))
+		result.add(Loc.t(str(entry[0])))
+		result.add(Loc.t(str(entry[1])))
 	elif Programs.is_program(name):
-		result.add("%s [порт]" % name)
+		result.add(Loc.t("%s [порт]") % name)
 		result.add(Programs.about(name))
 	else:
-		result.add("команда не найдена: %s" % args[0])
+		result.add(Loc.t("команда не найдена: %s") % args[0])

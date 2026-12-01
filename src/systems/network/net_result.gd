@@ -72,26 +72,26 @@ func message() -> String:
 		Code.OK:
 			return ""
 		Code.UNKNOWN_ADDRESS:
-			return "неизвестный адрес: %s" % address
+			return Loc.t("неизвестный адрес: %s") % address
 		Code.OFFLINE:
-			return "узел недоступен: %s" % address
+			return Loc.t("узел недоступен: %s") % address
 		Code.LOGIN_REQUIRED:
-			return "требуется пароль"
+			return Loc.t("требуется пароль")
 		Code.SERVICES_LEFT:
-			return "вход отклонён"
+			return Loc.t("вход отклонён")
 		Code.LOCAL:
-			return "ошибка: это адрес локального узла"
+			return Loc.t("ошибка: это адрес локального узла")
 		Code.ALREADY_CONNECTED:
-			return "соединение с %s уже установлено" % address
+			return Loc.t("соединение с %s уже установлено") % address
 		Code.NOT_CONNECTED:
-			return "нет активного соединения"
+			return Loc.t("нет активного соединения")
 		Code.NO_TARGET:
-			return "нет подключения к узлу"
+			return Loc.t("нет подключения к узлу")
 		Code.NO_SUCH_SERVICE:
-			return "порт не найден: %d" % port
+			return Loc.t("порт не найден: %d") % port
 		Code.ALREADY_CRACKED:
-			return "порт %d: уже открыт" % port
+			return Loc.t("порт %d: уже открыт") % port
 		Code.WRONG_PROGRAM:
-			return "ошибка: %s не подходит к защите этого порта" % program
+			return Loc.t("ошибка: %s не подходит к защите этого порта") % program
 		_:
-			return "неизвестная ошибка"
+			return Loc.t("неизвестная ошибка")

@@ -331,7 +331,7 @@ func open_editor(request: Dictionary, view: TerminalView) -> DesktopWindow:
 		if view != null and is_instance_valid(view):
 			view.show_result(result)
 		# Терминал занят программой — окно остаётся, правка цела.
-		if result.text() != Terminal.BUSY_TEXT:
+		if result.text() != Loc.t(Terminal.BUSY_TEXT):
 			window.close())
 	editor.cancelled.connect(window.close)
 	window.closed.connect(func(_w: DesktopWindow) -> void:

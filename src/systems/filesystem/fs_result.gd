@@ -77,27 +77,27 @@ func message() -> String:
 		Code.OK:
 			return ""
 		Code.NOT_FOUND:
-			return "файл не найден: %s" % path
+			return Loc.t("файл не найден: %s") % path
 		Code.NOT_A_DIR:
-			return "не является каталогом: %s" % path
+			return Loc.t("не является каталогом: %s") % path
 		Code.IS_A_DIR:
-			return "является каталогом: %s" % path
+			return Loc.t("является каталогом: %s") % path
 		Code.NO_PERMISSION:
-			return "доступ запрещён"
+			return Loc.t("доступ запрещён")
 		Code.ALREADY_EXISTS:
-			return "уже существует: %s" % path
+			return Loc.t("уже существует: %s") % path
 		Code.BAD_PATH:
-			return "недопустимый путь: %s" % path
+			return Loc.t("недопустимый путь: %s") % path
 		Code.NOT_WRITABLE:
-			return "запись запрещена: %s" % path
+			return Loc.t("запись запрещена: %s") % path
 		Code.NEEDS_CONFIRM_REPLACE:
-			return "файл %s уже существует. заменить? (y/n)" % FsPath.name_of(path)
+			return Loc.t("файл %s уже существует. заменить? (y/n)") % FsPath.name_of(path)
 		Code.BUSY:
-			return "файл используется: %s" % FsPath.name_of(path)
+			return Loc.t("файл используется: %s") % FsPath.name_of(path)
 		Code.NEEDS_CONFIRM_DELETE:
 			# Консоль не рассказывает, что случится: она только переспрашивает.
 			if paths.size() > 1:
-				return "вы действительно хотите удалить системные файлы (%d)? (y/n)" % paths.size()
-			return "вы действительно хотите удалить системный файл %s? (y/n)" % FsPath.name_of(path)
+				return Loc.t("вы действительно хотите удалить системные файлы (%d)? (y/n)") % paths.size()
+			return Loc.t("вы действительно хотите удалить системный файл %s? (y/n)") % FsPath.name_of(path)
 		_:
-			return "неизвестная ошибка"
+			return Loc.t("неизвестная ошибка")

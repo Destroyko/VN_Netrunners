@@ -1,0 +1,5605 @@
+# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd — руками не править.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Source-Language: ru\n"
+
+#: res://src/autoload/clock.gd:251
+msgid "вс"
+msgstr ""
+
+#: res://src/autoload/clock.gd:251
+msgid "пн"
+msgstr ""
+
+#: res://src/autoload/clock.gd:251
+msgid "вт"
+msgstr ""
+
+#: res://src/autoload/clock.gd:251
+msgid "ср"
+msgstr ""
+
+#: res://src/autoload/clock.gd:251
+msgid "чт"
+msgstr ""
+
+#: res://src/autoload/clock.gd:251
+msgid "пт"
+msgstr ""
+
+#: res://src/autoload/clock.gd:251
+msgid "сб"
+msgstr ""
+
+#: res://src/autoload/clock.gd:253
+msgid "января"
+msgstr ""
+
+#: res://src/autoload/clock.gd:253
+msgid "февраля"
+msgstr ""
+
+#: res://src/autoload/clock.gd:253
+msgid "марта"
+msgstr ""
+
+#: res://src/autoload/clock.gd:253
+msgid "апреля"
+msgstr ""
+
+#: res://src/autoload/clock.gd:253
+msgid "мая"
+msgstr ""
+
+#: res://src/autoload/clock.gd:253
+msgid "июня"
+msgstr ""
+
+#: res://src/autoload/clock.gd:254
+msgid "июля"
+msgstr ""
+
+#: res://src/autoload/clock.gd:254
+msgid "августа"
+msgstr ""
+
+#: res://src/autoload/clock.gd:254
+msgid "сентября"
+msgstr ""
+
+#: res://src/autoload/clock.gd:254
+msgid "октября"
+msgstr ""
+
+#: res://src/autoload/clock.gd:254
+msgid "ноября"
+msgstr ""
+
+#: res://src/autoload/clock.gd:254
+msgid "декабря"
+msgstr ""
+
+#: res://src/autoload/clock.gd:280
+#: res://src/systems/filesystem/logbook.gd:237
+msgid "День %d, %02d:%02d"
+msgstr ""
+
+#: res://src/autoload/needs_manager.gd:37
+msgid "вырубился"
+msgstr ""
+
+#: res://src/core/app_settings.gd:49
+msgid "Медленно"
+msgstr ""
+
+#: res://src/core/app_settings.gd:50
+msgid "Обычно"
+msgstr ""
+
+#: res://src/core/app_settings.gd:51
+msgid "Быстро"
+msgstr ""
+
+#: res://src/core/app_settings.gd:52
+msgid "Сразу"
+msgstr ""
+
+#: res://src/core/effects.gd:107
+msgid "Перевод"
+msgstr ""
+
+#: res://src/core/loc.gd:43
+msgid "Русский"
+msgstr ""
+
+#: res://src/core/pot_builder.gd:60
+msgid "# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd — руками не править."
+msgstr ""
+
+#: res://src/systems/background/background_tasks.gd:50
+msgid "ошибка: уже выполняется расшифровка: %s"
+msgstr ""
+
+#: res://src/systems/background/background_tasks.gd:63
+#: res://src/systems/background/background_tasks.gd:113
+#: res://src/systems/filesystem/fs_result.gd:80
+#: res://src/systems/terminal/file_commands.gd:361
+msgid "файл не найден: %s"
+msgstr ""
+
+#: res://src/systems/background/background_tasks.gd:66
+msgid "ошибка: ключ не подходит к файлу %s"
+msgstr ""
+
+#: res://src/systems/background/background_tasks.gd:115
+msgid "ошибка: файл не зашифрован"
+msgstr ""
+
+#: res://src/systems/economy/balance_sim.gd:101
+msgid "День | Дата           | Утро ₽ | Заказ      | +Доход | −Еда | −Аренда | Вечер ₽ | Долг | Сыт  | Энерг"
+msgstr ""
+
+#: res://src/systems/economy/balance_sim.gd:115
+msgid "Итого за %d дн.: доход %d, еда %d, аренда %d, на руках %d, долг %d."
+msgstr ""
+
+#: res://src/systems/economy/economy.gd:119
+msgid "Аренда комнаты"
+msgstr ""
+
+#: res://src/systems/economy/shop.gd:31
+msgid "инвентарь заполнен"
+msgstr ""
+
+#: res://src/systems/economy/shop.gd:32
+msgid "не хватает денег"
+msgstr ""
+
+#: res://src/systems/economy/shop.gd:39
+msgid "нет такого товара"
+msgstr ""
+
+#: res://src/systems/economy/shop.gd:52
+msgid "Доставка: "
+msgstr ""
+
+#: res://src/systems/filesystem/filesystem.gd:175
+msgid "[двоичный файл, %d КБ]"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:82
+msgid "не является каталогом: %s"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:84
+msgid "является каталогом: %s"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:86
+#: res://src/systems/terminal/file_commands.gd:469
+#: res://src/systems/terminal/program_commands.gd:222
+#: res://src/systems/terminal/terminal.gd:368
+#: res://src/ui/desktop/remote_windows.gd:54
+msgid "доступ запрещён"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:88
+msgid "уже существует: %s"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:90
+msgid "недопустимый путь: %s"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:92
+msgid "запись запрещена: %s"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:94
+msgid "файл %s уже существует. заменить? (y/n)"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:96
+msgid "файл используется: %s"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:100
+msgid "вы действительно хотите удалить системные файлы (%d)? (y/n)"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:101
+msgid "вы действительно хотите удалить системный файл %s? (y/n)"
+msgstr ""
+
+#: res://src/systems/filesystem/fs_result.gd:103
+#: res://src/systems/network/net_result.gd:97
+msgid "неизвестная ошибка"
+msgstr ""
+
+#: res://src/systems/filesystem/system_files.gd:55
+msgid "системный файл не найден: %s"
+msgstr ""
+
+#: res://src/systems/filesystem/system_files.gd:57
+msgid "рабочий стол не загружен. терминал доступен"
+msgstr ""
+
+#: res://src/systems/mail/mailbox.gd:204
+msgid "нет такого письма"
+msgstr ""
+
+#: res://src/systems/mail/mailbox.gd:207
+msgid "письмо нужно для задачи «%s»"
+msgstr ""
+
+#: res://src/systems/mail/mailbox.gd:209
+msgid "на письмо ещё не ответили"
+msgstr ""
+
+#: res://src/systems/network/hack_consequences.gd:39
+msgid "соединение удалённого сеанса %s разорвано"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:75
+msgid "неизвестный адрес: %s"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:77
+msgid "узел недоступен: %s"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:79
+msgid "требуется пароль"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:81
+#: res://src/systems/terminal/net_commands.gd:155
+msgid "вход отклонён"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:83
+msgid "ошибка: это адрес локального узла"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:85
+msgid "соединение с %s уже установлено"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:87
+msgid "нет активного соединения"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:89
+#: res://src/systems/terminal/file_commands.gd:133
+#: res://src/systems/terminal/file_commands.gd:171
+#: res://src/systems/terminal/program_commands.gd:69
+#: res://src/systems/terminal/program_commands.gd:175
+#: res://src/systems/terminal/program_commands.gd:199
+#: res://src/systems/terminal/program_commands.gd:219
+msgid "нет подключения к узлу"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:91
+msgid "порт не найден: %d"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:93
+msgid "порт %d: уже открыт"
+msgstr ""
+
+#: res://src/systems/network/net_result.gd:95
+msgid "ошибка: %s не подходит к защите этого порта"
+msgstr ""
+
+#: res://src/systems/puzzles/password_puzzle.gd:174
+#: res://src/systems/terminal/terminal.gd:367
+#: res://src/ui/desktop/password_panel.gd:202
+msgid "ё"
+msgstr ""
+
+#: res://src/systems/puzzles/password_puzzle.gd:174
+#: res://src/systems/terminal/terminal.gd:367
+#: res://src/ui/desktop/password_panel.gd:202
+msgid "е"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:17
+msgid "Аренда и платежи"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:18
+msgid "Основной сюжет"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:19
+msgid "Другие задачи"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:99
+#: res://data/quests/side/side_job_1.json
+#: res://data/quests/side/side_job_2.json
+#: res://data/quests/side/side_job_3.json
+#: res://data/quests/side/side_job_4.json
+#: res://data/quests/side/side_job_5.json
+#: res://data/quests/side/side_job_6.json
+msgid "Проверить почту"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:101
+msgid "Написать на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:103
+msgid "Положить %s на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:105
+msgid "Удалить %s на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:107
+msgid "Скачать %s с %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:109
+msgid "Прочитать %s на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:111
+msgid "Подключиться к %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:113
+msgid "Почистить логи на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:115
+msgid "Поговорить"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:118
+msgid "Прийти: %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:122
+msgid "Дождаться"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:151
+msgid "Срок: "
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:160
+msgid " (просрочен)"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:161
+msgid "%s — %d ₽, до %s%s"
+msgstr ""
+
+#: res://src/systems/quests/story_queue.gd:61
+msgid "разбор прерван: больше %d событий"
+msgstr ""
+
+#: res://src/systems/quests/story_queue.gd:66
+msgid "событие %s"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:22
+msgid "Инвентарь"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:22
+#: res://data/locations/loc_room.json
+msgid "Шкаф"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:22
+#: res://data/locations/loc_kitchen.json
+msgid "Холодильник"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:22
+#: res://src/ui/inventory/pc_case_panel.gd:164
+#: res://data/locations/loc_room_desk.json
+msgid "Системный блок"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:30
+msgid "заполнен"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:31
+msgid "сюда это не положить"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:32
+msgid "квестовый предмет"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:64
+msgid "Сытость +%d"
+msgstr ""
+
+#: res://src/systems/room/inventory.gd:64
+msgid ", энергия +%d"
+msgstr ""
+
+#: res://src/systems/room/room.gd:33
+msgid "системный блок: обычное железо, без апгрейдов"
+msgstr ""
+
+#: res://src/systems/room/room.gd:34
+msgid "ОС: "
+msgstr ""
+
+#: res://src/systems/room/room.gd:45
+#: res://src/systems/room/room.gd:76
+msgid "этого предмета у тебя нет"
+msgstr ""
+
+#: res://src/systems/room/room.gd:47
+#: res://src/systems/room/room.gd:79
+msgid "%s: к системному блоку это не подключить"
+msgstr ""
+
+#: res://src/systems/room/room.gd:49
+msgid "в системном блоке уже стоит флешка"
+msgstr ""
+
+#: res://src/systems/room/room.gd:53
+msgid "вставлено: %s"
+msgstr ""
+
+#: res://src/systems/room/room.gd:60
+msgid "в системном блоке ничего нет"
+msgstr ""
+
+#: res://src/systems/room/room.gd:86
+msgid "установлена обычная ОС"
+msgstr ""
+
+#: res://src/systems/room/room.gd:90
+msgid "восстановлено: %s"
+msgstr ""
+
+#: res://src/systems/room/room.gd:92
+msgid "системные файлы на месте, чинить нечего"
+msgstr ""
+
+#: res://src/systems/save/save_migrations.gd:51
+msgid "сейв из более новой версии игры (%d > %d)"
+msgstr ""
+
+#: res://src/systems/save/save_migrations.gd:54
+msgid "нет миграции с версии %d"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:35
+msgid "идёт программа"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:41
+msgid "игра сохранена"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:43
+msgid "сохранить нельзя: идёт программа"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:44
+msgid "ошибка сохранения: "
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:57
+msgid "не удалось создать каталог сейвов (%d)"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:73
+msgid "не удалось записать сейв (%d)"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:80
+msgid "не удалось сохранить сейв (%d)"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:88
+msgid "сейва нет"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:92
+msgid "сейв повреждён"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:95
+msgid "в сейве нет состояния игры"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:42
+#: res://src/systems/terminal/terminal.gd:620
+#: res://src/ui/desktop/terminal_highlight.gd:22
+msgid "пусто"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:45
+msgid "ПРАВА"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:45
+msgid "РАЗМЕР"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:45
+msgid "  ИМЯ"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:48
+msgid "%d КБ"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:85
+#: res://src/systems/terminal/terminal_help.gd:11
+msgid "cat <файл>"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:112
+#: res://src/systems/terminal/terminal_help.gd:12
+msgid "cp <файл> <куда>"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:125
+#: res://src/systems/terminal/file_commands.gd:199
+msgid "создан файл %s"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:136
+#: res://src/systems/terminal/terminal_help.gd:13
+msgid "get <файл> [куда]"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:140
+msgid "передача заблокирована фаерволом узла"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:159
+#: res://src/systems/terminal/file_commands.gd:192
+msgid "ошибка передачи: соединение прервано"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:174
+msgid "put <файл> <путь>"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:274
+#: res://src/systems/terminal/file_commands.gd:304
+msgid "файлов с такими именами уже есть: %d. заменить? (y/n)"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:283
+msgid "файлы не найдены"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:313
+msgid "%s  %d КБ  100%%"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:314
+msgid "заменено: "
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:317
+msgid "передано файлов: %d из %d"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:354
+#: res://src/systems/terminal/terminal_help.gd:16
+msgid "edit <файл>"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:365
+msgid "неверный формат файла. Подробнее: help edit"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:376
+msgid "соединение прервано: изменения не сохранены"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:386
+msgid "сохранено: %s"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:389
+msgid "изменён файл %s"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:396
+msgid "mv <файл> <путь>"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:410
+#: res://src/systems/terminal/file_commands.gd:439
+msgid "удалён файл %s"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:418
+msgid "rm <файл>"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:432
+msgid "удалено: %d"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:440
+msgid "удалены файлы: %d"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:451
+#: res://src/systems/terminal/terminal_help.gd:18
+msgid "mkdir <путь>"
+msgstr ""
+
+#: res://src/systems/terminal/file_commands.gd:498
+msgid "заменено: %s"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:6
+msgid "ошибка: отсутствует файл /sys/net.sys"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:26
+#: res://src/systems/terminal/program_commands.gd:188
+msgid "найдено узлов: 0"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:45
+msgid "probe <адрес>"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:60
+msgid "запущено сканирование узла %s .........."
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:61
+msgid "узел: %s (%s)"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:63
+msgid "ПОРТ"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:63
+msgid "ТИП"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:63
+#: res://src/systems/terminal/net_commands.gd:200
+msgid "СТАТУС"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:82
+msgid "мониторинг подключений: %s"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:82
+msgid "да, трейс %d мин"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:82
+#: res://src/systems/terminal/net_commands.gd:83
+#: res://src/systems/terminal/terminal.gd:28
+#: res://src/ui/desktop/defense_view.gd:74
+#: res://src/ui/desktop/defense_view.gd:76
+msgid "нет"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:83
+msgid "анализ подозрительных действий: %s"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:83
+#: res://src/systems/terminal/terminal.gd:27
+msgid "да"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:129
+#: res://src/systems/terminal/terminal_help.gd:21
+msgid "connect <адрес>"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:143
+#: res://src/systems/terminal/net_commands.gd:154
+msgid "соединение с %s установлено"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:165
+msgid "вход выполнен: %s (%s)"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:169
+msgid "выполнен вход с узла %s"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:184
+msgid "соединение разорвано"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:192
+msgid "трейс: %d мин"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:200
+msgid "УЗЕЛ"
+msgstr ""
+
+#: res://src/systems/terminal/net_commands.gd:200
+msgid "ИМЯ"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:8
+msgid "обновление прав пользователя..."
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:9
+msgid "  проверка текущей сессии          ok"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:10
+msgid "  запрос таблицы доступа           ok"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:11
+msgid "  подмена уровня доступа           ok"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:15
+msgid "очистка журналов..."
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:16
+msgid "  поиск каталога логов             ok"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:17
+msgid "  удаление записей                 ok"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:30
+msgid "программ не найдено"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:33
+msgid "ПРОГРАММА"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:33
+#: res://src/systems/terminal/terminal_help.gd:40
+msgid "ОПИСАНИЕ"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:44
+msgid "run <программа> <порт>"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:51
+msgid "программа не установлена: %s"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:81
+msgid "трейс запущен: %d мин"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:84
+msgid "%s запущен: порт %d"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:155
+msgid "порт не найден: %s"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:164
+msgid "все порты узла уже открыты"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:166
+msgid "%s <порт>"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:179
+msgid "ошибка: на узле нет таблицы маршрутизации"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:181
+msgid "запущено сканирование сети .........."
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:184
+msgid "ошибка: соединение прервано"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:202
+msgid "права администратора уже получены"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:209
+msgid "ошибка: соединение прервано, права не получены"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:213
+msgid "смена уровня доступа"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:214
+msgid "права администратора получены: %s"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:228
+msgid "ошибка: соединение прервано, логи не очищены"
+msgstr ""
+
+#: res://src/systems/terminal/program_commands.gd:231
+msgid "очищено записей: %d"
+msgstr ""
+
+#: res://src/systems/terminal/puzzle_outcome.gd:51
+msgid "порт %d: открыт"
+msgstr ""
+
+#: res://src/systems/terminal/puzzle_outcome.gd:55
+msgid "трейс: +%d мин (осталось %d)"
+msgstr ""
+
+#: res://src/systems/terminal/puzzle_outcome.gd:60
+msgid "        пароль: %s"
+msgstr ""
+
+#: res://src/systems/terminal/puzzle_outcome.gd:68
+msgid "порт %d: вскрыто слоёв %d из %d"
+msgstr ""
+
+#: res://src/systems/terminal/puzzle_outcome.gd:71
+msgid "ошибка: доступ к порту %d не получен"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:27
+msgid "д"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:28
+msgid "н"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:35
+msgid "%d ч %d м"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:36
+msgid "%d ч"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:36
+msgid "%d м"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:40
+msgid "команда указана неверно: %s. Подробнее: help %s"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:44
+msgid "терминал занят"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:187
+#: res://src/systems/terminal/terminal.gd:326
+#: res://src/ui/desktop/terminal_highlight.gd:22
+msgid "отменено"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:266
+msgid "пароль: "
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:361
+msgid "вход отменён"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:394
+msgid "вход не выполнен"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:424
+#: res://src/systems/terminal/terminal.gd:429
+#: res://src/systems/terminal/terminal_help.gd:56
+msgid "команда не найдена: %s"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:481
+#: res://src/ui/desktop/terminal_highlight.gd:13
+msgid "прервано"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:529
+msgid "трейс: осталась половина (%d мин)"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:531
+msgid "трейс: осталась последняя четверть (%d мин)"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:533
+msgid "соединение разорвано: узел не в сети"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:536
+msgid "трейс завершён: соединение с узлом разорвано"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:602
+msgid "сейчас нет открытой головоломки"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:632
+msgid "ошибка: decrypt на удалённом узле запрещён"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:641
+#: res://src/systems/terminal/terminal_help.gd:27
+msgid "decrypt <файл> [ключ]"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:644
+msgid "выполняется расшифровка: %s, осталось %s"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:662
+msgid "расшифровка запущена: оставшееся время %s"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:669
+msgid "расшифровано: %s → %s"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:670
+msgid "ключ: %s"
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:678
+#: res://src/systems/terminal/terminal.gd:685
+msgid "перезагрузка..."
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:689
+msgid "прервано фоновых задач: %d"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:8
+msgid "показать текущий каталог"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:9
+msgid "ls [путь]"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:9
+msgid "список файлов: права, размер, имя"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:10
+msgid "cd <путь>"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:10
+msgid "перейти в каталог; cd .. — на уровень выше, cd / — в корень"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:11
+msgid "показать содержимое файла"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:12
+msgid "скопировать файл; на удалённом узле — с правами администратора"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:13
+msgid "скачать файл с удалённого узла на свой ПК (по умолчанию /home/downloads)"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:14
+msgid "put <файл> [путь на узле]"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:14
+msgid "скопировать файл со своего ПК на удалённый узел"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:15
+msgid "mv <файл> <куда>"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:15
+msgid "переместить или переименовать"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:16
+msgid "открыть текстовый файл в редакторе"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:17
+msgid "rm <файл или маска>"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:17
+msgid "удалить файл; * — все файлы в каталоге"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:18
+msgid "создать каталог"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:19
+msgid "показать соседние узлы"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:20
+msgid "probe [адрес]"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:20
+msgid "просканировать узел: порты и защита"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:21
+msgid "подключиться к узлу"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:22
+msgid "разорвать соединение"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:23
+msgid "список известных узлов"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:24
+msgid "установленные программы"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:25
+msgid "run <программа> [порт]"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:25
+msgid "запустить программу; то же: <программа> [порт]"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:26
+msgid "перезагрузить устройство; фоновые задачи прерываются"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:27
+msgid "расшифровать файл: в фоне или сразу файлом ключа"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:28
+msgid "история команд (последние 50)"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:29
+msgid "очистить экран"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:30
+msgid "help [команда]"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:30
+msgid "список команд или подробности по одной"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:40
+msgid "КОМАНДА"
+msgstr ""
+
+#: res://src/systems/terminal/terminal_help.gd:53
+msgid "%s [порт]"
+msgstr ""
+
+#: res://src/systems/world/locations.gd:24
+#: res://data/locations/loc_corridor.json
+msgid "Заперто."
+msgstr ""
+
+#: res://src/ui/about.gd:15
+msgid "Версия: %s"
+msgstr ""
+
+#: res://src/ui/about.gd:16
+msgid "Движок: Godot %s"
+msgstr ""
+
+#: res://src/ui/about.gd:18
+msgid "Сюжетный симулятор жизни хакера."
+msgstr ""
+
+#: res://src/ui/about.gd:19
+msgid "Все взломы, программы и команды вымышленные."
+msgstr ""
+
+#: res://src/ui/about.gd:21
+msgid "Лицензии ассетов — в титрах (появятся к релизу)."
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:54
+msgid "установщик системы"
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:55
+msgid "разметка диска .......... ок"
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:56
+msgid "копирование файлов системы .........."
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:57
+msgid "восстановление /sys .........."
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:58
+msgid "настройка загрузчика .........."
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:217
+msgid "носитель: %s"
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:221
+msgid "загружена тема: %s"
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:331
+msgid "Выключить питание"
+msgstr ""
+
+#: res://src/ui/boot/boot_screen.gd:76
+msgid "Загрузка…"
+msgstr ""
+
+#: res://src/ui/desktop/bank_app.gd:21
+msgid "Баланс"
+msgstr ""
+
+#: res://src/ui/desktop/bank_app.gd:26
+msgid "Счета"
+msgstr ""
+
+#: res://src/ui/desktop/bank_app.gd:30
+msgid "История"
+msgstr ""
+
+#: res://src/ui/desktop/bank_app.gd:53
+msgid "Неоплаченных счетов нет"
+msgstr ""
+
+#: res://src/ui/desktop/bank_app.gd:72
+msgid "%s — %d ₽, до %s"
+msgstr ""
+
+#: res://src/ui/desktop/bank_app.gd:74
+msgid " — просрочено, пеня %d ₽"
+msgstr ""
+
+#: res://src/ui/desktop/bank_app.gd:79
+msgid "Оплатить"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:39
+msgid "сканирование: probe"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:71
+msgid "порт %d\n%s"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:72
+msgid "открыт"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:72
+msgid "закрыт"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:74
+#: res://src/ui/desktop/terminal_highlight.gd:21
+msgid "мониторинг"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:74
+msgid "трейс %d мин"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:76
+msgid "анализ подозрит. действий"
+msgstr ""
+
+#: res://src/ui/desktop/defense_view.gd:76
+msgid "есть"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:19
+#: res://src/ui/desktop/taskbar.gd:15
+msgid "Терминал"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:20
+msgid "Карта сети"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:21
+#: res://src/ui/desktop/taskbar.gd:15
+msgid "Файлы"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:22
+#: res://src/ui/desktop/desktop.gd:368
+#: res://src/ui/phone/phone_overlay.gd:29
+msgid "Почта"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:23
+#: res://src/ui/phone/phone_overlay.gd:30
+msgid "Банк"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:25
+#: res://src/ui/desktop/desktop.gd:359
+#: res://src/ui/phone/phone_overlay.gd:31
+msgid "Новости"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:27
+#: res://src/ui/phone/phone_overlay.gd:32
+msgid "Магазин"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:29
+#: res://src/ui/phone/phone_overlay.gd:34
+msgid "Задачи"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:30
+#: res://src/ui/phone/phone_overlay.gd:28
+msgid "Сообщения"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:32
+msgid "Работа"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:33
+msgid "Сайт группы"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:220
+msgid "Пока недоступно"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:325
+#: res://src/ui/desktop/remote_session.gd:180
+msgid "Блокнот — %s"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:359
+msgid "Новости (%d)"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:368
+msgid "Почта (%d)"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:482
+msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:802
+msgid "Отойти от компьютера"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_puzzles.gd:46
+msgid "тренировка"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_puzzles.gd:59
+msgid "открыта: %s, ступень %s, сид %s, узел %s, порт %s"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_puzzles.gd:67
+msgid "Взлом"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_window.gd:130
+msgid "Свернуть"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_window.gd:131
+#: res://src/ui/desktop/desktop_window.gd:343
+msgid "Развернуть"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_window.gd:133
+msgid "Закрыть"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_window.gd:343
+msgid "Восстановить"
+msgstr ""
+
+#: res://src/ui/desktop/dump_panel.gd:111
+#: res://src/ui/desktop/matrix_panel.gd:85
+#: res://src/ui/desktop/password_panel.gd:235
+msgid "Дальше"
+msgstr ""
+
+#: res://src/ui/desktop/dump_panel.gd:158
+#: res://src/ui/desktop/matrix_panel.gd:134
+msgid "осталось %d:%02d"
+msgstr ""
+
+#: res://src/ui/desktop/dump_panel.gd:163
+msgid "Время вышло."
+msgstr ""
+
+#: res://src/ui/desktop/dump_panel.gd:182
+msgid "дамп: строка потока %d, столбец %d → %s (поймано %d)"
+msgstr ""
+
+#: res://src/ui/desktop/dump_panel.gd:195
+msgid "Хэш собран."
+msgstr ""
+
+#: res://src/ui/desktop/dump_panel.gd:195
+msgid "Хэш собран. Пароль: %s"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:69
+msgid "Открыть"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:71
+msgid "Копировать"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:72
+msgid "Вырезать"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:73
+#: res://src/ui/desktop/remote_windows.gd:89
+#: res://src/ui/inventory/inventory_overlay.gd:291
+#: res://src/ui/inventory/inventory_overlay.gd:448
+msgid "Вставить"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:75
+#: res://src/ui/desktop/file_browser.gd:81
+#: res://src/ui/inventory/inventory_overlay.gd:293
+msgid "Переименовать"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:76
+#: res://src/ui/desktop/mail_app.gd:160
+msgid "Удалить"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:99
+msgid "  [закрыт]"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:130
+msgid "вырезано: "
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:130
+msgid "скопировано: "
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:153
+msgid "недостаточно"
+msgstr ""
+
+#: res://src/ui/desktop/file_editor.gd:37
+#: res://src/ui/desktop/mail_compose.gd:71
+msgid "Отмена"
+msgstr ""
+
+#: res://src/ui/desktop/file_editor.gd:42
+#: res://src/ui/inventory/inventory_overlay.gd:337
+msgid "Сохранить"
+msgstr ""
+
+#: res://src/ui/desktop/hack_widgets.gd:60
+msgid "Защита узла — %s"
+msgstr ""
+
+#: res://src/ui/desktop/heat_bar.gd:26
+#: res://src/ui/desktop/taskbar.gd:71
+msgid "Риск раскрытия"
+msgstr ""
+
+#: res://src/ui/desktop/home_file_picker.gd:26
+msgid "Вверх"
+msgstr ""
+
+#: res://src/ui/desktop/home_file_picker.gd:41
+msgid "Прикрепить выбранные"
+msgstr ""
+
+#: res://src/ui/desktop/home_files.gd:63
+msgid "системный файл"
+msgstr ""
+
+#: res://src/ui/desktop/home_files.gd:63
+msgid "файл"
+msgstr ""
+
+#: res://src/ui/desktop/home_files.gd:64
+msgid "Вы действительно хотите удалить %s %s?"
+msgstr ""
+
+#: res://src/ui/desktop/home_files.gd:78
+#: res://src/ui/desktop/remote_windows.gd:68
+#: res://src/ui/inventory/inventory_overlay.gd:319
+msgid "Да"
+msgstr ""
+
+#: res://src/ui/desktop/home_files.gd:79
+#: res://src/ui/desktop/remote_windows.gd:69
+#: res://src/ui/inventory/inventory_overlay.gd:321
+msgid "Нет"
+msgstr ""
+
+#: res://src/ui/desktop/login_form.gd:28
+msgid "Пароль"
+msgstr ""
+
+#: res://src/ui/desktop/login_form.gd:40
+msgid "Войти"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:67
+msgid "Написать"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:142
+msgid "← Назад"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:153
+msgid "Ответить"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:250
+msgid "Входящие"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:251
+msgid "Отправленные"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:265
+msgid "Кому: "
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:271
+msgid "Выберите письмо слева"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:367
+msgid "Сохранить к себе: %s"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:374
+msgid "сохранено: "
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:378
+msgid "Отвечено"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:396
+msgid "Кому: %s  ·  %s"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:403
+msgid "Вложение: "
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:419
+msgid "Удалить письмо"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:419
+msgid "Нельзя удалить: "
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:25
+msgid "Кому:"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:29
+msgid "Тема:"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:34
+msgid "Прикрепить файлы"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:39
+msgid "Убрать"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:46
+msgid "Перетащите сюда файлы"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:65
+#: res://data/mail/mail_test_courier_decide.json
+#: res://data/quests/side/side_test_courier.json
+msgid "Отправить"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:89
+msgid "Адресов пока нет"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:144
+msgid "Выберите адресата"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:147
+msgid "Отправлено"
+msgstr ""
+
+#: res://src/ui/desktop/mail_compose.gd:150
+msgid "Не отправлено"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:21
+msgid "ПК"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:21
+msgid "Роутер"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:21
+msgid "Сервер"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:21
+#: res://data/themes/phone/theme.json
+msgid "Телефон"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:21
+#: res://src/ui/inventory/pc_case_panel.gd:204
+msgid "Неизвестное устройство"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:297
+#: res://data/nodes/node_home_pc.json
+msgid "Мой ПК"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:317
+msgid "вы здесь"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:319
+msgid "свой компьютер"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:321
+msgid "доступ получен"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:322
+msgid "доступа нет"
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:116
+msgid "матрица: клетка %d → %s"
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:116
+msgid "ход"
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:116
+msgid "нельзя"
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:118
+msgid "Сюда нельзя: следующий ход — в той же строке или в том же столбце, что и прошлый."
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:158
+msgid "Все слои вскрыты."
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:171
+msgid "Время вышло. Попытки кончились."
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:171
+msgid "Тупик. Попытки кончились."
+msgstr ""
+
+#: res://src/ui/desktop/matrix_panel.gd:238
+msgid "Слой %d из %d · попыток: %d из %d"
+msgstr ""
+
+#: res://src/ui/desktop/message_toasts.gd:34
+msgid "Расшифровка завершена"
+msgstr ""
+
+#: res://src/ui/desktop/message_toasts.gd:80
+msgid "Открыть чат"
+msgstr ""
+
+#: res://src/ui/desktop/news_app.gd:52
+msgid "Пока новостей нет"
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:13
+msgid "абвгдежзийклмнопрстуфхцчшщыэюя"
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:164
+msgid "пароль: %s → %s"
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:191
+msgid "Пароль подошёл."
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:193
+msgid "Попытки кончились. Было слово: %s."
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:265
+msgid "Нужно слово ровно нужной длины."
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:267
+msgid "Не подходит. Попытка не потрачена, попробуй другие буквы."
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:268
+msgid "Ввод не принят."
+msgstr ""
+
+#: res://src/ui/desktop/password_panel.gd:272
+msgid "Собери пароль (%d букв) · попыток: %d из %d"
+msgstr ""
+
+#: res://src/ui/desktop/puzzle_dialog.gd:49
+msgid "Выйти"
+msgstr ""
+
+#: res://src/ui/desktop/puzzle_dialog.gd:56
+msgid "%s · порт %d"
+msgstr ""
+
+#: res://src/ui/desktop/puzzle_dialog.gd:75
+msgid "итог: слоёв %d"
+msgstr ""
+
+#: res://src/ui/desktop/remote_session.gd:13
+msgid "Проводник"
+msgstr ""
+
+#: res://src/ui/desktop/remote_session.gd:13
+msgid "Блокнот"
+msgstr ""
+
+#: res://src/ui/desktop/remote_session.gd:182
+msgid "(двоичный файл)"
+msgstr ""
+
+#: res://src/ui/desktop/remote_windows.gd:37
+msgid "Удалённый сеанс — %s"
+msgstr ""
+
+#: res://src/ui/desktop/shop_app.gd:15
+msgid "Доставка"
+msgstr ""
+
+#: res://src/ui/desktop/shop_app.gd:17
+msgid "В пути"
+msgstr ""
+
+#: res://src/ui/desktop/shop_app.gd:41
+msgid "Заказать"
+msgstr ""
+
+#: res://src/ui/desktop/shop_app.gd:48
+msgid "%s — через %d мин"
+msgstr ""
+
+#: res://src/ui/desktop/shop_app.gd:50
+msgid "Ничего"
+msgstr ""
+
+#: res://src/ui/desktop/shop_app.gd:52
+msgid "Инвентарь заполнен"
+msgstr ""
+
+#: res://src/ui/desktop/shop_app.gd:52
+msgid "Свободно в инвентаре: %d"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:15
+msgid "Перезагрузить"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:15
+msgid "Выключить"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:53
+msgid "Пуск"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:96
+#: res://src/ui/phone/phone_status.gd:20
+msgid "Энергия"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:99
+#: res://src/ui/phone/phone_status.gd:21
+msgid "Сытость"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:126
+msgid "Отойти от ПК (Esc)"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:129
+msgid "Отойти"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:219
+#: res://src/ui/phone/phone_status.gd:47
+msgid "Энергия: %d / %d"
+msgstr ""
+
+#: res://src/ui/desktop/taskbar.gd:225
+#: res://src/ui/phone/phone_status.gd:51
+msgid "Сытость: %d / %d"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:13
+msgid "не найден"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:13
+msgid "нет такого"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:13
+msgid "нет таких"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:13
+msgid "недостаточно прав"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:13
+msgid "отклонён"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:13
+msgid "заблокирова"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "запрещ"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "ошибка"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "разорвано"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "не удалось"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "не установлен"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "не работает"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "нет подключения"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:14
+msgid "нет сервиса"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:15
+msgid "не указан"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:15
+msgid "невозможно"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:15
+msgid "указана неверно"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:15
+msgid "неверный формат"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "установлено"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "подключено"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "вход выполнен"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "получен"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "повышены"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "удалено:"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "передано"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "заменено"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:18
+msgid "очищено"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:19
+msgid "сохранено"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:19
+msgid ": запущен"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:21
+msgid "трейс"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:21
+msgid "обнаружен"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:21
+msgid "внимание"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_highlight.gd:97
+msgid "[Х]"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_view.gd:28
+msgid "прервать: ctrl+c"
+msgstr ""
+
+#: res://src/ui/desktop/terminal_view.gd:75
+msgid " ТРЕЙС "
+msgstr ""
+
+#: res://src/ui/dialogue/dialogue_overlay.gd:144
+msgid "Пока пусто."
+msgstr ""
+
+#: res://src/ui/dialogue/dialogue_overlay.gd:303
+msgid "Журнал реплик (H — закрыть)"
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:256
+msgid "Выберите предмет"
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:272
+msgid "Квестовый предмет."
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:285
+msgid "Съесть"
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:301
+msgid "Выбросить"
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:308
+msgid "Квестовый предмет: пока задача не закончена, не выбросить."
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:315
+msgid "Выбросить насовсем?"
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:412
+msgid "Инвентарь (I)"
+msgstr ""
+
+#: res://src/ui/inventory/inventory_overlay.gd:420
+#: res://src/ui/inventory/pc_case_panel.gd:172
+msgid "Закрыть (Esc)"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:13
+msgid "Материнская плата"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:13
+msgid "Процессор"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:13
+msgid "Видеокарта"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:14
+#: res://src/ui/inventory/pc_case_panel.gd:14
+#: res://src/ui/inventory/pc_case_panel.gd:14
+#: res://src/ui/inventory/pc_case_panel.gd:14
+msgid "Оперативная память"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:15
+msgid "Жёсткий диск"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:15
+msgid "Сетевая карта"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:52
+msgid "Гнездо USB: перетащи сюда флешку из инвентаря"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:53
+msgid "Выключить компьютер"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:53
+msgid "Включить компьютер"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:137
+msgid "Компьютер выключен."
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:150
+msgid "Система установлена с флешки."
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:152
+msgid "Компьютер включён."
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:189
+msgid "Вынуть"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:193
+msgid "Комплектующие"
+msgstr ""
+
+#: res://src/ui/inventory/pc_case_panel.gd:204
+msgid "%s: пока недоступно"
+msgstr ""
+
+#: res://src/ui/location/location_view.gd:236
+msgid "Экран чёрный: компьютер выключен."
+msgstr ""
+
+#: res://src/ui/location/location_view.gd:273
+msgid "Сейчас не о чем говорить"
+msgstr ""
+
+#: res://src/ui/location/location_view.gd:410
+msgid "Меню (Esc)"
+msgstr ""
+
+#: res://src/ui/location/scene_card.gd:15
+msgid "Утро"
+msgstr ""
+
+#: res://src/ui/location/scene_card.gd:16
+msgid "День"
+msgstr ""
+
+#: res://src/ui/location/scene_card.gd:17
+msgid "Вечер"
+msgstr ""
+
+#: res://src/ui/location/scene_card.gd:18
+msgid "Ночь"
+msgstr ""
+
+#: res://src/ui/main_menu.gd:20
+msgid "Сохранений пока нет"
+msgstr ""
+
+#: res://src/ui/main_menu.gd:38
+msgid "Язык / Language"
+msgstr ""
+
+#: res://src/ui/new_game.gd:15
+msgid "Сюжетный"
+msgstr ""
+
+#: res://src/ui/new_game.gd:16
+msgid "Головоломки проходятся сами. Для тех, кто пришёл за историей."
+msgstr ""
+
+#: res://src/ui/new_game.gd:20
+msgid "Лёгкий"
+msgstr ""
+
+#: res://src/ui/new_game.gd:21
+msgid "Больше попыток и ходов, больше известных символов."
+msgstr ""
+
+#: res://src/ui/new_game.gd:25
+msgid "Средний"
+msgstr ""
+
+#: res://src/ui/new_game.gd:26
+msgid "Так задумано. Разведка помогает, ошибки стоят времени."
+msgstr ""
+
+#: res://src/ui/new_game.gd:30
+msgid "Нетраннер"
+msgstr ""
+
+#: res://src/ui/new_game.gd:31
+msgid "Каждый шаг надо продумывать заранее. Арест — конец игры."
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:32
+msgid "Продолжить"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:33
+msgid "Сохранить игру"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:34
+msgid "В главное меню"
+msgstr ""
+
+#: res://src/ui/phone/alarm_app.gd:24
+msgid "Будильник:"
+msgstr ""
+
+#: res://src/ui/phone/alarm_app.gd:37
+msgid "Спать"
+msgstr ""
+
+#: res://src/ui/phone/alarm_app.gd:42
+msgid "Подождать"
+msgstr ""
+
+#: res://src/ui/phone/alarm_app.gd:47
+msgid "Будильник включается перед сном."
+msgstr ""
+
+#: res://src/ui/phone/messages_app.gd:48
+msgid "Выберите чат"
+msgstr ""
+
+#: res://src/ui/phone/messages_app.gd:60
+msgid "‹ Чаты"
+msgstr ""
+
+#: res://src/ui/phone/messages_app.gd:144
+msgid "Сообщений нет."
+msgstr ""
+
+#: res://src/ui/phone/messages_app.gd:206
+msgid "Вы: "
+msgstr ""
+
+#: res://src/ui/phone/phone_overlay.gd:33
+msgid "Будильник"
+msgstr ""
+
+#: res://src/ui/phone/phone_overlay.gd:35
+msgid "Карта"
+msgstr ""
+
+#: res://src/ui/phone/phone_overlay.gd:339
+msgid "Телефон (Q)"
+msgstr ""
+
+#: res://src/ui/phone/phone_overlay.gd:355
+msgid "Назад"
+msgstr ""
+
+#: res://src/ui/phone/phone_overlay.gd:360
+msgid "Домой"
+msgstr ""
+
+#: res://src/ui/phone/phone_overlay.gd:365
+msgid "Свернуть (Q)"
+msgstr ""
+
+#: res://src/ui/quests/planner_app.gd:44
+msgid "Задач нет."
+msgstr ""
+
+#: res://src/ui/quests/planner_app.gd:57
+msgid "Неделя"
+msgstr ""
+
+#: res://src/ui/quests/planner_app.gd:84
+msgid "В трекере"
+msgstr ""
+
+#: res://src/ui/quests/planner_app.gd:84
+msgid "Следить"
+msgstr ""
+
+#: res://src/ui/quests/planner_app.gd:98
+msgid " (необязательно)"
+msgstr ""
+
+#: res://src/ui/quests/quest_tracker.gd:36
+msgid "Открыть «Задачи»"
+msgstr ""
+
+#: res://src/ui/quests/quest_tracker.gd:132
+msgid "выполнено"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:44
+msgid "Скорость текста"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:70
+msgid "Язык"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:93
+msgid "По размеру окна"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:121
+msgid "Авто"
+msgstr ""
+
+#: res://src/ui/trace/trace_overlay.gd:43
+msgid "%d мин"
+msgstr ""
+
+#: res://src/ui/trace/trace_overlay.gd:97
+msgid "ТРЕЙС"
+msgstr ""
+
+#: res://data/characters.json
+msgid "Поболтать"
+msgstr ""
+
+#: res://data/characters.json
+msgid "О совместной пробежке"
+msgstr ""
+
+#: res://data/dialogues/dlg_test.json
+msgid "О, ты новый жилец? Я {name_roommate}."
+msgstr ""
+
+#: res://data/dialogues/dlg_test.json
+msgid "Тебе, говорят, нужен [[terminal]]? Есть пара программ — например, [[passhound]]."
+msgstr ""
+
+#: res://data/dialogues/dlg_test.json
+msgid "Расскажи подробнее."
+msgstr ""
+
+#: res://data/dialogues/dlg_test.json
+msgid "Не сейчас."
+msgstr ""
+
+#: res://data/dialogues/dlg_test.json
+msgid "Потом. Сначала разберись с ПК."
+msgstr ""
+
+#: res://data/dialogues/dlg_test.json
+msgid "Странная она."
+msgstr ""
+
+#: res://data/dialogues/dlg_test.json
+msgid "Дверь за ней закрылась."
+msgstr ""
+
+#: res://data/glossary.json
+msgid "Программа: перехват хэша пароля из дампа памяти сервиса."
+msgstr ""
+
+#: res://data/glossary.json
+msgid "Программа: пробивает шифрованный канал и фаервол."
+msgstr ""
+
+#: res://data/glossary.json
+msgid "терминал"
+msgstr ""
+
+#: res://data/glossary.json
+msgid "Консоль на твоём ПК: команды для файлов и сети."
+msgstr ""
+
+#: res://data/glossary.json
+msgid "Компания, куда героя взяли удалённым техспециалистом."
+msgstr ""
+
+#: res://data/items.json
+msgid "Флешка-резерв"
+msgstr ""
+
+#: res://data/items.json
+msgid "Образ обычной ОС и системных файлов. Ставит ОС, если её нет, и возвращает недостающее в /sys. Пользовательские файлы не трогает. Остаётся у героя навсегда."
+msgstr ""
+
+#: res://data/locations/loc_corridor.json
+msgid "Коридор"
+msgstr ""
+
+#: res://data/locations/loc_corridor.json
+msgid "Твоя комната"
+msgstr ""
+
+#: res://data/locations/loc_corridor.json
+msgid "Соседняя дверь"
+msgstr ""
+
+#: res://data/locations/loc_corridor.json
+#: res://data/locations/loc_kitchen.json
+msgid "Кухня"
+msgstr ""
+
+#: res://data/locations/loc_corridor.json
+#: res://data/locations/loc_hall.json
+msgid "Прихожая"
+msgstr ""
+
+#: res://data/locations/loc_hall.json
+msgid "Входная дверь"
+msgstr ""
+
+#: res://data/locations/loc_hall.json
+msgid "Выходить пока незачем."
+msgstr ""
+
+#: res://data/locations/loc_hall.json
+#: res://data/locations/loc_kitchen.json
+#: res://data/locations/loc_room.json
+msgid "В коридор"
+msgstr ""
+
+#: res://data/locations/loc_kitchen.json
+msgid "Стол"
+msgstr ""
+
+#: res://data/locations/loc_kitchen.json
+msgid "Клеёнка в крошках. Чужая кружка."
+msgstr ""
+
+#: res://data/locations/loc_room.json
+#: res://data/locations/loc_room_desk.json
+msgid "Комната"
+msgstr ""
+
+#: res://data/locations/loc_room.json
+msgid "Кровать"
+msgstr ""
+
+#: res://data/locations/loc_room.json
+#: res://data/locations/loc_room_desk.json
+msgid "Окно"
+msgstr ""
+
+#: res://data/locations/loc_room.json
+#: res://data/locations/loc_room_desk.json
+msgid "Двор, чужие окна, мокрый асфальт."
+msgstr ""
+
+#: res://data/locations/loc_room.json
+msgid "К ПК"
+msgstr ""
+
+#: res://data/locations/loc_room_desk.json
+msgid "Монитор"
+msgstr ""
+
+#: res://data/locations/loc_room_desk.json
+msgid "Отойти от ПК"
+msgstr ""
+
+#: res://data/mail/mail_job_1.json
+msgid "Тикет #3: установка ПО"
+msgstr ""
+
+#: res://data/mail/mail_job_1.json
+msgid "Добрый день. Вчера закупили новое ПО, разложить не успели — на тебе.\nРабочие места: 203.0.113.11–14, доступ уже открыт.\nЗадача: на каждый ПК положить programma.bin и instrukciya.txt в папку /home/work.\nФайлы во вложении — сохрани к себе и разнеси командой put. Как закончишь — отпишись."
+msgstr ""
+
+#: res://data/mail/mail_job_1.json
+msgid "Отправляйте еженедельные отчёты через эту программу. Руководство дополнительно не уведомлять."
+msgstr ""
+
+#: res://data/mail/mail_job_1.json
+#: res://data/mail/mail_job_2.json
+#: res://data/mail/mail_job_3.json
+#: res://data/mail/mail_job_5.json
+#: res://data/mail/mail_job_6.json
+msgid "Готово"
+msgstr ""
+
+#: res://data/mail/mail_job_2.json
+msgid "Тикет #1: подготовка ПК"
+msgstr ""
+
+#: res://data/mail/mail_job_2.json
+msgid "Сегодня выходит новый человек, посади его за 203.0.113.21.\nНадо подчистить всё от прошлого сотрудника: личные файлы и старый отчёт. Доступ админский.\nКак закончишь — отпишись."
+msgstr ""
+
+#: res://data/mail/mail_job_3.json
+msgid "Тикет #2: место на сервере"
+msgstr ""
+
+#: res://data/mail/mail_job_3.json
+msgid "У клиента кончается место на сервере 203.0.113.31.\nУдали бэкапы старше 90 дней (которые 2025 года). Свежий мартовский не трогай.\nКак закончишь — отпишись."
+msgstr ""
+
+#: res://data/mail/mail_job_4.json
+msgid "выручай, новенький"
+msgstr ""
+
+#: res://data/mail/mail_job_4.json
+msgid "Привет! Ты же у нас новенький из аутсорса? Слушай, я вчера забыл отправить отчёт\nначальнику отдела, он уже названивает, а я сказал что ты мне комп чинишь.\nЗайди на 203.0.113.41, забери otchet_nedelya.doc и отправь боссу (boss@firma.local)\nсо своего ящика. С меня пиво!"
+msgstr ""
+
+#: res://data/mail/mail_job_4_thanks.json
+msgid "спасибо!!"
+msgstr ""
+
+#: res://data/mail/mail_job_4_thanks.json
+msgid "Босс получил, ругаться перестал. Выручил, правда. Пиво за мной — деньги уже скинул."
+msgstr ""
+
+#: res://data/mail/mail_job_5.json
+msgid "Тикет #5: закрытие проекта"
+msgstr ""
+
+#: res://data/mail/mail_job_5.json
+msgid "Клиент закрывает проект, данные надо вычистить.\n203.0.113.51, папка /home/proekt — удали всё: анкету, договор, переписку. Доступ админский.\nКак закончишь — отпишись."
+msgstr ""
+
+#: res://data/mail/mail_job_6.json
+msgid "Тикет #6: возврат устройства"
+msgstr ""
+
+#: res://data/mail/mail_job_6.json
+msgid "Сотрудник уволен, ноутбук — собственность компании (претензия у юристов).\n203.0.113.61, админский доступ. Сними рабочий файл по списку (proekt_itog.doc)\nи удали корпоративные данные (baza_klientov.db). Оплата выше обычного.\nКак закончишь — отпишись."
+msgstr ""
+
+#: res://data/mail/mail_job_6_done.json
+#: res://data/mail/mail_job_done.json
+msgid "Заявка закрыта"
+msgstr ""
+
+#: res://data/mail/mail_job_6_done.json
+msgid "Принято, оплата переведена — с надбавкой, как обещали. Новых заявок пока нет, напишем."
+msgstr ""
+
+#: res://data/mail/mail_job_done.json
+msgid "Принято, оплату перевели. На сегодня работы больше нет — следующая заявка завтра в 9:00."
+msgstr ""
+
+#: res://data/mail/mail_rent_reminder.json
+msgid "Домовладелец"
+msgstr ""
+
+#: res://data/mail/mail_rent_reminder.json
+msgid "Аренда"
+msgstr ""
+
+#: res://data/mail/mail_rent_reminder.json
+msgid "Срок оплаты за комнату прошёл. Каждый день просрочки — пеня. Оплатите, пожалуйста, как можно скорее."
+msgstr ""
+
+#: res://data/mail/mail_test_courier_brief.json
+#: res://data/quests/side/side_test_courier.json
+msgid "Пробный заказ"
+msgstr ""
+
+#: res://data/mail/mail_test_courier_brief.json
+msgid "Зайти на 10.0.0.7 и скопировать /home/zametka.txt. Срок — два дня."
+msgstr ""
+
+#: res://data/mail/mail_test_courier_decide.json
+msgid "Пробный заказ: файл"
+msgstr ""
+
+#: res://data/mail/mail_test_courier_decide.json
+msgid "Файл у вас? Отправьте его ответом."
+msgstr ""
+
+#: res://data/mail/mail_test_courier_decide.json
+#: res://data/quests/side/side_test_courier.json
+msgid "Оставить себе"
+msgstr ""
+
+#: res://data/mail/mail_test_long.json
+msgid "Очень длинная тема письма, которая не должна ломать список и шапку письма в окне почты"
+msgstr ""
+
+#: res://data/mail/mail_test_long.json
+msgid "Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nСверхдлинноесловобезпробеловкотороенедолжнорастягиватьокнопочтывширину\n\nКонец письма."
+msgstr ""
+
+#: res://data/mail/mail_test_order.json
+msgid "Проверка почты"
+msgstr ""
+
+#: res://data/mail/mail_test_order.json
+msgid "Это пробное письмо. Во вложении — файл, его можно сохранить к себе.\nНиже — варианты ответа: ответить можно один раз."
+msgstr ""
+
+#: res://data/mail/mail_test_order.json
+msgid "Пробное вложение."
+msgstr ""
+
+#: res://data/mail/mail_test_order.json
+msgid "Принять"
+msgstr ""
+
+#: res://data/mail/mail_test_order.json
+msgid "Отказаться"
+msgstr ""
+
+#: res://data/messages/msg_test.json
+msgid "Ты дома? Это {name_roommate}."
+msgstr ""
+
+#: res://data/messages/msg_test.json
+msgid "Дома."
+msgstr ""
+
+#: res://data/messages/msg_test.json
+msgid "Нет."
+msgstr ""
+
+#: res://data/messages/msg_test_after.json
+msgid "Ок. Не шуми после одиннадцати."
+msgstr ""
+
+#: res://data/names.json
+msgid "Герой"
+msgstr ""
+
+#: res://data/names.json
+msgid "Джейн"
+msgstr ""
+
+#: res://data/names.json
+msgid "Хозяин"
+msgstr ""
+
+#: res://data/names.json
+msgid "Мама"
+msgstr ""
+
+#: res://data/names.json
+msgid "Город"
+msgstr ""
+
+#: res://data/names.json
+msgid "Компания"
+msgstr ""
+
+#: res://data/names.json
+msgid "Куратор"
+msgstr ""
+
+#: res://data/needs.json
+msgid "Чувствую, скоро пора идти отдыхать."
+msgstr ""
+
+#: res://data/needs.json
+msgid "Надо бы поесть."
+msgstr ""
+
+#: res://data/needs.json
+msgid "Курьер оставил пакет у двери."
+msgstr ""
+
+#: res://data/needs.json
+msgid "Я слишком устал. Кажется, я засыпаю."
+msgstr ""
+
+#: res://data/needs.json
+msgid "Ты еле добрался до кровати и уснул."
+msgstr ""
+
+#: res://data/news/news_coma_years.json
+msgid "Чему научились за восемь лет"
+msgstr ""
+
+#: res://data/news/news_coma_years.json
+msgid "Обозреватель вспоминает, как изменился город за последние годы: цены, районы, привычки."
+msgstr ""
+
+#: res://data/news/news_corp.json
+msgid "«Орбитал» отчитался о рекордной прибыли"
+msgstr ""
+
+#: res://data/news/news_corp.json
+msgid "Корпорация отчиталась о росте выручки. Аналитики осторожны в прогнозах."
+msgstr ""
+
+#: res://data/news/news_crime.json
+msgid "Полиция предупреждает о мошенниках"
+msgstr ""
+
+#: res://data/news/news_crime.json
+msgid "Участились звонки от «служб безопасности банков». Не сообщайте коды из СМС."
+msgstr ""
+
+#: res://data/news/news_project_closed.json
+msgid "Компания свернула проект, часть сотрудников уволена"
+msgstr ""
+
+#: res://data/news/news_project_closed.json
+msgid "Один из городских работодателей закрыл направление и сократил команду. В компании это назвали «плановой оптимизацией»."
+msgstr ""
+
+#: res://data/news/news_transport.json
+msgid "Сбои в работе транспорта"
+msgstr ""
+
+#: res://data/news/news_transport.json
+msgid "Вечером на нескольких ветках метро были задержки. Причины выясняются."
+msgstr ""
+
+#: res://data/news/news_weather.json
+msgid "Похолодание и дожди"
+msgstr ""
+
+#: res://data/news/news_weather.json
+msgid "Синоптики обещают холодную неделю. Коммунальные службы к осадкам готовы, обещают."
+msgstr ""
+
+#: res://data/nodes/node_home_pc.json
+msgid "Старая ОС, восемь лет без обновлений. Половина программ уже не запускается."
+msgstr ""
+
+#: res://data/nodes/node_home_pc.json
+msgid "Архив писем до аварии. Открывать больно, но иногда полезно."
+msgstr ""
+
+#: res://data/nodes/node_home_pc.json
+msgid "Дала тебе адрес для тренировки: 10.0.0.7, это машина в нашей же сети. Трейса там нет, сиди и разбирайся спокойно. Начни со scan, потом probe, потом passhound."
+msgstr ""
+
+#: res://data/nodes/node_home_pc.json
+msgid "Заказ: сервер фирмы, 77.61.204.12. Два слоя защиты, трейс короткий, и он в сети только в рабочие часы. Без deepscan не лезь."
+msgstr ""
+
+#: res://data/nodes/node_home_pc.json
+msgid "Записывать пароли в файл — плохая идея. Но память после комы так себе."
+msgstr ""
+
+#: res://data/nodes/node_home_pc.json
+msgid "Первая загрузка после восьми лет простоя. Вход: локальный пользователь."
+msgstr ""
+
+#: res://data/nodes/node_home_router.json
+msgid "Роутер (дом)"
+msgstr ""
+
+#: res://data/nodes/node_home_router.json
+msgid "Список устройств в сети: 10.0.0.2 (мой ПК), 10.0.0.7 (кв. 14). Пароль администратора роутера сменён 8 лет назад."
+msgstr ""
+
+#: res://data/nodes/node_home_router.json
+msgid "Вход администратора с локального адреса. Пароль не менялся давно."
+msgstr ""
+
+#: res://data/nodes/node_home_router.json
+msgid "Изменена таблица устройств."
+msgstr ""
+
+#: res://data/nodes/node_husband_pc.json
+msgid "Домашний ПК"
+msgstr ""
+
+#: res://data/nodes/node_husband_pc.json
+msgid "Фаервол роутера"
+msgstr ""
+
+#: res://data/nodes/node_husband_pc.json
+msgid "Отели у аэропорта. Доставка цветов. Юридическая консультация: раздел имущества."
+msgstr ""
+
+#: res://data/nodes/node_husband_pc.json
+msgid "Надо успеть перевести деньги до того, как она поймёт."
+msgstr ""
+
+#: res://data/nodes/node_husband_pc.json
+msgid "Вход: локальный пользователь, вечернее время."
+msgstr ""
+
+#: res://data/nodes/node_husband_pc.json
+msgid "Открыт каталог /home/photos."
+msgstr ""
+
+#: res://data/nodes/node_husband_pc.json
+msgid "Записан файл /home/work/zametki.txt."
+msgstr ""
+
+#: res://data/nodes/node_job1_pc_a.json
+msgid "Рабочий ПК (ivanov)"
+msgstr ""
+
+#: res://data/nodes/node_job1_pc_a.json
+#: res://data/nodes/node_job1_pc_b.json
+#: res://data/nodes/node_job1_pc_c.json
+#: res://data/nodes/node_job1_pc_d.json
+#: res://data/nodes/node_job2_pc.json
+#: res://data/nodes/node_job3_server.json
+#: res://data/nodes/node_job4_pc.json
+#: res://data/nodes/node_job5_pc.json
+#: res://data/nodes/node_job6_laptop.json
+#: res://data/nodes/node_office_backup.json
+#: res://data/nodes/node_training_pc.json
+msgid "Вход по паролю"
+msgstr ""
+
+#: res://data/nodes/node_job1_pc_a.json
+#: res://data/nodes/node_job1_pc_b.json
+#: res://data/nodes/node_job1_pc_c.json
+#: res://data/nodes/node_job1_pc_d.json
+msgid "Рабочая папка сотрудника."
+msgstr ""
+
+#: res://data/nodes/node_job1_pc_b.json
+msgid "Рабочий ПК (petrova)"
+msgstr ""
+
+#: res://data/nodes/node_job1_pc_c.json
+msgid "Рабочий ПК (sidorov)"
+msgstr ""
+
+#: res://data/nodes/node_job1_pc_d.json
+msgid "Рабочий ПК (kuznecova)"
+msgstr ""
+
+#: res://data/nodes/node_job2_pc.json
+msgid "Рабочий ПК (под замену)"
+msgstr ""
+
+#: res://data/nodes/node_job2_pc.json
+msgid "Забрать трудовую. Вернуть пропуск."
+msgstr ""
+
+#: res://data/nodes/node_job3_server.json
+msgid "Файловый сервер клиента"
+msgstr ""
+
+#: res://data/nodes/node_job3_server.json
+msgid "Бэкап от 10.01.2025. Старше 90 дней."
+msgstr ""
+
+#: res://data/nodes/node_job3_server.json
+msgid "Бэкап от 02.02.2025. Старше 90 дней."
+msgstr ""
+
+#: res://data/nodes/node_job3_server.json
+msgid "Бэкап от 20.03.2026. Свежий, не трогать."
+msgstr ""
+
+#: res://data/nodes/node_job4_pc.json
+msgid "Рабочий ПК (коллега)"
+msgstr ""
+
+#: res://data/nodes/node_job4_pc.json
+msgid "Еженедельный отчёт. Отправить начальнику отдела."
+msgstr ""
+
+#: res://data/nodes/node_job4_pc.json
+msgid "Не забыть про отчёт!!!"
+msgstr ""
+
+#: res://data/nodes/node_job5_pc.json
+msgid "Рабочий ПК (архив проекта)"
+msgstr ""
+
+#: res://data/nodes/node_job5_pc.json
+msgid "Анкета клиента. Проект закрыт."
+msgstr ""
+
+#: res://data/nodes/node_job5_pc.json
+msgid "Рабочая переписка по проекту."
+msgstr ""
+
+#: res://data/nodes/node_job6_laptop.json
+msgid "Ноутбук (возврат)"
+msgstr ""
+
+#: res://data/nodes/node_job6_laptop.json
+msgid "Рабочий проект. Снять по списку."
+msgstr ""
+
+#: res://data/nodes/node_job6_laptop.json
+msgid "Корпоративная база. Удалить."
+msgstr ""
+
+#: res://data/nodes/node_job6_laptop.json
+msgid "Если ты это читаешь — я ничего у них не крал."
+msgstr ""
+
+#: res://data/nodes/node_job6_laptop.json
+msgid "Личная переписка. (заглушка)"
+msgstr ""
+
+#: res://data/nodes/node_job6_laptop.json
+msgid "Корпоративная база… Интересно, что там. Всё равно удалять — можно глянуть одним глазком. Или лучше не лезть: меньше знаешь — крепче спишь."
+msgstr ""
+
+#: res://data/nodes/node_office_backup.json
+msgid "Резервный узел"
+msgstr ""
+
+#: res://data/nodes/node_office_backup.json
+msgid "Выгрузка каждую ночь в 3:00. Старые архивы никто не чистит."
+msgstr ""
+
+#: res://data/nodes/node_office_backup.json
+msgid "Плановый вход службы резервного копирования."
+msgstr ""
+
+#: res://data/nodes/node_office_backup.json
+msgid "Записан архив ночной выгрузки."
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Сервер фирмы"
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Панель администратора"
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Фаервол периметра"
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Сотрудники: 14 человек. Половина работает из дома, пароли меняют раз в год."
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Ночная выгрузка данных на резервный узел 77.61.204.40."
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Вход: сервисная учётная запись."
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Вход: администратор, рабочее время."
+msgstr ""
+
+#: res://data/nodes/node_office_server.json
+msgid "Передача файла на резервный узел."
+msgstr ""
+
+#: res://data/nodes/node_training_pc.json
+msgid "Учебный ПК"
+msgstr ""
+
+#: res://data/nodes/node_training_pc.json
+msgid "Опять менял пароль. В следующий раз запишу хоть куда-нибудь."
+msgstr ""
+
+#: res://data/nodes/node_training_pc.json
+msgid "Если ты это читаешь, значит разобрался с passhound. Дальше будет сложнее. И почисти за собой логи. — соседка"
+msgstr ""
+
+#: res://data/nodes/node_training_pc.json
+msgid "Хлеб, кофе, энергетики. Много энергетиков."
+msgstr ""
+
+#: res://data/nodes/node_training_pc.json
+msgid "Вход: хозяин машины, вечер."
+msgstr ""
+
+#: res://data/nodes/node_training_pc.json
+msgid "Открыт файл /home/zametka.txt."
+msgstr ""
+
+#: res://data/programs.json
+msgid "перехват хэша пароля из дампа памяти сервиса"
+msgstr ""
+
+#: res://data/programs.json
+msgid "пробивает шифрованный канал и фаервол: головоломка «матрица»"
+msgstr ""
+
+#: res://data/programs.json
+msgid "повышает права на узле до администратора"
+msgstr ""
+
+#: res://data/programs.json
+msgid "чистит каталог логов узла одной командой"
+msgstr ""
+
+#: res://data/programs.json
+msgid "обход всей сети за роутером или сервером, в полную глубину"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дождь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ветер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "земля"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "книга"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "стена"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дверь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кошка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "птица"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ручка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "чашка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ложка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вилка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лампа"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "город"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "улица"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сумка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шапка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "обувь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "носок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кухня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мышка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рыбка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "диван"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "полка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "замок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "карта"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "билет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "время"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "месяц"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вечер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "осень"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "весна"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "озеро"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "трава"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "песок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "огонь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "туман"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гроза"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рынок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "почта"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "школа"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "отель"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "театр"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "музей"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "завод"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "склад"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "экран"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "папка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "канал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "связь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "видео"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "голос"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "слово"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фраза"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "текст"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "буква"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "число"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "цифра"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "номер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "адрес"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тайна"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "волна"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "берег"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "линия"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "точка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "форма"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "холод"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тепло"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "голод"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мечта"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "страх"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сосед"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гость"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "судья"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "повар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сутки"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пятно"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "жизнь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мысль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "место"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "семья"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "народ"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "класс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ответ"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "образ"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "успех"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "право"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "закон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "война"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "армия"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "герой"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "песня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "танец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фильм"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сцена"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "маска"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "масло"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сахар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "перец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пирог"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "булка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "груша"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "слива"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лимон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "банан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "арбуз"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "горох"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "крыса"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пчела"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "комар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ворон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "петух"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "щенок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "олень"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "белка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "акула"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ручей"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "скала"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тайга"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "степь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ветка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сосна"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "топор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "молот"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гайка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дрель"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шланг"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "насос"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мотор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "такси"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "поезд"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вагон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рельс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "судно"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лодка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "якорь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "парус"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "радио"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пульт"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "модем"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "плата"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "схема"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "робот"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "хакер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "взлом"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вирус"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сеанс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "касса"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рубль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "товар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "доход"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "налог"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "арест"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "обыск"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "побег"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кража"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "улика"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "банда"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "агент"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шпион"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пепел"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "искра"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "порог"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лента"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тиски"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "глина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "башня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "купец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "барон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "принц"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "князь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пират"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пилот"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кадет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "монах"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "аббат"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "маляр"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "юрист"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "атлет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "борец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "певец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "автор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гонец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "посол"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ямщик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рыбак"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ловец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "егерь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "страж"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сыщик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "жулик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "заказ"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "слуга"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лакей"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "узник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "изгой"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вдова"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "жених"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тесть"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "племя"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бочка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кадка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ведро"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лейка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "миска"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рюмка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бокал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "банка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "короб"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мешок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "петля"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "нитка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "халат"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сапог"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тапок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лапти"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "каска"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кепка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "берет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "жилет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "брюки"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "штаны"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "майка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кофта"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пушка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "порох"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бомба"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ружье"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "броня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фугас"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сабля"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шпага"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ножны"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "палка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "посох"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "комод"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тумба"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "койка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "печка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "камин"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "труба"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "плита"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "веник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "метла"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "совок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "щетка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "губка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ковер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шторы"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "свеча"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "факел"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "табло"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рычаг"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лавка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "устье"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "исток"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "залив"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шторм"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вьюга"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мороз"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тучка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "закат"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гряда"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "склон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "обвал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шахта"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "уголь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "нефть"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ряска"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "камыш"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "осока"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ягода"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шишка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ствол"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "крона"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "зерно"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "колос"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "жатва"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "посев"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кабан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бизон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "зебра"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "жираф"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гиена"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шакал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "койот"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "выдра"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "угорь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "налим"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "судак"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "окунь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "спрут"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "червь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "блоха"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дрозд"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "галка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "чайка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "цапля"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "индюк"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "крыло"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "барка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шхуна"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ладья"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "паром"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "баржа"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бакен"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "каток"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тачка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дроги"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ступа"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "муфта"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "эпоха"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "грань"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "черта"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "добро"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "честь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "обида"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тоска"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "скука"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "покой"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "треск"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "скрип"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шорох"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гудок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вопль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шепот"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "запах"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "спина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бровь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "палец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "плечо"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "грудь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "живот"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "почка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кость"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "волос"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "висок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пятка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бедро"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кулак"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "горло"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пульс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "буфет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "базар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "биржа"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "архив"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лицей"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "собор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "келья"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "склеп"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "икона"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "купол"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шпиль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шашки"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кости"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ребус"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фишка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ничья"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "игрок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фанат"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кумир"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рояль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "орган"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мотив"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "опера"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "балет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "клоун"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фокус"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пряжа"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ситец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сукно"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "атлас"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ткань"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "канат"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "оковы"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "загон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "хомут"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "седло"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "заряд"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "линза"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "полюс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "масса"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "объем"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сплав"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "олово"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ртуть"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бетон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кисет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "аркан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бювар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кнехт"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "мышца"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "магазин"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "комната"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "спальня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "подъезд"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "коридор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ступени"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "потолок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "зеркало"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "телефон"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "монитор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "принтер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "радость"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ветерок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "площадь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "станция"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "автобус"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "трамвай"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "самокат"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бабочка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лягушка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "медведь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "воробей"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "соловей"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "капуста"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "помидор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "морковь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "котлета"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сосиска"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "колбаса"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "печенье"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "конфета"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шоколад"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пирожок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "варенье"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лимонад"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сметана"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "подушка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кровать"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "занавес"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ботинки"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рубашка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ремешок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "чемодан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "паспорт"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "аптечка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "диагноз"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "учебник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тетрадь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "линейка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "экзамен"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "студент"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "учитель"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "браузер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "процесс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "команда"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "каталог"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "система"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "драйвер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "импульс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "частота"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дорожка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лавочка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фонарик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "беседка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "веранда"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "терраса"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "каморка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "уборная"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ножницы"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "булавка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пуговка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "заколка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "резинка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вешалка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шкафчик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "конверт"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "посылка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "почтамт"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дворник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "уборщик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "грузчик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пекарня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "садовод"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лесоруб"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рабочий"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бригада"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "верстак"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рубанок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "молоток"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кабинет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "курсант"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "коллега"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "договор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "справка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "таблица"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "четверг"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "суббота"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пятница"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вторник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "февраль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "октябрь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "декабрь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "полночь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рассвет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "полдень"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сумерки"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "подарок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сюрприз"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "именины"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "свадьба"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "поминки"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "клавиша"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "антенна"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "батарея"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "розетка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "штурвал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "спутник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пустыня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "джунгли"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тюльпан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ромашка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "копейка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ипотека"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "полиция"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "снегирь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пеликан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "горлица"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кукушка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кабарга"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "носорог"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бегемот"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "верблюд"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дельфин"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "касатка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пингвин"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "горилла"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лошадка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "курочка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "орхидея"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "нарцисс"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гиацинт"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "крапива"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кипарис"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "блинчик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "баранка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бисквит"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "леденец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пломбир"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ряженка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ветчина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сардина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "солянка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "окрошка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вареник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "шумовка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "лопатка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "адаптер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "зарядка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "колонки"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "динамик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вспышка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дисплей"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "планшет"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ноутбук"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пейджер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "консоль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "функция"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "очередь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "туннель"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "маршрут"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "тревога"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вкладка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "столица"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "область"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "деревня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "городок"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "окраина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "квартал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "бульвар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "казарма"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "замочек"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "отмычка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дубинка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "фуражка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "награда"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "стадион"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "трибуна"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "свисток"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "витрина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "вывеска"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кальмар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "саранча"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "таракан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "скворец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "журавль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "помойка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "ярмарка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "аукцион"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "галерея"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "колледж"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кафедра"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "церковь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "часовня"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "колокол"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "загадка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рулетка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "оркестр"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "скрипка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "барабан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пианино"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "веревка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кандалы"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "подкова"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "кислота"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "известь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пластик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "папирус"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пустырь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "корабль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "паровоз"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "крейсер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "эсминец"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "стартер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "трактор"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "комбайн"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "плотина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гидрант"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "колонка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "хозяйка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "соседка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "санитар"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "механик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "инженер"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "историк"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "педагог"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "философ"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сварщик"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "слесарь"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "плотник"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "водолаз"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "сержант"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "капитан"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "генерал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "адмирал"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рядовой"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "штурман"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "рейсмус"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "циркуль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пипетка"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "реактив"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "титрант"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "антоним"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "анафора"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "эпифора"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "гротеск"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "пародия"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "афоризм"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "эпиграф"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "баллада"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "терцина"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "дактиль"
+msgstr ""
+
+#: res://data/puzzles/words_ru.json
+msgid "анапест"
+msgstr ""
+
+#: res://data/quests/side/side_first_job.json
+msgid "Подработка: первая неделя"
+msgstr ""
+
+#: res://data/quests/side/side_first_job.json
+msgid "Дождаться 9:00 — придёт первый заказ"
+msgstr ""
+
+#: res://data/quests/side/side_first_job.json
+#: res://data/quests/side/side_first_job.json
+#: res://data/quests/side/side_first_job.json
+#: res://data/quests/side/side_first_job.json
+#: res://data/quests/side/side_first_job.json
+msgid "Дождаться утра — новый заказ придёт в 9:00"
+msgstr ""
+
+#: res://data/quests/side/side_job_1.json
+msgid "Заказ: установка ПО"
+msgstr ""
+
+#: res://data/quests/side/side_job_1.json
+#: res://data/quests/side/side_job_2.json
+#: res://data/quests/side/side_job_3.json
+#: res://data/quests/side/side_job_5.json
+#: res://data/quests/side/side_job_6.json
+msgid "Отписаться диспетчеру"
+msgstr ""
+
+#: res://data/quests/side/side_job_2.json
+msgid "Заказ: подготовить ПК"
+msgstr ""
+
+#: res://data/quests/side/side_job_3.json
+msgid "Заказ: чистка бэкапов"
+msgstr ""
+
+#: res://data/quests/side/side_job_4.json
+msgid "Заказ: отправить отчёт"
+msgstr ""
+
+#: res://data/quests/side/side_job_5.json
+msgid "Заказ: закрыть проект"
+msgstr ""
+
+#: res://data/quests/side/side_job_6.json
+msgid "Заказ: возврат ноутбука"
+msgstr ""
+
+#: res://data/quests/side/side_job_6.json
+msgid "Скачать корпоративную базу себе"
+msgstr ""
+
+#: res://data/shop.json
+msgid "Лапша быстрого приготовления"
+msgstr ""
+
+#: res://data/shop.json
+msgid "Сэндвич"
+msgstr ""
+
+#: res://data/shop.json
+msgid "Комплексный обед"
+msgstr ""
+
+#: res://data/shop.json
+msgid "Энергетик"
+msgstr ""
+
+#: res://data/terminal.json
+msgid "ядро 2.6.32-71 i686"
+msgstr ""
+
+#: res://data/terminal.json
+#: res://data/terminal.json
+#: res://data/terminal.json
+msgid " * справка: help или help <команда>"
+msgstr ""
+
+#: res://data/terminal.json
+msgid "ядро 5.4.0-148-generic x86_64"
+msgstr ""
+
+#: res://data/terminal.json
+msgid "обновлений безопасности: 0"
+msgstr ""
+
+#: res://data/terminal.json
+msgid "ядро 6.1.0-17-hardened x86_64"
+msgstr ""
+
+#: res://data/terminal.json
+msgid "сетевой стек: изолирован, журналирование отключено"
+msgstr ""
+
+#: res://data/themes/hacker/theme.json
+msgid "Хакерская"
+msgstr ""
+
+#: res://data/themes/standard/theme.json
+msgid "Стандартная"
+msgstr ""
+
+#: res://data/triggers/trigger_job_start.json
+msgid "Устроился в аутсорс по удалёнке. Задачи присылают на почту каждое утро. Веду этот дневник, чтобы не запутаться в командах."
+msgstr ""
+
+#: res://data/triggers/trigger_job_start.json
+msgid "connect <адрес> — подключиться к рабочему месту. dc — отключиться. ls / cd / cat — смотреть папки и файлы."
+msgstr ""
+
+#: res://data/triggers/trigger_job_start.json
+msgid "put <файл> <куда> — положить файл на чужой ПК. get <файл> — забрать файл себе. rm <файл> — удалить."
+msgstr ""

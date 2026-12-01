@@ -32,12 +32,12 @@ static func duration_text(minutes: int) -> String:
 	var hours: int = minutes / 60
 	var rest: int = minutes % 60
 	if hours > 0 and rest > 0:
-		return "%d ч %d м" % [hours, rest]
-	return ("%d ч" % hours) if hours > 0 else ("%d м" % rest)
+		return Loc.t("%d ч %d м") % [hours, rest]
+	return (Loc.t("%d ч") % hours) if hours > 0 else (Loc.t("%d м") % rest)
 
 
 static func usage(result: TermResult, syntax: String) -> void:
-	result.add("команда указана неверно: %s. Подробнее: help %s" % [syntax, syntax.get_slice(" ", 0)])
+	result.add(Loc.t("команда указана неверно: %s. Подробнее: help %s") % [syntax, syntax.get_slice(" ", 0)])
 
 
 ## Ответ, пока идёт программа: консоль одна, вторая команда ждать не станет (ISS-006).
@@ -184,11 +184,11 @@ func answer_local(yes: bool) -> TermResult:
 	var saved: String = str(_local_pending["line"])
 	_local_pending = {}
 	if not yes:
-		result.add("отменено")
+		result.add(Loc.t("отменено"))
 		return result
 	_sync()
 	if has_job():
-		result.add(BUSY_TEXT)
+		result.add(Loc.t(BUSY_TEXT))
 		return result
 	var was: bool = _local
 	_local = true
@@ -263,7 +263,7 @@ func now() -> int:
 func prompt() -> String:
 	_sync()
 	if not _login.is_empty():
-		return "пароль: "
+		return Loc.t("пароль: ")
 	var where: String = "home"
 	if is_remote():
 		where = str(net.definition(node_id()).get("address", node_id()))
@@ -306,7 +306,7 @@ func execute(line: String) -> TermResult:
 	# Идёт программа: любая новая команда (с клавиатуры, мышью из окон) — отказ, игрок сам
 	# планирует работу (решено 25.11.2026). Прервать — Ctrl+C (`cancel_job`).
 	if has_job():
-		result.add(BUSY_TEXT)
+		result.add(Loc.t(BUSY_TEXT))
 		return result
 	# Сервер ждёт пароль: строка — это пароль, а не команда, и в историю она не идёт.
 	if not _login.is_empty():
@@ -323,7 +323,7 @@ func execute(line: String) -> TermResult:
 		if ANSWERS_YES.has(answer):
 			return _dispatch(saved, true, result)
 		if ANSWERS_NO.has(answer):
-			result.add("отменено")
+			result.add(Loc.t("отменено"))
 			return result
 
 	_remember(text)
@@ -336,7 +336,7 @@ func save_edit(node: String, path: String, text: String) -> TermResult:
 	var result := TermResult.new()
 	# Минуты сохранения не лезут в минуты идущей программы: «Блокнот» ждёт, правка цела.
 	if has_job():
-		result.add(BUSY_TEXT)
+		result.add(Loc.t(BUSY_TEXT))
 		return result
 	_files.save_edit(node, path, text, result)
 	return result
@@ -358,14 +358,14 @@ func _attempt_login(text: String, result: TermResult) -> TermResult:
 	var node: String = str(_login["node"])
 	if text.is_empty() or text.to_lower() == "dc" or session.target_id() != node:
 		_login = {}
-		result.add("вход отменён")
+		result.add(Loc.t("вход отменён"))
 		if text.to_lower() == "dc":
 			return _dispatch("dc", false, result)
 		return result
 	var service: String = str(_login["service"])
 	var word: String = net.access.password_of(node, service)
 	if word.is_empty() or text.to_lower().replace("ё", "е") != word:
-		result.add("доступ запрещён")
+		result.add(Loc.t("доступ запрещён"))
 		spend(minutes_of("terminal_command"), result)
 		return result
 	net.access.enter_password(node, service)
@@ -391,7 +391,7 @@ func _dispatch(text: String, confirmed: bool, result: TermResult) -> TermResult:
 	# `scan` или `ls` молча выполнились бы на своём ПК, хотя приглашение показывает чужой адрес.
 	if not session.target_id().is_empty() and not session.has_connection() \
 			and not AT_DOOR_COMMANDS.has(command) and not Programs.is_program(command):
-		result.add("вход не выполнен")
+		result.add(Loc.t("вход не выполнен"))
 		return result
 
 	match command:
@@ -421,12 +421,12 @@ func _dispatch(text: String, confirmed: bool, result: TermResult) -> TermResult:
 			if Gates.is_open(Gates.AUTOCRACK):
 				_decrypt(args, result)
 			else:
-				result.add("команда не найдена: %s" % words[0])
+				result.add(Loc.t("команда не найдена: %s") % words[0])
 		_:
 			if Programs.is_program(command):
 				_programs.launch(command, args, result)
 			else:
-				result.add("команда не найдена: %s" % words[0])
+				result.add(Loc.t("команда не найдена: %s") % words[0])
 	return result
 
 
@@ -478,7 +478,7 @@ func cancel_job() -> TermResult:
 	_job = {}
 	Clock.cancel_fast_forward()
 	result.add("^C")
-	result.add("прервано")
+	result.add(Loc.t("прервано"))
 	return result
 
 
@@ -526,14 +526,14 @@ func _describe(events: Array[Dictionary], result: TermResult) -> void:
 	for event: Dictionary in events:
 		match str(event["type"]):
 			"trace_half":
-				result.add("трейс: осталась половина (%d мин)" % int(event["left"]))
+				result.add(Loc.t("трейс: осталась половина (%d мин)") % int(event["left"]))
 			"trace_last_quarter":
-				result.add("трейс: осталась последняя четверть (%d мин)" % int(event["left"]))
+				result.add(Loc.t("трейс: осталась последняя четверть (%d мин)") % int(event["left"]))
 			"connection_lost":
-				result.add("соединение разорвано: узел не в сети")
+				result.add(Loc.t("соединение разорвано: узел не в сети"))
 				_forget_session()
 			"trace_finished":
-				result.add("трейс завершён: соединение с узлом разорвано")
+				result.add(Loc.t("трейс завершён: соединение с узлом разорвано"))
 				_forget_session()
 
 
@@ -599,7 +599,7 @@ func finish_puzzle(gained: int) -> TermResult:
 	_sync()
 	var result := TermResult.new()
 	if _puzzle.is_empty():
-		result.add("сейчас нет открытой головоломки")
+		result.add(Loc.t("сейчас нет открытой головоломки"))
 		return result
 
 	var data: Dictionary = _puzzle
@@ -617,7 +617,7 @@ func connect_target(result: TermResult) -> void:
 
 func _show_history(result: TermResult) -> void:
 	if _history.is_empty():
-		result.add("пусто")
+		result.add(Loc.t("пусто"))
 	for index: int in _history.size():
 		result.add("%3d  %s" % [index + 1, _history[index]])
 
@@ -629,7 +629,7 @@ func _show_history(result: TermResult) -> void:
 ## из прежней версии) не нужны и пропускаются.
 func _decrypt(args: PackedStringArray, result: TermResult) -> void:
 	if is_remote():
-		result.add("ошибка: decrypt на удалённом узле запрещён")
+		result.add(Loc.t("ошибка: decrypt на удалённом узле запрещён"))
 		return
 	var words: PackedStringArray = []
 	for arg: String in args:
@@ -638,10 +638,10 @@ func _decrypt(args: PackedStringArray, result: TermResult) -> void:
 	if words.is_empty():
 		var running: Array = BackgroundTasks.tasks()
 		if running.is_empty():
-			Terminal.usage(result, "decrypt <файл> [ключ]")
+			Terminal.usage(result, Loc.t("decrypt <файл> [ключ]"))
 		else:
 			for t: Dictionary in running:
-				result.add("выполняется расшифровка: %s, осталось %s" % [
+				result.add(Loc.t("выполняется расшифровка: %s, осталось %s") % [
 					FsPath.name_of(str(t["path"])),
 					Terminal.duration_text(maxi(0, int(t["finish_at"]) - Clock.total_minutes()))])
 		return
@@ -659,15 +659,15 @@ func _decrypt(args: PackedStringArray, result: TermResult) -> void:
 	if not bool(report["ok"]):
 		result.add(str(report["reason"]))
 		return
-	result.add("расшифровка запущена: оставшееся время %s" % Terminal.duration_text(int(report["minutes"])))
+	result.add(Loc.t("расшифровка запущена: оставшееся время %s") % Terminal.duration_text(int(report["minutes"])))
 
 
 ## Строки итога расшифровки — и для `decrypt` с ключом, и для фоновой (консоль печатает их сама).
 static func decrypted_lines(path: String, result_path: String) -> PackedStringArray:
 	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
 	return PackedStringArray([
-		"расшифровано: %s → %s" % [FsPath.name_of(path), FsPath.name_of(result_path)],
-		"ключ: %s" % BackgroundTasks.key_text(home.file_data(path)),
+		Loc.t("расшифровано: %s → %s") % [FsPath.name_of(path), FsPath.name_of(result_path)],
+		Loc.t("ключ: %s") % BackgroundTasks.key_text(home.file_data(path)),
 	])
 
 
@@ -675,18 +675,18 @@ func _reboot(result: TermResult) -> void:
 	# На чужом узле: узел перезагружается (минуту вне сети), игрока отключает как после `dc`.
 	if is_remote():
 		var node: String = node_id()
-		result.add("перезагрузка...")
+		result.add(Loc.t("перезагрузка..."))
 		_dispatch("dc", false, result)
 		net.reboot_node(node, now())
 		return
 	# Свой ПК: выключение и загрузка с экраном загрузки — тот же путь, что кнопки питания.
 	# Одно правило на все кнопки (PcPower): сеанс оборван как `dc`, подбор прерван, тема
 	# применена; стол, увидев загрузку, соберётся заново.
-	result.add("перезагрузка...")
+	result.add(Loc.t("перезагрузка..."))
 	var report: Dictionary = PcPower.reboot()
 	_forget_session()
 	if int(report.get("stopped", 0)) > 0:
-		result.add("прервано фоновых задач: %d" % int(report["stopped"]))
+		result.add(Loc.t("прервано фоновых задач: %d") % int(report["stopped"]))
 	for error: String in report.get("errors", PackedStringArray()) as PackedStringArray:
 		result.add(error)
 
