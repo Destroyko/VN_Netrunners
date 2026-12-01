@@ -218,7 +218,7 @@ func editing() -> Dictionary:
 	return _editing
 
 
-## Файлы узла, занятые программами: архив под фоновым подбором (ISS-018), файл в «Блокноте».
+## Файлы узла, занятые программами: файл под фоновой расшифровкой (ISS-018), файл в «Блокноте».
 func busy_paths(node: String) -> PackedStringArray:
 	var paths: PackedStringArray = []
 	if str(_editing.get("node", "")) == node:
@@ -624,30 +624,51 @@ func _show_history(result: TermResult) -> void:
 
 ## Перезагрузка своего ПК: применяет тему, пересобирает рабочий стол, обрывает всё запущенное.
 ## Чужую машину перезагружать нельзя: это было бы то же, что `dc`, но с лишним шумом.
-## Расшифровать архив на своём ПК. `-auto` — поставить подбор на фон (идёт, пока игрок живёт).
-## Без ключа ручная расшифровка (мини-игра) пока не готова — см. docs/open-questions.md.
+## `decrypt <файл> [ключ]` (решено 01.12.2026): расшифровать файл на своём ПК. Без ключа —
+## в фоне по игровому времени, одна расшифровка за раз; с файлом ключа — сразу. Флаги (`-auto`
+## из прежней версии) не нужны и пропускаются.
 func _decrypt(args: PackedStringArray, result: TermResult) -> void:
 	if is_remote():
 		result.add("ошибка: decrypt на удалённом узле запрещён")
 		return
-	if args.is_empty():
+	var words: PackedStringArray = []
+	for arg: String in args:
+		if not arg.begins_with("-"):
+			words.append(arg)
+	if words.is_empty():
 		var running: Array = BackgroundTasks.tasks()
 		if running.is_empty():
-			Terminal.usage(result, "decrypt <файл> -auto")
+			Terminal.usage(result, "decrypt <файл> [ключ]")
 		else:
 			for t: Dictionary in running:
-				result.add("идёт подбор пароля: %s" % FsPath.name_of(str(t["path"])))
+				result.add("выполняется расшифровка: %s, осталось %s" % [
+					FsPath.name_of(str(t["path"])),
+					Terminal.duration_text(maxi(0, int(t["finish_at"]) - Clock.total_minutes()))])
 		return
-	var path: String = FsPath.resolve(home_cwd(), args[0])
-	var auto: bool = args.has("-auto")
-	if not auto:
-		Terminal.usage(result, "decrypt <файл> -auto")
+	var path: String = FsPath.resolve(home_cwd(), words[0])
+	if words.size() > 1:
+		var keyed: Dictionary = BackgroundTasks.decrypt_with_key(path, FsPath.resolve(home_cwd(), words[1]))
+		if not bool(keyed["ok"]):
+			result.add(str(keyed["reason"]))
+			return
+		for line: String in decrypted_lines(path, str(keyed["path"])):
+			result.add(line)
+		spend(minutes_of("terminal_command"), result)
 		return
 	var report: Dictionary = BackgroundTasks.start_decrypt(path)
 	if not bool(report["ok"]):
 		result.add(str(report["reason"]))
 		return
-	result.add("подбор пароля запущен: оставшееся время %s" % Terminal.duration_text(int(report["minutes"])))
+	result.add("расшифровка запущена: оставшееся время %s" % Terminal.duration_text(int(report["minutes"])))
+
+
+## Строки итога расшифровки — и для `decrypt` с ключом, и для фоновой (консоль печатает их сама).
+static func decrypted_lines(path: String, result_path: String) -> PackedStringArray:
+	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
+	return PackedStringArray([
+		"расшифровано: %s → %s" % [FsPath.name_of(path), FsPath.name_of(result_path)],
+		"ключ: %s" % BackgroundTasks.key_text(home.file_data(path)),
+	])
 
 
 func _reboot(result: TermResult) -> void:

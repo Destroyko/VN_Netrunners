@@ -85,9 +85,12 @@ func cat(args: PackedStringArray, result: TermResult) -> void:
 		Terminal.usage(result, "cat <файл>")
 		return
 	var path: String = FsPath.resolve(_t.cwd(), args[0])
-	if _t.fs().has_file(path) and bool(_t.fs().file_data(path).get("encrypted", false)):
-		var kb: int = int(_t.fs().file_data(path).get("size_kb", 0))
-		result.add("[файл зашифрован, %d КБ] расшифровать: decrypt <файл> -auto" % kb)
+	# Зашифрованный файл читается как бинарный — строки случайных знаков, без подсказок
+	# (решено 01.12.2026). Права — как у обычного чтения.
+	if _t.fs().has_file(path) and bool(_t.fs().file_data(path).get("encrypted", false)) \
+			and (_t.admin() or not FsPath.requires_admin(path)):
+		for line: String in noise_lines():
+			result.add(line)
 		_t.spend(_t.minutes_of("terminal_command"), result)
 		return
 	var read: FsResult = _t.fs().read(path, _t.admin())
@@ -316,6 +319,20 @@ func _run_plan(
 
 
 ## Флаги (`-r`, `-a`) копированию не нужны: папка и так копируется целиком.
+## Содержимое зашифрованного файла на экране: пара строк случайных знаков. Случайность —
+## свой поток `Rng`, только вид.
+static func noise_lines() -> PackedStringArray:
+	const CHARS: String = "0123456789abcdef!#$%&*+=?@^~|<>{}[]"
+	var rng: RandomNumberGenerator = Rng.stream("file_noise")
+	var lines: PackedStringArray = []
+	for row: int in 3:
+		var line: String = ""
+		for i: int in 48:
+			line += CHARS[rng.randi_range(0, CHARS.length() - 1)]
+		lines.append(line)
+	return lines
+
+
 func _without_flags(args: PackedStringArray) -> PackedStringArray:
 	var kept: PackedStringArray = []
 	for arg: String in args:

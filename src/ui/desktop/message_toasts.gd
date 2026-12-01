@@ -30,6 +30,18 @@ func _init() -> void:
 
 func _ready() -> void:
 	EventBus.message_received.connect(func(uid: String, _id: String) -> void: on_message(uid))
+	EventBus.decrypt_done.connect(func(path: String, _result: String) -> void:
+		on_system("Расшифровка завершена", FsPath.name_of(path)))
+
+
+## Системное уведомление (фоновая задача закончилась). Клик просто убирает его.
+func on_system(title: String, text: String) -> void:
+	add_child(_toast("", title, text))
+	while get_child_count() > MAX_SHOWN:
+		var oldest: Node = get_child(0)
+		remove_child(oldest)
+		oldest.queue_free()
+	EventBus.notification_shown.emit("system")
 
 
 func on_message(uid: String) -> void:
@@ -65,7 +77,7 @@ func _toast(contact: String, title: String, text: String) -> PanelContainer:
 	panel.custom_minimum_size = Vector2(WIDTH, 0)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	panel.tooltip_text = "Открыть чат"
+	panel.tooltip_text = "Открыть чат" if not contact.is_empty() else ""
 	var style := StyleBoxFlat.new()
 	style.bg_color = GameTheme.color("panel", theme_id)
 	style.border_color = GameTheme.color("accent", theme_id)
@@ -82,7 +94,7 @@ func _toast(contact: String, title: String, text: String) -> PanelContainer:
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(head)
 	var icon := TextureRect.new()
-	icon.texture = GameTheme.icon("messenger", theme_id)
+	icon.texture = GameTheme.icon("messenger" if not contact.is_empty() else "terminal", theme_id)
 	icon.custom_minimum_size = Vector2(18, 18)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -107,7 +119,10 @@ func _toast(contact: String, title: String, text: String) -> PanelContainer:
 	panel.gui_input.connect(func(event: InputEvent) -> void:
 		var mouse: InputEventMouseButton = event as InputEventMouseButton
 		if mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
-			chat_requested.emit(contact))
+			if contact.is_empty():
+				panel.queue_free()
+			else:
+				chat_requested.emit(contact))
 	# Уходит сам через несколько секунд. Таймер — ребёнок панели: исчезает вместе с ней и не
 	# срабатывает на уже убранной.
 	var timer := Timer.new()

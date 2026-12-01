@@ -41,13 +41,14 @@
       "text": "Если ты это читаешь — я ничего у них не крал.",
       "tag": "clue"
     },
-    "/home/lichnoe/arhiv.enc": {
+    "/home/lichnoe/lichnoe.enc": {
       "encrypted": true,
       "size_kb": 1200,
-      "_note": "Необязательная добыча (шаг 10): скопировать себе и вскрыть дома подбором (decrypt -auto). Не цель заказа.",
-      "locked": {
-        "text": "Личный архив. Внутри — переписка и пара фотографий. (заглушка)",
-        "file_id": "file_job6_arhiv"
+      "_note": "Необязательная добыча: скачать себе (get) и расшифровать дома (decrypt). Не цель заказа.",
+      "decrypted": {
+        "name": "perepiska.txt",
+        "text": "Личная переписка. (заглушка)",
+        "file_id": "file_job6_lichnoe"
       }
     }
   },

@@ -52,6 +52,8 @@ func setup(shared_terminal: Terminal) -> void:
 	terminal.ticked.connect(_on_ticked)
 	# Программа доработала под полоской — её итог печатается как обычный ответ команды.
 	terminal.job_finished.connect(show_result)
+	# Фоновая расшифровка закончилась — итог строками в консоли, как сообщение утилиты.
+	EventBus.decrypt_done.connect(_on_decrypt_done)
 	print_lines(terminal.banner())
 	_refresh()
 
@@ -434,6 +436,13 @@ func _scroll_to_end() -> void:
 	await get_tree().process_frame
 	if is_instance_valid(_scroll):
 		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+
+
+func _on_decrypt_done(path: String, result_path: String) -> void:
+	# С ключом итог уже в ответе команды; печатаем только фоновую (консоль тогда не занята ею).
+	if terminal.has_job() or not is_inside_tree():
+		return
+	print_lines(Terminal.decrypted_lines(path, result_path))
 
 
 ## Напечатать строки от себя (заставка, ошибки загрузки).

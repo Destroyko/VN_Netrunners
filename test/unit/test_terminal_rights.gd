@@ -464,36 +464,57 @@ func test_without_cover_the_session_is_logged() -> void:
 	assert_gt(logbook("node_training_pc").count(), before)
 
 
-# --- Расшифровка архива (шаг 10, docs/gameplay/hacking-loop.md) --------------------
+# --- Расшифровка файла (docs/gameplay/hacking-loop.md, решено 01.12.2026) -------
 
-func test_cat_shows_encrypted_marker() -> void:
-	t.home_fs().put_file("/home/downloads/arhiv.enc", {"encrypted": true, "size_kb": 500,
-		"locked": {"text": "секрет"}})
-	assert_string_contains(run("cat /home/downloads/arhiv.enc"), "зашифрован")
-	assert_false(run("cat /home/downloads/arhiv.enc").contains("секрет"), "содержимое скрыто")
+func _put_encrypted() -> void:
+	t.home_fs().put_file("/home/downloads/lichnoe.enc", {"encrypted": true, "size_kb": 500,
+		"key_id": "key_l", "decrypted": {"name": "perepiska.txt", "text": "секрет"}})
 
 
-func test_decrypt_auto_starts_bruteforce() -> void:
+func test_cat_shows_binary_noise_without_hints() -> void:
+	_put_encrypted()
+	var text: String = run("cat /home/downloads/lichnoe.enc")
+	assert_false(text.contains("секрет"), "содержимое скрыто")
+	assert_false(text.contains("decrypt"), "без подсказки")
+	assert_eq(text.split("\n").size(), 3, "три строки случайных знаков")
+
+
+func test_decrypt_starts_in_background() -> void:
 	GameState.set_flag(Gates.AUTOCRACK)
-	t.home_fs().put_file("/home/downloads/arhiv.enc", {"encrypted": true, "size_kb": 500,
-		"locked": {"text": "секрет"}})
-	assert_string_contains(run("decrypt /home/downloads/arhiv.enc"), "help decrypt", "без -auto — заглушка")
-	assert_string_contains(run("decrypt /home/downloads/arhiv.enc -auto"), "подбор")
-	assert_true(BackgroundTasks.is_running("/home/downloads/arhiv.enc"))
+	_put_encrypted()
+	assert_string_contains(run("decrypt"), "help decrypt", "без аргументов и задач — как вызывать")
+	assert_string_contains(run("decrypt /home/downloads/lichnoe.enc"), "расшифровка запущена")
+	assert_true(BackgroundTasks.is_running("/home/downloads/lichnoe.enc"))
+	assert_string_contains(run("decrypt"), "выполняется расшифровка: lichnoe.enc, осталось")
+
+
+func test_old_auto_flag_is_ignored() -> void:
+	GameState.set_flag(Gates.AUTOCRACK)
+	_put_encrypted()
+	assert_string_contains(run("decrypt /home/downloads/lichnoe.enc -auto"), "расшифровка запущена")
+
+
+func test_decrypt_with_a_key_file() -> void:
+	GameState.set_flag(Gates.AUTOCRACK)
+	_put_encrypted()
+	t.home_fs().put_file("/home/downloads/l.key", {"key_id": "key_l"})
+	var text: String = run("decrypt /home/downloads/lichnoe.enc /home/downloads/l.key")
+	assert_string_contains(text, "расшифровано: lichnoe.enc → perepiska.txt")
+	assert_string_contains(text, "ключ: ")
+	assert_true(t.home_fs().has_file("/home/downloads/perepiska.txt"))
 
 
 func test_reboot_reports_stopped_tasks() -> void:
 	GameState.set_flag(Gates.AUTOCRACK)
-	t.home_fs().put_file("/home/downloads/arhiv.enc", {"encrypted": true,
-		"locked": {"text": "x"}})
-	run("decrypt /home/downloads/arhiv.enc -auto")
+	_put_encrypted()
+	run("decrypt /home/downloads/lichnoe.enc")
 	assert_string_contains(run("reboot"), "прервано")
 
 
 func test_decrypt_is_in_help() -> void:
 	GameState.set_flag(Gates.AUTOCRACK)
 	assert_string_contains(run("help"), "decrypt")
-	assert_string_contains(run("help decrypt"), "-auto")
+	assert_string_contains(run("help decrypt"), "decrypt <файл> [ключ]")
 
 
 func test_rent_bill_is_for_a_room() -> void:

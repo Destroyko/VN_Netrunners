@@ -51,7 +51,8 @@ signal news_published(news_id: String)
 ## Новость прочитана: иконка обновляется.
 signal news_read(news_id: String)
 ## Фоновый подбор пароля к архиву закончился: архив расшифрован (gameplay/hacking-loop.md).
-signal decrypt_done(path: String)
+## Расшифровка закончилась: `path` — зашифрованный файл, `result_path` — новый расшифрованный рядом.
+signal decrypt_done(path: String, result_path: String)
 ## Началась новая игра (не загрузка): на нём висит стартовый триггер первой подработки. Шлётся
 ## один раз из «Новой игры», отдельно от day_started — чтобы не срабатывать при любой смене дня.
 signal game_started

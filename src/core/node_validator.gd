@@ -239,6 +239,17 @@ func _validate_files(where: String, files: Dictionary) -> void:
 			warnings.append(
 				"%s: у файла '%s' нет ни text, ни size_kb, ни пометки system/log" % [where, path]
 			)
+		# Зашифрованный файл (решено 01.12.2026): в `decrypted` — файл, который получится, с именем.
+		if bool(file.get("encrypted", false)):
+			var inner: Variant = file.get("decrypted")
+			if not (inner is Dictionary) or str((inner as Dictionary).get("name", "")).is_empty():
+				errors.append("%s: у зашифрованного файла '%s' нет decrypted с полем name" % [where, path])
+			elif (inner as Dictionary).has("file_id"):
+				var inner_id: String = str((inner as Dictionary)["file_id"])
+				if _file_ids.has(inner_id):
+					errors.append("%s: file_id '%s' уже занят (%s)" % [where, inner_id, _file_ids[inner_id]])
+				else:
+					_file_ids[inner_id] = "%s %s → decrypted" % [where, path]
 		# file_id должен быть уникален во всех данных: по нему квест ищет файл у игрока,
 		# где бы тот его ни спрятал (docs/tech/quest-format.md).
 		if file.has("file_id"):
