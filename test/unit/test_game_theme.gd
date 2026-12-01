@@ -22,8 +22,8 @@ func test_boot_lists_backgrounds_and_masks_but_not_menu_art() -> void:
 	assert_gt(paths.size(), 0, "фоны и маски комнаты есть")
 	for path: String in paths:
 		assert_false(path.get_file().begins_with("bg_menu"), "картинки меню не грузим заранее: " + path)
-	assert_true(paths.has("res://assets/backgrounds/bg_room_main_day_pc_on.png"))
-	assert_true(paths.has("res://assets/masks/loc_room_bed.png"))
+	assert_true(paths.has("res://assets/backgrounds/room/bg_room_main_day_pc_on.png"), "фоны лежат по папкам мест")
+	assert_true(paths.has("res://assets/masks/room/loc_room_bed.png"), "маски тоже")
 
 
 func test_pc_theme_follows_os_and_player_swap() -> void:

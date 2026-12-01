@@ -411,7 +411,7 @@ def main():
     sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in a.res.split(","))
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     out = a.out if os.path.isabs(a.out) else os.path.join(root, a.out) if a.out else \
-        os.path.join(root, "assets", "_source", "blockout", "renders", "jane_frames")
+        os.path.join(root, "assets", "_source", "blockout", "renders", "jane_room")
     os.makedirs(out, exist_ok=True)
     setup(a.phase, a.samples)
     sc.camera = ensure_camera()

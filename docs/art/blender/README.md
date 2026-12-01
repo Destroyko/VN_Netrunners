@@ -26,7 +26,9 @@
   Скрипты из `tools/blockout/` запускаются на ней.
 - `apartment_detail.blend` — прежняя детальная сцена блокаута, лежит в git.
 - `renders/` — кадры, которые делают скрипты (`room_frames.py`, `jane_frames.py`); игра берёт
-  копии из `assets/backgrounds/` (`export_room_backgrounds.py`).
+  копии из `assets/backgrounds/<место>/` (`export_room_backgrounds.py`).
+  Кадры разложены по папкам мест: `renders/room/`, `renders/jane_room/`, `renders/phone/`,
+  `renders/city/`, `renders/blockout/`.
 - `assets/`, `_library/` — скачанные модели и материалы.
 - `old_scenes/` — копии сцены перед крупными правками и прежние сцены.
 - `old_checks/` — картинки старых проверок.

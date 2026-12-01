@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmdu5d17rwswk"
-path="res://.godot/imported/loc_room_window.png-9e9ed9d7ae7d1d47f665ed88d9ed1c06.ctex"
+path="res://.godot/imported/loc_room_window.png-20a2ff1b92322e65ac374e284859af2b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/masks/loc_room_window.png"
-dest_files=["res://.godot/imported/loc_room_window.png-9e9ed9d7ae7d1d47f665ed88d9ed1c06.ctex"]
+source_file="res://assets/masks/room/loc_room_window.png"
+dest_files=["res://.godot/imported/loc_room_window.png-20a2ff1b92322e65ac374e284859af2b.ctex"]
 
 [params]
 

@@ -50,7 +50,7 @@ Blender 5.3, PowerShell. Все кадры квартиры:
 | `--iso dimetric` | только `city.py`: `dimetric` — 2:1 (по умолчанию), `true` — истинная изометрия |
 | `--out`, `--save` | свои пути для рендеров и `.blend` |
 
-Результат — в `assets/_source/blockout/renders/` (квартира) и `renders_city/` (район).
+Результат — в `assets/_source/blockout/renders/blockout/` (квартира) и `renders/city/` (район).
 Имя файла: `blk_<камера>_<режим>[_<фаза>].png`.
 
 ## Камеры

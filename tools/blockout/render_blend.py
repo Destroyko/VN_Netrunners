@@ -69,7 +69,7 @@ def main():
         return
 
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                        "assets", "_source", "blockout", "renders")
+                        "assets", "_source", "blockout", "renders", "blockout")
     out = B.resolve(a.out) if a.out else os.path.normpath(root)
 
     if a.depth:

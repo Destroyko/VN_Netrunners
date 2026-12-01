@@ -180,7 +180,7 @@ def main():
     total = sum(w * d for _, _, w, d in ROOMS.values())
     print("[blockout] площади, м²: " + ", ".join(
         f"{n} {w * d:.1f}" for n, (_, _, w, d) in ROOMS.items()) + f"; всего {total:.1f}")
-    B.finish(cams, a, os.path.join(root, "renders"),
+    B.finish(cams, a, os.path.join(root, "renders", "blockout"),
              os.path.join(root, "apartment.blend"),
              hide={"plan": ("_ceil",), "iso": ("_ceil",)})
 

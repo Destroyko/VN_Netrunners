@@ -11,7 +11,7 @@
 {
   "id": "loc_room_desk",
   "title": "Комната",
-  "background": {"color": "#1f2433", "image": "res://assets/backgrounds/bg_room_pc_{time}_pc_{pc}.png"},
+  "background": {"color": "#1f2433", "image": "res://assets/backgrounds/room/bg_room_pc_{time}_pc_{pc}.png"},
   "objects": [
     {"id": "monitor", "title": "Монитор", "kind": "monitor", "rect": [0.04, 0.17, 0.45, 0.58]},
     {"id": "back", "title": "Отойти от ПК", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "to": "loc_room"}
@@ -20,7 +20,7 @@
 ```
 
 - `rect` — `[x, y, ширина, высота]` в долях экрана (0..1): сцена тянется под любое окно.
-- `mask` — необязательно: PNG с силуэтом предмета (`assets/masks/`, делает `tools/blockout/room_masks.py`
+- `mask` — необязательно: PNG с силуэтом предмета (`assets/masks/<место>/`, делает `tools/blockout/room_masks.py`
   камерой фона, 1280×720). С маской объект кликается и подсвечивается только по форме предмета, на
   весь экран, а подпись показывается всплывающей подсказкой у курсора (`MaskButton`). `rect` остаётся
   для расположения панели действий и для объектов без маски (там плашка с подписью).

@@ -8,7 +8,7 @@
 перед предметом (стул перед столом), закрывает его силуэт, а предметы с разных мест не
 пересекаются. Силуэты не зависят от времени суток и от состояния ПК: на один кадр один набор.
 
-Маски кладутся в `assets/masks/<локация>_<объект>.png`; игра берёт их по полю `mask` объекта в
+Маски кладутся в `assets/masks/room/<локация>_<объект>.png`; игра берёт их по полю `mask` объекта в
 `data/locations/` (`docs/gameplay/locations.md`). Какие предметы входят в объект — таблица GROUPS
 ниже: имена корневых объектов сцены, дочерние входят сами.
 
@@ -24,7 +24,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import room_frames as R  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-OUT = os.path.join(ROOT, "assets", "masks")
+OUT = os.path.join(ROOT, "assets", "masks", "room")
 SIZE = (1280, 720)
 
 # кадр → локация игры

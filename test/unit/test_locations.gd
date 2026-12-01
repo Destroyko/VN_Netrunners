@@ -63,20 +63,20 @@ func test_time_of_day_has_four_parts() -> void:
 
 
 func test_background_follows_time_of_day() -> void:
-	assert_eq(Locations.background_image("loc_kitchen", 12 * 60), "res://assets/backgrounds/bg_kitchen_day.png")
-	assert_eq(Locations.background_image("loc_kitchen", 19 * 60), "res://assets/backgrounds/bg_kitchen_evening.png")
-	assert_eq(Locations.background_image("loc_kitchen", 23 * 60), "res://assets/backgrounds/bg_kitchen_night.png")
+	assert_eq(Locations.background_image("loc_kitchen", 12 * 60), "res://assets/backgrounds/kitchen/bg_kitchen_day.png")
+	assert_eq(Locations.background_image("loc_kitchen", 19 * 60), "res://assets/backgrounds/kitchen/bg_kitchen_evening.png")
+	assert_eq(Locations.background_image("loc_kitchen", 23 * 60), "res://assets/backgrounds/kitchen/bg_kitchen_night.png")
 
 
 func test_background_follows_pc_state() -> void:
-	assert_eq(Locations.background_image("loc_room", 12 * 60, true), "res://assets/backgrounds/bg_room_main_day_pc_on.png")
-	assert_eq(Locations.background_image("loc_room", 23 * 60, false), "res://assets/backgrounds/bg_room_main_night_pc_off.png")
-	assert_eq(Locations.background_image("loc_room_desk", 19 * 60, true), "res://assets/backgrounds/bg_room_pc_evening_pc_on.png")
+	assert_eq(Locations.background_image("loc_room", 12 * 60, true), "res://assets/backgrounds/room/bg_room_main_day_pc_on.png")
+	assert_eq(Locations.background_image("loc_room", 23 * 60, false), "res://assets/backgrounds/room/bg_room_main_night_pc_off.png")
+	assert_eq(Locations.background_image("loc_room_desk", 19 * 60, true), "res://assets/backgrounds/room/bg_room_pc_evening_pc_on.png")
 
 
 func test_morning_background_uses_day_picture() -> void:
 	# картинок на утро пока нет: подставляется день (`background_alias` в balance.json)
-	assert_eq(Locations.background_image("loc_kitchen", 9 * 60), "res://assets/backgrounds/bg_kitchen_day.png")
+	assert_eq(Locations.background_image("loc_kitchen", 9 * 60), "res://assets/backgrounds/kitchen/bg_kitchen_day.png")
 
 
 func test_visit_location_objective() -> void:

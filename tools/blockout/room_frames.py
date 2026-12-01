@@ -674,7 +674,7 @@ def main():
     wanted = [x.strip() for x in (a.render or "main,pc").split(",") if x.strip()]
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     out = a.out if os.path.isabs(a.out) else os.path.join(root, a.out) if a.out else \
-        os.path.join(root, "assets", "_source", "blockout", "renders", "room_frames")
+        os.path.join(root, "assets", "_source", "blockout", "renders", "room")
     os.makedirs(out, exist_ok=True)
     modes = ["on", "off"] if a.pc == "both" else [a.pc]
     quads = {}

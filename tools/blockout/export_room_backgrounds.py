@@ -1,8 +1,8 @@
-"""Копирует отрендеренные кадры комнаты героя в `assets/backgrounds` под имена игры.
+"""Копирует отрендеренные кадры комнаты героя в `assets/backgrounds/room/` под имена игры.
 
     python tools/blockout/export_room_backgrounds.py
 
-Кадры `room_<кадр>_<фаза>_pc_<on|off>.png` из `assets/_source/blockout/renders/room_frames/`
+Кадры `room_<кадр>_<фаза>_pc_<on|off>.png` из `assets/_source/blockout/renders/room/`
 (их делает `room_frames.py`) ложатся как `bg_room_<кадр>_<время>_pc_<on|off>.png`; игра
 подставляет `{time}` и `{pc}` в путь фона (`docs/gameplay/locations.md`). Кадр `main` — общий
 вид комнаты (`loc_room`), `pc` — ПК вблизи (`loc_room_desk`). Утро в игре пока рисуется днём
@@ -16,8 +16,8 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, "assets", "_source", "blockout", "renders", "room_frames")
-DST = os.path.join(ROOT, "assets", "backgrounds")
+SRC = os.path.join(ROOT, "assets", "_source", "blockout", "renders", "room")
+DST = os.path.join(ROOT, "assets", "backgrounds", "room")   # фоны игры — по папкам мест, как исходники
 
 FRAMES = ("main", "pc")
 PHASES = ("day", "evening", "night")
@@ -27,6 +27,7 @@ STATES = ("on", "off")
 def main() -> int:
     missing = []
     copied = 0
+    os.makedirs(DST, exist_ok=True)
     for frame in FRAMES:
         for phase in PHASES:
             for state in STATES:

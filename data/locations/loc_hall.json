@@ -2,7 +2,7 @@
   "_note": "Прихожая со входной дверью. Кадр блокаута hall. На улицу — когда будет карта города. Прямоугольники прикидочные — уточнить по фону.",
   "id": "loc_hall",
   "title": "Прихожая",
-  "background": {"color": "#23262b", "image": "res://assets/backgrounds/bg_hall_{time}.png"},
+  "background": {"color": "#23262b", "image": "res://assets/backgrounds/hall/bg_hall_{time}.png"},
   "objects": [
     {"id": "door_street", "title": "Входная дверь", "kind": "look", "rect": [0.62, 0.2, 0.14, 0.62], "text": "Выходить пока незачем."},
     {"id": "door_corridor", "title": "В коридор", "kind": "turn", "rect": [0.0, 0.3, 0.05, 0.4], "to": "loc_corridor"}

@@ -37,9 +37,9 @@ import jane_frames as J; J.gui("night")
 
 ## Рендер кадров
 
-Без окна, сцену скрипты не сохраняют. Кадры попадают в `assets/_source/blockout/renders/`.
+Без окна, сцену скрипты не сохраняют. Кадры попадают в `assets/_source/blockout/renders/<место>/`: `room` — комната героя, `jane_room` — Джейн, `phone` — телефон, `city` — карта, `blockout` — обзорные кадры блокаута. В игре фоны и маски лежат так же по папкам мест: `assets/backgrounds/room/`, `assets/masks/room/`.
 
-Комната героя (`room_frames/room_<кадр>_<фаза>_pc_on.png` и `_pc_off.png`):
+Комната героя (`room/room_<кадр>_<фаза>_pc_on.png` и `_pc_off.png`):
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b assets\_source\blockout\apartment_lit.blend --python tools\blockout\room_frames.py -- --phase evening --render main,pc
@@ -49,13 +49,13 @@ import jane_frames as J; J.gui("night")
 `both` — по умолчанию оба состояния ПК), `--res 2560,1440`, `--samples 256`, `--grain 0.004`
 (0 — без зерна). Для быстрой пробы: `--res 1280,720 --samples 16`.
 
-Комната Джейн (`jane_frames/jane_<кадр>_<фаза>.png`):
+Комната Джейн (`jane_room/jane_<кадр>_<фаза>.png`):
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b assets\_source\blockout\apartment_lit.blend --python tools\blockout\jane_frames.py -- --phase evening
 ```
 
-В игру кадры попадают через `export_room_backgrounds.py` (копии в `assets/backgrounds/`).
+В игру кадры попадают через `export_room_backgrounds.py` (копии в `assets/backgrounds/room/`).
 
 ## Камеры
 

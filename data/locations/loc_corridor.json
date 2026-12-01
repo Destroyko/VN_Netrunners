@@ -2,7 +2,7 @@
   "_note": "Коридор — развязка квартиры. Кадр блокаута corridor. Гостиной и санузла в MVP нет (разработчик, 24.11.2026). Прямоугольники прикидочные — уточнить по фону.",
   "id": "loc_corridor",
   "title": "Коридор",
-  "background": {"color": "#24262b", "image": "res://assets/backgrounds/bg_corridor_{time}.png"},
+  "background": {"color": "#24262b", "image": "res://assets/backgrounds/corridor/bg_corridor_{time}.png"},
   "objects": [
     {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.08, 0.15, 0.1, 0.7], "to": "loc_room"},
     {"id": "door_neighbor", "title": "Соседняя дверь", "kind": "look", "rect": [0.33, 0.24, 0.06, 0.5], "text": "Заперто."},

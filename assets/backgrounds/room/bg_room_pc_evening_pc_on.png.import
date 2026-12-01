@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cknmer16cwtdh"
-path="res://.godot/imported/bg_room_pc_day_pc_on.png-b7356fd19864544b1b466a0a1a486ada.ctex"
+uid="uid://dqnucn82v7c7c"
+path="res://.godot/imported/bg_room_pc_evening_pc_on.png-f354dbd099e4cdb9205701e6a38824f8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/bg_room_pc_day_pc_on.png"
-dest_files=["res://.godot/imported/bg_room_pc_day_pc_on.png-b7356fd19864544b1b466a0a1a486ada.ctex"]
+source_file="res://assets/backgrounds/room/bg_room_pc_evening_pc_on.png"
+dest_files=["res://.godot/imported/bg_room_pc_evening_pc_on.png-f354dbd099e4cdb9205701e6a38824f8.ctex"]
 
 [params]
 

@@ -524,7 +524,7 @@ def main():
     root = os.path.normpath(os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "..", "..",
         "assets", "_source", "blockout"))
-    out = B.resolve(a.out) or os.path.join(root, "renders_city")
+    out = B.resolve(a.out) or os.path.join(root, "renders", "city")
 
     print(f"[blockout] кликабельных зданий {len(LANDMARKS)}, фоновых {fills}, "
           f"плюс парк, парковка, река с мостами и проспект")

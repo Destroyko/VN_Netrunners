@@ -24,11 +24,18 @@ var _going: bool = false
 static func assets_to_preload() -> PackedStringArray:
 	var found: PackedStringArray = []
 	for dir_path: String in ASSET_DIRS:
-		for file: String in DirAccess.get_files_at(dir_path):
-			if file.ends_with(".png") and not file.begins_with("bg_menu"):
-				found.append(dir_path.path_join(file))
+		_collect_png(dir_path, found)
 	found.sort()
 	return found
+
+
+## Фоны и маски лежат по папкам мест (`backgrounds/room/`, `backgrounds/kitchen/`), поэтому обход вглубь.
+static func _collect_png(dir_path: String, found: PackedStringArray) -> void:
+	for file: String in DirAccess.get_files_at(dir_path):
+		if file.ends_with(".png") and not file.begins_with("bg_menu"):
+			found.append(dir_path.path_join(file))
+	for sub: String in DirAccess.get_directories_at(dir_path):
+		_collect_png(dir_path.path_join(sub), found)
 
 
 func _ready() -> void:

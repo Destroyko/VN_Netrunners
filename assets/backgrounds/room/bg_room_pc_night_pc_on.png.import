@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bldrciaxhryor"
-path="res://.godot/imported/bg_room_pc_night_pc_on.png-4538e754d8a9ff405d1575e4dab9368b.ctex"
+path="res://.godot/imported/bg_room_pc_night_pc_on.png-1e998dfe31d1d21e2d8775a2fd611068.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/bg_room_pc_night_pc_on.png"
-dest_files=["res://.godot/imported/bg_room_pc_night_pc_on.png-4538e754d8a9ff405d1575e4dab9368b.ctex"]
+source_file="res://assets/backgrounds/room/bg_room_pc_night_pc_on.png"
+dest_files=["res://.godot/imported/bg_room_pc_night_pc_on.png-1e998dfe31d1d21e2d8775a2fd611068.ctex"]
 
 [params]
 
