@@ -78,7 +78,7 @@ func test_connect_to_own_pc_is_refused() -> void:
 func test_connect_outside_prime_time_is_refused() -> void:
 	var result: NetResult = session.connect_to("77.0.0.12", _at(1, 22))
 	assert_eq(result.code, NetResult.Code.OFFLINE)
-	assert_eq(result.message(), "узел не в сети")
+	assert_eq(result.message(), "узел недоступен: 77.0.0.12")
 	assert_eq(session.target_id(), "", "цель не выбрана: узел спит")
 
 
@@ -146,7 +146,7 @@ func test_failed_hop_keeps_the_old_session() -> void:
 func test_dc_without_connection() -> void:
 	var result: NetResult = session.disconnect_now()
 	assert_eq(result.code, NetResult.Code.NOT_CONNECTED)
-	assert_eq(result.message(), "нет соединения")
+	assert_eq(result.message(), "нет активного соединения")
 
 
 func test_dc_closes_the_connection() -> void:
@@ -183,7 +183,7 @@ func test_dc_keeps_cracked_services() -> void:
 func test_cracker_needs_a_target() -> void:
 	var result: NetResult = session.begin_cracking("svc_login", "passhound", _at(1, 9), true)
 	assert_eq(result.code, NetResult.Code.NO_TARGET)
-	assert_eq(result.message(), "цель не выбрана")
+	assert_eq(result.message(), "нет подключения к узлу")
 
 
 func test_cracker_rejects_unknown_service() -> void:

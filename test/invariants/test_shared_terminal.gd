@@ -62,7 +62,7 @@ func test_notepad_of_remote_file_refuses_after_dc() -> void:
 
 func test_file_open_in_notepad_is_busy() -> void:
 	t.begin_edit(Network.HOME_ID, "/home/readme.txt")
-	assert_string_contains(run("rm /home/readme.txt"), "занят: readme.txt")
+	assert_string_contains(run("rm /home/readme.txt"), "файл используется: readme.txt")
 	assert_true(t.home_fs().has_file("/home/readme.txt"))
 	t.end_edit()
 	run("rm /home/readme.txt")

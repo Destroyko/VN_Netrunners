@@ -20,25 +20,25 @@ func _home() -> Filesystem:
 
 
 func test_archive_under_bruteforce_cannot_be_removed() -> void:
-	assert_string_contains(run("rm %s" % ARCHIVE), "занят: arhiv.enc")
+	assert_string_contains(run("rm %s" % ARCHIVE), "файл используется: arhiv.enc")
 	assert_true(_home().has_file(ARCHIVE))
 
 
 func test_archive_under_bruteforce_cannot_be_moved_or_renamed() -> void:
-	assert_string_contains(run("mv %s /home/downloads/other.enc" % ARCHIVE), "занят: arhiv.enc")
+	assert_string_contains(run("mv %s /home/downloads/other.enc" % ARCHIVE), "файл используется: arhiv.enc")
 	assert_true(_home().has_file(ARCHIVE))
 	assert_false(_home().has_file("/home/downloads/other.enc"))
 
 
 func test_archive_under_bruteforce_cannot_be_replaced() -> void:
-	assert_string_contains(run("cp /home/downloads/notes.txt %s" % ARCHIVE), "занят: arhiv.enc")
+	assert_string_contains(run("cp /home/downloads/notes.txt %s" % ARCHIVE), "файл используется: arhiv.enc")
 	assert_true(bool(_home().file_data(ARCHIVE).get("encrypted", false)), "архив тот же")
-	assert_string_contains(run("mv /home/downloads/notes.txt %s" % ARCHIVE), "занят: arhiv.enc")
+	assert_string_contains(run("mv /home/downloads/notes.txt %s" % ARCHIVE), "файл используется: arhiv.enc")
 
 
 func test_mask_skips_the_busy_file_and_removes_the_rest() -> void:
 	var out: String = run("rm /home/downloads/*")
-	assert_string_contains(out, "занят: arhiv.enc")
+	assert_string_contains(out, "файл используется: arhiv.enc")
 	assert_string_contains(out, "удалено: 1")
 	assert_true(_home().has_file(ARCHIVE))
 	assert_false(_home().has_file("/home/downloads/notes.txt"))

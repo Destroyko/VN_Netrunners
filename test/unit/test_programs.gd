@@ -116,7 +116,7 @@ func test_progs_and_help_show_programs_unlocked_by_requirements() -> void:
 	assert_eq(run("progs"), "программ не найдено")
 	GameState.set_var("skill.hacking", 3)
 	assert_string_contains(run("progs"), "passhound")
-	assert_string_contains(run("help"), "passhound")
+	assert_string_contains(run("help passhound"), "passhound [порт]")
 
 
 func test_a_program_unlocked_by_skill_runs() -> void:

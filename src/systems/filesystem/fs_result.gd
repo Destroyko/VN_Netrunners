@@ -79,21 +79,21 @@ func message() -> String:
 		Code.NOT_FOUND:
 			return "файл не найден: %s" % path
 		Code.NOT_A_DIR:
-			return "это не каталог: %s" % path
+			return "не является каталогом: %s" % path
 		Code.IS_A_DIR:
-			return "это каталог, а не файл: %s" % path
+			return "является каталогом: %s" % path
 		Code.NO_PERMISSION:
 			return "доступ запрещён"
 		Code.ALREADY_EXISTS:
 			return "уже существует: %s" % path
 		Code.BAD_PATH:
-			return "так нельзя: %s" % path
+			return "недопустимый путь: %s" % path
 		Code.NOT_WRITABLE:
-			return "сюда нельзя писать: %s" % path
+			return "запись запрещена: %s" % path
 		Code.NEEDS_CONFIRM_REPLACE:
-			return "здесь уже есть %s. заменить? (y/n)" % FsPath.name_of(path)
+			return "файл %s уже существует. заменить? (y/n)" % FsPath.name_of(path)
 		Code.BUSY:
-			return "занят: %s" % FsPath.name_of(path)
+			return "файл используется: %s" % FsPath.name_of(path)
 		Code.NEEDS_CONFIRM_DELETE:
 			# Консоль не рассказывает, что случится: она только переспрашивает.
 			if paths.size() > 1:

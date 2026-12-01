@@ -25,9 +25,13 @@ func test_help_lists_commands() -> void:
 	assert_false(text.contains("passhound"), "программ нет — в справке их нет")
 
 
-func test_help_lists_installed_programs() -> void:
+func test_help_leaves_programs_to_progs() -> void:
+	# Вычитка 01.12.2026: программы показывает `progs`, а `help <программа>` работает.
 	GameState.set_flag(Programs.flag_for("passhound"))
-	assert_string_contains(run("help"), "passhound")
+	var text: String = run("help")
+	assert_string_contains(text, "КОМАНДА")
+	assert_false(text.contains("passhound"))
+	assert_string_contains(run("help passhound"), "passhound [порт]")
 
 
 func test_help_about_one_command() -> void:
@@ -91,7 +95,7 @@ func test_cd_to_missing_dir() -> void:
 
 
 func test_cd_into_a_file() -> void:
-	assert_string_contains(run("cd readme.txt"), "это не каталог")
+	assert_string_contains(run("cd readme.txt"), "не является каталогом")
 
 
 func test_root_listing_shows_four_roots() -> void:
@@ -204,7 +208,7 @@ func test_mv_renames() -> void:
 func test_mkdir_in_home_only() -> void:
 	assert_eq(run("mkdir nowaya"), "")
 	assert_true(t.home_fs().has_dir("/home/nowaya"))
-	assert_string_contains(run("mkdir /sys/moe"), "сюда нельзя писать")
+	assert_string_contains(run("mkdir /sys/moe"), "запись запрещена")
 
 
 # --- rm и подтверждение для системных файлов ----------------------------------
@@ -273,9 +277,9 @@ func test_reboot_on_a_remote_machine_disconnects_and_takes_it_offline() -> void:
 	enter("node_husband_pc")
 	run("reboot")
 	assert_false(t.is_remote(), "отключён, как после dc")
-	assert_string_contains(run("connect 92.44.18.3"), "узел не в сети", "узел перезагружается")
+	assert_string_contains(run("connect 92.44.18.3"), "узел недоступен", "узел перезагружается")
 	Clock.advance(Network.REBOOT_MINUTES)
-	assert_false(run("connect 92.44.18.3").contains("не в сети"), "через минуту снова в сети")
+	assert_false(run("connect 92.44.18.3").contains("узел недоступен"), "через минуту снова в сети")
 
 
 # --- Маски и вопрос о замене (плейтест M2) ----------------------------------------

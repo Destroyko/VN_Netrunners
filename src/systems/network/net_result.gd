@@ -74,19 +74,19 @@ func message() -> String:
 		Code.UNKNOWN_ADDRESS:
 			return "неизвестный адрес: %s" % address
 		Code.OFFLINE:
-			return "узел не в сети"
+			return "узел недоступен: %s" % address
 		Code.LOGIN_REQUIRED:
 			return "требуется пароль"
 		Code.SERVICES_LEFT:
 			return "вход отклонён"
 		Code.LOCAL:
-			return "локальный адрес"
+			return "ошибка: это адрес локального узла"
 		Code.ALREADY_CONNECTED:
-			return "соединение уже установлено"
+			return "соединение с %s уже установлено" % address
 		Code.NOT_CONNECTED:
-			return "нет соединения"
+			return "нет активного соединения"
 		Code.NO_TARGET:
-			return "цель не выбрана"
+			return "нет подключения к узлу"
 		Code.NO_SUCH_SERVICE:
 			return "порт не найден: %d" % port
 		Code.ALREADY_CRACKED:

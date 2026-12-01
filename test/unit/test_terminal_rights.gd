@@ -302,7 +302,7 @@ func test_deleting_net_sys_on_a_node_is_sabotage() -> void:
 	run("y")
 	assert_eq(t.prompt(), "home:/home$ ", "выкинуло из узла")
 	assert_signal_emitted(EventBus, "node_disconnected")
-	assert_string_contains(run("connect 77.61.204.12"), "узел не в сети")
+	assert_string_contains(run("connect 77.61.204.12"), "узел недоступен")
 	assert_true(Network.for_game().alert_level("node_office_server") >= 1, "цель насторожилась")
 	# Не навсегда: через три дня владелец чинит (защита от софтлока).
 	Clock.advance(3 * 1440)
@@ -321,7 +321,7 @@ func test_moving_net_sys_on_a_node_is_sabotage() -> void:
 	run("rootstep")
 	run("mv /sys/net.sys /home/net.sys")
 	assert_eq(t.prompt(), "home:/home$ ", "выкинуло из узла")
-	assert_string_contains(run("connect 77.61.204.12"), "узел не в сети")
+	assert_string_contains(run("connect 77.61.204.12"), "узел недоступен")
 
 
 func test_moving_a_file_on_a_node_leaves_a_trace() -> void:
