@@ -285,11 +285,19 @@ def build_mesh(outline, opts):
     return bm, len(sew_edges)
 
 
+HEM_VERSION = 2   # 2: валик берёт первый материал вещи (в версии 1 он оставался без материала — белый)
+
+
 def hem_group():
+    """Валик по свободным краям. Пересобирается, если группа в файле старой версии."""
     ng = bpy.data.node_groups.get(HEM_NG)
-    if ng is not None:
+    if ng is not None and ng.get("vn_version") == HEM_VERSION:
         return ng
-    ng = bpy.data.node_groups.new(HEM_NG, "GeometryNodeTree")
+    if ng is None:
+        ng = bpy.data.node_groups.new(HEM_NG, "GeometryNodeTree")
+    ng.nodes.clear()
+    ng.interface.clear()
+    ng["vn_version"] = HEM_VERSION
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     r = ng.interface.new_socket("Радиус окантовки", in_out="INPUT", socket_type="NodeSocketFloat")
     r.default_value, r.min_value, r.subtype = HEM_R, 0.0, "DISTANCE"
@@ -305,7 +313,20 @@ def hem_group():
     circ.inputs["Resolution"].default_value = 6
     c2m = N.new("GeometryNodeCurveToMesh")
     smooth = N.new("GeometryNodeSetShadeSmooth")
+    # Валик помечается атрибутом: после соединения ему ставится материал № 0 — первый материал вещи.
+    # Без этого у валика пустой слот материала, и он рисуется белым.
+    mark = N.new("GeometryNodeStoreNamedAttribute")
+    mark.data_type, mark.domain = "BOOLEAN", "FACE"
+    mark.inputs["Name"].default_value = "vn_hem"
+    mark.inputs["Value"].default_value = True
     join = N.new("GeometryNodeJoinGeometry")
+    flag = N.new("GeometryNodeInputNamedAttribute")
+    flag.data_type = "BOOLEAN"
+    flag.inputs["Name"].default_value = "vn_hem"
+    setmat = N.new("GeometryNodeSetMaterialIndex")
+    setmat.inputs["Material Index"].default_value = 0
+    drop = N.new("GeometryNodeRemoveAttribute")
+    drop.inputs["Name"].default_value = "vn_hem"
     L.new(nb.outputs["Face Count"], cmp.inputs["A"])
     L.new(gi.outputs[0], m2c.inputs["Mesh"])
     L.new(cmp.outputs[0], m2c.inputs["Selection"])
@@ -313,10 +334,14 @@ def hem_group():
     L.new(m2c.outputs[0], c2m.inputs["Curve"])
     L.new(circ.outputs[0], c2m.inputs["Profile Curve"])
     L.new(c2m.outputs[0], smooth.inputs["Geometry"])
+    L.new(smooth.outputs[0], mark.inputs["Geometry"])
+    L.new(mark.outputs[0], join.inputs[0])
     L.new(gi.outputs[0], join.inputs[0])
-    L.new(smooth.outputs[0], join.inputs[0])
-    L.new(join.outputs[0], go.inputs[0])
-    for i, n in enumerate((gi, nb, cmp, m2c, circ, c2m, smooth, join, go)):
+    L.new(join.outputs[0], setmat.inputs["Geometry"])
+    L.new(flag.outputs["Attribute"], setmat.inputs["Selection"])
+    L.new(setmat.outputs[0], drop.inputs["Geometry"])
+    L.new(drop.outputs[0], go.inputs[0])
+    for i, n in enumerate((gi, nb, cmp, m2c, circ, c2m, smooth, mark, join, flag, setmat, drop, go)):
         n.location = (i * 200, 0)
     return ng
 
