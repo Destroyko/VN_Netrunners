@@ -61,8 +61,10 @@ const INSTALL_LINES: Array = [
 const SHUTDOWN_FADE_FROM: float = 0.55
 ## Название ОС на заставке (заглушка — как в заставке терминала, open-questions.md).
 const OS_TITLE: String = "Corvid Linux"
-## Логотип хакерской ОС на заставке (разработчик, 26.11.2026: HiddenFox).
-const HACKER_LOGO: String = "res://assets/ui/icons/hacker/HiddenFox_OS_logo.png"
+## Хакерская ОС на заставке: логотип — голова лисы без надписи, имя пишет движок, чтобы смена
+## названия не требовала перерисовки (разработчик, 01.12.2026: Vulpes вместо HiddenFox).
+const HACKER_LOGO: String = "res://assets/ui/icons/hacker/vulpes_logo.png"
+const HACKER_TITLE: String = "Vulpes"
 ## Строки внизу экрана сведений BIOS.
 const FOOTER_TEXT: String = "(C) Kestrel Systems, Inc.\n64-0412-000001-00101111-031519-Kx450-B0820000-K2PC"
 
@@ -197,10 +199,10 @@ func _redraw() -> void:
 	_console.visible = not splash
 	_footer.visible = not splash
 	_splash.visible = splash
-	# Заставка: у хакерской ОС — логотип, у обычной — название.
+	# Заставка: у хакерской ОС — логотип и её имя, у обычной — только название.
 	var hacker: bool = str(GameState.get_var_or("pc.os", "normal")) == "hacker"
 	_logo.visible = hacker
-	_title.visible = not hacker
+	_title.text = HACKER_TITLE if hacker else OS_TITLE
 	if splash:
 		return
 	var post: float = progress / POST_SHARE if not install else minf(1.0, progress * 6.0)
@@ -275,7 +277,7 @@ func _build() -> void:
 	_logo.texture = load(HACKER_LOGO) as Texture2D
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_logo.custom_minimum_size = Vector2(320, 180)
+	_logo.custom_minimum_size = Vector2(200, 180)
 	splash_column.add_child(_logo)
 	_title = Label.new()
 	_title.name = "OsTitle"
