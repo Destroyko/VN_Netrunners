@@ -9,6 +9,12 @@ func before_each() -> void:
 	NeedsManager.always_on = true
 
 
+## Флаг общий на весь прогон: без сброса потребности считаются в чужих тестах, и прокрутка
+## часов там вырубает героя (ISS-020).
+func after_each() -> void:
+	NeedsManager.always_on = false
+
+
 func test_gates_are_closed_by_default() -> void:
 	for gate: String in [Gates.HUNGER, Gates.SHOP, Gates.NEWS, Gates.AUTOCRACK]:
 		assert_false(Gates.is_open(gate), "закрыты: " + gate)

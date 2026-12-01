@@ -444,6 +444,13 @@ func test_leave_button_is_on_the_taskbar() -> void:
 		(child as Taskbar).leave_requested.connect(func() -> void: asked["n"] += 1)
 	leave.emit_signal("pressed")
 	assert_gt(int(asked["n"]), 0)
+	# Кнопка по-настоящему уходит со стола: сцена комнаты встаёт в корень дерева. Убрать её —
+	# иначе она переживает тест и отвечает на вырубание в чужих тестах (ISS-020).
+	await wait_frames(1)
+	var room: Node = get_tree().current_scene
+	if room != null and room.scene_file_path == Screens.ROOM:
+		get_tree().current_scene = null
+		room.free()
 
 
 
