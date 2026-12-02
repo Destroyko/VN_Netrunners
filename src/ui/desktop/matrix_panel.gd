@@ -82,7 +82,7 @@ func setup(game: MatrixPuzzle, rounds: int = 1, next_round: Callable = Callable(
 	add_child(_note)
 
 	_next_button = Button.new()
-	_next_button.text = "Дальше"
+	_next_button.text = Loc.t("Дальше")
 	_next_button.visible = false
 	_next_button.pressed.connect(_on_next)
 	add_child(_next_button)
@@ -113,9 +113,9 @@ func pick(cell: int) -> Dictionary:
 	if _done or _round_over or _busy:
 		return {}
 	var result: Dictionary = puzzle.pick(cell)
-	SessionLog.write("puzzle", "матрица: клетка %d → %s" % [cell, "ход" if bool(result["ok"]) else "нельзя"])
+	SessionLog.write("puzzle", Loc.t("матрица: клетка %d → %s") % [cell, Loc.t("ход") if bool(result["ok"]) else Loc.t("нельзя")])
 	if not bool(result["ok"]):
-		_note.text = "Сюда нельзя: следующий ход — в той же строке или в том же столбце, что и прошлый."
+		_note.text = Loc.t("Сюда нельзя: следующий ход — в той же строке или в том же столбце, что и прошлый.")
 	elif bool(result["finished"]):
 		_refresh()
 		_end_round()
@@ -131,7 +131,7 @@ func tick_timer(seconds: float) -> void:
 	if _done or _round_over or _busy or _time_left <= 0.0:
 		return
 	_time_left = maxf(0.0, _time_left - seconds)
-	_timer_label.text = "осталось %d:%02d" % [int(ceil(_time_left)) / 60, int(ceil(_time_left)) % 60]
+	_timer_label.text = Loc.t("осталось %d:%02d") % [int(ceil(_time_left)) / 60, int(ceil(_time_left)) % 60]
 	if _time_left <= 0.0:
 		# Время слоя вышло — как тупик: попытка тратится, сетка меняется.
 		_end_round(true)
@@ -155,7 +155,7 @@ func _end_round(timed_out: bool = false) -> void:
 			_transition(TINT_WIN, false, _start_round.bind(upcoming))
 			return
 		_done = true
-		_note.text = "Все слои вскрыты."
+		_note.text = Loc.t("Все слои вскрыты.")
 		_grid.modulate = TINT_WIN
 		_next_button.visible = true
 		return
@@ -168,7 +168,7 @@ func _end_round(timed_out: bool = false) -> void:
 		return
 	_gained += puzzle.layers()
 	_done = true
-	_note.text = "Время вышло. Попытки кончились." if timed_out else "Тупик. Попытки кончились."
+	_note.text = Loc.t("Время вышло. Попытки кончились.") if timed_out else Loc.t("Тупик. Попытки кончились.")
 	_grid.modulate = TINT_FAIL
 	_next_button.visible = true
 
@@ -235,7 +235,7 @@ func note_text() -> String:
 
 
 func _refresh() -> void:
-	_round_label.text = "Слой %d из %d · попыток: %d из %d" % [_offset + _round + 1, _offset + _rounds, _tries_left, _tries_total]
+	_round_label.text = Loc.t("Слой %d из %d · попыток: %d из %d") % [_offset + _round + 1, _offset + _rounds, _tries_left, _tries_total]
 	var legal: PackedInt32Array = puzzle.legal_moves() if not _round_over else PackedInt32Array()
 	for cell: int in puzzle.size * puzzle.size:
 		var button: Button = _grid.get_child(cell) as Button

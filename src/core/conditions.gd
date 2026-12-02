@@ -110,7 +110,8 @@ static func _check_one(type: String, value: Variant) -> bool:
 			return str(GameState.get_var_or(Locations.VAR_LOCATION, "")) == str(value)
 		"weekday":
 			# Формат: {"weekday": "сб"} или {"weekday": ["сб", "вс"]} — как в дате у игрока.
-			var today: String = Clock.WEEKDAYS[int(Clock.date_of(GameState.day)["weekday"])]
+			# День недели в данных переведён при чтении — сравниваем с переведённым.
+			var today: String = Loc.t(Clock.WEEKDAYS[int(Clock.date_of(GameState.day)["weekday"])])
 			return (value as Array).has(today) if value is Array else today == str(value)
 		"time_between":
 			# Формат: {"time_between": ["12:00", "16:00"]} — с 12:00 включительно до 16:00.

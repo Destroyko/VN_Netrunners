@@ -23,7 +23,7 @@ var theme_id: String = "":
 
 func _init() -> void:
 	custom_minimum_size = Vector2(120, 12)
-	tooltip_text = "Риск раскрытия"
+	tooltip_text = Loc.t("Риск раскрытия")
 
 
 func _ready() -> void:

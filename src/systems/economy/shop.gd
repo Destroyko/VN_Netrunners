@@ -36,11 +36,11 @@ const ERROR_MONEY: String = "не хватает денег"
 static func order_error(id: String) -> String:
 	var def: Dictionary = item(id)
 	if def.is_empty():
-		return "нет такого товара"
+		return Loc.t("нет такого товара")
 	if Inventory.free_slots(Inventory.HERO) - orders().size() <= 0:
-		return ERROR_FULL
+		return Loc.t(ERROR_FULL)
 	if GameState.money < int(def.get("price", 0)):
-		return ERROR_MONEY
+		return Loc.t(ERROR_MONEY)
 	return ""
 
 
@@ -49,7 +49,7 @@ static func order(id: String) -> bool:
 	if not order_error(id).is_empty():
 		return false
 	var def: Dictionary = item(id)
-	if not Economy.spend(int(def.get("price", 0)), "Доставка: " + title_of(id)):
+	if not Economy.spend(int(def.get("price", 0)), Loc.t("Доставка: ") + title_of(id)):
 		return false
 	_list("orders").append({"item": id, "arrive_at": Clock.total_minutes() + delivery_minutes()})
 	EventBus.order_placed.emit(id)

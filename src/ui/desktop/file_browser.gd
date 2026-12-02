@@ -66,19 +66,19 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 	add_child(_status)
 
 	_menu = PopupMenu.new()
-	_menu.add_item("Открыть", MENU_OPEN)
+	_menu.add_item(Loc.t("Открыть"), MENU_OPEN)
 	_menu.add_separator()
-	_menu.add_item("Копировать", MENU_COPY)
-	_menu.add_item("Вырезать", MENU_CUT)
-	_menu.add_item("Вставить", MENU_PASTE)
+	_menu.add_item(Loc.t("Копировать"), MENU_COPY)
+	_menu.add_item(Loc.t("Вырезать"), MENU_CUT)
+	_menu.add_item(Loc.t("Вставить"), MENU_PASTE)
 	_menu.add_separator()
-	_menu.add_item("Переименовать", MENU_RENAME)
-	_menu.add_item("Удалить", MENU_DELETE)
+	_menu.add_item(Loc.t("Переименовать"), MENU_RENAME)
+	_menu.add_item(Loc.t("Удалить"), MENU_DELETE)
 	_menu.id_pressed.connect(func(id: int) -> void: act(_menu_index, id))
 	add_child(_menu)
 
 	_rename = ConfirmationDialog.new()
-	_rename.title = "Переименовать"
+	_rename.title = Loc.t("Переименовать")
 	_rename_field = LineEdit.new()
 	_rename.add_child(_rename_field)
 	_rename.confirmed.connect(func() -> void: rename(_menu_index, _rename_field.text))
@@ -96,7 +96,7 @@ func refresh() -> void:
 	for entry: Dictionary in Filesystem.for_node(node_id).list(path, terminal.admin()):
 		var name: String = str(entry["name"]) + ("/" if bool(entry["is_dir"]) else "")
 		if bool(entry.get("locked", false)):
-			name += "  [закрыт]"
+			name += Loc.t("  [закрыт]")
 		var index: int = _list.add_item(name)
 		_list.set_item_metadata(index, entry)
 
@@ -127,7 +127,7 @@ func act(index: int, action: int) -> void:
 		MENU_COPY, MENU_CUT:
 			if not entry.is_empty():
 				clipboard = {"remote_file": str(entry["path"]), "node": node_id, "cut": action == MENU_CUT}
-				_status.text = ("вырезано: " if action == MENU_CUT else "скопировано: ") + FsPath.name_of(str(entry["path"]))
+				_status.text = (Loc.t("вырезано: ") if action == MENU_CUT else Loc.t("скопировано: ")) + FsPath.name_of(str(entry["path"]))
 		MENU_PASTE:
 			paste()
 		MENU_RENAME:
@@ -150,7 +150,7 @@ func paste() -> void:
 	if clipboard.is_empty() or str(clipboard.get("node", "")) != node_id or not bool(clipboard.get("cut", false)):
 		return
 	_run("mv %s %s" % [_quoted(str(clipboard["remote_file"])), _quoted(path.trim_suffix("/") + "/")])
-	if not _status.text.begins_with("недостаточно"):
+	if not _status.text.begins_with(Loc.t("недостаточно")):
 		clipboard = {}
 
 

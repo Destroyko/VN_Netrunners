@@ -50,7 +50,7 @@ func _init() -> void:
 	var left := row
 	_start = Button.new()
 	_start.name = "Start"
-	_start.text = "Пуск"
+	_start.text = Loc.t("Пуск")
 	_start.icon = GameTheme.icon("start", theme_id)
 	_start.add_theme_constant_override("icon_max_width", 18)
 	_start.toggle_mode = true
@@ -68,7 +68,7 @@ func _init() -> void:
 	# Риск раскрытия: значок глаза и полоска делений, вместе — один элемент с подсказкой.
 	var heat_box := HBoxContainer.new()
 	heat_box.add_theme_constant_override("separation", 6)
-	heat_box.tooltip_text = "Риск раскрытия"
+	heat_box.tooltip_text = Loc.t("Риск раскрытия")
 	heat_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	left.add_child(heat_box)
 	heat_box.add_child(_glyph("heat", 18))
@@ -93,10 +93,10 @@ func _init() -> void:
 	needs.add_theme_constant_override("separation", 4)
 	needs.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_child(needs)
-	_energy = _need_bar("Energy", "Энергия", GameTheme.color("ok", theme_id))
+	_energy = _need_bar("Energy", Loc.t("Энергия"), GameTheme.color("ok", theme_id))
 	needs.add_child(_need_row("energy", _energy))
 	# Сытость показывается, только пока открыты ворота голода (docs/tech/gates.md).
-	_satiety = _need_bar("Satiety", "Сытость", GameTheme.color("warn", theme_id))
+	_satiety = _need_bar("Satiety", Loc.t("Сытость"), GameTheme.color("warn", theme_id))
 	needs.add_child(_need_row("food", _satiety))
 
 	_money = Label.new()
@@ -123,10 +123,10 @@ func _init() -> void:
 
 	var leave := Button.new()
 	leave.name = "Leave"
-	leave.tooltip_text = "Отойти от ПК (Esc)"
+	leave.tooltip_text = Loc.t("Отойти от ПК (Esc)")
 	leave.icon = GameTheme.icon("leave", theme_id)
 	if leave.icon == null:
-		leave.text = "Отойти"
+		leave.text = Loc.t("Отойти")
 	leave.expand_icon = true
 	leave.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	leave.custom_minimum_size = Vector2(48, HEIGHT - 1)
@@ -216,13 +216,13 @@ func refresh() -> void:
 	_money.text = "%d ₽" % GameState.money
 	_energy.max_value = Needs.energy_max()
 	_energy.value = Needs.energy()
-	_energy.tooltip_text = "Энергия: %d / %d" % [int(Needs.energy()), int(Needs.energy_max())]
+	_energy.tooltip_text = Loc.t("Энергия: %d / %d") % [int(Needs.energy()), int(Needs.energy_max())]
 	_satiety.visible = Gates.is_open(Gates.HUNGER)
 	# Прячется вся строка со значком, иначе значок висел бы без шкалы.
 	(_satiety.get_parent() as Control).visible = _satiety.visible
 	_satiety.max_value = Needs.satiety_max()
 	_satiety.value = Needs.satiety()
-	_satiety.tooltip_text = "Сытость: %d / %d" % [int(Needs.satiety()), int(Needs.satiety_max())]
+	_satiety.tooltip_text = Loc.t("Сытость: %d / %d") % [int(Needs.satiety()), int(Needs.satiety_max())]
 
 
 ## Фон панели: свой тон, линия сверху, без скруглений — панель прилегает к краям экрана.

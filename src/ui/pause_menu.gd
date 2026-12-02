@@ -29,9 +29,9 @@ func _init() -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.custom_minimum_size = Vector2(240, 0)
 	add_child(box)
-	_button(box, "Continue", "Продолжить", close)
-	_button(box, "Save", "Сохранить игру", save)
-	_button(box, "MainMenu", "В главное меню", func() -> void:
+	_button(box, "Continue", Loc.t("Продолжить"), close)
+	_button(box, "Save", Loc.t("Сохранить игру"), save)
+	_button(box, "MainMenu", Loc.t("В главное меню"), func() -> void:
 		close()
 		main_menu_requested.emit())
 	_status = Label.new()

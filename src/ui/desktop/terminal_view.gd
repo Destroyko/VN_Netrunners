@@ -52,6 +52,8 @@ func setup(shared_terminal: Terminal) -> void:
 	terminal.ticked.connect(_on_ticked)
 	# Программа доработала под полоской — её итог печатается как обычный ответ команды.
 	terminal.job_finished.connect(show_result)
+	# Фоновая расшифровка закончилась — итог строками в консоли, как сообщение утилиты.
+	EventBus.decrypt_done.connect(_on_decrypt_done)
 	print_lines(terminal.banner())
 	_refresh()
 
@@ -70,7 +72,7 @@ func _build() -> void:
 	trace_back.bg_color = _paint.colors["background"] as Color
 	trace_row.add_theme_constant_override("separation", 8)
 	var trace_label := Label.new()
-	trace_label.text = " ТРЕЙС "
+	trace_label.text = Loc.t(" ТРЕЙС ")
 	trace_label.add_theme_font_override("font", _mono_font())
 	trace_label.add_theme_color_override("font_color", _paint.colors["warn"] as Color)
 	trace_row.add_child(trace_label)
@@ -193,7 +195,7 @@ func _process(delta: float) -> void:
 		_busy = true
 		_entry.editable = false
 		_line.text = progress_text(Clock.fast_progress()) + "
-" + _paint.dim(CANCEL_HINT)
+" + _paint.dim(Loc.t(CANCEL_HINT))
 		return
 	if _busy:
 		_busy = false
@@ -434,6 +436,13 @@ func _scroll_to_end() -> void:
 	await get_tree().process_frame
 	if is_instance_valid(_scroll):
 		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+
+
+func _on_decrypt_done(path: String, result_path: String) -> void:
+	# С ключом итог уже в ответе команды; печатаем только фоновую (консоль тогда не занята ею).
+	if terminal.has_job() or not is_inside_tree():
+		return
+	print_lines(Terminal.decrypted_lines(path, result_path))
 
 
 ## Напечатать строки от себя (заставка, ошибки загрузки).

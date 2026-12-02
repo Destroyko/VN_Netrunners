@@ -52,9 +52,9 @@ static func missing(filesystem: Filesystem) -> PackedStringArray:
 static func boot_errors(filesystem: Filesystem) -> PackedStringArray:
 	var result: PackedStringArray = []
 	for path: String in missing(filesystem):
-		result.append("системный файл не найден: %s" % path)
+		result.append(Loc.t("системный файл не найден: %s") % path)
 	if not has_desktop(filesystem):
-		result.append("рабочий стол не загружен. терминал доступен")
+		result.append(Loc.t("рабочий стол не загружен. терминал доступен"))
 	return result
 
 

@@ -40,7 +40,7 @@ func _process(_delta: float) -> void:
 	_seconds_left = TraceAlarm.real_seconds(left, Clock.real_seconds_per_minute, speed, Clock.seconds_into_minute() if not Clock.is_paused() else 0.0)
 	_strip.visible = true
 	_bar.value = float(left) / float(total)
-	_minutes.text = "%d мин" % left
+	_minutes.text = Loc.t("%d мин") % left
 	_frame.visible = TraceAlarm.frame_on(_seconds_left)
 	_timer.visible = TraceAlarm.stage(_seconds_left) == TraceAlarm.SOLID
 	_timer.text = TraceAlarm.timer_text(_seconds_left)
@@ -94,7 +94,7 @@ func _build() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_strip.add_child(row)
 	var title := Label.new()
-	title.text = "ТРЕЙС"
+	title.text = Loc.t("ТРЕЙС")
 	title.add_theme_font_override("font", mono)
 	title.add_theme_font_size_override("font_size", 12)
 	title.add_theme_color_override("font_color", warn)

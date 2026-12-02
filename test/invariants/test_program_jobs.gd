@@ -76,7 +76,7 @@ func test_autosave_waits_for_the_program() -> void:
 	Clock.set_time(1, 23 * 60 + 58)
 	_running_clock()
 	SaveManager.autosave_enabled = true
-	run("cp /home/backup/2025-01-10.bak")
+	run("get /home/backup/2025-01-10.bak")
 	assert_true(t.has_job(), "4200 КБ — 9 минут под полоской")
 	assert_eq(SaveSystem.save(SaveSystem.SLOT_MANUAL), SaveSystem.BUSY_ERROR, "ручной сейв — нельзя")
 	Clock.tick(5.0)
@@ -105,7 +105,7 @@ func test_second_program_does_not_drop_the_first_result() -> void:
 	Effects.apply({"add_file": {"node": "node_training_pc", "path": "/home/big.bin", "size_kb": 2000}})
 	_running_clock()
 	run("rootstep")
-	assert_eq(t.execute("cp /home/big.bin").text(), Terminal.BUSY_TEXT, "вторая команда — отказ")
+	assert_eq(t.execute("get /home/big.bin").text(), Terminal.BUSY_TEXT, "вторая команда — отказ")
 	assert_eq(t.execute_local("rm /home/desktop/x").text(), Terminal.BUSY_TEXT, "окно «Файлы» — тоже")
 	Clock.tick(120.0)
 	assert_true(Network.for_game().access.has_root("node_training_pc", _now()),
@@ -142,7 +142,7 @@ func test_trace_cuts_the_program_during_sleep() -> void:
 	assert_true(t.session.is_tracing())
 	Effects.apply({"add_file": {"node": "node_office_server", "path": "/home/big.bin", "size_kb": 400000}})
 	_running_clock()
-	run("cp /home/big.bin")
+	run("get /home/big.bin")
 	assert_true(t.has_job())
 	Rest.pass_time(600, Rest.MODE_WAIT)
 	assert_false(t.has_job())

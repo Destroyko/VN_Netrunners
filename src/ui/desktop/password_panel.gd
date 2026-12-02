@@ -161,7 +161,7 @@ func _evaluate() -> void:
 
 ## Итог проверки: верные буквы закрепляются, лишние исчезают, «не там» уходят в пул.
 func _apply(result: Dictionary) -> void:
-	SessionLog.write("puzzle", "пароль: %s → %s" % ["".join(_slots), JSON.stringify(result.get("marks", result.get("reason", "")))])
+	SessionLog.write("puzzle", Loc.t("пароль: %s → %s") % ["".join(_slots), JSON.stringify(result.get("marks", result.get("reason", "")))])
 	if not bool(result["valid"]):
 		# Слово не подошло и не из словаря: буквы возвращаются в пул, попытка не тратится.
 		for index: int in puzzle.length:
@@ -188,9 +188,9 @@ func _apply(result: Dictionary) -> void:
 	else:
 		_refresh()
 	if bool(result["solved"]):
-		_finish(1, "Пароль подошёл.")
+		_finish(1, Loc.t("Пароль подошёл."))
 	elif bool(result["failed"]):
-		_finish(0, "Попытки кончились. Было слово: %s." % puzzle.word)
+		_finish(0, Loc.t("Попытки кончились. Было слово: %s.") % puzzle.word)
 	else:
 		_note.text = ""
 
@@ -232,7 +232,7 @@ func _finish(gained: int, message: String) -> void:
 	if not _busy:
 		_refresh()
 	var button := Button.new()
-	button.text = "Дальше"
+	button.text = Loc.t("Дальше")
 	button.pressed.connect(func() -> void: finished.emit(gained))
 	add_child(button)
 
@@ -262,14 +262,14 @@ func pool_letters() -> Array[String]:
 static func _reason_text(reason: String) -> String:
 	match reason:
 		"length":
-			return "Нужно слово ровно нужной длины."
+			return Loc.t("Нужно слово ровно нужной длины.")
 		"unknown":
-			return "Не подходит. Попытка не потрачена, попробуй другие буквы."
-	return "Ввод не принят."
+			return Loc.t("Не подходит. Попытка не потрачена, попробуй другие буквы.")
+	return Loc.t("Ввод не принят.")
 
 
 func _refresh() -> void:
-	_title.text = "Собери пароль (%d букв) · попыток: %d из %d" % [puzzle.length, puzzle.attempts_left(), puzzle.max_attempts]
+	_title.text = Loc.t("Собери пароль (%d букв) · попыток: %d из %d") % [puzzle.length, puzzle.attempts_left(), puzzle.max_attempts]
 	for child: Node in _slot_row.get_children():
 		_slot_row.remove_child(child)
 		child.queue_free()

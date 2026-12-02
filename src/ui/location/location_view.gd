@@ -233,7 +233,7 @@ func click(object_id: String) -> void:
 			if PcPower.is_on():
 				_on_sit()
 			else:
-				_output.text = "Экран чёрный: компьютер выключен."
+				_output.text = Loc.t("Экран чёрный: компьютер выключен.")
 		"door", "turn", "back":
 			var result: Dictionary = Locations.use_door(object_id)
 			if not bool(result["ok"]):
@@ -270,7 +270,7 @@ func _refresh_panel() -> void:
 					_close_panel()
 					CharacterTopics.choose(character, topic_id))
 			if topics.is_empty():
-				_action("Topic_none", "Сейчас не о чем говорить", _close_panel).disabled = true
+				_action("Topic_none", Loc.t("Сейчас не о чем говорить"), _close_panel).disabled = true
 	_panel.visible = true
 	_place_panel(object)
 
@@ -407,7 +407,7 @@ func _build() -> void:
 	add_child(_card)
 	_menu = Button.new()
 	_menu.name = "Menu"
-	_menu.text = "Меню (Esc)"
+	_menu.text = Loc.t("Меню (Esc)")
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
 	_menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(_menu)

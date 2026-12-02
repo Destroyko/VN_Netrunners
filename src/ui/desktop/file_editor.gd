@@ -34,12 +34,12 @@ func setup(request: Dictionary) -> void:
 	add_child(row)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
-	cancel.text = "Отмена"
+	cancel.text = Loc.t("Отмена")
 	cancel.pressed.connect(func() -> void: cancelled.emit())
 	row.add_child(cancel)
 	var save := Button.new()
 	save.name = "Save"
-	save.text = "Сохранить"
+	save.text = Loc.t("Сохранить")
 	save.pressed.connect(func() -> void: saved.emit(_text.text))
 	row.add_child(save)
 

@@ -84,7 +84,7 @@ func test_connect_to_unknown_address() -> void:
 
 
 func test_connect_to_own_pc_is_refused() -> void:
-	assert_eq(run("connect localhost"), "локальный адрес")
+	assert_eq(run("connect localhost"), "ошибка: это адрес локального узла")
 
 
 func test_connect_router_changes_the_prompt() -> void:
@@ -137,7 +137,7 @@ func test_probe_without_an_address_examines_the_target() -> void:
 func test_connect_outside_prime_time() -> void:
 	reveal("node_office_server", service_ids("node_office_server"))
 	Clock.set_time(1, 22 * 60)
-	assert_string_contains(run("connect 77.61.204.12"), "узел не в сети")
+	assert_string_contains(run("connect 77.61.204.12"), "узел недоступен")
 
 
 func test_first_connect_marks_the_hack_and_applies_effects() -> void:
@@ -153,7 +153,7 @@ func test_first_connect_marks_the_hack_and_applies_effects() -> void:
 
 
 func test_dc_without_connection() -> void:
-	assert_eq(run("dc"), "нет соединения")
+	assert_eq(run("dc"), "нет активного соединения")
 
 
 func test_dc_disconnects_and_emits() -> void:

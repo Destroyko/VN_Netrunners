@@ -49,8 +49,8 @@ func refresh() -> void:
 	_usb.text = Inventory.label_of(plugged) if not plugged.is_empty() else ""
 	(_usb.get_node("Caption") as Label).text = _usb.text
 	_usb.tooltip_text = "%s\n%s" % [_usb.text, Inventory.about(str(plugged["kind"]))] if not plugged.is_empty() \
-		else "Гнездо USB: перетащи сюда флешку из инвентаря"
-	_power.text = "Выключить компьютер" if PcPower.is_on() else "Включить компьютер"
+		else Loc.t("Гнездо USB: перетащи сюда флешку из инвентаря")
+	_power.text = Loc.t("Выключить компьютер") if PcPower.is_on() else Loc.t("Включить компьютер")
 	_paint_usb()
 
 
@@ -134,7 +134,7 @@ func _on_power() -> void:
 	if PcPower.is_on():
 		PcPower.shut_down()
 		Desktop.discard_kept()
-		said.emit("Компьютер выключен.")
+		said.emit(Loc.t("Компьютер выключен."))
 		return
 	# Сценарная реакция (docs/tech/story-engine.md): сюжет может попросить не включать ПК.
 	var allowed: Dictionary = StoryEngine.check("attempt.pc_power_on")
@@ -147,9 +147,9 @@ func _on_power() -> void:
 		close_requested.emit()
 		return
 	if bool(report.get("installed", false)):
-		said.emit("Система установлена с флешки.")
+		said.emit(Loc.t("Система установлена с флешки."))
 	else:
-		said.emit("Компьютер включён.")
+		said.emit(Loc.t("Компьютер включён."))
 
 
 # --- Сборка -----------------------------------------------------------------------------------
@@ -161,7 +161,7 @@ func _build() -> void:
 	var head := HBoxContainer.new()
 	column.add_child(head)
 	var title := Label.new()
-	title.text = "Системный блок"
+	title.text = Loc.t("Системный блок")
 	title.theme_type_variation = "HeaderLabel"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
@@ -169,7 +169,7 @@ func _build() -> void:
 	close_button.name = "Close"
 	close_button.text = "×"
 	close_button.theme_type_variation = "FlatButton"
-	close_button.tooltip_text = "Закрыть (Esc)"
+	close_button.tooltip_text = Loc.t("Закрыть (Esc)")
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.custom_minimum_size = Vector2(32, 32)
 	close_button.add_theme_font_size_override("font_size", 20)
@@ -186,11 +186,11 @@ func _build() -> void:
 	column.add_child(_usb)
 	_menu = PopupMenu.new()
 	_menu.name = "UsbMenu"
-	_menu.add_item("Вынуть", MENU_EJECT)
+	_menu.add_item(Loc.t("Вынуть"), MENU_EJECT)
 	_menu.id_pressed.connect(func(_id: int) -> void: eject())
 	add_child(_menu)
 
-	column.add_child(_section("Комплектующие"))
+	column.add_child(_section(Loc.t("Комплектующие")))
 	var grid := GridContainer.new()
 	grid.name = "Modules"
 	grid.columns = MODULE_COLUMNS
@@ -201,7 +201,7 @@ func _build() -> void:
 		var module: Button = _slot("Module_%d" % i, MODULES[i])
 		# Железа в игре пока нет: слот виден, но недоступен.
 		module.disabled = true
-		module.tooltip_text = "Неизвестное устройство" if MODULES[i] == "???" else "%s: пока недоступно" % MODULES[i]
+		module.tooltip_text = Loc.t("Неизвестное устройство") if MODULES[i] == "???" else Loc.t("%s: пока недоступно") % Loc.t(MODULES[i])
 		grid.add_child(module)
 
 	column.add_child(HSeparator.new())

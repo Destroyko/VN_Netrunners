@@ -89,7 +89,7 @@ func show_place(place: String) -> void:
 func refresh_time() -> void:
 	var phase: String = Clock.time_of_day()
 	var info: Dictionary = PHASES.get(phase, PHASES["day"]) as Dictionary
-	_time.text = "%s · %s" % [str(info["word"]), Clock.format_now()]
+	_time.text = "%s · %s" % [Loc.t(str(info["word"])), Clock.format_now()]
 	var changed: bool = not _phase.is_empty() and phase != _phase
 	if phase != _phase:
 		_icon.texture = GameTheme.glyph(str(info["icon"]), _theme_id)

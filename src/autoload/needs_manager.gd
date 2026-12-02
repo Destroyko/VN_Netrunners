@@ -34,7 +34,7 @@ func _schedule_pass_out() -> void:
 	if _pass_out_pending:
 		return
 	_pass_out_pending = true
-	EventBus.wake_requested.emit("вырубился")
+	EventBus.wake_requested.emit(Loc.t("вырубился"))
 	call_deferred("_begin_pass_out")
 
 

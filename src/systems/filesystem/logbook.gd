@@ -234,7 +234,7 @@ func _weight_of(found: PackedStringArray, weights: Dictionary) -> int:
 
 
 static func stamp(day: int, minute: int) -> String:
-	return "День %d, %02d:%02d" % [day, minute / 60, minute % 60]
+	return Loc.t("День %d, %02d:%02d") % [day, minute / 60, minute % 60]
 
 
 # --- Числа из баланса ---------------------------------------------------------

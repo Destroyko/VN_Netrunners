@@ -104,7 +104,7 @@ static func _apply_one(type: String, value: Variant) -> bool:
 	match type:
 		"money":
 			# Через экономику — чтобы перевод остался строкой в истории банка.
-			Economy.apply_delta(int(value), "Перевод")
+			Economy.apply_delta(int(value), Loc.t("Перевод"))
 			return true
 		"heat":
 			GameState.add_heat(int(value))

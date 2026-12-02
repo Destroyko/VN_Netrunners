@@ -10,8 +10,8 @@ const OpenIssue = preload("res://test/invariants/open_issue.gd")
 
 func test_files_window_keeps_the_console_question() -> void:
 	enter("node_training_pc")
-	run("cp /home/zametka.txt")
-	run("cp /home/zametka.txt")
+	run("get /home/zametka.txt")
+	run("get /home/zametka.txt")
 	assert_true(t.has_question(), "консоль спросила «заменить?»")
 	t.execute_local("rm /home/readme.txt")
 	assert_true(t.has_question(), "вопрос консоли ждёт ответа и после действия в окне")
@@ -62,7 +62,7 @@ func test_notepad_of_remote_file_refuses_after_dc() -> void:
 
 func test_file_open_in_notepad_is_busy() -> void:
 	t.begin_edit(Network.HOME_ID, "/home/readme.txt")
-	assert_string_contains(run("rm /home/readme.txt"), "занят: readme.txt")
+	assert_string_contains(run("rm /home/readme.txt"), "файл используется: readme.txt")
 	assert_true(t.home_fs().has_file("/home/readme.txt"))
 	t.end_edit()
 	run("rm /home/readme.txt")

@@ -20,7 +20,7 @@ const PC: String = "pc_usb"
 const CONTAINERS: PackedStringArray = [HERO, STORAGE, FRIDGE, PC]
 ## Названия контейнеров для игрока.
 const TITLES: Dictionary = {HERO: "Инвентарь", STORAGE: "Шкаф", FRIDGE: "Холодильник", PC: "Системный блок"}
-const DEFAULT_SLOTS: Dictionary = {HERO: 30, STORAGE: 50, FRIDGE: 30, PC: 1}
+const DEFAULT_SLOTS: Dictionary = {HERO: 5, STORAGE: 50, FRIDGE: 30, PC: 1}
 
 ## Виды вещей из items.json. Еда — отдельная категория (`food`), её виды — товары магазина.
 const KIND_RESTORE: String = "restore"  # резервный носитель
@@ -61,7 +61,7 @@ static func name_of(kind: String) -> String:
 static func about(kind: String) -> String:
 	if is_food(kind):
 		var def: Dictionary = Shop.item(kind)
-		return "Сытость +%d" % int(def.get("satiety", 0)) + (", энергия +%d" % int(def["energy"]) if def.has("energy") else "")
+		return Loc.t("Сытость +%d") % int(def.get("satiety", 0)) + (Loc.t(", энергия +%d") % int(def["energy"]) if def.has("energy") else "")
 	return str((definitions().get(kind, {}) as Dictionary).get("about", ""))
 
 
@@ -138,15 +138,15 @@ static func find(uid: String) -> Dictionary:
 static func move(uid: String, to: String) -> String:
 	var found: Dictionary = find(uid)
 	if found.is_empty():
-		return ERROR_WRONG
+		return Loc.t(ERROR_WRONG)
 	var from: String = str(found["container"])
 	if from == to:
 		return ""
 	var entry: Dictionary = found["entry"] as Dictionary
 	if not accepts(to, str(entry["kind"])):
-		return ERROR_WRONG
+		return Loc.t(ERROR_WRONG)
 	if free_slots(to) <= 0:
-		return "%s: %s" % [TITLES.get(to, to), ERROR_FULL]
+		return "%s: %s" % [Loc.t(str(TITLES.get(to, to))), Loc.t(ERROR_FULL)]
 	list(from).erase(entry)
 	list(to).append(entry)
 	EventBus.inventory_changed.emit(from)
@@ -158,9 +158,9 @@ static func move(uid: String, to: String) -> String:
 static func discard(uid: String) -> String:
 	var found: Dictionary = find(uid)
 	if found.is_empty():
-		return ERROR_WRONG
+		return Loc.t(ERROR_WRONG)
 	if is_locked(found["entry"] as Dictionary):
-		return ERROR_QUEST
+		return Loc.t(ERROR_QUEST)
 	list(str(found["container"])).erase(found["entry"])
 	EventBus.inventory_changed.emit(str(found["container"]))
 	return ""

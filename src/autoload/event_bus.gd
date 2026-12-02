@@ -51,7 +51,8 @@ signal news_published(news_id: String)
 ## Новость прочитана: иконка обновляется.
 signal news_read(news_id: String)
 ## Фоновый подбор пароля к архиву закончился: архив расшифрован (gameplay/hacking-loop.md).
-signal decrypt_done(path: String)
+## Расшифровка закончилась: `path` — зашифрованный файл, `result_path` — новый расшифрованный рядом.
+signal decrypt_done(path: String, result_path: String)
 ## Началась новая игра (не загрузка): на нём висит стартовый триггер первой подработки. Шлётся
 ## один раз из «Новой игры», отдельно от day_started — чтобы не срабатывать при любой смене дня.
 signal game_started
@@ -113,6 +114,10 @@ signal trace_finished(node_id: String)
 
 signal file_read(node_id: String, path: String)
 signal file_copied(node_id: String, path: String)
+## Файл скачан с узла на свой ПК (`get`); путь — на узле.
+signal file_downloaded(node_id: String, path: String)
+## Файл положен со своего ПК на узел (`put`); путь — на узле.
+signal file_uploaded(node_id: String, path: String)
 signal file_deleted(node_id: String, path: String)
 ## Файл изменён командой `edit` (цель квеста «исправить файл» перепроверяется).
 signal file_edited(node_id: String, path: String)

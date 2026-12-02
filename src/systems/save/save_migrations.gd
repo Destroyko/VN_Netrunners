@@ -13,7 +13,7 @@ extends RefCounted
 
 ## Шаги по версиям: {N: Callable(state: Dictionary) -> Dictionary}.
 static func steps() -> Dictionary:
-	return {1: v1_to_v2, 2: v2_to_v3}
+	return {1: v1_to_v2, 2: v2_to_v3, 3: v3_to_v4}
 
 
 ## v1 → v2 (M3): предмет был флагом `item.<имя>`, еда — счётчиком «запаса» у магазина
@@ -48,10 +48,10 @@ static func migrate(state: Dictionary, target: int = GameState.SAVE_VERSION, by_
 	var data: Dictionary = state.duplicate(true)
 	var version: int = int(data.get("version", 1))
 	if version > target:
-		return {"ok": false, "state": data, "error": "сейв из более новой версии игры (%d > %d)" % [version, target]}
+		return {"ok": false, "state": data, "error": Loc.t("сейв из более новой версии игры (%d > %d)") % [version, target]}
 	while version < target:
 		if not table.has(version):
-			return {"ok": false, "state": data, "error": "нет миграции с версии %d" % version}
+			return {"ok": false, "state": data, "error": Loc.t("нет миграции с версии %d") % version}
 		data = (table[version] as Callable).call(data) as Dictionary
 		version += 1
 		data["version"] = version
@@ -81,3 +81,25 @@ static func _renamed(path: String) -> String:
 	if path.begins_with("/home/dump/"):
 		return "/home/downloads/" + path.trim_prefix("/home/dump/")
 	return path
+
+
+## v3 → v4 (M3): «архив с паролем» стал зашифрованным файлом (01.12.2026). Содержимое лежало в
+## `locked` и раскрывалось на месте; теперь это `decrypted` с именем будущего файла — имя
+## исходного без `.enc`, с `.txt`, если в нём был текст. Все узлы: файл мог остаться где угодно.
+static func v3_to_v4(state: Dictionary) -> Dictionary:
+	var all: Dictionary = state.get("filesystems", {}) as Dictionary
+	for node: String in all.keys():
+		var files: Dictionary = (all[node] as Dictionary).get("files", {}) as Dictionary
+		for path: String in files.keys():
+			var data: Dictionary = files[path] as Dictionary
+			if not data.has("locked") or not (data["locked"] is Dictionary):
+				continue
+			var inner: Dictionary = (data["locked"] as Dictionary).duplicate(true)
+			var name: String = path.get_file().trim_suffix(".enc")
+			if inner.has("text") and name.get_extension().is_empty():
+				name += ".txt"
+			inner["name"] = name
+			data.erase("locked")
+			data["decrypted"] = inner
+	return state
+

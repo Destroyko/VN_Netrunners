@@ -210,3 +210,17 @@ func test_v2_downloads_folder_renamed() -> void:
 	var other: Dictionary = (got["state"]["filesystems"] as Dictionary)["node_office_backup"] as Dictionary
 	assert_true((other["files"] as Dictionary).has("/home/dump/b.arc"), "чужие узлы не трогаем")
 
+
+func test_v3_locked_archive_becomes_an_encrypted_file() -> void:
+	var old: Dictionary = {"version": 3, "filesystems": {
+		"node_home_pc": {"files": {"/home/downloads/arhiv.enc": {"encrypted": true, "size_kb": 1200,
+			"locked": {"text": "секрет", "file_id": "file_x"}}}, "dirs": {}},
+	}}
+	var got: Dictionary = SaveMigrations.migrate(old, 4)
+	assert_true(bool(got["ok"]))
+	var files: Dictionary = ((got["state"]["filesystems"] as Dictionary)["node_home_pc"] as Dictionary)["files"] as Dictionary
+	var data: Dictionary = files["/home/downloads/arhiv.enc"] as Dictionary
+	assert_false(data.has("locked"))
+	assert_eq(str((data["decrypted"] as Dictionary)["name"]), "arhiv.txt")
+	assert_eq(str((data["decrypted"] as Dictionary)["file_id"]), "file_x")
+

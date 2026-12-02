@@ -267,7 +267,7 @@ func date_of(day: int) -> Dictionary:
 ## «чт, 2 апреля» — так дата видна игроку везде; год в интерфейсе не мелькает.
 func format_date(day: int = GameState.day) -> String:
 	var d: Dictionary = date_of(day)
-	return "%s, %d %s" % [WEEKDAYS[int(d["weekday"])], int(d["day"]), MONTHS[int(d["month"]) - 1]]
+	return "%s, %d %s" % [Loc.t(WEEKDAYS[int(d["weekday"])]), int(d["day"]), Loc.t(MONTHS[int(d["month"]) - 1])]
 
 
 ## «чт, 2 апреля 14:30» — для панели задач и комнаты.
@@ -277,4 +277,4 @@ func format_now() -> String:
 
 ## Для логов: «День 3, 14:30».
 func format_time() -> String:
-	return "День %d, %02d:%02d" % [GameState.day, hour(), minute_of_hour()]
+	return Loc.t("День %d, %02d:%02d") % [GameState.day, hour(), minute_of_hour()]

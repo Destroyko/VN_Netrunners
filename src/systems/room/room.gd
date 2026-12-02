@@ -30,8 +30,8 @@ static func monitor(home: Filesystem) -> Dictionary:
 ## Клик по системному блоку без предмета: что внутри. Железо пока одно, апгрейды — M2.
 static func hardware() -> PackedStringArray:
 	return PackedStringArray([
-		"системный блок: обычное железо, без апгрейдов",
-		"ОС: " + os_level(),
+		Loc.t("системный блок: обычное железо, без апгрейдов"),
+		Loc.t("ОС: ") + os_level(),
 	])
 
 
@@ -42,22 +42,22 @@ static func insert(uid: String, home: Filesystem) -> Dictionary:
 	var found: Dictionary = Inventory.find(uid)
 	var kind: String = str((found.get("entry", {}) as Dictionary).get("kind", ""))
 	if found.is_empty():
-		return {"ok": false, "lines": PackedStringArray(["этого предмета у тебя нет"])}
+		return {"ok": false, "lines": PackedStringArray([Loc.t("этого предмета у тебя нет")])}
 	if not Inventory.accepts(Inventory.PC, kind):
-		return {"ok": false, "lines": PackedStringArray(["%s: к системному блоку это не подключить" % Inventory.name_of(kind)])}
+		return {"ok": false, "lines": PackedStringArray([Loc.t("%s: к системному блоку это не подключить") % Inventory.name_of(kind)])}
 	if not Inventory.list(Inventory.PC).is_empty() and str(found["container"]) != Inventory.PC:
-		return {"ok": false, "lines": PackedStringArray(["в системном блоке уже стоит флешка"])}
+		return {"ok": false, "lines": PackedStringArray([Loc.t("в системном блоке уже стоит флешка")])}
 	var error: String = Inventory.move(uid, Inventory.PC)
 	if not error.is_empty():
 		return {"ok": false, "lines": PackedStringArray([error])}
-	return {"ok": true, "lines": PackedStringArray(["вставлено: %s" % Inventory.name_of(kind)])}
+	return {"ok": true, "lines": PackedStringArray([Loc.t("вставлено: %s") % Inventory.name_of(kind)])}
 
 
 ## Вынуть носитель из системного блока обратно в инвентарь. "" — вынул, иначе причина.
 static func eject() -> String:
 	var slot: Array = Inventory.list(Inventory.PC)
 	if slot.is_empty():
-		return "в системном блоке ничего нет"
+		return Loc.t("в системном блоке ничего нет")
 	return Inventory.move(str((slot[0] as Dictionary)["uid"]), Inventory.HERO)
 
 
@@ -73,23 +73,23 @@ static func use_item(item_id: String, home: Filesystem) -> Dictionary:
 	var result: Dictionary = {"ok": false, "lines": PackedStringArray(), "restored": PackedStringArray(), "os_changed": false}
 	var lines: PackedStringArray = result["lines"]
 	if not Inventory.has(item_id):
-		lines.append("этого предмета у тебя нет")
+		lines.append(Loc.t("этого предмета у тебя нет"))
 		return result
 	if Inventory.kind_of(item_id) != Inventory.KIND_RESTORE:
-		lines.append("%s: к системному блоку это не подключить" % Inventory.name_of(item_id))
+		lines.append(Loc.t("%s: к системному блоку это не подключить") % Inventory.name_of(item_id))
 		return result
 
 	result["ok"] = true
 	if os_level() == Terminal.OS_OLD:
 		GameState.set_var(Terminal.VAR_OS, Terminal.OS_NORMAL)
 		result["os_changed"] = true
-		lines.append("установлена обычная ОС")
+		lines.append(Loc.t("установлена обычная ОС"))
 	var restored: PackedStringArray = SystemFiles.restore_system(home)
 	result["restored"] = restored
 	for path: String in restored:
-		lines.append("восстановлено: %s" % path)
+		lines.append(Loc.t("восстановлено: %s") % path)
 	if lines.is_empty():
-		lines.append("системные файлы на месте, чинить нечего")
+		lines.append(Loc.t("системные файлы на месте, чинить нечего"))
 	if not restored.is_empty() or bool(result["os_changed"]):
 		EventBus.system_restored.emit(restored, bool(result["os_changed"]))
 	return result

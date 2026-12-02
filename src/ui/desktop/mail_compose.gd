@@ -22,28 +22,28 @@ func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_to = OptionButton.new()
 	_to.name = "To"
-	add_child(_row("Кому:", _to))
+	add_child(_row(Loc.t("Кому:"), _to))
 	_subject = LineEdit.new()
 	_subject.name = "Subject"
 	_subject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_child(_row("Тема:", _subject))
+	add_child(_row(Loc.t("Тема:"), _subject))
 	var attach_row := HBoxContainer.new()
 	add_child(attach_row)
 	var attach := Button.new()
 	attach.name = "Attach"
-	attach.text = "Прикрепить файлы"
+	attach.text = Loc.t("Прикрепить файлы")
 	attach.pressed.connect(func() -> void: _picker.visible = not _picker.visible)
 	attach_row.add_child(attach)
 	var remove := Button.new()
 	remove.name = "Detach"
-	remove.text = "Убрать"
+	remove.text = Loc.t("Убрать")
 	remove.pressed.connect(_detach_selected)
 	attach_row.add_child(remove)
 	_attached = ItemList.new()
 	_attached.name = "Attached"
 	_attached.custom_minimum_size = Vector2(0, 48)
 	_attached.select_mode = ItemList.SELECT_MULTI
-	_attached.tooltip_text = "Перетащите сюда файлы"
+	_attached.tooltip_text = Loc.t("Перетащите сюда файлы")
 	# Список сам ловит мышь, поэтому брошенное на него передаём письму явно.
 	_attached.set_drag_forwarding(Callable(), _can_drop_data, _drop_data)
 	add_child(_attached)
@@ -62,13 +62,13 @@ func _init() -> void:
 	add_child(buttons)
 	var send := Button.new()
 	send.name = "Send"
-	send.text = "Отправить"
+	send.text = Loc.t("Отправить")
 	send.theme_type_variation = "AccentButton"
 	send.pressed.connect(_on_send)
 	buttons.add_child(send)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
-	cancel.text = "Отмена"
+	cancel.text = Loc.t("Отмена")
 	cancel.pressed.connect(func() -> void: closed.emit())
 	buttons.add_child(cancel)
 	_status = Label.new()
@@ -86,7 +86,7 @@ func reset() -> void:
 	_picker.visible = false
 	_subject.text = ""
 	_body.text = ""
-	_status.text = "" if _to.item_count > 0 else "Адресов пока нет"
+	_status.text = "" if _to.item_count > 0 else Loc.t("Адресов пока нет")
 
 
 ## Ответ на письмо: адресат и тема уже заполнены. Отправитель письма снова в адресной книге,
@@ -141,13 +141,13 @@ func _drop_data(_at: Vector2, data: Variant) -> void:
 
 func _on_send() -> void:
 	if _to.selected < 0:
-		_status.text = "Выберите адресата"
+		_status.text = Loc.t("Выберите адресата")
 		return
 	if Mailbox.send(_to.get_item_text(_to.selected), _subject.text, _body.text, _files):
-		_status.text = "Отправлено"
+		_status.text = Loc.t("Отправлено")
 		closed.emit()
 	else:
-		_status.text = "Не отправлено"
+		_status.text = Loc.t("Не отправлено")
 
 
 func _row(caption: String, field: Control) -> HBoxContainer:

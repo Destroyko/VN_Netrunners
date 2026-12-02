@@ -48,16 +48,16 @@ func apply(data: Dictionary, gained: int, result: TermResult) -> void:
 		var done: NetResult = _t.session.crack(service, now_minute)
 		progress.clear_service(node, service)
 		EventBus.puzzle_solved.emit(kind, level, node, service)
-		result.add_as("порт %d: открыт" % port, "ok")
+		result.add_as(Loc.t("порт %d: открыт") % port, "ok")
 		# Вскрытая часть защиты больше не поднимает шум: трейс отступает (разработчик, 16.11.2026).
 		var eased: int = _t.session.ease_trace(int((DataLoader.balance().get("nodes", {}) as Dictionary).get("trace_ease_percent", 25)))
 		if eased > 0:
-			result.add("трейс: +%d мин (осталось %d)" % [eased, _t.session.trace_left()])
+			result.add(Loc.t("трейс: +%d мин (осталось %d)") % [eased, _t.session.trace_left()])
 		# Взломщик достал пароль: игрок видит его и вводит сам (hacking.md, «Пароль после перехвата»).
 		if not password.is_empty():
 			_t.net.access.remember_password(node, service, password)
 			result.add("")
-			result.add("        пароль: %s" % password.to_upper())
+			result.add(Loc.t("        пароль: %s") % password.to_upper())
 			result.add("")
 		# Вскрыто всё нужное — вход происходит сам: игрок входит без лишнего connect.
 		if done.cracked >= done.required and not _t.session.has_connection():
@@ -65,7 +65,7 @@ func apply(data: Dictionary, gained: int, result: TermResult) -> void:
 	elif layers_gained > 0:
 		# Частичный успех: слои остались, добить можно позже (даже после `dc`).
 		EventBus.puzzle_solved.emit(kind, level, node, service)
-		result.add("порт %d: вскрыто слоёв %d из %d" % [port, layers_now, layers_total])
+		result.add(Loc.t("порт %d: вскрыто слоёв %d из %d") % [port, layers_now, layers_total])
 	else:
 		EventBus.puzzle_failed.emit(kind, level, node, service, attempt)
-		result.add("ошибка: доступ к порту %d не получен" % port)
+		result.add(Loc.t("ошибка: доступ к порту %d не получен") % port)

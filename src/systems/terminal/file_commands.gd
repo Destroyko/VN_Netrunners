@@ -39,13 +39,13 @@ func ls(args: PackedStringArray, result: TermResult) -> void:
 
 	var entries: Array[Dictionary] = files.list(path, _t.admin())
 	if entries.is_empty():
-		result.add("пусто")
+		result.add(Loc.t("пусто"))
 		return
 	# Таблица, как `ls -l` (вычитка 25.11.2026): права, размер, имя; закрытое правами — красным.
-	result.add_as(TermTable.row(["ПРАВА", "РАЗМЕР".lpad(LS_SIZE), "  ИМЯ"], LS_WIDTHS), "dim")
+	result.add_as(TermTable.row([Loc.t("ПРАВА"), Loc.t("РАЗМЕР").lpad(LS_SIZE), Loc.t("  ИМЯ")], LS_WIDTHS), "dim")
 	for entry: Dictionary in entries:
 		var name: String = str(entry["name"]) + ("/" if bool(entry["is_dir"]) else "")
-		var size: String = "-" if bool(entry["is_dir"]) else "%d КБ" % _size_kb(files.file_data(str(entry["path"])))
+		var size: String = "-" if bool(entry["is_dir"]) else Loc.t("%d КБ") % _size_kb(files.file_data(str(entry["path"])))
 		var rights: String = rights_of(entry, FsPath.requires_admin(str(entry["path"])))
 		var line: String = TermTable.row([rights, size.lpad(LS_SIZE), "  " + name], LS_WIDTHS)
 		if bool(entry["system"]):
@@ -82,12 +82,15 @@ func cd(args: PackedStringArray, result: TermResult) -> void:
 
 func cat(args: PackedStringArray, result: TermResult) -> void:
 	if args.is_empty():
-		Terminal.usage(result, "cat <файл>")
+		Terminal.usage(result, Loc.t("cat <файл>"))
 		return
 	var path: String = FsPath.resolve(_t.cwd(), args[0])
-	if _t.fs().has_file(path) and bool(_t.fs().file_data(path).get("encrypted", false)):
-		var kb: int = int(_t.fs().file_data(path).get("size_kb", 0))
-		result.add("[файл зашифрован, %d КБ] расшифровать: decrypt <файл> -auto" % kb)
+	# Зашифрованный файл читается как бинарный — строки случайных знаков, без подсказок
+	# (решено 01.12.2026). Права — как у обычного чтения.
+	if _t.fs().has_file(path) and bool(_t.fs().file_data(path).get("encrypted", false)) \
+			and (_t.admin() or not FsPath.requires_admin(path)):
+		for line: String in noise_lines():
+			result.add(line)
 		_t.spend(_t.minutes_of("terminal_command"), result)
 		return
 	var read: FsResult = _t.fs().read(path, _t.admin())
@@ -100,28 +103,41 @@ func cat(args: PackedStringArray, result: TermResult) -> void:
 	_t.spend(_t.minutes_of("terminal_command"), result)
 
 
-## `cp`: на узле скачивает файл на свой ПК (по умолчанию в /home/dump), дома копирует
-## в пределах своей машины. Маска (`*.txt`) — все подходящие файлы каталога.
+## `cp`: копирует в пределах машины, где игрок сейчас (решено 01.12.2026: скачивание —
+## отдельная команда `get`). На чужом узле — только с правами администратора, и новый файл
+## оставляет запись в логе узла, как `put`. Маска (`*.txt`) — все подходящие файлы каталога.
 func cp(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 	args = _without_flags(args)
-	if _t.is_remote():
-		_download(args, result, confirmed)
-		return
 	if args.size() < 2:
-		Terminal.usage(result, "cp <файл> <путь>")
+		Terminal.usage(result, Loc.t("cp <файл> <куда>"))
 		return
-	var plan: Array = _plan(_t.fs(), _t.cwd(), args, _t.cwd(), args[1])
-	if _run_plan(_t.fs(), _t.fs(), _t.cwd(), plan, true, confirmed, result).size() > 0:
-		_t.spend(_t.minutes_of("terminal_command"), result)
+	if _guest_on_node(result):
+		return
+	var fs: Filesystem = _t.fs()
+	var plan: Array = _plan(fs, _t.cwd(), args, _t.cwd(), args[1])
+	var done: Array = _run_plan(fs, fs, _t.cwd(), plan, true, confirmed, result)
+	if done.is_empty():
+		return
+	for step: Dictionary in done:
+		var written: String = str(step["to"])
+		EventBus.file_copied.emit(_t.node_id(), written)
+		if _t.is_remote() and not _in_logs(written):
+			_t.note(Logbook.CATEGORY_FILE_CREATED, Loc.t("создан файл %s") % FsPath.name_of(written))
+	_t.spend(_t.minutes_of("terminal_command"), result)
 
 
-func _download(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
+## `get`: скачать файл с узла на свой ПК, по умолчанию в /home/downloads. Пара к `put`.
+func get_file(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
+	args = _without_flags(args)
+	if not _t.is_remote():
+		result.add(Loc.t("нет подключения к узлу"))
+		return
 	if args.is_empty():
-		Terminal.usage(result, "cp <файл> <путь>")
+		Terminal.usage(result, Loc.t("get <файл> [куда]"))
 		return
 	# Фаервол узла режет исходящее: смотреть можно, вынести нельзя (hacking.md, «Стены»).
 	if _t.net.firewall_up(_t.node_id(), _t.now()):
-		result.add("передача заблокирована фаерволом узла")
+		result.add(Loc.t("передача заблокирована фаерволом узла"))
 		return
 	var remote: Filesystem = _t.fs()
 	var cwd: String = _t.cwd()
@@ -140,11 +156,11 @@ func _download(args: PackedStringArray, result: TermResult, confirmed: bool) -> 
 	# (большая добыча требует подготовки, hacking-loop.md).
 	_t.spend_then(_plan_minutes(remote, readable), result, func(finished: TermResult) -> void:
 		if _t.node_id() != node:
-			finished.add("ошибка передачи: соединение прервано")
+			finished.add(Loc.t("ошибка передачи: соединение прервано"))
 			return
 		var done: Array = _run_plan(remote, _t.home_fs(), cwd, plan, _t.admin(), true, finished)
 		for step: Dictionary in done:
-			EventBus.file_copied.emit(node, str(step["from"])))
+			EventBus.file_downloaded.emit(node, str(step["from"])))
 
 
 ## `put`: положить файл со своего ПК на узел (маска — все подходящие). Запись на цели оставляет
@@ -152,10 +168,10 @@ func _download(args: PackedStringArray, result: TermResult, confirmed: bool) -> 
 func put(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 	args = _without_flags(args)
 	if not _t.is_remote():
-		result.add("нет подключения к узлу")
+		result.add(Loc.t("нет подключения к узлу"))
 		return
 	if args.is_empty():
-		Terminal.usage(result, "put <файл> <путь>")
+		Terminal.usage(result, Loc.t("put <файл> <путь>"))
 		return
 	if _guest_on_node(result):
 		return
@@ -173,17 +189,17 @@ func put(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 	# своего ПК гость на чужой не положит — крайний случай, ради него не усложняем.
 	_t.spend_then(_plan_minutes(home, existing), result, func(finished: TermResult) -> void:
 		if _t.node_id() != node:
-			finished.add("ошибка передачи: соединение прервано")
+			finished.add(Loc.t("ошибка передачи: соединение прервано"))
 			return
 		var done: Array = _run_plan(home, _t.fs(), home_cwd, plan, _t.admin(), true, finished)
 		for step: Dictionary in done:
 			var written: String = str(step["to"])
-			EventBus.file_copied.emit(node, written)
+			EventBus.file_uploaded.emit(node, written)
 			if not _in_logs(written):
-				_t.note(Logbook.CATEGORY_FILE_CREATED, "создан файл %s" % FsPath.name_of(written)))
+				_t.note(Logbook.CATEGORY_FILE_CREATED, Loc.t("создан файл %s") % FsPath.name_of(written)))
 
 
-# --- Передача файлов: один путь для cp и put -------------------------------------
+# --- Передача файлов: один путь для cp, get и put -------------------------------------
 
 ## Что откуда куда: [{from, to_arg, to}]. Аргумент — файл или маска (`*`, `?`) в каталоге.
 ## `base` — куда класть, если места назначения не указали; `local_to` — для `cp` у себя: место
@@ -255,7 +271,7 @@ func _ask_clashes(to_fs: Filesystem, from_cwd: String, plan: Array, result: Term
 		var target: String = to_fs._destination_for(from_cwd, str(clashes[0]["from"]), str(clashes[0]["to_arg"]))
 		_t.ask(result, FsResult.fail(FsResult.Code.NEEDS_CONFIRM_REPLACE, target).message())
 	else:
-		_t.ask(result, "файлов с такими именами уже есть: %d. заменить? (y/n)" % clashes.size())
+		_t.ask(result, Loc.t("файлов с такими именами уже есть: %d. заменить? (y/n)") % clashes.size())
 	return true
 
 
@@ -264,7 +280,7 @@ func _run_plan(
 	is_admin: bool, confirmed: bool, result: TermResult
 ) -> Array:
 	if plan.is_empty():
-		result.add("файлы не найдены")
+		result.add(Loc.t("файлы не найдены"))
 		return []
 	# Занятый файл на месте назначения не заменяется — и вопроса о замене про него нет.
 	var free: Array = []
@@ -285,7 +301,7 @@ func _run_plan(
 			_t.ask(result, FsResult.fail(FsResult.Code.NEEDS_CONFIRM_REPLACE, target).message())
 			return []
 		if not clashes.is_empty():
-			_t.ask(result, "файлов с такими именами уже есть: %d. заменить? (y/n)" % clashes.size())
+			_t.ask(result, Loc.t("файлов с такими именами уже есть: %d. заменить? (y/n)") % clashes.size())
 			return []
 	var done: Array = []
 	for step: Dictionary in plan:
@@ -294,15 +310,29 @@ func _run_plan(
 			result.add(copied.message())
 			continue
 		var kb: int = _size_kb(from_fs.file_data(str(step["from"])))
-		var line: String = "%s  %d КБ  100%%" % [FsPath.name_of(copied.path), kb]
-		result.add(("заменено: " + line) if copied.replaced else line)
+		var line: String = Loc.t("%s  %d КБ  100%%") % [FsPath.name_of(copied.path), kb]
+		result.add((Loc.t("заменено: ") + line) if copied.replaced else line)
 		done.append({"from": str(step["from"]), "to": copied.path})
 	if plan.size() > 1:
-		result.add("передано файлов: %d из %d" % [done.size(), plan.size()])
+		result.add(Loc.t("передано файлов: %d из %d") % [done.size(), plan.size()])
 	return done
 
 
 ## Флаги (`-r`, `-a`) копированию не нужны: папка и так копируется целиком.
+## Содержимое зашифрованного файла на экране: пара строк случайных знаков. Случайность —
+## свой поток `Rng`, только вид.
+static func noise_lines() -> PackedStringArray:
+	const CHARS: String = "0123456789abcdef!#$%&*+=?@^~|<>{}[]"
+	var rng: RandomNumberGenerator = Rng.stream("file_noise")
+	var lines: PackedStringArray = []
+	for row: int in 3:
+		var line: String = ""
+		for i: int in 48:
+			line += CHARS[rng.randi_range(0, CHARS.length() - 1)]
+		lines.append(line)
+	return lines
+
+
 func _without_flags(args: PackedStringArray) -> PackedStringArray:
 	var kept: PackedStringArray = []
 	for arg: String in args:
@@ -321,18 +351,18 @@ func _size_kb(data: Dictionary) -> int:
 ## `mv` и `rm`: на чужом узле гость не правит. Сам файл меняет `save_edit`, когда игрок сохранил.
 func edit(args: PackedStringArray, result: TermResult) -> void:
 	if args.is_empty():
-		Terminal.usage(result, "edit <файл>")
+		Terminal.usage(result, Loc.t("edit <файл>"))
 		return
 	if _guest_on_node(result):
 		return
 	var path: String = FsPath.resolve(_t.cwd(), args[0])
 	var fs: Filesystem = _t.fs()
 	if not fs.has_file(path):
-		result.add("файл не найден: %s" % args[0])
+		result.add(Loc.t("файл не найден: %s") % args[0])
 		return
 	var data: Dictionary = fs.file_data(path)
 	if bool(data.get("encrypted", false)) or not data.has("text"):
-		result.add("неверный формат файла. Подробнее: help edit")
+		result.add(Loc.t("неверный формат файла. Подробнее: help edit"))
 		return
 	result.request = {"type": "edit", "node": _t.node_id(), "path": path, "text": str(data["text"])}
 
@@ -343,7 +373,7 @@ func edit(args: PackedStringArray, result: TermResult) -> void:
 func save_edit(node: String, path: String, text: String, result: TermResult) -> void:
 	var own: bool = node == Network.HOME_ID
 	if not own and (not _t.is_remote() or _t.node_id() != node):
-		result.add("соединение прервано: изменения не сохранены")
+		result.add(Loc.t("соединение прервано: изменения не сохранены"))
 		return
 	if not own and _guest_on_node(result):
 		return
@@ -353,17 +383,17 @@ func save_edit(node: String, path: String, text: String, result: TermResult) -> 
 	data["text"] = text
 	fs.put_file(path, data)
 	GameState.set_filesystem_state(node, fs.to_dict())
-	result.add("сохранено: %s" % FsPath.name_of(path))
+	result.add(Loc.t("сохранено: %s") % FsPath.name_of(path))
 	# Правка — та же запись на диск: категория «запись», потолок заметности за взлом не растёт.
 	if not own and not _in_logs(path):
-		_t.note(Logbook.CATEGORY_FILE_CREATED, "изменён файл %s" % FsPath.name_of(path))
+		_t.note(Logbook.CATEGORY_FILE_CREATED, Loc.t("изменён файл %s") % FsPath.name_of(path))
 	EventBus.file_edited.emit(node, path)
 	_t.spend(_t.minutes_of("terminal_command"), result)
 
 
 func mv(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 	if args.size() < 2:
-		Terminal.usage(result, "mv <файл> <путь>")
+		Terminal.usage(result, Loc.t("mv <файл> <путь>"))
 		return
 	if _guest_on_node(result):
 		return
@@ -377,7 +407,7 @@ func mv(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 	# а `net.sys` не на месте — узел вне сети. Перенос самих записей лога следов не оставляет,
 	# как и их удаление.
 	if not _in_logs(from):
-		_t.note(Logbook.CATEGORY_FILE_DELETED, "удалён файл %s" % FsPath.name_of(from))
+		_t.note(Logbook.CATEGORY_FILE_DELETED, Loc.t("удалён файл %s") % FsPath.name_of(from))
 	if _t.is_remote() and from == SystemFiles.FILE_NET:
 		_t.handle_events(_t.session.node_sabotaged(_t.node_id(), _t.now()), result)
 	_t.spend(_t.minutes_of("terminal_command"), result)
@@ -385,7 +415,7 @@ func mv(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 
 func rm(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 	if args.is_empty():
-		Terminal.usage(result, "rm <файл>")
+		Terminal.usage(result, Loc.t("rm <файл>"))
 		return
 	if _guest_on_node(result):
 		return
@@ -399,15 +429,15 @@ func rm(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 
 	for busy: String in removed.skipped:
 		result.add(FsResult.fail(FsResult.Code.BUSY, busy).message())
-	result.add("удалено: %d" % removed.paths.size())
+	result.add(Loc.t("удалено: %d") % removed.paths.size())
 	var outside_logs: bool = false
 	for path: String in removed.paths:
 		EventBus.file_deleted.emit(_t.node_id(), path)
 		outside_logs = outside_logs or not _in_logs(path)
 	# Удаляя сами логи, следов о себе не оставляешь: чистка и есть чистка (hacking.md).
 	if outside_logs:
-		var what: String = "удалён файл %s" % FsPath.name_of(removed.paths[0]) \
-			if removed.paths.size() == 1 else "удалены файлы: %d" % removed.paths.size()
+		var what: String = Loc.t("удалён файл %s") % FsPath.name_of(removed.paths[0]) \
+			if removed.paths.size() == 1 else Loc.t("удалены файлы: %d") % removed.paths.size()
 		_t.note(Logbook.CATEGORY_FILE_DELETED, what)
 
 	# Снёс net.sys на чужой машине — узел уходит из сети и вышвыривает игрока.
@@ -418,7 +448,7 @@ func rm(args: PackedStringArray, result: TermResult, confirmed: bool) -> void:
 
 func mkdir(args: PackedStringArray, result: TermResult) -> void:
 	if args.is_empty():
-		Terminal.usage(result, "mkdir <путь>")
+		Terminal.usage(result, Loc.t("mkdir <путь>"))
 		return
 	if _guest_on_node(result):
 		return
@@ -436,7 +466,7 @@ func mkdir(args: PackedStringArray, result: TermResult) -> void:
 ## администратора (`rootstep`). На своём ПК игрок хозяин и делает что хочет.
 func _guest_on_node(result: TermResult) -> bool:
 	if _t.is_remote() and not _t.admin():
-		result.add("доступ запрещён")
+		result.add(Loc.t("доступ запрещён"))
 		return true
 	return false
 
@@ -465,7 +495,7 @@ func _finish_copy(copied: FsResult, result: TermResult) -> void:
 	elif not copied.is_ok():
 		result.add(copied.message())
 	elif copied.replaced:
-		result.add("заменено: %s" % FsPath.name_of(copied.path))
+		result.add(Loc.t("заменено: %s") % FsPath.name_of(copied.path))
 
 
 func _in_logs(path: String) -> bool:

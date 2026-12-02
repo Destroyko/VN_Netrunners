@@ -23,7 +23,7 @@ func _init() -> void:
 	add_child(head)
 	var up := Button.new()
 	up.name = "Up"
-	up.text = "Вверх"
+	up.text = Loc.t("Вверх")
 	up.pressed.connect(func() -> void: open_dir(_dir.get_base_dir() if _dir != START_DIR else _dir))
 	head.add_child(up)
 	_path = Label.new()
@@ -38,7 +38,7 @@ func _init() -> void:
 	add_child(_list)
 	var choose := Button.new()
 	choose.name = "Choose"
-	choose.text = "Прикрепить выбранные"
+	choose.text = Loc.t("Прикрепить выбранные")
 	choose.pressed.connect(func() -> void: files_chosen.emit(selected_paths()))
 	add_child(choose)
 

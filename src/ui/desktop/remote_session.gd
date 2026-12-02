@@ -95,7 +95,7 @@ func unlock() -> void:
 	for app: Variant in _desk.get("apps", []) as Array:
 		var icon := Button.new()
 		icon.name = "Icon_" + str(app)
-		icon.text = str(APP_TITLES.get(str(app), app))
+		icon.text = Loc.t(str(APP_TITLES.get(str(app), app)))
 		icon.custom_minimum_size = ICON_SIZE
 		icon.focus_mode = Control.FOCUS_NONE
 		icon.pressed.connect(open_app.bind(str(app)))
@@ -139,7 +139,7 @@ func open_app(app: String) -> DesktopWindow:
 			return window
 	var window := DesktopWindow.new()
 	window.app_id = app
-	window.title = str(APP_TITLES.get(app, app))
+	window.title = Loc.t(str(APP_TITLES.get(app, app)))
 	window.theme_id = TARGET_THEME
 	window.icon_id = "files" if app == "files" else ""
 	window.set_minimum(Vector2(220, 160))
@@ -177,9 +177,9 @@ func open_file(file_path: String) -> DesktopWindow:
 		window.body.add_child(text)
 		window.size = Vector2(300, 200)
 		window.position = Vector2(ICON_SIZE.x + 40.0, 40.0)
-	window.title = "Блокнот — %s" % FsPath.name_of(file_path)
+	window.title = Loc.t("Блокнот — %s") % FsPath.name_of(file_path)
 	var data: Dictionary = Filesystem.for_node(node_id).file_data(file_path)
-	(window.body.get_child(0) as TextEdit).text = str(data.get("text", "(двоичный файл)"))
+	(window.body.get_child(0) as TextEdit).text = str(data.get("text", Loc.t("(двоичный файл)")))
 	window.move_to_front()
 	return window
 

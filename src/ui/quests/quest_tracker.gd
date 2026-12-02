@@ -33,7 +33,7 @@ func _init() -> void:
 	name = "QuestTracker"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "Открыть «Задачи»"
+	tooltip_text = Loc.t("Открыть «Задачи»")
 	_style = StyleBoxFlat.new()
 	_style.bg_color = Color(0.05, 0.06, 0.09, 0.78)
 	_style.set_corner_radius_all(6)
@@ -129,7 +129,7 @@ func _on_completed(id: String, _outcome: String) -> void:
 	if Quests.definition(id).has("parent") or _title.text != Planner.title_of(id):
 		refresh()
 		return
-	_goal.text = "выполнено"
+	_goal.text = Loc.t("выполнено")
 	_done_left = DONE_SECONDS
 
 

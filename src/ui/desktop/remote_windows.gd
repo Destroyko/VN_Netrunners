@@ -34,7 +34,7 @@ func open(request: Dictionary, view: TerminalView) -> void:
 	var address: String = str(request.get("address", ""))
 	var window := DesktopWindow.new()
 	window.app_id = APP_ID
-	window.title = "Удалённый сеанс — %s" % address
+	window.title = Loc.t("Удалённый сеанс — %s") % address
 	window.set_meta("node", node)
 	window.set_minimum(Vector2(420, 300))
 	window.closed.connect(func(_w: DesktopWindow) -> void:
@@ -51,7 +51,7 @@ func open(request: Dictionary, view: TerminalView) -> void:
 	_view = view
 	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(text: String) -> String:
 		view.submit(text)
-		return "" if not _terminal.login_pending() else "доступ запрещён", run_command)
+		return "" if not _terminal.login_pending() else Loc.t("доступ запрещён"), run_command)
 	_desktop.attach_window(window, Vector2(560, 400))
 
 
@@ -65,8 +65,8 @@ func run_command(line: String) -> String:
 		var dialog := ConfirmationDialog.new()
 		dialog.name = "RemoteConfirm"
 		dialog.dialog_text = _terminal.last_question()
-		dialog.ok_button_text = "Да"
-		dialog.cancel_button_text = "Нет"
+		dialog.ok_button_text = Loc.t("Да")
+		dialog.cancel_button_text = Loc.t("Нет")
 		dialog.confirmed.connect(func() -> void: _answer(dialog, "y"))
 		dialog.canceled.connect(func() -> void: _answer(dialog, "n"))
 		_desktop.add_child(dialog)
@@ -86,7 +86,7 @@ func _answer(dialog: ConfirmationDialog, answer: String) -> void:
 func show_paste_menu(at_position: Vector2) -> void:
 	var menu := PopupMenu.new()
 	menu.name = "WallpaperMenu"
-	menu.add_item("Вставить", 0)
+	menu.add_item(Loc.t("Вставить"), 0)
 	var clip: Dictionary = FileBrowser.clipboard
 	menu.set_item_disabled(0, clip.is_empty() or _terminal.session.target_id() != str(clip.get("node", "")))
 	menu.id_pressed.connect(func(_id: int) -> void: paste())
@@ -101,12 +101,12 @@ func paste() -> void:
 		drop_file(FileBrowser.clipboard)
 
 
-## Файл из трансляции брошен на свой стол — скачать к себе, как `cp` с узла.
+## Файл из трансляции брошен на свой стол — скачать к себе, как `get`.
 func drop_file(data: Dictionary) -> void:
 	if _terminal.session.target_id() != str(data.get("node", "")):
 		return
 	# Брошенный на стол файл ложится на стол — в папку рабочего стола, а не в «Загрузки».
-	run_command("cp \"%s\" %s/" % [str(data["remote_file"]), Terminal.DESKTOP_DIR])
+	run_command("get \"%s\" %s/" % [str(data["remote_file"]), Terminal.DESKTOP_DIR])
 
 
 ## После каждой команды окно сверяется с консолью: вошли — стол цели, отменили вход или

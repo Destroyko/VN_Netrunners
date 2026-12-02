@@ -5,7 +5,7 @@ extends Node
 
 ## Сигналы, на которые реагируют квесты (цели и цели «по состоянию»). Триггеры добавляют свои.
 const QUEST_EVENTS: PackedStringArray = [
-	"node_connected", "node_disconnected", "file_read", "file_copied", "file_deleted", "file_edited",
+	"node_connected", "node_disconnected", "file_read", "file_copied", "file_downloaded", "file_uploaded", "file_deleted", "file_edited",
 	"file_moved", "attachment_saved", "mail_sent", "mail_read", "dialogue_ended", "quest_completed",
 	"location_entered",
 ]

@@ -479,6 +479,24 @@ func test_toast_when_messenger_is_closed() -> void:
 	assert_eq(Messenger.unread_count(), 0, "чат прочитан")
 
 
+func test_finished_decryption_shows_a_toast_and_console_lines() -> void:
+	# Фоновая расшифровка закончилась (решено 01.12.2026): уведомление и строки итога в консоли.
+	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
+	home.put_file("/home/downloads/l.enc", {"encrypted": true, "size_kb": 10,
+		"decrypted": {"name": "l.txt", "text": "x"}})
+	desktop.open_app("terminal")
+	BackgroundTasks.start_decrypt("/home/downloads/l.enc")
+	Clock.advance(BackgroundTasks.decrypt_minutes(10))
+	assert_eq(desktop.toasts().count(), 1, "всплыло уведомление")
+	var view: TerminalView = desktop.window_of("terminal").body.get_child(0) as TerminalView
+	assert_string_contains(view.output_text(), "расшифровано: l.enc → l.txt")
+	await wait_frames(1)
+	await wait_frames(1)
+	desktop.toasts().click(0)
+	await wait_frames(1)
+	assert_eq(desktop.toasts().count(), 0, "клик убрал уведомление")
+
+
 func test_no_toast_while_reading() -> void:
 	desktop.open_app("messenger")
 	Messenger.deliver("msg_test")

@@ -32,8 +32,10 @@ static func load_json(path: String) -> Variant:
 	if err != OK:
 		push_error("DataLoader: ошибка JSON в %s, строка %d: %s" % [path, json.get_error_line(), json.get_error_message()])
 		return null
-	_cache[path] = json.data
-	return json.data
+	# Тексты для игрока — сразу на выбранном языке (docs/tech/localization.md).
+	var data: Variant = Loc.translate_data(json.data)
+	_cache[path] = data
+	return data
 
 
 ## Все *.json из папки, сложенные по полю "id" (или по имени файла, если id нет).

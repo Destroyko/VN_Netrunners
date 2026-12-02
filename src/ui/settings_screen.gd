@@ -31,6 +31,7 @@ func _ready() -> void:
 	_ui_scale.item_selected.connect(_on_ui_scale_selected)
 	_resolution.item_selected.connect(_on_resolution_selected)
 	_add_text_speed()
+	_add_language()
 	$Rows/Back.pressed.connect(_on_back)
 
 
@@ -40,13 +41,13 @@ func _add_text_speed() -> void:
 	var row := HBoxContainer.new()
 	row.name = "TextSpeedRow"
 	var label := Label.new()
-	label.text = "Скорость текста"
+	label.text = Loc.t("Скорость текста")
 	label.custom_minimum_size = Vector2(160, 0)
 	row.add_child(label)
 	var speed := OptionButton.new()
 	speed.name = "TextSpeed"
 	for item: Dictionary in AppSettings.TEXT_SPEEDS:
-		speed.add_item(str(item["title"]))
+		speed.add_item(Loc.t(str(item["title"])))
 		speed.set_item_metadata(speed.item_count - 1, float(item["cps"]))
 		if is_equal_approx(float(item["cps"]), _settings.text_speed):
 			speed.select(speed.item_count - 1)
@@ -58,11 +59,38 @@ func _add_text_speed() -> void:
 	$Rows.move_child(row, $Rows/Fullscreen.get_index())
 
 
+## Язык (docs/tech/localization.md): строка есть, только когда выбирать есть из чего.
+func _add_language() -> void:
+	var languages: PackedStringArray = Loc.available()
+	if languages.size() < 2:
+		return
+	var row := HBoxContainer.new()
+	row.name = "LanguageRow"
+	var label := Label.new()
+	label.text = Loc.t("Язык")
+	label.custom_minimum_size = Vector2(160, 0)
+	row.add_child(label)
+	var choice := OptionButton.new()
+	choice.name = "Language"
+	var current: String = _settings.language if not _settings.language.is_empty() else Loc.system_default()
+	for lang: String in languages:
+		choice.add_item(Loc.language_name(lang))
+		choice.set_item_metadata(choice.item_count - 1, lang)
+		if lang == current:
+			choice.select(choice.item_count - 1)
+	choice.item_selected.connect(func(index: int) -> void:
+		_settings.language = str(choice.get_item_metadata(index))
+		_apply_and_save())
+	row.add_child(choice)
+	$Rows.add_child(row)
+	$Rows.move_child(row, $Rows/Fullscreen.get_index())
+
+
 ## Список разрешений: только те, что влезают в экран, плюс «по размеру окна» —
 ## его выбирает тот, кто тянул окно мышкой.
 func _fill_resolutions() -> void:
 	_resolution.clear()
-	_resolution.add_item("По размеру окна")
+	_resolution.add_item(Loc.t("По размеру окна"))
 	_resolution.set_item_metadata(0, AppSettings.RESOLUTION_WINDOW)
 
 	var screen: Vector2i = (
@@ -90,7 +118,7 @@ func _on_resolution_selected(index: int) -> void:
 ## Масштаб интерфейса: «Авто» плюс фиксированные значения (docs/tech/resolution.md).
 func _fill_ui_scales() -> void:
 	_ui_scale.clear()
-	_ui_scale.add_item("Авто")
+	_ui_scale.add_item(Loc.t("Авто"))
 	_ui_scale.set_item_metadata(0, AppSettings.UI_SCALE_AUTO)
 	for scale: float in AppSettings.UI_SCALES:
 		_ui_scale.add_item("%d%%" % roundi(scale * 100.0))

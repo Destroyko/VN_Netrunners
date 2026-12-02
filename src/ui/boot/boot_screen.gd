@@ -73,7 +73,7 @@ func _ready() -> void:
 	_bar.max_value = maxf(1.0, float(_paths.size()))
 	for path: String in _paths:
 		ResourceLoader.load_threaded_request(path)
-	_status.text = "Загрузка…"
+	_status.text = Loc.t("Загрузка…")
 
 
 func _process(delta: float) -> void:

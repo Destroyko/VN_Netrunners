@@ -10,7 +10,7 @@ extends RefCounted
 const BY_EVENT: Dictionary = {
 	"hack_node": "node_connected",
 	"read_file": "file_read",
-	"copy_file": "file_copied",
+	"download_file": "file_downloaded",
 	"delete_file": "file_deleted",
 	"wipe_logs": "node_disconnected",
 	"deliver": "mail_sent",

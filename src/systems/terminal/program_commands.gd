@@ -27,10 +27,10 @@ func _init(terminal: Terminal) -> void:
 func list_installed(result: TermResult) -> void:
 	var installed: PackedStringArray = Programs.installed()
 	if installed.is_empty():
-		result.add("программ не найдено")
+		result.add(Loc.t("программ не найдено"))
 		return
 	# Таблицей, как узлы и порты (вычитка 26.11.2026).
-	result.add_as(TermTable.row(["ПРОГРАММА", "ОПИСАНИЕ"], PROGS_WIDTHS), "dim")
+	result.add_as(TermTable.row([Loc.t("ПРОГРАММА"), Loc.t("ОПИСАНИЕ")], PROGS_WIDTHS), "dim")
 	for id: String in installed:
 		result.add(TermTable.row([id, Programs.about(id)], PROGS_WIDTHS))
 
@@ -41,14 +41,14 @@ const PROGS_WIDTHS: Array[int] = [14]
 ## `run <программа> [сервис]` — то же, что короткая запись `<программа> [сервис]`.
 func run(args: PackedStringArray, result: TermResult) -> void:
 	if args.is_empty():
-		Terminal.usage(result, "run <программа> <порт>")
+		Terminal.usage(result, Loc.t("run <программа> <порт>"))
 		return
 	launch(args[0].to_lower(), args.slice(1), result)
 
 
 func launch(program: String, args: PackedStringArray, result: TermResult) -> void:
 	if not Programs.is_program(program) or not Programs.is_installed(program):
-		result.add("программа не установлена: %s" % program)
+		result.add(Loc.t("программа не установлена: %s") % program)
 		return
 	match Programs.kind_of(program):
 		Programs.KIND_CRACKER:
@@ -66,7 +66,7 @@ func launch(program: String, args: PackedStringArray, result: TermResult) -> voi
 func _crack(program: String, args: PackedStringArray, result: TermResult) -> void:
 	var target: String = _t.session.target_id()
 	if target.is_empty():
-		result.add("нет подключения к узлу")
+		result.add(Loc.t("нет подключения к узлу"))
 		return
 	var service: String = _pick_service(target, program, args, result)
 	if service.is_empty():
@@ -78,10 +78,10 @@ func _crack(program: String, args: PackedStringArray, result: TermResult) -> voi
 		return
 	if started.trace_started:
 		var left: int = _t.session.trace_left()
-		result.add("трейс запущен: %d мин" % left)
+		result.add(Loc.t("трейс запущен: %d мин") % left)
 		EventBus.trace_started.emit(target)
 
-	result.add("%s запущен: порт %d" % [program, _t.net.port_of(target, service)])
+	result.add(Loc.t("%s запущен: порт %d") % [program, _t.net.port_of(target, service)])
 	_t.spend_then(Programs.minutes_for(program), result, func(done: TermResult) -> void:
 		# За время запуска трейс или конец прайм-тайма мог оборвать взлом: тогда головоломки не будет.
 		if _t.session.target_id() != target:
@@ -152,7 +152,7 @@ func _pick_service(target: String, program: String, args: PackedStringArray, res
 	if not args.is_empty():
 		var by_port: String = _t.net.service_at_port(target, int(args[0])) if args[0].is_valid_int() else ""
 		if by_port.is_empty():
-			result.add("порт не найден: %s" % args[0])
+			result.add(Loc.t("порт не найден: %s") % args[0])
 		return by_port
 	var closed: Array[String] = []
 	for service: Dictionary in _t.net.describe(target, _t.now())["services"] as Array:
@@ -161,9 +161,9 @@ func _pick_service(target: String, program: String, args: PackedStringArray, res
 	if closed.size() == 1:
 		return closed[0]
 	if closed.is_empty():
-		result.add("все порты узла уже открыты")
+		result.add(Loc.t("все порты узла уже открыты"))
 	else:
-		Terminal.usage(result, "%s <порт>" % program)
+		Terminal.usage(result, Loc.t("%s <порт>") % program)
 	return ""
 
 
@@ -172,20 +172,20 @@ func _pick_service(target: String, program: String, args: PackedStringArray, res
 ## 15.11.2026). Трейс не запускает, но время идёт.
 func _deepscan(program: String, _args: PackedStringArray, result: TermResult) -> void:
 	if not _t.session.has_connection():
-		result.add("нет подключения к узлу")
+		result.add(Loc.t("нет подключения к узлу"))
 		return
 	var here: String = _t.node_id()
 	if not Network.DEEPSCAN_DEVICES.has(_t.net.device_of(here)):
-		result.add("ошибка: на узле нет таблицы маршрутизации")
+		result.add(Loc.t("ошибка: на узле нет таблицы маршрутизации"))
 		return
-	result.add("запущено сканирование сети ..........")
+	result.add(Loc.t("запущено сканирование сети .........."))
 	_t.spend_then(Programs.minutes_for(program), result, func(done: TermResult) -> void:
 		if _t.node_id() != here:
-			done.add("ошибка: соединение прервано")
+			done.add(Loc.t("ошибка: соединение прервано"))
 			return
 		var found: Array[Dictionary] = _t.net.deep_scan(here)
 		if found.is_empty():
-			done.add("найдено узлов: 0")
+			done.add(Loc.t("найдено узлов: 0"))
 			return
 		done.add_as(NetCommands.book_header(), "dim")
 		for entry: Dictionary in found:
@@ -196,36 +196,36 @@ func _deepscan(program: String, _args: PackedStringArray, result: TermResult) ->
 
 func _rootstep(result: TermResult) -> void:
 	if not _t.is_remote():
-		result.add("нет подключения к узлу")
+		result.add(Loc.t("нет подключения к узлу"))
 		return
 	if _t.session.has_admin():
-		result.add("права администратора уже получены")
+		result.add(Loc.t("права администратора уже получены"))
 		return
-	result.add_all(PackedStringArray(ROOTSTEP_LOG))
+	result.add_all(PackedStringArray(ROOTSTEP_LOG.map(Loc.t)))
 	var node: String = _t.node_id()
 	_t.spend_then(Programs.minutes_for("rootstep"), result, func(done: TermResult) -> void:
 		# Трейс мог оборвать соединение раньше, чем права поднялись.
 		if not _t.session.has_connection():
-			done.add("ошибка: соединение прервано, права не получены")
+			done.add(Loc.t("ошибка: соединение прервано, права не получены"))
 			return
 		_t.session.grant_admin()
 		_t.net.access.grant_root(node, _t.now())
-		_t.note(Logbook.CATEGORY_ROOT, "смена уровня доступа", "root")
-		done.add("права администратора получены: %s" % _t.net.definition(node).get("address", node)))
+		_t.note(Logbook.CATEGORY_ROOT, Loc.t("смена уровня доступа"), "root")
+		done.add(Loc.t("права администратора получены: %s") % _t.net.definition(node).get("address", node)))
 
 
 func _logwipe(result: TermResult) -> void:
 	if not _t.is_remote():
-		result.add("нет подключения к узлу")
+		result.add(Loc.t("нет подключения к узлу"))
 		return
 	if not _t.admin():
-		result.add("доступ запрещён")
+		result.add(Loc.t("доступ запрещён"))
 		return
-	result.add_all(PackedStringArray(LOGWIPE_LOG))
+	result.add_all(PackedStringArray(LOGWIPE_LOG.map(Loc.t)))
 	var node: String = _t.node_id()
 	_t.spend_then(Programs.minutes_for("logwipe"), result, func(done: TermResult) -> void:
 		if not _t.session.has_connection():
-			done.add("ошибка: соединение прервано, логи не очищены")
+			done.add(Loc.t("ошибка: соединение прервано, логи не очищены"))
 			return
 		var removed: int = Logbook.for_node(node).clear()
-		done.add("очищено записей: %d" % removed))
+		done.add(Loc.t("очищено записей: %d") % removed))

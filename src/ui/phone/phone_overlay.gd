@@ -336,7 +336,7 @@ func _build() -> void:
 	_status = PhoneStatus.new()
 	_status.gui_input.connect(_on_status_input)
 	_status.mouse_filter = Control.MOUSE_FILTER_STOP
-	_status.tooltip_text = "Телефон (Q)"
+	_status.tooltip_text = Loc.t("Телефон (Q)")
 	_status.custom_minimum_size = Vector2(0, _status_height)
 	column.add_child(_status)
 	_screen = MarginContainer.new()
@@ -352,17 +352,17 @@ func _build() -> void:
 	# Нижняя панель, как у старых смартфонов: назад, домой, свернуть (вместо обзора программ).
 	var back_button := PhoneNavButton.new(PhoneNavButton.Kind.BACK)
 	back_button.name = "Back"
-	back_button.tooltip_text = "Назад"
+	back_button.tooltip_text = Loc.t("Назад")
 	back_button.pressed.connect(go_back)
 	_nav.add_child(back_button)
 	var home := PhoneNavButton.new(PhoneNavButton.Kind.HOME)
 	home.name = "Home"
-	home.tooltip_text = "Домой"
+	home.tooltip_text = Loc.t("Домой")
 	home.pressed.connect(show_app.bind(APP_HOME))
 	_nav.add_child(home)
 	var hide_button := PhoneNavButton.new(PhoneNavButton.Kind.HIDE)
 	hide_button.name = "Hide"
-	hide_button.tooltip_text = "Свернуть (Q)"
+	hide_button.tooltip_text = Loc.t("Свернуть (Q)")
 	hide_button.pressed.connect(close)
 	_nav.add_child(hide_button)
 	_screen.add_child(_home())

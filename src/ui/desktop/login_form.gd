@@ -25,7 +25,7 @@ func _build(address: String) -> void:
 	host.add_theme_font_override("font", PasswordPanel._mono())
 	add_child(host)
 	var label := Label.new()
-	label.text = "Пароль"
+	label.text = Loc.t("Пароль")
 	add_child(label)
 	_field = LineEdit.new()
 	_field.secret = true
@@ -37,7 +37,7 @@ func _build(address: String) -> void:
 	add_child(_note)
 	var button := Button.new()
 	button.name = "Enter"
-	button.text = "Войти"
+	button.text = Loc.t("Войти")
 	button.pressed.connect(try_login)
 	add_child(button)
 	_field.ready.connect(_field.grab_focus)

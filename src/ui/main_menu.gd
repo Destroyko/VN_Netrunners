@@ -17,7 +17,7 @@ func _ready() -> void:
 	settings.apply(get_window())
 
 	_continue_button.disabled = SaveSystem.latest().is_empty()
-	_continue_button.tooltip_text = "" if not _continue_button.disabled else "Сохранений пока нет"
+	_continue_button.tooltip_text = "" if not _continue_button.disabled else Loc.t("Сохранений пока нет")
 	_continue_button.pressed.connect(_on_continue)
 
 	$Rows/NewGame.pressed.connect(_on_new_game)
@@ -25,6 +25,33 @@ func _ready() -> void:
 	$Rows/About.pressed.connect(_on_about)
 	$Rows/Quit.pressed.connect(_on_quit)
 	$Rows/NewGame.grab_focus()
+	if settings.language.is_empty() and Loc.available().size() > 1:
+		_ask_language(settings)
+
+
+## Первый запуск: выбрать язык (решено 26.11.2026). Предложен язык системы; выбор сохраняется, и
+## больше окно не появляется — дальше язык меняется в настройках. Пока перевод один (только
+## русский), спрашивать не о чем — окна нет.
+func _ask_language(settings: AppSettings) -> void:
+	var dialog := AcceptDialog.new()
+	dialog.name = "LanguageDialog"
+	dialog.title = Loc.t("Язык / Language")
+	dialog.dialog_close_on_escape = false
+	var choice := OptionButton.new()
+	choice.name = "Language"
+	for lang: String in Loc.available():
+		choice.add_item(Loc.language_name(lang))
+		choice.set_item_metadata(choice.item_count - 1, lang)
+		if lang == Loc.system_default():
+			choice.select(choice.item_count - 1)
+	dialog.add_child(choice)
+	dialog.confirmed.connect(func() -> void:
+		settings.language = str(choice.get_item_metadata(choice.selected))
+		settings.save_to()
+		settings.apply(get_window())
+		dialog.queue_free())
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(320, 120))
 
 
 ## Глобальных уровней сложности пока нет (docs/gameplay/difficulty.md): новая игра начинается сразу.

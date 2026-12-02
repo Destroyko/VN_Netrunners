@@ -57,7 +57,7 @@ func open_defense(node: String) -> DesktopWindow:
 		_desktop.attach_window(window, Vector2(420, 210))
 	else:
 		(window.body.get_child(0) as DefenseView).show_node(node)
-	window.title = "Защита узла — %s" % str(Network.for_game().definition(node).get("address", node))
+	window.title = Loc.t("Защита узла — %s") % str(Network.for_game().definition(node).get("address", node))
 	arrange()
 	_desktop.focus(window)
 	return window
