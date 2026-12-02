@@ -252,3 +252,19 @@
 
 - **Взлом в паре (разработчик, 26.11.2026; после песочницы и MVP).** Есть системы, которые в одиночку не взломать никак, — для них миссии в паре с другим персонажем. Игрок видит, как напарник вскрывает узлы и ведёт по лабиринту сети, упрощая ему путь к цели, или вскрывает соседний слой защиты, пока игрок ломает свой. Заменяет прежнюю идею «раз в день напарник решает головоломку за игрока» (`docs/gameplay/hacking-loop.md`, «Помощь соседки») — та слишком дешёвая. В механике — нейтрально («напарник»), кто напарник — рельсы.
 
+- **Запас названий компаний (02.12.2026).** Выдуманные, в американском духе мира (`docs/world/names.md`). Перед релизом проверить поиском на совпадения с реальными брендами. Когда название получает метку — переносить в реестр `names.md`.
+  - *IT и софт:* Brightloop Solutions, Pinegate Services (кандидаты для компании первой подработки — будничные), Halcyra Systems, Tessium, Dataraft, Ovenbird Software, Quillnet.
+  - *Корпорации:* Meridiane Group, Halvorsen Holdings, Orvane Industries, Castellane Corp., Aster & Vane.
+  - *Медицина и фарма:* Vitalyne, Sanomed Dynamics, Curaline, Medicaltek (пример разработчика — корпорация медтехнологий).
+  - *Банки и финансы:* Gildstone Bank, Copperleaf Finance, Paypocket, Ledgerly.
+  - *Связь:* Skylark Mobile, Ninebar Telecom, Echobridge.
+  - *Доставка еды:* Spoonrunner, Hotplate Express, Grabbit.
+  - *Фастфуд и кафе:* Burger Baron, Cluck & Co., Frytopia, Kettle & Crumb, Steam Owl Coffee.
+  - *Супермаркеты:* FreshCart, ValueBasket, Daily Pantry.
+  - *Одежда:* Threadline, Northpaw, Urbanfold, Loomwell.
+  - *Издания:* The Morning Signal, Daily Pulse, Lantern News, Buzzcast, Headline Hub.
+  - *Игры:* Pixel Moth Games, Hollow Lantern Studio, Sixfold Interactive.
+  - *Машины и энергия:* Ostra Motors, Kelvar Automotive, Brightwatt, Solvane Energy.
+  - *Камеры и безопасность:* Sentra Vision, Oculis Systems (кандидат для «Умного квартала»).
+  - *Город, мелочи:* Dog-Eared Books, Paper Lantern Books (книжные), Second Byte, Rewire Market (барахолка железа), IronHaus Fitness, Pulse Gym (фитнес), CarePoint Pharmacy, Keystone Lettings (агентство аренды).
+
