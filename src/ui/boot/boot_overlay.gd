@@ -62,9 +62,9 @@ const SHUTDOWN_FADE_FROM: float = 0.55
 ## Название ОС на заставке (заглушка — как в заставке терминала, open-questions.md).
 const OS_TITLE: String = "Corvid Linux"
 ## Хакерская ОС на заставке: логотип — голова лисы без надписи, имя пишет движок, чтобы смена
-## названия не требовала перерисовки (разработчик, 01.12.2026: Vulpes вместо HiddenFox).
-const HACKER_LOGO: String = "res://assets/ui/icons/hacker/vulpes_logo.png"
-const HACKER_TITLE: String = "Vulpes"
+## названия не требовала перерисовки (разработчик, 02.12.2026: VulpeOS вместо HiddenFox).
+const HACKER_LOGO: String = "res://assets/ui/icons/hacker/vulpeos_logo.png"
+const HACKER_TITLE: String = "VulpeOS"
 ## Строки внизу экрана сведений BIOS.
 const FOOTER_TEXT: String = "(C) Kestrel Systems, Inc.\n64-0412-000001-00101111-031519-Kx450-B0820000-K2PC"
 
