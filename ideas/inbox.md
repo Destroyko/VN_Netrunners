@@ -285,3 +285,6 @@
   - *Машины и энергия:* Ostra Motors, Kelvar Automotive, Brightwatt, Solvane Energy.
   - *Камеры и безопасность:* Sentra Vision, Oculis Systems (кандидат для «Умного квартала»).
   - *Город, мелочи:* Dog-Eared Books, Paper Lantern Books (книжные), Second Byte, Rewire Market (барахолка железа), IronHaus Fitness, Pulse Gym (фитнес), CarePoint Pharmacy, Keystone Lettings (агентство аренды).
+
+- **Друзья героя из общежития — сюжетная ветка (разработчик, 03.12.2026).** Как сложилась их жизнь за 8 лет, пока он был в коме: работа, семьи, переезды. Герой находит их профили, кто-то откликается, кто-то нет. Отдельная ветка, не для MVP (`docs/characters/protagonist.md`, «До аварии»).
+
