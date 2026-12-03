@@ -54,6 +54,8 @@
 | `assets/_source/posters/poster_karem_adem_VYhlOMPORj8.blend` | `karem-adem-VYhlOMPORj8-unsplash.png` | karem adem | unsplash.com/photos/VYhlOMPORj8 | 30.11.2026 | плакаты на стенах: кухня-гостиная | 8 цветов палитры (`--colors 12`), `--wall cream`, рамка и поле | иллюстрация; силуэт человека, узнаваемых лиц и знаков нет |
 | `assets/_source/posters/poster_robin_granqvist_olP9nSZefas.blend` | `robin-granqvist-olP9nSZefas-unsplash.png` | robin granqvist | unsplash.com/photos/olP9nSZefas | 30.11.2026 | плакаты на стенах: кухня-гостиная | 8 цветов палитры, `--wall cream`, рамка и поле | иллюстрация (крыша, труба, море), знаков нет |
 | `assets/_source/posters/poster_anna_magenta_ua598LHEvBE.blend` | `anna-magenta-ua598LHEvBE-unsplash.png` | anna magenta | unsplash.com/photos/ua598LHEvBE | 30.11.2026 | плакаты на стенах: кухня-гостиная | 8 цветов палитры (`--colors 12`), `--wall cream`, рамка и поле | иллюстрация (горы, листья), знаков нет |
+| `assets/_source/posters/poster_mjh_shikder_U62hhCof3xA.blend` | `mjh-shikder-U62hhCof3xA-unsplash.jpg` | mjh shikder | unsplash.com/photos/U62hhCof3xA | 03.12.2026 | плакаты на стенах: комната героя, над кроватью под полкой | 14 цветов палитры, `--wall blue_dark`, без рамки и поля | да: рендер-пейзаж (сетка, горы, солнце), знаков нет |
+| `assets/_source/posters/poster_puzzle_creative_70ZGbt2cQpE.blend` | `puzzle-creative-70ZGbt2cQpE-unsplash.png` | puzzle creative | unsplash.com/photos/70ZGbt2cQpE | 03.12.2026 | плакаты на стенах: комната героя, дверца шкафа | 10 цветов палитры, `--wall brown_light`, поле без рамки | иллюстрация (чужое произведение, автор указан); человек нарисован, узнаваемых знаков нет |
 
 ## Титры
 
