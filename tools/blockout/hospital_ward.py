@@ -303,8 +303,8 @@ def blanket():
     sol = ob.modifiers.new("thick", "SOLIDIFY")
     sol.thickness = 0.02
     sol.offset = 1.0
-    # отворот одеяла у груди — светлая простыня
-    box("ward_sheet_fold", (bx0 - 0.08, 0.36, top + 0.05), (bx1 + 0.08, 0.44, top + 0.13), mat("sheet", "fabric"))
+    # отворота простыни у груди нет: брусок лежал прямо под камерой и белой полосой резал низ кадра
+    # (разработчик); край одеяла-ткани там и так виден
 
 
 def bed():
@@ -420,11 +420,30 @@ def furniture():
     # стул у окна
     ch = mat("chair", "plastic")
     cx, cy = x0 + 0.45, y1 - 0.75
-    box("ward_chair_seat", (cx - 0.22, cy - 0.22, 0.44), (cx + 0.22, cy + 0.22, 0.48), ch)
-    box("ward_chair_back", (cx - 0.22, cy + 0.18, 0.48), (cx + 0.22, cy + 0.22, 0.90), ch)
-    for dx in (-0.19, 0.19):
-        for dy in (-0.19, 0.19):
-            tube("ward_chair_leg_%d_%d" % (int(dx * 100), int(dy * 100)), (cx + dx, cy + dy, 0.0), (cx + dx, cy + dy, 0.44), 0.014, metal)
+    # больничный стул: две боковины из гнутой трубы, царги, пластиковые сиденье и спинка с фасками
+    w, d, seat = 0.21, 0.20, 0.44
+    for sx_, side in ((cx - w, "l"), (cx + w, "r")):
+        # передняя ножка → под сиденьем → задняя ножка, задняя стойка уходит вверх под спинку
+        bent("ward_chair_side_%s" % side, [(sx_, cy - d, 0.0), (sx_, cy - d, seat), (sx_, cy + d, seat), (sx_, cy + d, 0.0)], 0.012, metal, 0.04)
+        bent("ward_chair_post_%s" % side, [(sx_, cy + d, seat), (sx_, cy + d + 0.04, 0.92)], 0.012, metal)
+        joint("ward_chair_joint_%s" % side, (sx_, cy + d, seat), 0.014, metal)
+        for y in (cy - d, cy + d):
+            box("ward_chair_cap_%s_%d" % (side, int(y * 100)), (sx_ - 0.016, y - 0.016, 0.0), (sx_ + 0.016, y + 0.016, 0.012), mat("device", "plastic"))
+    # верхняя перекладина спинки и царги под сиденьем
+    bent("ward_chair_backbar", [(cx - w, cy + d + 0.04, 0.92), (cx + w, cy + d + 0.04, 0.92)], 0.012, metal)
+    for y in (cy - d + 0.04, cy + d - 0.04):
+        tube("ward_chair_rung_%d" % int(y * 100), (cx - w, y, seat - 0.03), (cx + w, y, seat - 0.03), 0.009, metal)
+    tube("ward_chair_low", (cx - w, cy, 0.16), (cx + w, cy, 0.16), 0.008, metal)
+    for side, sx_ in (("l", cx - w), ("r", cx + w)):
+        tube("ward_chair_lowside_%s" % side, (sx_, cy - d, 0.16), (sx_, cy + d, 0.16), 0.008, metal)
+    bevel(box("ward_chair_seat", (cx - w + 0.01, cy - d - 0.02, seat + 0.012), (cx + w - 0.01, cy + d, seat + 0.045), ch), 0.012)
+    back = bevel(box("ward_chair_back", (cx - w + 0.02, cy + d + 0.015, 0.62), (cx + w - 0.02, cy + d + 0.045, 0.88), ch), 0.012)
+    # спинка чуть откинута назад: поворот вокруг её нижнего края (у B.box начало координат в нуле мира)
+    pivot = mathutils.Vector((cx, cy + d + 0.03, 0.62))
+    for v in back.data.vertices:
+        v.co -= pivot
+    back.location = pivot
+    back.rotation_euler = (math.radians(-6), 0.0, 0.0)
     # потолочные светильники (днём выключены)
     for ly in (0.6, 2.4):
         box("ward_ceiling_lamp_%d" % int(ly * 10), (-0.30, ly - 0.30, h - 0.03), (0.30, ly + 0.30, h), mat("ceiling", "plastic"))
@@ -448,7 +467,7 @@ def set_state(name):
 def tag_bed_state():
     for ob in bpy.data.objects:
         # правый поручень при выписке опущен: герой сидит на этом краю койки
-        if ob.name.startswith(("ward_iv", "ward_cart", "ward_monitor", "ward_blanket", "ward_sheet_fold", "ward_rail_r")):
+        if ob.name.startswith(("ward_iv", "ward_cart", "ward_monitor", "ward_blanket", "ward_rail_r")):
             ob["state"] = "bed"
 
 
