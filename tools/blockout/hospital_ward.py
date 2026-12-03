@@ -10,7 +10,10 @@
     & "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" -b --factory-startup `
         --python tools\\blockout\\hospital_ward.py -- --render all
 
-Файлы: assets/_source/blockout/renders/intro/ward_<вариант>.png, сцена —
+Кадры (`FRAMES`): bed — с койки, три степени размытия; exit — выписка: герой сидит на краю койки и
+смотрит на дверь, у выхода медсестра (`--nurse` ставит на её место манекен 175 см).
+
+Файлы: assets/_source/blockout/renders/intro/ward_<кадр>_<вариант>.png, сцена —
 assets/_source/blockout/hospital_ward.blend (не в git, как и квартира).
 """
 
@@ -30,6 +33,7 @@ import cel_shader as C  # noqa: E402
 ROOM = {"x": (-1.6, 1.5), "y": (-0.6, 3.4), "h": 3.0}
 WINDOW = {"y": (0.5, 2.1), "z": (0.9, 2.5)}            # проём в левой стене
 BED = {"x": (-0.45, 0.45), "y": (-0.15, 2.05), "top": 0.68}
+DOOR = {"y": (2.25, 3.15), "h": 2.1}                  # выход из палаты — в правой стене
 
 COLORS = {
     "wall":     (0.70, 0.79, 0.75),      # бледно-мятная больничная краска
@@ -43,6 +47,9 @@ COLORS = {
     "iv_bag":   (0.85, 0.92, 0.95),
     "screen":   (0.30, 0.95, 0.55),
     "sky":      (1.00, 0.97, 0.88),      # окно залито солнцем: самый светлый участок кадра
+    "door":     (0.78, 0.74, 0.66),      # светлое дерево
+    "bag":      (0.22, 0.27, 0.36),      # сумка героя с вещами — тёмное пятно на светлой койке
+    "chair":    (0.55, 0.62, 0.70),
 }
 
 # Свет — дневной, как у комнаты героя (`room_frames.PHASES["day"]`), но солнце выше и в лоб окну
@@ -52,11 +59,20 @@ WINDOW_GLOW = 4.0                         # сила свечения неба �
 WINDOW_FILL = 250.0                       # мягкий свет от окна в комнату, Вт
 RESPONSE = {"floor": 0.55, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55}
 
-# Взгляд: голова на приподнятой подушке, смотрит вдоль одеяла к ногам и чуть влево — на окно
-CAMERA = {"loc": (0.02, 0.0, 1.18), "target": (-0.30, 2.4, 0.62), "lens": 20.0}
-
-# Варианты кадра: размытие в пикселях на ширину 1920 (кадр 2 — «размыт», кадр 3 — «уже не такой»)
+# Варианты кадра с койки: размытие в пикселях на ширину 1920 (кадр 2 — «размыт», кадр 3 — «уже не такой»)
 VARIANTS = {"blur": 28.0, "soft": 9.0, "sharp": 0.0}
+
+# Кадры. state — что стоит в палате: bed — герой лежит (одеяло, капельница, монитор),
+# exit — выписка (койка заправлена, одеяло сложено, сумка с вещами, капельницы нет)
+FRAMES = {
+    # голова на приподнятой подушке, взгляд вдоль одеяла к ногам и чуть влево — на окно
+    "bed": {"loc": (0.02, 0.0, 1.18), "target": (-0.30, 2.4, 0.62), "lens": 20.0, "state": "bed",
+            "variants": VARIANTS},
+    # выписка: герой сидит на правом краю койки и смотрит на дверь; медсестра стоит у выхода
+    "exit": {"loc": (0.35, 0.55, 1.40), "target": (1.3, 3.2, 1.15), "lens": 18.0, "state": "exit",
+             "variants": {"sharp": 0.0}},
+}
+NURSE = (0.85, 2.65)                      # где стоит медсестра в кадре выписки (манекен --nurse)
 
 _mats = {}
 
@@ -102,7 +118,11 @@ def room():
     box("ward_floor", (x0, y0, -t), (x1, y1, 0.0), mat("floor", "plastic"))
     box("ward_ceiling", (x0, y0, h), (x1, y1, h + t), mat("ceiling"))
     box("ward_wall_far", (x0, y1, 0.0), (x1, y1 + t, h), wall)
-    box("ward_wall_right", (x1, y0, 0.0), (x1 + t, y1, h), wall)
+    box("ward_wall_back", (x0 - t, y0 - t, 0.0), (x1 + t, y0, h), wall)
+    (dy0, dy1), dh = DOOR["y"], DOOR["h"]
+    box("ward_wall_right_a", (x1, y0, 0.0), (x1 + t, dy0, h), wall)
+    box("ward_wall_right_b", (x1, dy1, 0.0), (x1 + t, y1, h), wall)
+    box("ward_wall_right_c", (x1, dy0, dh), (x1 + t, dy1, h), wall)
     # левая стена — четыре куска вокруг проёма окна
     (wy0, wy1), (wz0, wz1) = WINDOW["y"], WINDOW["z"]
     box("ward_wall_left_a", (x0 - t, y0, 0.0), (x0, wy0, h), wall)
@@ -110,7 +130,12 @@ def room():
     box("ward_wall_left_c", (x0 - t, wy0, 0.0), (x0, wy1, wz0), wall)
     box("ward_wall_left_d", (x0 - t, wy0, wz1), (x0, wy1, h), wall)
     # плинтус темнее стены: без него пол и стена сливаются при размытии
-    box("ward_skirting", (x0, y1 - 0.02, 0.0), (x1, y1, 0.10), mat("device"))
+    sk = mat("device")
+    box("ward_skirting_far", (x0, y1 - 0.02, 0.0), (x1, y1, 0.10), sk)
+    box("ward_skirting_back", (x0, y0, 0.0), (x1, y0 + 0.02, 0.10), sk)
+    box("ward_skirting_left", (x0, y0, 0.0), (x0 + 0.02, y1, 0.10), sk)
+    box("ward_skirting_right_a", (x1 - 0.02, y0, 0.0), (x1, dy0, 0.10), sk)
+    box("ward_skirting_right_b", (x1 - 0.02, dy1, 0.0), (x1, y1, 0.10), sk)
 
 
 def window():
@@ -231,20 +256,29 @@ def bed():
     (bx0, bx1), (by0, by1), top = BED["x"], BED["y"], BED["top"]
     metal = mat("metal", "metal")
     box("ward_mattress", (bx0, by0, top - 0.14), (bx1, by1, top), mat("sheet", "fabric"))
-    box("ward_bed_base", (bx0 + 0.03, by0, 0.38), (bx1 - 0.03, by1, top - 0.14), metal)
-    # изножье: рама из трубок
-    yf = by1 + 0.03
-    for x in (bx0, bx1):
-        tube("ward_foot_post_%s" % ("l" if x < 0 else "r"), (x, yf, 0.0), (x, yf, 1.0), 0.022, metal)
-    tube("ward_foot_top", (bx0, yf, 1.0), (bx1, yf, 1.0), 0.022, metal)
-    tube("ward_foot_mid", (bx0, yf, 0.80), (bx1, yf, 0.80), 0.014, metal)
-    box("ward_foot_panel", (bx0 + 0.04, yf - 0.01, 0.48), (bx1 - 0.04, yf + 0.01, 0.78), mat("frame", "plastic"))
-    # боковые поручни
-    for x, s in ((bx0 - 0.04, "l"), (bx1 + 0.04, "r")):
+    base_lo, base_hi = 0.40, top - 0.14
+    box("ward_bed_base", (bx0 + 0.03, by0, base_lo), (bx1 - 0.03, by1, base_hi), metal)
+    # ножки с колёсиками: рама стоит на полу, а не висит
+    dev = mat("device", "plastic")
+    for x in (bx0 + 0.08, bx1 - 0.08):
+        for y in (by0 + 0.10, by1 - 0.10):
+            tube("ward_leg_%d_%d" % (int(x * 100), int(y * 100)), (x, y, 0.09), (x, y, base_lo), 0.025, metal)
+            box("ward_caster_%d_%d" % (int(x * 100), int(y * 100)), (x - 0.035, y - 0.03, 0.0), (x + 0.035, y + 0.03, 0.09), dev)
+    # изножье и изголовье: рамы из трубок от пола
+    for yf, end, hi in ((by1 + 0.03, "foot", 1.0), (by0 - 0.03, "head", 1.1)):
+        for x in (bx0, bx1):
+            tube("ward_%s_post_%s" % (end, "l" if x < 0 else "r"), (x, yf, 0.0), (x, yf, hi), 0.022, metal)
+        tube("ward_%s_top" % end, (bx0, yf, hi), (bx1, yf, hi), 0.022, metal)
+        tube("ward_%s_mid" % end, (bx0, yf, hi - 0.20), (bx1, yf, hi - 0.20), 0.014, metal)
+        box("ward_%s_panel" % end, (bx0 + 0.04, yf - 0.01, 0.48), (bx1 - 0.04, yf + 0.01, hi - 0.22), mat("frame", "plastic"))
+    # боковые поручни: стойки идут от кронштейнов на раме (разработчик: висели в воздухе)
+    mount = (base_lo + base_hi) / 2
+    for x, xb, s in ((bx0 - 0.04, bx0 + 0.03, "l"), (bx1 + 0.04, bx1 - 0.03, "r")):
         tube("ward_rail_%s_top" % s, (x, 0.30, top + 0.28), (x, 1.40, top + 0.28), 0.016, metal)
         tube("ward_rail_%s_low" % s, (x, 0.30, top + 0.12), (x, 1.40, top + 0.12), 0.012, metal)
         for y in (0.32, 0.86, 1.38):
-            tube("ward_rail_%s_%d" % (s, int(y * 100)), (x, y, top + 0.05), (x, y, top + 0.28), 0.010, metal)
+            tube("ward_rail_%s_%d" % (s, int(y * 100)), (x, y, mount), (x, y, top + 0.28), 0.010, metal)
+            tube("ward_rail_%s_%d_mount" % (s, int(y * 100)), (xb, y, mount), (x, y, mount), 0.012, metal)
 
 
 def devices():
@@ -267,9 +301,69 @@ def devices():
     box("ward_cart_base", (mx - 0.22, my - 0.22, 0.02), (mx + 0.22, my + 0.22, 0.08), dev)
     box("ward_monitor", (mx - 0.20, my - 0.06, 0.92), (mx + 0.20, my + 0.06, 1.22), dev)
     box("ward_monitor_screen", (mx - 0.16, my - 0.07, 0.96), (mx + 0.16, my - 0.06, 1.18), mat("screen", "glow"))
-    # второй аппарат на стене справа — короб с лампочками
-    box("ward_wall_unit", (ROOM["x"][1] - 0.14, 2.3, 1.2), (ROOM["x"][1], 2.9, 1.55), mat("frame", "plastic"))
-    box("ward_wall_unit_led", (ROOM["x"][1] - 0.15, 2.4, 1.45), (ROOM["x"][1] - 0.14, 2.45, 1.48), mat("screen", "glow"))
+    # панель над изголовьем — короб с розетками и лампочкой
+    y0 = ROOM["y"][0]
+    box("ward_wall_unit", (-0.55, y0, 1.25), (0.55, y0 + 0.10, 1.50), mat("frame", "plastic"))
+    box("ward_wall_unit_led", (0.40, y0 + 0.10, 1.42), (0.45, y0 + 0.11, 1.46), mat("screen", "glow"))
+
+
+def furniture():
+    """Остальная палата — для кадра выписки: дверь, раковина, тумбочка, стул, лампы."""
+    (x0, x1), (y0, y1), h = ROOM["x"], ROOM["y"], ROOM["h"]
+    (dy0, dy1), dh = DOOR["y"], DOOR["h"]
+    fr, metal = mat("frame", "plastic"), mat("metal", "metal")
+    door = mat("door", "wood")
+    # дверь закрыта; наличник со стороны палаты
+    box("ward_door", (x1 + 0.03, dy0, 0.0), (x1 + 0.07, dy1, dh), door)
+    box("ward_door_glass", (x1 + 0.025, dy0 + 0.30, 1.25), (x1 + 0.03, dy1 - 0.30, 1.75), mat("ceiling"))
+    tube("ward_door_handle", (x1 - 0.02, dy0 + 0.10, 1.0), (x1 - 0.02, dy0 + 0.24, 1.0), 0.012, metal)
+    tube("ward_door_handle_neck", (x1 + 0.03, dy0 + 0.10, 1.0), (x1 - 0.02, dy0 + 0.10, 1.0), 0.010, metal)
+    c = 0.07
+    box("ward_door_casing_a", (x1 - 0.02, dy0 - c, 0.0), (x1, dy0, dh + c), fr)
+    box("ward_door_casing_b", (x1 - 0.02, dy1, 0.0), (x1, dy1 + c, dh + c), fr)
+    box("ward_door_casing_t", (x1 - 0.02, dy0, dh), (x1, dy1, dh + c), fr)
+    # раковина с зеркалом на дальней стене, у двери
+    sx = 0.55
+    box("ward_sink", (sx - 0.25, y1 - 0.42, 0.78), (sx + 0.25, y1, 0.90), mat("ceiling", "plastic"))
+    tube("ward_sink_tap", (sx, y1 - 0.02, 0.98), (sx, y1 - 0.14, 0.98), 0.012, metal)
+    box("ward_mirror", (sx - 0.22, y1 - 0.02, 1.15), (sx + 0.22, y1, 1.70), mat("metal", "metal"))
+    box("ward_towel", (sx + 0.32, y1 - 0.03, 0.95), (sx + 0.50, y1, 1.30), mat("blanket", "fabric"))
+    # тумбочка у изголовья справа
+    box("ward_nightstand", (0.58, y0 + 0.05, 0.0), (1.00, y0 + 0.45, 0.72), fr)
+    box("ward_nightstand_drawer", (0.62, y0 + 0.45, 0.50), (0.96, y0 + 0.46, 0.66), mat("chair", "plastic"))
+    # стул у окна
+    ch = mat("chair", "plastic")
+    cx, cy = x0 + 0.45, y1 - 0.75
+    box("ward_chair_seat", (cx - 0.22, cy - 0.22, 0.44), (cx + 0.22, cy + 0.22, 0.48), ch)
+    box("ward_chair_back", (cx - 0.22, cy + 0.18, 0.48), (cx + 0.22, cy + 0.22, 0.90), ch)
+    for dx in (-0.19, 0.19):
+        for dy in (-0.19, 0.19):
+            tube("ward_chair_leg_%d_%d" % (int(dx * 100), int(dy * 100)), (cx + dx, cy + dy, 0.0), (cx + dx, cy + dy, 0.44), 0.014, metal)
+    # потолочные светильники (днём выключены)
+    for ly in (0.6, 2.4):
+        box("ward_ceiling_lamp_%d" % int(ly * 10), (-0.30, ly - 0.30, h - 0.03), (0.30, ly + 0.30, h), mat("ceiling", "plastic"))
+    # для выписки: одеяло сложено в ногах, на койке сумка с вещами
+    (bx0, bx1), (by0, by1), top = BED["x"], BED["y"], BED["top"]
+    fold = box("ward_folded_blanket", (bx0 + 0.10, by1 - 0.45, top), (bx1 - 0.10, by1 - 0.10, top + 0.10), mat("blanket", "fabric"))
+    pillow = box("ward_pillow", (bx0 + 0.12, by0 + 0.05, top), (bx1 - 0.12, by0 + 0.45, top + 0.12), mat("sheet", "fabric"))
+    bag = box("ward_hero_bag", (bx0 + 0.08, 0.95, top), (bx0 + 0.55, 1.30, top + 0.30), mat("bag", "fabric"))
+    for ob in (fold, pillow, bag):
+        ob["state"] = "exit"
+
+
+def set_state(name):
+    """Показать в рендере то, что стоит в палате в этом кадре."""
+    for ob in bpy.data.objects:
+        st = ob.get("state")
+        if st is not None:
+            ob.hide_render = st != name
+
+
+def tag_bed_state():
+    for ob in bpy.data.objects:
+        # правый поручень при выписке опущен: герой сидит на этом краю койки
+        if ob.name.startswith(("ward_iv", "ward_cart", "ward_monitor", "ward_blanket", "ward_sheet_fold", "ward_rail_r")):
+            ob["state"] = "bed"
 
 
 def lights():
@@ -301,17 +395,20 @@ def lights():
     C.set_light_response(**RESPONSE)
 
 
-def camera():
-    cd = bpy.data.cameras.new("frame_ward_bed")
-    cd.lens = CAMERA["lens"]
-    cd.clip_start = 0.05
-    ob = bpy.data.objects.new("frame_ward_bed", cd)
-    ob.location = CAMERA["loc"]
-    d = mathutils.Vector(CAMERA["target"]) - ob.location
-    ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
-    bpy.context.scene.collection.objects.link(ob)
-    bpy.context.scene.camera = ob
-    return ob
+def cameras():
+    cams = {}
+    for name, spec in FRAMES.items():
+        cd = bpy.data.cameras.new("frame_ward_" + name)
+        cd.lens = spec["lens"]
+        cd.clip_start = 0.05
+        ob = bpy.data.objects.new("frame_ward_" + name, cd)
+        ob.location = spec["loc"]
+        d = mathutils.Vector(spec["target"]) - ob.location
+        ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        bpy.context.scene.collection.objects.link(ob)
+        cams[name] = ob
+    bpy.context.scene.camera = cams["bed"]
+    return cams
 
 
 def blur_post(px):
@@ -359,6 +456,7 @@ def extra(p):
     p.add_argument("--res", default="2560,1440", help="размер кадра: ширина,высота")
     p.add_argument("--samples", type=int, default=128)
     p.add_argument("--grain", type=float, default=0.004)
+    p.add_argument("--nurse", action="store_true", help="манекен 175 см там, где стоит медсестра")
 
 
 def build():
@@ -369,14 +467,21 @@ def build():
     bed()
     blanket()
     devices()
+    tag_bed_state()
+    furniture()
     lights()
-    return camera()
+    return cameras()
 
 
 def main():
     a = B.args(extra)
-    build()
+    cams = build()
     sc = bpy.context.scene
+    if a.nurse:
+        B.mannequin(NURSE, "lit", "ward_nurse")
+        for ob in bpy.data.objects:
+            if ob.name.startswith("ward_nurse"):
+                ob["state"] = "exit"
     sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in a.res.split(","))
     sc.eevee.taa_render_samples = a.samples
     sc.eevee.shadow_ray_count = 8
@@ -385,11 +490,17 @@ def main():
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     out = B.resolve(a.out) if a.out else os.path.join(root, "assets", "_source", "blockout", "renders", "intro")
     os.makedirs(out, exist_ok=True)
-    wanted = list(VARIANTS) if a.render in ("", "all") else [s.strip() for s in a.render.split(",")]
+    # --render: кадр или кадр_вариант через запятую (bed, exit, bed_blur), all — всё
+    jobs = [(f, v) for f, spec in FRAMES.items() for v in spec["variants"]]
+    if a.render not in ("", "all"):
+        want = [s.strip() for s in a.render.split(",")]
+        jobs = [(f, v) for f, v in jobs if f in want or "%s_%s" % (f, v) in want]
     import room_frames as R
-    for name in wanted:
-        blur_post(VARIANTS[name])
-        path = os.path.join(out, "ward_%s.png" % name)
+    for frame, variant in jobs:
+        set_state(FRAMES[frame]["state"])
+        sc.camera = cams[frame]
+        blur_post(FRAMES[frame]["variants"][variant])
+        path = os.path.join(out, "ward_%s_%s.png" % (frame, variant))
         sc.render.filepath = path
         bpy.ops.render.render(write_still=True)
         if a.grain > 0.0:
