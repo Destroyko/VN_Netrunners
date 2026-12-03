@@ -16,7 +16,7 @@
 1. Вкладка **Скриптинг**, в **Текстовом редакторе** **Открыть** → `tools/blockout/room_light_gui.py`.
 2. Вверху файла три строки:
    - `PHASE` — `day`, `evening`, `night`, `morning` или `off`;
-   - `CAMERA` — камера кадра: `frame_main`, `frame_pc` (герой), `frame_jane`, `frame_living`,
+   - `CAMERA` — камера кадра: `frame_main`, `frame_pc` (герой), `frame_jane`, `frame_living_kitchen`, `frame_living_sofa`,
      `frame_corridor_entry`, `frame_corridor_room`; `""` — активная камера сцены. По камере
      берётся настройка кадра её комнаты (небо, отклик материалов, солнце);
    - `PC` — `on` или `off`: компьютеры героя и Джейн включены (экраны, их свет, подсветка системника) или выключены.

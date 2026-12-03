@@ -4,8 +4,8 @@
 Меняйте строки ниже и запускайте снова: свет и вид переключаются на месте.
 
     PHASE  — day, evening, night, morning или off (убрать свет, который добавил скрипт);
-    CAMERA — камера кадра: frame_main, frame_pc (герой), frame_jane, frame_living,
-             frame_corridor_entry, frame_corridor_room; "" — активная камера сцены. По камере
+    CAMERA — камера кадра: frame_main, frame_pc (герой), frame_jane, frame_living_kitchen,
+             frame_living_sofa, frame_corridor_entry, frame_corridor_room; "" — активная камера сцены. По камере
              выбирается настройка кадра (небо, отклик материалов, солнце) её комнаты;
     PC     — on или off: компьютеры героя и Джейн включены (экраны, их свет) или выключены.
 
@@ -21,7 +21,7 @@ import sys
 import bpy
 
 PHASE = "night"
-CAMERA = "frame_living"
+CAMERA = "frame_living_kitchen"
 PC = "on"
 
 TOOLS = r"C:\PROJECTS\VN-netrunners\tools\blockout"

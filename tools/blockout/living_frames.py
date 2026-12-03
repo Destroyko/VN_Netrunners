@@ -36,14 +36,11 @@ import room_frames as R  # noqa: E402
 
 # Кухня-гостиная: x 0…6,94, y −1,60…2,60, потолок 2,70. Окна в северной стене (y −1,85…−1,60):
 # x 1,18…2,56 и 4,40…5,78, низ 0,76, верх 1,96. Гарнитур у западной стены (x 0,15…0,75).
-# Камера рабочая — от южной стены у арки на север: оба окна, кухня справа, стол, диван слева.
-# Подобранный руками ракурс (камера frame_living в сцене) не сбивается
 # Кадры игры — два вида от входа из коридора (арка x 2,35…3,75 в южной стене), между ними поворот
 # (стрелка turn, locations.md; разработчик 03.12.2026): с порога выбор — на кухню или к дивану.
 # kitchen — стол, окно, гарнитур: холодильник, плита, кофеварка, мойка; у левого края край дивана;
 # sofa — диван вполоборота, сбоку от тумбы с телевизором (не напротив неё): здесь иногда сидит Джейн
 CAMERAS = {
-    "main": {"loc": (3.3, 2.35, 1.5), "target": (2.6, -1.6, 0.95), "lens": 16.0, "ext_blur": 6.0, "ext_depth": 4.2},
     "kitchen": {"loc": (3.35, 1.95, 1.5), "target": (1.1, -1.1, 0.95), "lens": 15.5, "ext_blur": 6.0, "ext_depth": 3.5},
     "sofa": {"loc": (3.85, 2.0, 1.45), "target": (6.0, -0.35, 0.7), "lens": 18.0, "ext_blur": 6.0, "ext_depth": 4.0},
 }
@@ -113,9 +110,10 @@ PHASES = {
 }
 
 
-def ensure_camera(name="main"):
-    """Камера frame_living: из сцены, а если её нет — ставится по таблице и остаётся в коллекции cameras."""
-    cam_name = "frame_living" if name == "main" else "frame_living_" + name
+def ensure_camera(name="kitchen"):
+    """Камера frame_living_<кадр>: из сцены (подобранный руками ракурс не сбивается), а если её нет —
+    ставится по таблице и остаётся в коллекции cameras."""
+    cam_name = "frame_living_" + name
     ob = bpy.data.objects.get(cam_name)
     if ob is not None:
         return ob
@@ -295,20 +293,20 @@ def setup(phase, samples=64):
     A.setup(phase, "living", samples)
 
 
-def post(phase, name="main"):
+def post(phase, name="kitchen"):
     R.CAMERAS["living_" + name] = CAMERAS[name]
     R.post(PHASES["day" if phase == "morning" else phase].get("vignette", 0.0), "living_" + name)
 
 
-def gui(phase="night"):
+def gui(phase="night", name="kitchen"):
     """Свет в окне Blender через камеру кухни-гостиной; phase="off" убирает всё, что добавлено."""
     if phase == "off":
         import apartment_light as A
         A.clear()                                     # свет всей квартиры
         return
     setup(phase, samples=32)
-    bpy.context.scene.camera = ensure_camera()
-    post(phase)
+    bpy.context.scene.camera = ensure_camera(name)
+    post(phase, name)
 
 
 def main():
