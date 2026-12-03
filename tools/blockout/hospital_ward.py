@@ -47,7 +47,7 @@ COLORS = {
 
 # Свет — дневной, как у комнаты героя (`room_frames.PHASES["day"]`), но солнце выше и в лоб окну
 SKY = ((0.62, 0.72, 0.90), 0.15)
-SUN = {"color": (1.0, 0.94, 0.82), "power": 7.0, "dir": (0.85, 0.35, -0.55), "angle": 0.8}
+SUN = {"color": (1.0, 0.94, 0.82), "power": 7.0, "dir": (0.9, -0.1, -0.75), "angle": 0.8}
 WINDOW_GLOW = 4.0                         # сила свечения неба в проёме
 WINDOW_FILL = 250.0                       # мягкий свет от окна в комнату, Вт
 RESPONSE = {"floor": 0.55, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55}
@@ -135,41 +135,94 @@ def window():
     ob.visible_shadow = False                       # иначе плоскость неба загораживает солнце
 
 
+def collider(ob):
+    """Препятствие для ткани. Через оператор: modifiers.new не заводит настройки столкновений,
+    и ткань проходила сквозь манекен и матрас."""
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+        bpy.ops.object.modifier_add(type="COLLISION")
+    ob.collision.thickness_outer = 0.01
+
+
+def body():
+    """Манекен под одеялом: эллипсоиды и трубки, по ним ложится ткань. В рендер не идёт."""
+    top = BED["top"]
+    parts = []
+
+    def ellipsoid(name, centre, size):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1.0, location=centre)
+        ob = bpy.context.active_object
+        ob.name = name
+        ob.scale = size
+        parts.append(ob)
+
+    skin = mat("device", "plastic")
+    ellipsoid("ward_body_chest", (0.0, 0.62, top + 0.07), (0.21, 0.36, 0.12))
+    ellipsoid("ward_body_hips", (0.0, 1.02, top + 0.06), (0.19, 0.17, 0.09))
+    for x, s in ((-0.10, "l"), (0.10, "r")):
+        parts.append(tube("ward_body_thigh_" + s, (x, 1.05, top + 0.06), (x * 0.9, 1.48, top + 0.07), 0.075, skin))
+        parts.append(tube("ward_body_shin_" + s, (x * 0.9, 1.48, top + 0.07), (x * 1.1, 1.84, top + 0.05), 0.058, skin))
+        ellipsoid("ward_body_foot_" + s, (x * 1.15, 1.88, top + 0.11), (0.045, 0.05, 0.11))
+    for x, s in ((-0.27, "l"), (0.27, "r")):
+        parts.append(tube("ward_body_arm_" + s, (x, 0.42, top + 0.06), (x * 0.95, 1.05, top + 0.04), 0.045, skin))
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in parts:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    ob = bpy.context.active_object
+    ob.name = "ward_body"
+    collider(ob)
+    ob.hide_render = True
+    return ob
+
+
+# Ткань: сколько кадров падает и насколько она мягкая. Плотное больничное одеяло — жёстче простыни
+CLOTH = {"frames": 60, "mass": 0.4, "tension": 12.0, "bending": 0.6, "drop": 0.30, "cuts": (56, 76)}
+
+
 def blanket():
-    """Одеяло — сетка, приподнятая над телом: под ним угадываются ноги и ступни."""
+    """Одеяло — симуляция ткани: полотно падает на манекен и матрас (разработчик: как настоящее).
+    Результат запекается в сетку, модификатор ткани снимается — в файле остаётся готовая форма."""
     (bx0, bx1), (by0, by1), top = BED["x"], BED["y"], BED["top"]
-    nx, ny = 28, 44
-    over = 0.10                                     # свисает с краёв матраса
-    verts, faces = [], []
-    for j in range(ny + 1):
-        y = 0.42 + (by1 + 0.02 - 0.42) * j / ny     # от груди к изножью
-        for i in range(nx + 1):
-            u = i / nx
-            x = (bx0 - over) + (bx1 - bx0 + 2 * over) * u
-            z = top + 0.03
-            # тело: невысокий холм вдоль койки, к ногам ниже, у ступней — бугор вверх
-            body = math.exp(-(x / 0.24) ** 2)
-            along = 0.17 - 0.07 * (y - 0.35) / (by1 - 0.35)
-            feet = 0.07 * math.exp(-((y - 1.76) / 0.12) ** 2) * math.exp(-((abs(x) - 0.10) / 0.10) ** 2)
-            z += body * along + feet
-            # край свисает с матраса
-            edge = max(0.0, abs(x) - (bx1 - 0.02))
-            z -= min(edge * 2.2, 0.20)
-            verts.append((x, y, z))
-    for j in range(ny):
-        for i in range(nx):
-            k = j * (nx + 1) + i
-            faces.append((k, k + 1, k + nx + 2, k + nx + 1))
-    me = bpy.data.meshes.new("ward_blanket")
-    me.from_pydata(verts, [], faces)
-    me.update()
-    for p in me.polygons:
+    body()
+    # матрас для ткани — частая сетка: о коробку из восьми вершин полотно проваливалось
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=30, y_subdivisions=60, size=1.0,
+                                    location=(0.0, (by0 + by1) / 2, top))
+    pad = bpy.context.active_object
+    pad.name = "ward_mattress_collider"
+    pad.scale = (bx1 - bx0, by1 - by0, 1.0)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    collider(pad)
+    pad.hide_render = True
+    y0, y1 = 0.40, by1 - 0.02
+    w = (bx1 - bx0) + 0.40                            # свисает с боков
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=CLOTH["cuts"][0], y_subdivisions=CLOTH["cuts"][1],
+                                    size=1.0, location=(0.0, (y0 + y1) / 2, top + CLOTH["drop"]))
+    ob = bpy.context.active_object
+    ob.name = "ward_blanket"
+    ob.scale = (w, y1 - y0, 1.0)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    cl = ob.modifiers.new("cloth", "CLOTH")
+    st = cl.settings
+    st.quality = 8
+    st.mass = CLOTH["mass"]
+    st.tension_stiffness = st.compression_stiffness = CLOTH["tension"]
+    st.bending_stiffness = CLOTH["bending"]
+    cl.collision_settings.distance_min = 0.006
+    cl.point_cache.frame_start = 1
+    cl.point_cache.frame_end = CLOTH["frames"]
+    sc = bpy.context.scene
+    for f in range(1, CLOTH["frames"] + 1):
+        sc.frame_set(f)
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+        bpy.ops.object.modifier_apply(modifier="cloth")
+    sc.frame_set(1)
+    for p in ob.data.polygons:
         p.use_smooth = True
-    ob = bpy.data.objects.new("ward_blanket", me)
     ob.data.materials.append(mat("blanket", "fabric"))
-    bpy.context.scene.collection.objects.link(ob)
     sol = ob.modifiers.new("thick", "SOLIDIFY")
-    sol.thickness = 0.015
+    sol.thickness = 0.02
+    sol.offset = 1.0
     # отворот одеяла у груди — светлая простыня
     box("ward_sheet_fold", (bx0 - 0.08, 0.36, top + 0.05), (bx1 + 0.08, 0.44, top + 0.13), mat("sheet", "fabric"))
 
@@ -197,18 +250,18 @@ def bed():
 def devices():
     metal = mat("metal", "metal")
     # капельница справа от койки, чуть впереди взгляда
-    px, py = 0.72, 1.05
-    tube("ward_iv_pole", (px, py, 0.05), (px, py, 1.95), 0.014, metal)
+    px, py = 0.70, 1.45
+    tube("ward_iv_pole", (px, py, 0.05), (px, py, 1.75), 0.014, metal)
     for k in range(5):
         a = k * 2 * math.pi / 5
         tube("ward_iv_leg_%d" % k, (px, py, 0.06), (px + 0.28 * math.cos(a), py + 0.28 * math.sin(a), 0.03), 0.012, metal)
-    tube("ward_iv_hook", (px - 0.16, py, 1.92), (px + 0.16, py, 1.92), 0.009, metal)
-    bag = box("ward_iv_bag", (px - 0.20, py - 0.03, 1.55), (px - 0.08, py + 0.03, 1.88), mat("iv_bag", "glass"))
+    tube("ward_iv_hook", (px - 0.16, py, 1.72), (px + 0.16, py, 1.72), 0.009, metal)
+    bag = box("ward_iv_bag", (px - 0.20, py - 0.03, 1.36), (px - 0.08, py + 0.03, 1.68), mat("iv_bag", "glass"))
     bag.name = "ward_iv_bag"
-    tube("ward_iv_line_a", (px - 0.14, py, 1.55), (px - 0.30, py - 0.20, 1.05), 0.004, mat("iv_bag", "glass"))
-    tube("ward_iv_line_b", (px - 0.30, py - 0.20, 1.05), (0.30, 0.45, BED["top"] + 0.12), 0.004, mat("iv_bag", "glass"))
+    tube("ward_iv_line_a", (px - 0.14, py, 1.36), (px - 0.30, py - 0.35, 0.98), 0.004, mat("iv_bag", "glass"))
+    tube("ward_iv_line_b", (px - 0.30, py - 0.35, 0.98), (0.30, 0.45, BED["top"] + 0.12), 0.004, mat("iv_bag", "glass"))
     # монитор на тележке справа, дальше капельницы
-    mx, my = 1.05, 1.55
+    mx, my = 1.05, 2.25
     dev = mat("device", "plastic")
     tube("ward_cart_pole", (mx, my, 0.05), (mx, my, 0.92), 0.02, metal)
     box("ward_cart_base", (mx - 0.22, my - 0.22, 0.02), (mx + 0.22, my + 0.22, 0.08), dev)
