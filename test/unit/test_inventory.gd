@@ -26,12 +26,12 @@ func test_what_goes_where() -> void:
 	var noodles: String = Inventory.add(Inventory.HERO, "food_noodles")
 	Inventory.give(FLASH)
 	var flash: String = Inventory.first_uid(FLASH)
-	assert_eq(Inventory.move(noodles, Inventory.STORAGE), Inventory.ERROR_WRONG, "еду — не в шкаф")
+	assert_eq(Inventory.move(noodles, Inventory.STORAGE), Inventory.ERROR_WRONG, "еду — не на стеллаж")
 	assert_eq(Inventory.move(flash, Inventory.FRIDGE), Inventory.ERROR_WRONG, "флешку — не в холодильник")
 	assert_eq(Inventory.move(noodles, Inventory.FRIDGE), "")
 	assert_eq(Inventory.move(flash, Inventory.STORAGE), "")
 	assert_eq(Inventory.list(Inventory.HERO).size(), 0)
-	assert_true(Inventory.has(FLASH), "вещь в шкафу — всё ещё вещь героя")
+	assert_true(Inventory.has(FLASH), "вещь на стеллаже — всё ещё вещь героя")
 
 
 func test_eat_from_fridge() -> void:

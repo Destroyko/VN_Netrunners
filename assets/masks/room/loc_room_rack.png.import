@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmdu5d17rwswk"
-path="res://.godot/imported/loc_room_window.png-20a2ff1b92322e65ac374e284859af2b.ctex"
+uid="uid://bc7sg4iqkeaig"
+path="res://.godot/imported/loc_room_rack.png-1687b1fe9cc7e1bb09f7c6b496fed9bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/masks/room/loc_room_window.png"
-dest_files=["res://.godot/imported/loc_room_window.png-20a2ff1b92322e65ac374e284859af2b.ctex"]
+source_file="res://assets/masks/room/loc_room_rack.png"
+dest_files=["res://.godot/imported/loc_room_rack.png-1687b1fe9cc7e1bb09f7c6b496fed9bc.ctex"]
 
 [params]
 

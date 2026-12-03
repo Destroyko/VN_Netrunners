@@ -30,46 +30,48 @@ SIZE = (1280, 720)
 # кадр → локация игры
 LOCATION = {"main": "loc_room", "pc": "loc_room_desk"}
 
-WINDOW = ["окно", "Vertical Blinds B", "Подоконник_1"]
-DESK = ["Table top", "Gaming Desktop", "Modern Monitor", "Black Office Computer PC",
-        "Logitech Speaker.001", "Logitech Speaker.002", "Wireless dell keyboard and mouse kit",
-        "Notepad", "Pencil", "Customizable Cactus (Geometry Nodes)", "Chive / Herbs / Potted plant",
-        "Chive / Herbs / Potted plant.003", "Easter Bunny Statue.001", "Easter Bunny Statue.002",
-        "Shy Bunny Statue", "Office Chair Black", "Scool bagpack"]
-WARDROBE = ["Dark wood dresser", "Red jacket", "Coat Rack", "Clothes Hanger"]
+# Объекты кадра (разработчик, 03.12.2026; окно на MVP не кликается — маски нет): кровать — одеяло и подушки; к ПК — сам компьютер
+# (монитор, системный блок, колонки, клавиатура с мышью), без стола, кресла и рюкзака
+BED = ["blanket", "Pillow1", "Pillow2"]
+DESK = ["Modern Monitor", "Black Office Computer PC", "Logitech Speaker.001", "Logitech Speaker.002",
+        "Wireless dell keyboard and mouse kit"]
+# Стеллаж — хранилище комнаты (room_storage): каркас и всё, что на нём. «coll:» — все предметы коллекции
+RACK = ["coll:Стеллаж", "coll:Стеллаж · вещи", "box_cardboard_b_body.001", "box_cardboard_b_body.002"]
 
 # кадр → объект игры → корни предметов сцены
 GROUPS = {
     "main": {
-        "bed": ["IKEA MALM Bed"],
-        "window": WINDOW,
+        "bed": BED,
         "to_desk": DESK,
-        "wardrobe": WARDROBE,
+        "rack": RACK,
     },
     "pc": {
         "monitor": ["Modern Monitor"],
         "system_block": ["Black Office Computer PC"],
-        "window": WINDOW,
     },
 }
 
 
 # Что не входит в силуэт, хотя висит на предмете: подкладка «Model» под столом и тени-накладки
-# (`decal_*`, например под рюкзаком: они лежат на полу и дали бы на маске пятно)
+# (`decal_*` и `shadow_*`, например под рюкзаком: они лежат на полу и дали бы на маске пятно)
 EXCLUDE = {"Model"}
 
 
 def with_children(names):
     found = set()
     for name in names:
-        ob = bpy.data.objects.get(name)
-        if ob is None:
+        if name.startswith("coll:"):
+            coll = bpy.data.collections.get(name[5:])
+            obs = list(coll.all_objects) if coll else []
+        else:
+            obs = [bpy.data.objects[name]] if name in bpy.data.objects else []
+        if not obs:
             print("[masks] нет объекта: %s" % name)
             continue
-        stack = [ob]
+        stack = list(obs)
         while stack:
             cur = stack.pop()
-            if cur.name not in EXCLUDE and not cur.name.startswith("decal"):
+            if cur.name not in EXCLUDE and not cur.name.startswith(("decal", "shadow")):
                 found.add(cur.name)
             stack.extend(cur.children)
     return found
@@ -104,7 +106,8 @@ def main():
     sc.compositing_node_group = None
     R.clear()
     vl.material_override = white_material()
-    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    # кривые тоже: провода под столом (кривые Безье) иначе попадали белым во все маски
+    meshes = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE", "SURFACE", "META", "FONT", "CURVES")]
     os.makedirs(OUT, exist_ok=True)
     for frame in frames:
         sc.camera = R.make_camera(frame)

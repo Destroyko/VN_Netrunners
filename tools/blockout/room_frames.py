@@ -64,11 +64,11 @@ PHASES = {
                 "sun": ((1.0, 0.94, 0.82), 9.0, (-0.5, -0.75, -0.45), 0.6)},
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
                 "lamp": 26.0, "lamp_color": (1.0, 0.42, 0.10), "lamp_reach": 1.2, "halo": 0.0, "lamp_side": 1.0,
-                "monitor": 3.0, "fill": 8.0, "floor": 0.55, "tint": 0.6,
+                "monitor": 3.0, "fill": 8.0, "floor": 0.55, "tint": 0.6, "rack_led": 10.0,
                 "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6, "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
                 "lamp": 26.0, "lamp_color": (1.0, 0.38, 0.08), "lamp_reach": 1.2, "halo": 0.0, "lamp_side": 1.0,
-                "monitor": 1.5, "fill": 0.0, "floor": 0.07, "tint": 0.85,
+                "monitor": 1.5, "fill": 0.0, "floor": 0.07, "tint": 0.85, "rack_led": 10.0,
                 "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65, "vignette": 0.3},
 }
 
@@ -464,6 +464,42 @@ def case_glow(phase):
         bpy.context.scene.collection.objects.link(led)
 
 
+# Лента под полками стеллажа (hero_rack.py): цвет одной ленты на все полки, сила — rack_led в PHASES
+# (Вт на отрезок). Светит вниз на полку под собой; блика нет, как у прочих близких ламп
+# Свет кончается в gap от стойки у окна: оттуда он выходил из стеллажа вбок и рисовал на стене у
+# окна клинья, разрезанные тенями полок (разработчик). Узкий конус клинья тоже убирал, но гасил и
+# свечение задней стены — поэтому конус широкий, а отрезок короче
+RACK_LED = {"colour": (0.55, 0.25, 1.0), "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.18}
+
+
+def rack_led(power):
+    """Свечение ленты и её свет. Нет профиля ленты в кадре (пустая комната) — ленты нет."""
+    import hero_rack as HR
+    if power <= 0.0:
+        return
+    col, w = RACK_LED["colour"], HR.LED["size"][0]
+    for k, (x, y0, y1, z) in enumerate(HR.led_strips()):
+        prof = bpy.data.objects.get("rack_led_profile_%d" % k)
+        if prof is None or prof.hide_render:
+            continue
+        ly1 = y1 - RACK_LED["gap"]
+        la = area("rf_rack_led_%d" % k, (x, (y0 + ly1) / 2, z - 0.002), (w, ly1 - y0), col, power,
+                  (0.0, 0.0, -1.0), spread=RACK_LED["spread"], specular=0.0)
+        la.data.use_custom_distance = True
+        la.data.cutoff_distance = RACK_LED["reach"]
+        bm = bmesh.new()
+        vs = [bm.verts.new((x + dx, yy, z - 0.0006)) for dx, yy in
+              ((-w * 0.35, y0), (w * 0.35, y0), (w * 0.35, y1), (-w * 0.35, y1))]
+        bm.faces.new(vs)
+        me = bpy.data.meshes.new("rf_rack_led_strip_%d" % k)
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(_glow_mat("rf_rack_led_glow", col, RACK_LED["glow"]))
+        ob = bpy.data.objects.new("rf_rack_led_strip_%d" % k, me)
+        ob.visible_shadow = False
+        bpy.context.scene.collection.objects.link(ob)
+
+
 def screen_quad(cam):
     """Углы экрана в кадре (доли 0..1, начало слева сверху) для слоя экрана в игре.
 
@@ -554,6 +590,7 @@ def room_lights(phase, pc=True):
     wcol, wpow = ph["window"]
     # блик окна отключён: светящийся прямоугольник за стеклом отражался в нём и заливал вид белым
     area("rf_window", WINDOW["centre"], WINDOW["size"], wcol, wpow, (0.0, -1.0, 0.0), specular=0.0)
+    rack_led(ph.get("rack_led", 0.0))      # лента под полками стеллажа: только вечером и ночью
     if pc:
         case_glow(phase)                   # подсветка сетки системного блока и светодиод колонки
     if ph["monitor"] > 0.0 and pc:

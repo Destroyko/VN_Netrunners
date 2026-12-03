@@ -384,7 +384,7 @@ msgstr ""
 
 #: res://src/systems/room/inventory.gd:22
 #: res://data/locations/loc_room.json
-msgid "Шкаф"
+msgid "Стеллаж"
 msgstr ""
 
 #: res://src/systems/room/inventory.gd:22

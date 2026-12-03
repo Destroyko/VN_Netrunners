@@ -120,7 +120,7 @@ func test_game_starts_at_the_bed() -> void:
 
 func test_room_has_its_objects() -> void:
 	var room: Node = _room()
-	for id: String in ["monitor", "system_block", "window", "back"]:
+	for id: String in ["monitor", "system_block", "back"]:
 		assert_not_null(room.call("object_button", id), "на месте: " + id)
 	for node_name: String in ["Clock", "Output", "Menu"]:
 		assert_not_null(room.find_child(node_name, true, false), "на месте: " + node_name)

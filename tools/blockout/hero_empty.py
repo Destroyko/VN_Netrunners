@@ -166,19 +166,27 @@ def clear(hidden=()):
 
 def main():
     import room_frames as R
-    apply()
-    R.main()
-    # room_frames пишет room_<кадр>_<фаза>_pc_<вкл>.png — пустой комнате своё имя
+    # room_frames пишет room_<кадр>_<фаза>_pc_off.png — тем же именем, что обжитая комната. Готовый
+    # кадр обжитой откладываем на время рендера, иначе пустая затирает его (так и случилось 03.12.2026)
     a = R.B.args(R.extra)
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-    out = a.out if os.path.isabs(a.out) else os.path.join(root, a.out) if a.out else \
-        os.path.join(root, "assets", "_source", "blockout", "renders", "room")
-    for name in (a.render or "main").split(","):
-        src = os.path.join(out, "room_%s_%s_pc_off.png" % (name.strip(), a.phase))
-        if os.path.exists(src):
-            dst = os.path.join(out, "room_%s_%s_empty.png" % (name.strip(), a.phase))
-            os.replace(src, dst)
-            print("[empty] %s" % dst)
+    out = a.out if os.path.isabs(a.out) else os.path.join(root, a.out) if a.out else         os.path.join(root, "assets", "_source", "blockout", "renders", "room")
+    names = [n.strip() for n in (a.render or "main").split(",") if n.strip()]
+    srcs = [os.path.join(out, "room_%s_%s_pc_off.png" % (n, a.phase)) for n in names]
+    kept = [s for s in srcs if os.path.exists(s)]
+    for s in kept:
+        os.replace(s, s + ".keep")
+    try:
+        apply()
+        R.main()
+        for name, src in zip(names, srcs):
+            if os.path.exists(src):
+                dst = os.path.join(out, "room_%s_%s_empty.png" % (name, a.phase))
+                os.replace(src, dst)
+                print("[empty] %s" % dst)
+    finally:
+        for s in kept:
+            os.replace(s + ".keep", s)
 
 
 if __name__ == "__main__":
