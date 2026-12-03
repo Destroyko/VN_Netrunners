@@ -36,17 +36,20 @@ LAMPS = [
     {"object": "det_ceiling_lamp_2", "slot": 1, "light": (5.90, 3.45, 2.62)},
     {"object": "det_ceiling_lamp_2.001", "slot": 1, "light": (3.60, 3.45, 2.62)},
 ]
-LAMP_CONE = 150.0
+# плоский плафон светит почти на всю полусферу: при 150° верх стен под потолком выпадал из конуса и
+# ночью оставался тёмной полосой вдоль потолка (разработчик)
+LAMP_CONE = 175.0
 LAMP_COLOR = (1.0, 0.76, 0.52)       # тёплая, чуть светлее подвеса в гостиной
 # Вт каждой лампы по фазам; днём выключены — коридор освещает гостиная. Ночью при 35 Вт стены
 # оставались почти такими же тёмными, как без ламп: лампа горела, а коридор не светлел
 POWER = {"day": 0.0, "evening": 50.0, "night": 70.0}
 # Отражённый от пола свет на потолок коридора: лампы светят вниз, и потолок вокруг горящей лампы
-# оставался чёрным. Широкий источник у пола вверх освещает только потолок (связь света, INCLUDE),
-# доля от мощности ламп
-CEILING = "corridor_ceil"
+# оставался чёрным. Широкий источник у пола вверх освещает только потолок и плинтус (связь света,
+# INCLUDE), доля от мощности ламп. Без плинтуса потолок светился, а потолочный плинтус по краям
+# оставался тёмным (разработчик); при доле 0,5 потолок выходил светлее стен
+CEILING = ("corridor_ceil", "l2_skirting_corr")
 BOUNCE_COLL = "rf_corridor_bounce"
-BOUNCE = 0.5
+BOUNCE = 0.25
 
 
 def ensure_camera(name):
@@ -76,11 +79,13 @@ def build_light(phase):
         if ob is not None:
             L._hide_shadow((spec["object"],))         # плафон не гасит собственный свет
             J.swap_slot(ob, spec["slot"], J.glow_material("rf_corridor_glow", LAMP_COLOR, 0.8))
-    ceil = bpy.data.objects.get(CEILING)
-    if ceil is not None:
+    receivers = [bpy.data.objects[n] for n in CEILING if n in bpy.data.objects]
+    if receivers:
         inc = bpy.data.collections.new(BOUNCE_COLL)
-        inc.objects.link(ceil)
-        inc.collection_objects[0].light_linking.link_state = "INCLUDE"
+        for ob in receivers:
+            inc.objects.link(ob)
+        for item in inc.collection_objects:
+            item.light_linking.link_state = "INCLUDE"
         b = R.area("rf_corridor_bounce", (4.6, 3.45, 0.3), (4.6, 1.4), LAMP_COLOR, power * BOUNCE,
                    (0.0, 0.0, 1.0), specular=0.0)
         b.light_linking.receiver_collection = inc
