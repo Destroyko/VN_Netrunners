@@ -11,7 +11,7 @@
         --python tools\\blockout\\hospital_ward.py -- --render all
 
 Кадры (`FRAMES`): bed — с койки, три степени размытия; exit — выписка: герой сидит на краю койки и
-смотрит на дверь, у выхода медсестра (`--nurse` ставит на её место манекен 175 см).
+смотрит на дверь, у выхода медсестра (манекен 175 см на её месте — пока нет персонажа; `--no-nurse` убирает).
 
 Файлы: assets/_source/blockout/renders/intro/ward_<кадр>_<вариант>.png, сцена —
 assets/_source/blockout/hospital_ward.blend (не в git, как и квартира).
@@ -106,6 +106,61 @@ def tube(name, a, b, r, m):
     ob = bpy.context.active_object
     ob.name = name
     ob.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    ob.data.materials.append(m)
+    bpy.ops.object.shade_smooth()
+    return ob
+
+
+def bent(name, pts, r, m, corner=0.06, closed=False):
+    """Гнутая трубка по ломаной: углы скруглены дугой радиуса corner, торцы закрыты.
+    Рама койки — одна согнутая труба, а не палки, сложенные встык."""
+    pts = [mathutils.Vector(p) for p in pts]
+    n = len(pts)
+    out = []
+    for i, p in enumerate(pts):
+        if not closed and i in (0, n - 1):
+            out.append(p)
+            continue
+        a, b = pts[i - 1], pts[(i + 1) % n]
+        da, db = (a - p).normalized(), (b - p).normalized()
+        ra = min(corner, (a - p).length / 2)
+        rb = min(corner, (b - p).length / 2)
+        p0, p2 = p + da * ra, p + db * rb
+        for k in range(7):                      # квадратичная кривая Безье через угол
+            t = k / 6
+            out.append(p0 * (1 - t) ** 2 + p * 2 * t * (1 - t) + p2 * t * t)
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = r
+    cu.bevel_resolution = 3
+    cu.use_fill_caps = True
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(out) - 1)
+    for pt, co in zip(sp.points, out):
+        pt.co = (*co, 1.0)
+    sp.use_cyclic_u = closed
+    ob = bpy.data.objects.new(name, cu)
+    ob.data.materials.append(m)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def bevel(ob, width=0.01, segments=3):
+    """Скруглить рёбра коробки: острые грани у пластика и керамики читаются как картон."""
+    mod = ob.modifiers.new("bevel", "BEVEL")
+    mod.width = width
+    mod.segments = segments
+    mod.limit_method = "ANGLE"
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    return ob
+
+
+def joint(name, p, r, m):
+    """Шарик на стыке трубок: стык не выглядит срезом."""
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=r, location=p)
+    ob = bpy.context.active_object
+    ob.name = name
     ob.data.materials.append(m)
     bpy.ops.object.shade_smooth()
     return ob
@@ -264,21 +319,30 @@ def bed():
         for y in (by0 + 0.10, by1 - 0.10):
             tube("ward_leg_%d_%d" % (int(x * 100), int(y * 100)), (x, y, 0.09), (x, y, base_lo), 0.025, metal)
             box("ward_caster_%d_%d" % (int(x * 100), int(y * 100)), (x - 0.035, y - 0.03, 0.0), (x + 0.035, y + 0.03, 0.09), dev)
-    # изножье и изголовье: рамы из трубок от пола
+    bevel(bpy.data.objects["ward_mattress"], 0.03)
+    plastic = mat("frame", "plastic")
+    # изножье и изголовье: одна гнутая труба буквой П, перекладина и пластиковая панель
     for yf, end, hi in ((by1 + 0.03, "foot", 1.0), (by0 - 0.03, "head", 1.1)):
-        for x in (bx0, bx1):
-            tube("ward_%s_post_%s" % (end, "l" if x < 0 else "r"), (x, yf, 0.0), (x, yf, hi), 0.022, metal)
-        tube("ward_%s_top" % end, (bx0, yf, hi), (bx1, yf, hi), 0.022, metal)
+        bent("ward_%s_frame" % end, [(bx0, yf, 0.02), (bx0, yf, hi), (bx1, yf, hi), (bx1, yf, 0.02)], 0.022, metal, 0.09)
         tube("ward_%s_mid" % end, (bx0, yf, hi - 0.20), (bx1, yf, hi - 0.20), 0.014, metal)
-        box("ward_%s_panel" % end, (bx0 + 0.04, yf - 0.01, 0.48), (bx1 - 0.04, yf + 0.01, hi - 0.22), mat("frame", "plastic"))
-    # боковые поручни: стойки идут от кронштейнов на раме (разработчик: висели в воздухе)
+        for x in (bx0, bx1):
+            joint("ward_%s_joint_%s" % (end, "l" if x < 0 else "r"), (x, yf, hi - 0.20), 0.024, metal)
+            box("ward_%s_foot_%s" % (end, "l" if x < 0 else "r"), (x - 0.03, yf - 0.03, 0.0), (x + 0.03, yf + 0.03, 0.03), mat("device", "plastic"))
+        bevel(box("ward_%s_panel" % end, (bx0 + 0.05, yf - 0.012, 0.50), (bx1 - 0.05, yf + 0.012, hi - 0.25), plastic), 0.010)
+    # боковые поручни: рамка из гнутой трубы с прутьями; держится на двух кронштейнах рамы
+    # (разработчик: стойки висели в воздухе)
     mount = (base_lo + base_hi) / 2
-    for x, xb, s in ((bx0 - 0.04, bx0 + 0.03, "l"), (bx1 + 0.04, bx1 - 0.03, "r")):
-        tube("ward_rail_%s_top" % s, (x, 0.30, top + 0.28), (x, 1.40, top + 0.28), 0.016, metal)
-        tube("ward_rail_%s_low" % s, (x, 0.30, top + 0.12), (x, 1.40, top + 0.12), 0.012, metal)
-        for y in (0.32, 0.86, 1.38):
-            tube("ward_rail_%s_%d" % (s, int(y * 100)), (x, y, mount), (x, y, top + 0.28), 0.010, metal)
-            tube("ward_rail_%s_%d_mount" % (s, int(y * 100)), (xb, y, mount), (x, y, mount), 0.012, metal)
+    lo, hi = top + 0.10, top + 0.28
+    for x, xb, s in ((bx0 - 0.05, bx0 + 0.03, "l"), (bx1 + 0.05, bx1 - 0.03, "r")):
+        bent("ward_rail_%s_frame" % s, [(x, 0.30, lo), (x, 0.30, hi), (x, 1.40, hi), (x, 1.40, lo)], 0.016, metal, 0.06, closed=True)
+        for y in (0.575, 0.85, 1.125):
+            tube("ward_rail_%s_bar_%d" % (s, int(y * 100)), (x, y, lo), (x, y, hi), 0.009, metal)
+        for y in (0.45, 1.25):
+            k = "ward_rail_%s_arm_%d" % (s, int(y * 100))
+            tube(k, (xb, y, mount), (x, y, mount), 0.014, metal)
+            tube(k + "_up", (x, y, mount), (x, y, lo), 0.014, metal)
+            joint(k + "_joint", (x, y, mount), 0.017, metal)
+            box(k + "_plate", (xb - 0.01, y - 0.04, mount - 0.04), (xb + 0.005, y + 0.04, mount + 0.04), metal)
 
 
 def devices():
@@ -324,9 +388,31 @@ def furniture():
     box("ward_door_casing_t", (x1 - 0.02, dy0, dh), (x1, dy1, dh + c), fr)
     # раковина с зеркалом на дальней стене, у двери
     sx = 0.55
-    box("ward_sink", (sx - 0.25, y1 - 0.42, 0.78), (sx + 0.25, y1, 0.90), mat("ceiling", "plastic"))
-    tube("ward_sink_tap", (sx, y1 - 0.02, 0.98), (sx, y1 - 0.14, 0.98), 0.012, metal)
-    box("ward_mirror", (sx - 0.22, y1 - 0.02, 1.15), (sx + 0.22, y1, 1.70), mat("metal", "metal"))
+    ceramic = mat("ceiling", "plastic")
+    sink = bevel(box("ward_sink", (sx - 0.25, y1 - 0.42, 0.74), (sx + 0.25, y1, 0.90), ceramic), 0.025)
+    # чаша — вырез эллипсоидом в верхней грани
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1.0, location=(sx, y1 - 0.20, 0.90))
+    bowl = bpy.context.active_object
+    bowl.name = "ward_sink_bowl_cut"
+    bowl.scale = (0.19, 0.14, 0.12)
+    bowl.hide_render = bowl.hide_viewport = True
+    cut = sink.modifiers.new("bowl", "BOOLEAN")
+    cut.operation = "DIFFERENCE"
+    cut.object = bowl
+    sink.modifiers.move(len(sink.modifiers) - 1, 0)          # сначала вырез, потом фаска
+    # смеситель: основание, гнутый излив над чашей, рычаг
+    tube("ward_tap_base", (sx, y1 - 0.06, 0.90), (sx, y1 - 0.06, 0.93), 0.024, metal)
+    bent("ward_tap_spout", [(sx, y1 - 0.06, 0.92), (sx, y1 - 0.06, 1.08), (sx, y1 - 0.20, 1.08), (sx, y1 - 0.20, 1.04)], 0.011, metal, 0.05)
+    tube("ward_tap_lever", (sx, y1 - 0.06, 1.0), (sx + 0.09, y1 - 0.10, 1.03), 0.007, metal)
+    # сифон и кронштейны под раковиной
+    tube("ward_sink_drain", (sx, y1 - 0.20, 0.74), (sx, y1 - 0.20, 0.56), 0.018, metal)
+    bent("ward_sink_trap", [(sx, y1 - 0.20, 0.57), (sx, y1 - 0.20, 0.50), (sx, y1, 0.50)], 0.018, metal, 0.05)
+    for dx in (-0.18, 0.18):
+        bent("ward_sink_bracket_%d" % int(dx * 100), [(sx + dx, y1, 0.55), (sx + dx, y1 - 0.30, 0.74)], 0.010, metal)
+    # зеркало в пластиковой рамке и полочка под ним
+    bevel(box("ward_mirror_frame", (sx - 0.25, y1 - 0.025, 1.12), (sx + 0.25, y1, 1.73), ceramic), 0.008)
+    box("ward_mirror", (sx - 0.22, y1 - 0.03, 1.15), (sx + 0.22, y1 - 0.025, 1.70), mat("metal", "metal"))
+    bevel(box("ward_mirror_shelf", (sx - 0.22, y1 - 0.12, 1.06), (sx + 0.22, y1, 1.08), ceramic), 0.006)
     box("ward_towel", (sx + 0.32, y1 - 0.03, 0.95), (sx + 0.50, y1, 1.30), mat("blanket", "fabric"))
     # тумбочка у изголовья справа
     box("ward_nightstand", (0.58, y0 + 0.05, 0.0), (1.00, y0 + 0.45, 0.72), fr)
@@ -456,7 +542,8 @@ def extra(p):
     p.add_argument("--res", default="2560,1440", help="размер кадра: ширина,высота")
     p.add_argument("--samples", type=int, default=128)
     p.add_argument("--grain", type=float, default=0.004)
-    p.add_argument("--nurse", action="store_true", help="манекен 175 см там, где стоит медсестра")
+    p.add_argument("--no-nurse", action="store_true",
+                   help="без манекена медсестры (по умолчанию он стоит в кадре выписки — место персонажа)")
 
 
 def build():
@@ -477,7 +564,7 @@ def main():
     a = B.args(extra)
     cams = build()
     sc = bpy.context.scene
-    if a.nurse:
+    if not a.no_nurse:
         B.mannequin(NURSE, "lit", "ward_nurse")
         for ob in bpy.data.objects:
             if ob.name.startswith("ward_nurse"):
