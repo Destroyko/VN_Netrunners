@@ -935,7 +935,7 @@ CC0 проверяется по каждой вещи: карточка, дат�
 - **потолочные лампы** (`LAMPS`: `det_ceiling_lamp_2` и `det_ceiling_lamp_2.001`, рассеиватель — слот 1) — конусом вниз 150°, тёплые (`LAMP_COLOR`), плафон светится. Днём выключены: коридор освещает гостиная. Вечер 50 Вт, ночь 70 Вт (`POWER`): при 35 Вт ночью стены оставались почти такими же тёмными, как без ламп;
 - **отражённый от пола свет на потолок** (`BOUNCE`, половина мощности ламп; источник у пола вверх, связь света INCLUDE только с `corridor_ceil`): лампы светят вниз, и потолок вокруг горящей лампы оставался чёрным.
 
-    & "...lender.exe" -b assets\_sourcelockoutpartment_lit.blend --python toolslockout\corridor_frames.py -- --phase night
+    & "...\blender.exe" -b assets\_source\blockout\apartment_lit.blend --python tools\blockout\corridor_frames.py -- --phase night
 
 В открытом Blender: `import corridor_frames as K; K.gui("night", "entry")` (или `"room"`), убрать — `K.gui("off")`.
 
