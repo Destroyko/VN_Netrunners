@@ -43,13 +43,17 @@ LAMP_COLOR = (1.0, 0.76, 0.52)       # тёплая, чуть светлее п�
 # Вт каждой лампы по фазам; днём выключены — коридор освещает гостиная. Ночью при 35 Вт стены
 # оставались почти такими же тёмными, как без ламп: лампа горела, а коридор не светлел
 POWER = {"day": 0.0, "evening": 50.0, "night": 70.0}
-# Отражённый от пола свет на потолок коридора: лампы светят вниз, и потолок вокруг горящей лампы
-# оставался чёрным. Широкий источник у пола вверх освещает только потолок и плинтус (связь света,
-# INCLUDE), доля от мощности ламп. Без плинтуса потолок светился, а потолочный плинтус по краям
-# оставался тёмным (разработчик); при доле 0,5 потолок выходил светлее стен
-CEILING = ("corridor_ceil", "l2_skirting_corr")
-BOUNCE_COLL = "rf_corridor_bounce"
-BOUNCE = 0.25
+# Отражённый свет: лампы светят вниз, свет отражается от пола и стен и мягко светит во все стороны.
+# Точечные источники посреди коридора на средней высоте, большого радиуса — потолок, стены и углы
+# получают его одинаково. Прежний источник светил только на потолок и плинтус, и потолок выходил
+# светлее верха стен (разработчик: так не бывает). Тень у них есть — иначе свет прошёл бы сквозь
+# стены в соседние комнаты; при радиусе 1 м она размыта до едва заметной. Доля от мощности ламп
+BOUNCE = 0.35
+BOUNCE_Z = 1.4
+BOUNCE_RADIUS = 1.0
+# Затенение углов (AO) в коридоре слабее, чем по умолчанию (room_frames.AO = 0,5): на тёмных стенах
+# оно делало вертикальные углы почти чёрными
+AO = 0.25
 
 
 def ensure_camera(name):
@@ -58,9 +62,6 @@ def ensure_camera(name):
 
 def clear():
     L.clear()                                         # rf_*, свет и тени гостиной
-    c = bpy.data.collections.get(BOUNCE_COLL)
-    if c is not None:
-        bpy.data.collections.remove(c)
     for spec in LAMPS:
         ob = bpy.data.objects.get(spec["object"])
         if ob is not None:
@@ -79,17 +80,15 @@ def build_light(phase):
         if ob is not None:
             L._hide_shadow((spec["object"],))         # плафон не гасит собственный свет
             J.swap_slot(ob, spec["slot"], J.glow_material("rf_corridor_glow", LAMP_COLOR, 0.8))
-    receivers = [bpy.data.objects[n] for n in CEILING if n in bpy.data.objects]
-    if receivers:
-        inc = bpy.data.collections.new(BOUNCE_COLL)
-        for ob in receivers:
-            inc.objects.link(ob)
-        for item in inc.collection_objects:
-            item.light_linking.link_state = "INCLUDE"
-        b = R.area("rf_corridor_bounce", (4.6, 3.45, 0.3), (4.6, 1.4), LAMP_COLOR, power * BOUNCE,
-                   (0.0, 0.0, 1.0), specular=0.0)
-        b.light_linking.receiver_collection = inc
-        b.data.use_shadow = False
+    for i, spec in enumerate(LAMPS):
+        x, y, _ = spec["light"]
+        la = bpy.data.lights.new("rf_corridor_bounce_%d" % i, "POINT")
+        la.energy, la.color = power * BOUNCE, LAMP_COLOR
+        la.shadow_soft_size = BOUNCE_RADIUS
+        la.specular_factor = 0.0
+        ob = bpy.data.objects.new(la.name, la)
+        ob.location = (x, y, BOUNCE_Z)
+        bpy.context.scene.collection.objects.link(ob)
 
 
 def setup(phase, samples=64):
@@ -101,7 +100,7 @@ def setup(phase, samples=64):
 
 
 def post(phase):
-    R.post(L.PHASES["day" if phase == "morning" else phase].get("vignette", 0.0))
+    R.post(L.PHASES["day" if phase == "morning" else phase].get("vignette", 0.0), ao=AO)
 
 
 def gui(phase="night", name="entry"):
