@@ -78,6 +78,7 @@ CEIL = "pal_wall_steel_light"
 # в главных кадрах, — остальные стены подтягиваются к ним.
 TILE = {
     "pal_wall_blue_dark_ornament": 3.6,
+    "pal_wall_steel_dark_ornament": 3.6,        # комната героя с 03.12.2026 (тот же узор)
     "wallpaper_trees_green": 3.1,
 }
 WALLS_TO_FIX = ("ext_n_sill0.004", "ext_n_sill0.005", "ext_n_sill0.008", "ext_n_sill0.001",
