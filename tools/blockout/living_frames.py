@@ -174,13 +174,6 @@ def clear():
         c = bpy.data.collections.get(n)
         if c is not None:
             bpy.data.collections.remove(c)
-    sc = bpy.context.scene
-    for n in sc.get("_lf_lights", []):
-        ob = bpy.data.objects.get(n)
-        if ob is not None:
-            ob.hide_render = False
-    if "_lf_lights" in sc:
-        del sc["_lf_lights"]
     for ob in bpy.data.objects:
         if "_lf_shadow" in ob:
             ob.visible_shadow = ob["_lf_shadow"]
@@ -197,27 +190,15 @@ def clear():
 
 
 def build_light(phase):
-    sc = bpy.context.scene
-    clear()
-    ph = PHASES[phase]
-    w = sc.world or bpy.data.worlds.new("World")
-    sc.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes["Background"]
-    color, strength = ph["sky"]
-    bg.inputs["Color"].default_value = (*color, 1.0)
-    bg.inputs["Strength"].default_value = strength
-    hidden = []
-    for o in bpy.data.objects:                       # свет других комнат и ассетов гасим, собираем свой
-        if o.type == "LIGHT" and not o.hide_render and o.name != LAMP:
-            o.hide_render = True
-            hidden.append(o.name)
-    sc["_lf_lights"] = hidden
-    X.apply_phase(phase)                             # вид из окна (север: парк, город, горы) и солнце в нём
-    C.unify_light_groups()
-    C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
-    W.apply()
+    """Свет всей квартиры с настройкой кадра кухни-гостиной (apartment_light.py)."""
+    import apartment_light as A
+    A.build(phase, "living")
 
+
+def room_lights(phase, pc=True):
+    """Свои источники кухни-гостиной: окна, подсветка, отражённый свет на потолок, торшер, лента, подвес и
+    потолочная лампа. Небо, отклик материалов и вид из окна ставит apartment_light.build."""
+    ph = PHASES[phase]
     # окна: стекло и тюль тень не отбрасывают (стекло глушило свет, тюль прозрачный), тень даёт рама
     names = [w["name"] for w in WINDOWS]
     _hide_shadow(names + list(TULLE))
@@ -290,21 +271,8 @@ def build_light(phase):
 
 
 def setup(phase, samples=64):
-    sc = bpy.context.scene
-    sc.render.engine = "BLENDER_EEVEE"
-    sc.render.resolution_percentage = 100
-    sc.render.image_settings.file_format = "PNG"
-    sc.eevee.taa_render_samples = samples
-    sc.eevee.taa_samples = 128
-    B.flat_color(sc)
-    sc.eevee.shadow_ray_count = 8
-    sc.eevee.shadow_step_count = 24
-    sc.eevee.shadow_resolution_scale = 2.0
-    sc.eevee.light_threshold = 0.00001
-    # фаза вида из окна — своя у утра (солнце на востоке), свет комнаты утром как днём
-    build_light("day" if phase == "morning" else phase)
-    if phase == "morning":
-        X.apply_phase("morning")
+    import apartment_light as A
+    A.setup(phase, "living", samples)
 
 
 def post(phase, name="main"):
@@ -315,7 +283,8 @@ def post(phase, name="main"):
 def gui(phase="night"):
     """Свет в окне Blender через камеру кухни-гостиной; phase="off" убирает всё, что добавлено."""
     if phase == "off":
-        clear()
+        import apartment_light as A
+        A.clear()                                     # свет всей квартиры
         return
     setup(phase, samples=32)
     bpy.context.scene.camera = ensure_camera()
@@ -339,7 +308,8 @@ def main():
     if a.grain > 0.0:
         R.add_grain(path, a.grain)
     print("[living] %s" % path)
-    clear()
+    import apartment_light as A
+    A.clear()                                     # свет всей квартиры
 
 
 if __name__ == "__main__":

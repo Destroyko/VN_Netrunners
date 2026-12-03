@@ -1,9 +1,9 @@
 """Кадры коридора со светом по фазам суток (03.12.2026).
 
 Окон в коридоре нет. Днём его освещает то, что доходит из кухни-гостиной через арку; вечером и ночью
-горят две потолочные лампы коридора: конусом вниз, плафон светится. Свет кухни-гостиной — тот же, что в
-`living_frames.py` (через арку видна гостиная, и её свет падает в коридор), сюда добавляются только
-лампы коридора. Сцену скрипт не сохраняет: всё созданное убирает `clear()`.
+горят две потолочные лампы коридора: конусом вниз, плафон светится. Здесь — только источники коридора
+(`room_lights`); свет всей квартиры включает `apartment_light.py`, кадр коридора настроен как гостиная.
+Сцену скрипт не сохраняет: всё созданное убирает `apartment_light.clear()`.
 
     & "...\\blender.exe" -b assets\\_source\\blockout\\apartment_lit.blend ^
         --python tools\\blockout\\corridor_frames.py -- --phase night
@@ -61,7 +61,6 @@ def ensure_camera(name):
 
 
 def clear():
-    L.clear()                                         # rf_*, свет и тени гостиной
     for spec in LAMPS:
         ob = bpy.data.objects.get(spec["object"])
         if ob is not None:
@@ -69,8 +68,13 @@ def clear():
 
 
 def build_light(phase):
-    clear()
-    L.build_light(phase)
+    """Свет всей квартиры с настройкой кадра коридора (apartment_light.py)."""
+    import apartment_light as A
+    A.build(phase, "corridor")
+
+
+def room_lights(phase, pc=True):
+    """Свои источники коридора: потолочные лампы и их отражённый свет."""
     power = POWER[phase]
     if power <= 0.0:
         return
@@ -92,11 +96,8 @@ def build_light(phase):
 
 
 def setup(phase, samples=64):
-    L.setup(phase, samples)                           # движок, утро = день со своим видом из окна
-    light_phase = "day" if phase == "morning" else phase
-    build_light(light_phase)
-    if phase == "morning":
-        L.X.apply_phase("morning")
+    import apartment_light as A
+    A.setup(phase, "corridor", samples)
 
 
 def post(phase):
@@ -106,7 +107,8 @@ def post(phase):
 def gui(phase="night", name="entry"):
     """Свет в окне Blender через камеру коридора; phase="off" убирает всё, что добавлено."""
     if phase == "off":
-        clear()
+        import apartment_light as A
+        A.clear()                                     # свет всей квартиры
         return
     setup(phase, samples=32)
     bpy.context.scene.camera = ensure_camera(name)
@@ -131,7 +133,8 @@ def main():
         if a.grain > 0.0:
             R.add_grain(path, a.grain)
         print("[corridor] %s" % path)
-    clear()
+    import apartment_light as A
+    A.clear()                                     # свет всей квартиры
 
 
 if __name__ == "__main__":

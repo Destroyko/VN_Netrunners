@@ -259,25 +259,17 @@ def clear():
 
 
 def build_light(phase, pc=True):
+    """Свет всей квартиры с настройкой кадра комнаты Джейн (apartment_light.py)."""
+    import apartment_light as A
+    A.build(phase, "jane", pc)
+
+
+def room_lights(phase, pc=True):
+    """Свои источники комнаты Джейн: окно и шторы, гирлянда, настольная лампа, лента, мониторы. Небо,
+    отклик материалов, солнце, улицу и луну ставит apartment_light.build — общие для всей квартиры."""
     sc = bpy.context.scene
-    clear()
     ph = PHASES[phase]
-    w = sc.world or bpy.data.worlds.new("World")
-    sc.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes["Background"]
-    color, strength = ph["sky"]
-    bg.inputs["Color"].default_value = (*color, 1.0)
-    bg.inputs["Strength"].default_value = strength
-    for o in bpy.data.objects:                       # свет других комнат и ассетов гасим, собираем свой
-        if o.type == "LIGHT":
-            o.hide_render = True
-    X.apply_phase(phase)
-    X.street_light(phase)                            # фонари внизу и луна — те же, что у комнаты героя
     X.frame_shadows(("окно.001",))                   # тень рамы окна (стекло тень не отбрасывает)
-    C.unify_light_groups()
-    C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
-    W.apply()
 
     # окно и шторы
     wcol, wpow = ph["window"]
@@ -300,15 +292,6 @@ def build_light(phase, pc=True):
                 if m is not None:
                     swap_slot(cur, i, m)
     R.area("rf_fill", (5.2, 5.9, 2.55), (2.4, 2.4), (1.0, 0.95, 0.9), ph["fill"], (0.0, 0.0, -1.0))
-    sun = ph.get("sun")                              # как у комнаты героя: окно в той же северной стене
-    if sun:
-        scol, spower, sdir, sangle = sun
-        la = bpy.data.lights.new("rf_sun", "SUN")
-        la.color, la.energy, la.angle, la.specular_factor = scol, spower, math.radians(sangle), 0.0
-        ob = bpy.data.objects.new("rf_sun", la)
-        ob.rotation_euler = mathutils.Vector(sdir).to_track_quat("-Z", "Y").to_euler()
-        sc.collection.objects.link(ob)
-
     # гирлянда
     if ph["garland"] > 0.0:
         bulb = bpy.data.meshes.get(BULB)
@@ -375,18 +358,8 @@ def build_light(phase, pc=True):
 
 
 def setup(phase, samples=64, pc=True):
-    sc = bpy.context.scene
-    sc.render.engine = "BLENDER_EEVEE"
-    sc.render.resolution_percentage = 100
-    sc.render.image_settings.file_format = "PNG"
-    sc.eevee.taa_render_samples = samples
-    sc.eevee.taa_samples = 128
-    B.flat_color(sc)
-    sc.eevee.shadow_ray_count = 8
-    sc.eevee.shadow_step_count = 24
-    sc.eevee.shadow_resolution_scale = 2.0
-    sc.eevee.light_threshold = 0.00001
-    build_light("day" if phase == "morning" else phase, pc)
+    import apartment_light as A
+    A.setup(phase, "jane", samples, pc)
 
 
 def post(phase, name="main"):
@@ -398,7 +371,8 @@ def post(phase, name="main"):
 def gui(phase="night"):
     """Свет в окне Blender через камеру Джейн; phase="off" убирает всё, что добавлено."""
     if phase == "off":
-        clear()
+        import apartment_light as A
+        A.clear()                                     # свет всей квартиры
         return
     setup(phase, samples=32)
     bpy.context.scene.camera = ensure_camera()
@@ -422,7 +396,8 @@ def main():
     if a.grain > 0.0:
         R.add_grain(path, a.grain)
     print("[jane] %s" % path)
-    clear()
+    import apartment_light as A
+    A.clear()                                     # свет всей квартиры
 
 
 if __name__ == "__main__":
