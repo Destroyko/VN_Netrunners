@@ -1,0 +1,278 @@
+"""Кадр кухни-гостиной со светом по фазам суток (03.12.2026).
+
+Работает как `jane_frames.py` и на функциях `room_frames.py` (источник-прямоугольник, постобработка с
+AO, зерно): свет создаётся на время рендера, сцену скрипт не сохраняет. Источники:
+- два окна на север — мягкие прямоугольники снаружи. Солнца в комнате нет ни в одной фазе: оно всегда
+  на южной половине неба (таблица SUN в room_exterior.py), луна тоже; днём только свет неба;
+- торшер у восточной стены — тёплая лампа, абажур светится;
+- светодиодная лента под верхними шкафами кухни — белая полоса света на столешницу, сама лента видна
+  светящейся линией;
+- подвесная лампа у обеденного стола (`PENDANT`) и потолочная в гостиной (`CEILING`, по умолчанию выключена);
+- слабая подсветка с потолка, чтобы углы не уходили в чёрное.
+
+    & "...\\blender.exe" -b assets\\_source\\blockout\\apartment_lit.blend ^
+        --python tools\\blockout\\living_frames.py -- --phase evening
+
+В открытом Blender: `import living_frames as L; L.gui("night")`, убрать свет — `L.gui("off")`.
+Файлы: <папка>/living_<кадр>_<фаза>.png.
+"""
+
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+import mathutils
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import bl_common as B  # noqa: E402
+import cel_shader as C  # noqa: E402
+import jane_frames as J  # noqa: E402
+import matte_wallpaper as W  # noqa: E402
+import room_exterior as X  # noqa: E402
+import room_frames as R  # noqa: E402
+
+# Кухня-гостиная: x 0…6,94, y −1,60…2,60, потолок 2,70. Окна в северной стене (y −1,85…−1,60):
+# x 1,18…2,56 и 4,40…5,78, низ 0,76, верх 1,96. Гарнитур у западной стены (x 0,15…0,75).
+# Камера рабочая — от южной стены у арки на север: оба окна, кухня слева, стол, диван справа.
+# Подобранный руками ракурс (камера frame_living в сцене) не сбивается
+CAMERAS = {
+    "main": {"loc": (3.3, 2.35, 1.5), "target": (2.6, -1.6, 0.95), "lens": 16.0, "ext_blur": 6.0, "ext_depth": 4.2},
+}
+WINDOWS = [
+    {"name": "l2_window_0", "centre": (1.87, -2.0, 1.36), "size": (1.38, 1.2)},
+    {"name": "l2_window_1", "centre": (5.09, -2.0, 1.36), "size": (1.38, 1.2)},
+]
+TULLE = ("curtain_l2_window_0_tulle", "curtain_l2_window_1_tulle")
+
+LAMP = "lamp_light"                   # лампа торшера (точечная, из ассета)
+LAMP_SHADE = "lamp_cover"
+LAMP_BULB = "lamp_light_bulb"
+LAMP_COLOR = (1.0, 0.62, 0.32)
+
+# Лента под верхними шкафами: вдоль y под передним краем (шкафы x 0,15…0,46, низ z 1,61), на
+# столешницу (z 0,85). Белый чуть холоднее нейтрального — светодиод, а не лампа накаливания
+LED = {"x": (0.40, 0.43), "y": (-0.17, 1.92), "z": 1.603}
+LED_COLOR = (0.92, 0.96, 1.0)
+
+# Подвесная лампа у стола (из apartment_layout2.py): абажур — слот 1, свет чуть ниже его края.
+# Потолочная лампа гостиной (CEILING) по умолчанию выключена — вечером уютнее торшер и подвес
+PENDANT = {"object": "l2_pendant_lamp", "slot": 1, "light": (1.69, 0.30, 2.0)}
+CEILING = {"object": "l2_liv_ceiling_lamp", "slot": 1, "light": (4.99, 0.99, 2.44)}
+PENDANT_COLOR = (1.0, 0.70, 0.42)
+
+# Фазы: как в room_frames.PHASES. window — свет неба в каждом окне; lamp — Вт торшера; led — Вт ленты;
+# pendant и ceiling — Вт подвесной и потолочной ламп. Северное небо днём холоднее и ровнее южного, вечером — розово-сиреневое
+PHASES = {
+    "day":     {"sky": ((0.62, 0.72, 0.90), 0.06), "window": ((0.86, 0.92, 1.00), 450.0),
+                "lamp": 0.0, "led": 0.0, "pendant": 0.0, "ceiling": 0.0, "fill": 3.0,
+                "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
+                "vignette": 0.2},
+    "evening": {"sky": ((0.55, 0.45, 0.60), 0.12), "window": ((0.85, 0.62, 0.72), 200.0),
+                "lamp": 30.0, "led": 12.0, "pendant": 40.0, "ceiling": 0.0, "fill": 4.0,
+                "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
+                "vignette": 0.28},
+    "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 4.0),
+                "lamp": 30.0, "led": 16.0, "pendant": 40.0, "ceiling": 0.0, "fill": 0.0,
+                "floor": 0.07, "tint": 0.85, "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65,
+                "vignette": 0.3},
+}
+
+
+def ensure_camera(name="main"):
+    """Камера frame_living: из сцены, а если её нет — ставится по таблице и остаётся в коллекции cameras."""
+    cam_name = "frame_living" if name == "main" else "frame_living_" + name
+    ob = bpy.data.objects.get(cam_name)
+    if ob is not None:
+        return ob
+    spec = CAMERAS[name]
+    cd = bpy.data.cameras.new(cam_name)
+    cd.lens = spec["lens"]
+    cd.clip_start = 0.05
+    cd.clip_end = X.CLIP_END
+    ob = bpy.data.objects.new(cam_name, cd)
+    (bpy.data.collections.get("cameras") or bpy.context.scene.collection).objects.link(ob)
+    ob.location = spec["loc"]
+    ob.rotation_euler = (mathutils.Vector(spec["target"]) - ob.location).to_track_quat("-Z", "Y").to_euler()
+    return ob
+
+
+def _hide_shadow(names):
+    """На время рендера предмет не отбрасывает тень; прежнее значение помнит сам объект."""
+    for n in names:
+        ob = bpy.data.objects.get(n)
+        if ob is not None and "_lf_shadow" not in ob:
+            ob["_lf_shadow"] = ob.visible_shadow
+            ob.visible_shadow = False
+
+
+def led_strip(power):
+    """Свет ленты вниз на столешницу и сама лента — светящаяся полоска под шкафами."""
+    x0, x1 = LED["x"]
+    y0, y1 = LED["y"]
+    z = LED["z"]
+    la = R.area("rf_led", ((x0 + x1) / 2, (y0 + y1) / 2, z - 0.005), (x1 - x0, y1 - y0), LED_COLOR, power,
+                (0.0, 0.0, -1.0), spread=150.0, specular=0.0)
+    la.data.use_custom_distance = True
+    la.data.cutoff_distance = 2.0
+    bm = bmesh.new()
+    vs = [bm.verts.new(c) for c in ((x0, y0, z), (x0, y1, z), (x1, y1, z), (x1, y0, z))]
+    bm.faces.new(vs)
+    me = bpy.data.meshes.new("rf_led_strip")
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("rf_led_strip", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.visible_shadow = False
+    me.materials.append(J.glow_material("rf_led_glow", LED_COLOR, 3.0))
+
+
+def clear():
+    R.clear()
+    sc = bpy.context.scene
+    for n in sc.get("_lf_lights", []):
+        ob = bpy.data.objects.get(n)
+        if ob is not None:
+            ob.hide_render = False
+    if "_lf_lights" in sc:
+        del sc["_lf_lights"]
+    for ob in bpy.data.objects:
+        if "_lf_shadow" in ob:
+            ob.visible_shadow = ob["_lf_shadow"]
+            del ob["_lf_shadow"]
+    for n in (LAMP_SHADE, LAMP_BULB) + tuple(sp["object"] for sp in (PENDANT, CEILING) if sp):
+        ob = bpy.data.objects.get(n)
+        if ob is not None:
+            J.restore_slots(ob)
+    lamp = bpy.data.objects.get(LAMP)
+    if lamp is not None and "_lf_energy" in lamp:
+        lamp.data.energy = lamp["_lf_energy"]
+        lamp.data.color = lamp["_lf_color"]
+        del lamp["_lf_energy"], lamp["_lf_color"]
+
+
+def build_light(phase):
+    sc = bpy.context.scene
+    clear()
+    ph = PHASES[phase]
+    w = sc.world or bpy.data.worlds.new("World")
+    sc.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    color, strength = ph["sky"]
+    bg.inputs["Color"].default_value = (*color, 1.0)
+    bg.inputs["Strength"].default_value = strength
+    hidden = []
+    for o in bpy.data.objects:                       # свет других комнат и ассетов гасим, собираем свой
+        if o.type == "LIGHT" and not o.hide_render and o.name != LAMP:
+            o.hide_render = True
+            hidden.append(o.name)
+    sc["_lf_lights"] = hidden
+    X.apply_phase(phase)                             # вид из окна (север: парк, город, горы) и солнце в нём
+    C.unify_light_groups()
+    C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
+    W.apply()
+
+    # окна: стекло и тюль тень не отбрасывают (стекло глушило свет, тюль прозрачный), тень даёт рама
+    names = [w["name"] for w in WINDOWS]
+    _hide_shadow(names + list(TULLE))
+    X.frame_shadows(tuple(names))
+    wcol, wpow = ph["window"]
+    for win in WINDOWS:
+        R.area("rf_window_" + win["name"][-1], win["centre"], win["size"], wcol, wpow, (0.0, 1.0, 0.0),
+               specular=0.0)
+    R.area("rf_fill", (3.5, 0.5, 2.62), (4.0, 3.0), (1.0, 0.95, 0.9), ph["fill"], (0.0, 0.0, -1.0))
+
+    # торшер
+    lamp = bpy.data.objects.get(LAMP)
+    if lamp is not None:
+        lamp["_lf_energy"] = lamp.data.energy
+        lamp["_lf_color"] = list(lamp.data.color)
+        lamp.data.energy = ph["lamp"]
+        lamp.data.color = LAMP_COLOR
+        lamp.data.specular_factor = 0.0
+        lamp.data.use_custom_distance = True
+        lamp.data.cutoff_distance = 8.0      # радиус больше комнаты: иначе на стене резкий круг (room_frames)
+        lamp.hide_render = ph["lamp"] <= 0.0
+        if ph["lamp"] > 0.0:
+            for n, k in ((LAMP_SHADE, 0.6), (LAMP_BULB, 3.0)):
+                ob = bpy.data.objects.get(n)
+                if ob is not None:
+                    ob.visible_shadow = False if n == LAMP_SHADE else ob.visible_shadow
+                    for i in range(len(ob.material_slots)):
+                        J.swap_slot(ob, i, J.glow_material("rf_living_%s" % n, LAMP_COLOR, k))
+
+    if ph["led"] > 0.0:
+        led_strip(ph["led"])
+
+    for key, spec in (("pendant", PENDANT), ("ceiling", CEILING)):
+        if spec and ph.get(key, 0.0) > 0.0:
+            la = bpy.data.lights.new("rf_" + key, "POINT")
+            la.energy, la.color, la.shadow_soft_size, la.specular_factor = ph[key], PENDANT_COLOR, 0.08, 0.0
+            la.use_custom_distance = True
+            la.cutoff_distance = 8.0
+            ob = bpy.data.objects.new("rf_" + key, la)
+            ob.location = spec["light"]
+            sc.collection.objects.link(ob)
+            shade = bpy.data.objects.get(spec["object"])
+            if shade is not None:
+                _hide_shadow((spec["object"],))      # абажур не гасит собственный свет
+                J.swap_slot(shade, spec["slot"], J.glow_material("rf_%s_glow" % key, PENDANT_COLOR, 0.8))
+
+
+def setup(phase, samples=64):
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = "PNG"
+    sc.eevee.taa_render_samples = samples
+    sc.eevee.taa_samples = 128
+    B.flat_color(sc)
+    sc.eevee.shadow_ray_count = 8
+    sc.eevee.shadow_step_count = 24
+    sc.eevee.shadow_resolution_scale = 2.0
+    sc.eevee.light_threshold = 0.00001
+    # фаза вида из окна — своя у утра (солнце на востоке), свет комнаты утром как днём
+    build_light("day" if phase == "morning" else phase)
+    if phase == "morning":
+        X.apply_phase("morning")
+
+
+def post(phase, name="main"):
+    R.CAMERAS["living_" + name] = CAMERAS[name]
+    R.post(PHASES["day" if phase == "morning" else phase].get("vignette", 0.0), "living_" + name)
+
+
+def gui(phase="night"):
+    """Свет в окне Blender через камеру кухни-гостиной; phase="off" убирает всё, что добавлено."""
+    if phase == "off":
+        clear()
+        return
+    setup(phase, samples=32)
+    bpy.context.scene.camera = ensure_camera()
+    post(phase)
+
+
+def main():
+    a = B.args(R.extra)
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in a.res.split(","))
+    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    out = a.out if os.path.isabs(a.out) else os.path.join(root, a.out) if a.out else \
+        os.path.join(root, "assets", "_source", "blockout", "renders", "living")
+    os.makedirs(out, exist_ok=True)
+    setup(a.phase, a.samples)
+    sc.camera = ensure_camera()
+    post(a.phase)
+    path = os.path.join(out, "living_main_%s.png" % a.phase)
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    if a.grain > 0.0:
+        R.add_grain(path, a.grain)
+    print("[living] %s" % path)
+    clear()
+
+
+if __name__ == "__main__":
+    main()
