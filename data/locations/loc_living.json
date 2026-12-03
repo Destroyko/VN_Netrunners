@@ -1,0 +1,9 @@
+{
+  "_note": "Кухня-гостиная, вид с порога на диван (камера frame_living_sofa), сбоку от телевизора. Здесь иногда сидит соседка — по расписанию (art/characters-in-scenes.md). Прямоугольники прикидочные — уточнить по фону.",
+  "id": "loc_living",
+  "title": "Гостиная",
+  "background": {"color": "#2a2620", "image": "res://assets/backgrounds/kitchen/bg_living_{time}.png"},
+  "objects": [
+    {"id": "back", "title": "В коридор", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "to": "loc_corridor"}
+  ]
+}

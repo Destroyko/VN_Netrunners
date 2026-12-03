@@ -1,12 +1,12 @@
 {
-  "_note": "Коридор — развязка квартиры. Кадр блокаута corridor. Гостиной и санузла в MVP нет (разработчик, 24.11.2026). Прямоугольники прикидочные — уточнить по фону.",
+  "_note": "Коридор — развязка квартиры (камера frame_corridor_room): слева своя комната, дальше дверь соседки и входная, справа арка в кухню-гостиную (разработчик, 03.12.2026). Санузла в MVP нет. Прямоугольники прикидочные — уточнить по фону.",
   "id": "loc_corridor",
   "title": "Коридор",
   "background": {"color": "#24262b", "image": "res://assets/backgrounds/corridor/bg_corridor_{time}.png"},
   "objects": [
-    {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.08, 0.15, 0.1, 0.7], "to": "loc_room"},
-    {"id": "door_neighbor", "title": "Соседняя дверь", "kind": "look", "rect": [0.33, 0.24, 0.06, 0.5], "text": "Заперто."},
-    {"id": "door_kitchen", "title": "Кухня", "kind": "door", "rect": [0.62, 0.24, 0.06, 0.5], "to": "loc_kitchen"},
-    {"id": "door_hall", "title": "Прихожая", "kind": "door", "rect": [0.84, 0.15, 0.1, 0.7], "to": "loc_hall"}
+    {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.0, 0.1, 0.07, 0.85], "to": "loc_room"},
+    {"id": "door_neighbor", "title": "Соседняя дверь", "kind": "look", "rect": [0.29, 0.08, 0.06, 0.82], "text": "Заперто."},
+    {"id": "door_hall", "title": "Прихожая", "kind": "door", "rect": [0.415, 0.27, 0.17, 0.53], "to": "loc_hall"},
+    {"id": "door_kitchen", "title": "Кухня", "kind": "door", "rect": [0.88, 0.0, 0.1, 1.0], "to": "loc_kitchen"}
   ]
 }

@@ -36,10 +36,16 @@ import room_frames as R  # noqa: E402
 
 # Кухня-гостиная: x 0…6,94, y −1,60…2,60, потолок 2,70. Окна в северной стене (y −1,85…−1,60):
 # x 1,18…2,56 и 4,40…5,78, низ 0,76, верх 1,96. Гарнитур у западной стены (x 0,15…0,75).
-# Камера рабочая — от южной стены у арки на север: оба окна, кухня слева, стол, диван справа.
+# Камера рабочая — от южной стены у арки на север: оба окна, кухня справа, стол, диван слева.
 # Подобранный руками ракурс (камера frame_living в сцене) не сбивается
+# Кадры игры — два вида от входа из коридора (арка x 2,35…3,75 в южной стене), между ними поворот
+# (стрелка turn, locations.md; разработчик 03.12.2026): с порога выбор — на кухню или к дивану.
+# kitchen — стол, окно, гарнитур: холодильник, плита, кофеварка, мойка; у левого края край дивана;
+# sofa — диван вполоборота, сбоку от тумбы с телевизором (не напротив неё): здесь иногда сидит Джейн
 CAMERAS = {
     "main": {"loc": (3.3, 2.35, 1.5), "target": (2.6, -1.6, 0.95), "lens": 16.0, "ext_blur": 6.0, "ext_depth": 4.2},
+    "kitchen": {"loc": (3.35, 1.95, 1.5), "target": (1.1, -1.1, 0.95), "lens": 15.5, "ext_blur": 6.0, "ext_depth": 3.5},
+    "sofa": {"loc": (3.85, 2.0, 1.45), "target": (6.0, -0.35, 0.7), "lens": 18.0, "ext_blur": 6.0, "ext_depth": 4.0},
 }
 WINDOWS = [
     {"name": "l2_window_0", "centre": (1.87, -2.0, 1.36), "size": (1.38, 1.2)},
@@ -80,6 +86,11 @@ LINK_COLL = "rf_living_no_window"
 # светит вверх и освещает только потолок (связь света, INCLUDE). Ключ bounce в PHASES
 BOUNCE_COLL = "rf_living_bounce"
 BOUNCE_COLOR = (1.0, 0.92, 0.82)
+# Растение у окна не отбрасывает тень от света окон (связь теней, Shadow Linking): окно — большой мягкий
+# источник, настоящая тень листьев на стене почти не видна, а cel-шейдер делал из неё тёмные пятна, как
+# грязь на обоях (кадр дивана). Тень на полу — своя плашка shadow_*, от ламп тень остаётся
+NO_WINDOW_SHADOW = ("Monstera plant",)
+BLOCK_COLL = "rf_living_window_block"
 CURTAIN_COLL = "Кухня · шторы"         # карнизы над окнами: их тень от торшера ложилась на потолок косой полосой
 LAMP_CONE = 1.4                       # конусы торшера вверх и вниз: доля от lamp, остальное — сквозь абажур
 
@@ -170,7 +181,7 @@ def _spot(name, pos, power, color, cone, tilt):
 
 def clear():
     R.clear()
-    for n in (LINK_COLL, BOUNCE_COLL):
+    for n in (LINK_COLL, BOUNCE_COLL, BLOCK_COLL):
         c = bpy.data.collections.get(n)
         if c is not None:
             bpy.data.collections.remove(c)
@@ -211,10 +222,19 @@ def room_lights(phase, pc=True):
             excl.objects.link(ob)
     for item in excl.collection_objects:
         item.light_linking.link_state = "EXCLUDE"
+    block = bpy.data.collections.new(BLOCK_COLL)
+    for n in NO_WINDOW_SHADOW:
+        root = bpy.data.objects.get(n)
+        if root is not None:
+            for ob in [root] + list(root.children_recursive):
+                block.objects.link(ob)
+    for item in block.collection_objects:
+        item.light_linking.link_state = "EXCLUDE"
     for win in WINDOWS:
         la = R.area("rf_window_" + win["name"][-1], win["centre"], win["size"], wcol, wpow, WINDOW_AIM,
                     spread=WINDOW_SPREAD, specular=0.0)
         la.light_linking.receiver_collection = excl
+        la.light_linking.blocker_collection = block
     R.area("rf_fill", (3.5, 0.5, 2.62), (4.0, 3.0), (1.0, 0.93, 0.85), ph["fill"], (0.0, 0.0, -1.0))
     if ph.get("bounce", 0.0) > 0.0:
         inc = bpy.data.collections.new(BOUNCE_COLL)
@@ -300,14 +320,16 @@ def main():
         os.path.join(root, "assets", "_source", "blockout", "renders", "living")
     os.makedirs(out, exist_ok=True)
     setup(a.phase, a.samples)
-    sc.camera = ensure_camera()
-    post(a.phase)
-    path = os.path.join(out, "living_main_%s.png" % a.phase)
-    sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
-    if a.grain > 0.0:
-        R.add_grain(path, a.grain)
-    print("[living] %s" % path)
+    # по умолчанию — кадры игры; main — рабочий обзор для подбора света
+    for name in [x.strip() for x in (a.render or "kitchen,sofa").split(",") if x.strip()]:
+        sc.camera = ensure_camera(name)
+        post(a.phase, name)
+        path = os.path.join(out, "living_%s_%s.png" % (name, a.phase))
+        sc.render.filepath = path
+        bpy.ops.render.render(write_still=True)
+        if a.grain > 0.0:
+            R.add_grain(path, a.grain)
+        print("[living] %s" % path)
     import apartment_light as A
     A.clear()                                     # свет всей квартиры
 

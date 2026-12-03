@@ -130,6 +130,8 @@
   вечером и ночью, камеры `frame_corridor_entry` и `frame_corridor_room`); ждёт взгляда разработчика.
   Свет всей квартиры — один переключатель `apartment_light.py` (`room_light_gui.py`): во всех
   кадрах горит то, что горит в квартире в эту фазу, через двери и арку тоже.
+  Кадры кухни-гостиной — с порога: `frame_living_kitchen` (`loc_kitchen`) и `frame_living_sofa`
+  (`loc_living`), поворот стрелкой. Плита и кофеварка в кадре кухни — объекты позже.
 - **Одежда (01.12.2026):** библиотека `assets/_source/props_library/clothes.blend` («VN Props»),
   12 черновых выкроек (`tools/blockout/clothes_patterns.py`), верхняя одежда распахнута;
   разработчик доводит форму руками. Инструкции по Blender — `docs/art/blender/`.

@@ -144,7 +144,8 @@ def post(phase, camera):
     elif room == "corridor":
         K.post(phase)
     else:
-        L.post(phase)
+        name = camera.name[len("frame_living_"):] if camera.name.startswith("frame_living_") else "main"
+        L.post(phase, name if name in L.CAMERAS else "main")
 
 
 def gui(phase="night", camera=None, pc="on"):
