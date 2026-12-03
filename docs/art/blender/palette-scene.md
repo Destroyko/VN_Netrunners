@@ -95,6 +95,6 @@
 у гарнитура плитка 60×60, дальше ламинат. Материалы пола отдельные от мебели
 (`pal_wood_sand_dark_planks19`, `pal_plastic_silver_tiles60`). Запуск в открытой сцене:
 
-`exec(open(r"C:\PROJECTS\VN-netrunners	oolslockoutloor_pattern.py", encoding="utf-8").read(), {"bpy": bpy})`
+`exec(open(r"C:\PROJECTS\VN-netrunners\tools\blockout\floor_pattern.py", encoding="utf-8").read(), {"bpy": bpy})`
 
 Повторный запуск пересобирает материалы пола — так их обновляют после правки шейдера.
