@@ -4,10 +4,11 @@
 AO, зерно): свет создаётся на время рендера, сцену скрипт не сохраняет. Источники:
 - два окна на север — мягкие прямоугольники снаружи. Солнца в комнате нет ни в одной фазе: оно всегда
   на южной половине неба (таблица SUN в room_exterior.py), луна тоже; днём только свет неба;
-- торшер у восточной стены — тёплая лампа, абажур светится;
+- торшер у восточной стены — тёплая лампа: конусы вверх и вниз из отверстий абажура (пятно на потолке
+  в углу выдаёт его и из-за кадра), абажур светится;
 - светодиодная лента под верхними шкафами кухни — белая полоса света на столешницу, сама лента видна
   светящейся линией;
-- подвесная лампа у обеденного стола (`PENDANT`) и потолочная в гостиной (`CEILING`, по умолчанию выключена);
+- подвесная лампа у обеденного стола (`PENDANT`) и потолочная в гостиной (`CEILING`) — конусом вниз;
 - слабая подсветка с потолка, чтобы углы не уходили в чёрное.
 
     & "...\\blender.exe" -b assets\\_source\\blockout\\apartment_lit.blend ^
@@ -49,6 +50,7 @@ TULLE = ("curtain_l2_window_0_tulle", "curtain_l2_window_1_tulle")
 LAMP = "lamp_light"                   # лампа торшера (точечная, из ассета)
 LAMP_SHADE = "lamp_cover"
 LAMP_BULB = "lamp_light_bulb"
+LAMP_BODY = "lamp"                    # стойка и колпак: источник внутри, их тень гасила бы весь свет торшера
 LAMP_COLOR = (1.0, 0.62, 0.32)
 
 # Лента под верхними шкафами: вдоль y под передним краем (шкафы x 0,15…0,46, низ z 1,61), на
@@ -56,25 +58,42 @@ LAMP_COLOR = (1.0, 0.62, 0.32)
 LED = {"x": (0.40, 0.43), "y": (-0.17, 1.92), "z": 1.603}
 LED_COLOR = (0.92, 0.96, 1.0)
 
-# Подвесная лампа у стола (из apartment_layout2.py): абажур — слот 1, свет чуть ниже его края.
-# Потолочная лампа гостиной (CEILING) по умолчанию выключена — вечером уютнее торшер и подвес
-PENDANT = {"object": "l2_pendant_lamp", "slot": 1, "light": (1.69, 0.30, 2.0)}
-CEILING = {"object": "l2_liv_ceiling_lamp", "slot": 1, "light": (4.99, 0.99, 2.44)}
+# Подвесная лампа у стола и потолочная в гостиной (обе из apartment_layout2.py): плафон — слот 1.
+# Обе закрыты сверху и светят конусом вниз: точечный источник освещал потолок, хотя плафон
+# смотрит вниз (разработчик). Точка света — чуть ниже рассеивателя
+PENDANT = {"object": "l2_pendant_lamp", "slot": 1, "light": (1.69, 0.30, 2.33), "cone": 130.0}
+CEILING = {"object": "l2_liv_ceiling_lamp", "slot": 1, "light": (4.99, 0.99, 2.46), "cone": 150.0}
 PENDANT_COLOR = (1.0, 0.70, 0.42)
 
+# Свет окна наклонён вниз и сужен: небо светит в комнату сверху, на пол и стол. Прямоугольник, светивший
+# вбок на все 180°, давал на потолке пятна неизвестно откуда (разработчик)
+WINDOW_AIM = (0.0, 1.0, -0.6)
+WINDOW_SPREAD = 80.0
+# Потолок свет окон не получает (связь света, Light Linking): даже слабый край конуса cel-шейдер поднимал
+# на ступень, и на потолке выходили светлые пятна. Потолок освещают подсветка и лампы
+CEILINGS = ("l2_living_ceil",)
+LINK_COLL = "rf_living_no_window"
+# Отражённый от пола свет на потолок: без окон потолок днём уходил в тёмно-синий. Широкий источник у пола
+# светит вверх и освещает только потолок (связь света, INCLUDE). Ключ bounce в PHASES
+BOUNCE_COLL = "rf_living_bounce"
+BOUNCE_COLOR = (1.0, 0.92, 0.82)
+CURTAIN_COLL = "Кухня · шторы"         # карнизы над окнами: их тень от торшера ложилась на потолок косой полосой
+LAMP_CONE = 1.4                       # конусы торшера вверх и вниз: доля от lamp, остальное — сквозь абажур
+
 # Фазы: как в room_frames.PHASES. window — свет неба в каждом окне; lamp — Вт торшера; led — Вт ленты;
-# pendant и ceiling — Вт подвесной и потолочной ламп. Северное небо днём холоднее и ровнее южного, вечером — розово-сиреневое
+# pendant и ceiling — Вт подвесной и потолочной ламп. День тёплый нейтральный: холодный северный свет
+# делал комнату неуютной (разработчик); вечером небо розово-сиреневое
 PHASES = {
-    "day":     {"sky": ((0.62, 0.72, 0.90), 0.06), "window": ((0.86, 0.92, 1.00), 450.0),
-                "lamp": 0.0, "led": 0.0, "pendant": 0.0, "ceiling": 0.0, "fill": 3.0,
-                "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
+    "day":     {"sky": ((0.74, 0.74, 0.76), 0.06), "window": ((1.00, 0.94, 0.86), 450.0),
+                "lamp": 0.0, "led": 0.0, "pendant": 0.0, "ceiling": 0.0, "fill": 3.0, "bounce": 80.0,
+                "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.85, 0.80, 0.86), "grad": 0.55,
                 "vignette": 0.2},
     "evening": {"sky": ((0.55, 0.45, 0.60), 0.12), "window": ((0.85, 0.62, 0.72), 200.0),
-                "lamp": 30.0, "led": 12.0, "pendant": 40.0, "ceiling": 0.0, "fill": 4.0,
+                "lamp": 30.0, "led": 12.0, "pendant": 60.0, "ceiling": 60.0, "fill": 4.0, "bounce": 30.0,
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
                 "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 4.0),
-                "lamp": 30.0, "led": 16.0, "pendant": 40.0, "ceiling": 0.0, "fill": 0.0,
+                "lamp": 30.0, "led": 16.0, "pendant": 60.0, "ceiling": 60.0, "fill": 0.0, "bounce": 0.0,
                 "floor": 0.07, "tint": 0.85, "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65,
                 "vignette": 0.3},
 }
@@ -128,8 +147,29 @@ def led_strip(power):
     me.materials.append(J.glow_material("rf_led_glow", LED_COLOR, 3.0))
 
 
+def _spot(name, pos, power, color, cone, tilt):
+    """Прожектор: tilt 0 — вниз, pi — вверх. Широкий мягкий конус, без блика."""
+    la = bpy.data.lights.new(name, "SPOT")
+    la.energy, la.color = power, color
+    la.spot_size = math.radians(cone)
+    la.spot_blend = 0.6
+    la.shadow_soft_size = 0.1
+    la.specular_factor = 0.0
+    la.use_custom_distance = True
+    la.cutoff_distance = 8.0      # радиус больше комнаты: иначе на стене резкий круг (room_frames)
+    ob = bpy.data.objects.new(name, la)
+    ob.location = pos
+    ob.rotation_euler = (tilt, 0.0, 0.0)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
 def clear():
     R.clear()
+    for n in (LINK_COLL, BOUNCE_COLL):
+        c = bpy.data.collections.get(n)
+        if c is not None:
+            bpy.data.collections.remove(c)
     sc = bpy.context.scene
     for n in sc.get("_lf_lights", []):
         ob = bpy.data.objects.get(n)
@@ -179,10 +219,35 @@ def build_light(phase):
     _hide_shadow(names + list(TULLE))
     X.frame_shadows(tuple(names))
     wcol, wpow = ph["window"]
+    excl = bpy.data.collections.new(LINK_COLL)
+    for n in CEILINGS:
+        ob = bpy.data.objects.get(n)
+        if ob is not None:
+            excl.objects.link(ob)
+    for item in excl.collection_objects:
+        item.light_linking.link_state = "EXCLUDE"
     for win in WINDOWS:
-        R.area("rf_window_" + win["name"][-1], win["centre"], win["size"], wcol, wpow, (0.0, 1.0, 0.0),
-               specular=0.0)
-    R.area("rf_fill", (3.5, 0.5, 2.62), (4.0, 3.0), (1.0, 0.95, 0.9), ph["fill"], (0.0, 0.0, -1.0))
+        la = R.area("rf_window_" + win["name"][-1], win["centre"], win["size"], wcol, wpow, WINDOW_AIM,
+                    spread=WINDOW_SPREAD, specular=0.0)
+        la.light_linking.receiver_collection = excl
+    R.area("rf_fill", (3.5, 0.5, 2.62), (4.0, 3.0), (1.0, 0.93, 0.85), ph["fill"], (0.0, 0.0, -1.0))
+    if ph.get("bounce", 0.0) > 0.0:
+        inc = bpy.data.collections.new(BOUNCE_COLL)
+        for n in CEILINGS:
+            ob = bpy.data.objects.get(n)
+            if ob is not None:
+                inc.objects.link(ob)
+        for item in inc.collection_objects:
+            item.light_linking.link_state = "INCLUDE"
+        b = R.area("rf_bounce", (3.5, 0.5, 0.3), (6.0, 4.0), BOUNCE_COLOR, ph["bounce"], (0.0, 0.0, 1.0),
+                   specular=0.0)
+        b.light_linking.receiver_collection = inc
+        b.data.use_shadow = False
+    rods = bpy.data.collections.get(CURTAIN_COLL)
+    if rods is not None:
+        bpy.context.view_layer.update()
+        _hide_shadow([o.name for o in rods.all_objects
+                      if o.type == "MESH" and min((o.matrix_world @ mathutils.Vector(c)).z for c in o.bound_box) > 2.3])
 
     # торшер
     lamp = bpy.data.objects.get(LAMP)
@@ -196,10 +261,15 @@ def build_light(phase):
         lamp.data.cutoff_distance = 8.0      # радиус больше комнаты: иначе на стене резкий круг (room_frames)
         lamp.hide_render = ph["lamp"] <= 0.0
         if ph["lamp"] > 0.0:
+            _hide_shadow((LAMP_SHADE, LAMP_BULB, LAMP_BODY))
+            pos = lamp.matrix_world.translation
+            for name, tilt in (("rf_lamp_up", math.pi), ("rf_lamp_down", 0.0)):
+                sp = _spot(name, pos, ph["lamp"] * LAMP_CONE, LAMP_COLOR, 100.0, tilt)
+                # вверх — без тени: штора у торшера клала на потолок косой тёмный клин
+                sp.data.use_shadow = tilt == 0.0
             for n, k in ((LAMP_SHADE, 0.6), (LAMP_BULB, 3.0)):
                 ob = bpy.data.objects.get(n)
                 if ob is not None:
-                    ob.visible_shadow = False if n == LAMP_SHADE else ob.visible_shadow
                     for i in range(len(ob.material_slots)):
                         J.swap_slot(ob, i, J.glow_material("rf_living_%s" % n, LAMP_COLOR, k))
 
@@ -208,13 +278,7 @@ def build_light(phase):
 
     for key, spec in (("pendant", PENDANT), ("ceiling", CEILING)):
         if spec and ph.get(key, 0.0) > 0.0:
-            la = bpy.data.lights.new("rf_" + key, "POINT")
-            la.energy, la.color, la.shadow_soft_size, la.specular_factor = ph[key], PENDANT_COLOR, 0.08, 0.0
-            la.use_custom_distance = True
-            la.cutoff_distance = 8.0
-            ob = bpy.data.objects.new("rf_" + key, la)
-            ob.location = spec["light"]
-            sc.collection.objects.link(ob)
+            _spot("rf_" + key, spec["light"], ph[key], PENDANT_COLOR, spec["cone"], 0.0)
             shade = bpy.data.objects.get(spec["object"])
             if shade is not None:
                 _hide_shadow((spec["object"],))      # абажур не гасит собственный свет

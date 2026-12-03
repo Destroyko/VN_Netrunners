@@ -60,6 +60,9 @@ FURNISH = [
     (HALL, ["det_doormat", "det_intercom"]),
     # картины-заглушки коридора заменены плакатами (коллекция «Коридор · плакаты», вне layout2)
 ]
+# Подвесная лампа у стола: низ плафона на 35 см под потолком. Висела на 65 см и торчала в кадре
+# кухни-гостиной (разработчик, 03.12.2026): плафон поднимается, штанга укорачивается
+PENDANT_DROP = 0.35
 RUNNER_X = (2.4, 6.3)                                    # дорожка до коврика у двери
 
 M_CORR = "pal_wall_steel_dark"    # коридор, как его сторона стены y=4.3
@@ -485,6 +488,23 @@ SKIRT_CORR = M_FRAME                 # в коридоре — цвета нал
 SKIRT_LIVE = "pal_wood_steel_light"  # в кухне-гостиной светлый: серое дерево пола и кремовые стены его съели бы
 
 
+def raise_pendant(ob, drop=PENDANT_DROP):
+    """Поднять плафон: вершины ниже середины штанги сдвигаются вверх, низ плафона — на drop под потолком."""
+    mw = ob.matrix_world
+    inv = mw.inverted()
+    zs = [(mw @ v.co).z for v in ob.data.vertices]
+    lift = (H - drop) - min(zs)
+    if lift <= 0.0:
+        return
+    cut = (min(zs) + H) / 2
+    for v, z in zip(ob.data.vertices, zs):
+        if z < cut:
+            w = mw @ v.co
+            w.z += lift
+            v.co = inv @ w
+    ob.data.update()
+
+
 def skirting(c):
     """Плинтус по граням стен коридора и кухни-гостиной, с разрывами у дверей и арки.
 
@@ -511,8 +531,9 @@ def skirting(c):
         ("y", x_w, BATH_Y0 - 0.06, CORR_Y0 - 0.06, +1, SKIRT_LIVE, []),
         ("x", CORR_Y0 - 0.06, x_w, EAST, -1, SKIRT_LIVE, [(ARCH[0] - pad, ARCH[1] + pad)]),
     ]
-    # потолочный плинтус коридора: две ступени (узкая высокая и широкая низкая) читаются как карниз;
-    # коридор виден в кадре вместе с потолком, и без него стык стены и потолка плоский, как в макете
+    # потолочный плинтус: две ступени (узкая высокая и широкая низкая) читаются как карниз; коридор
+    # и кухня-гостиная видны в кадре вместе с потолком, и без него стык стены и потолка плоский, как
+    # в макете (в кухне-гостиной — с 03.12.2026, разработчик)
     cornice = [(0.015, H - 0.07, H), (0.04, H - 0.035, H)]
     for room, material in (("corr", SKIRT_CORR), ("live", SKIRT_LIVE)):
         bm = bmesh.new()
@@ -521,8 +542,7 @@ def skirting(c):
             if m != material:
                 continue
             profiles = [(SKIRT_T, 0.0, SKIRT_H, gaps)]
-            if room == "corr":
-                profiles += [(t, z0, z1, []) for t, z0, z1 in cornice]   # над дверями разрывов нет
+            profiles += [(t, z0, z1, []) for t, z0, z1 in cornice]       # над дверями разрывов нет
             for t, z0, z1, gg in profiles:
                 lo, hi = (at, at + t) if sign > 0 else (at - t, at)
                 cur = a0
@@ -651,6 +671,10 @@ def main():
                 ob.location = Vector((cx1 - (p.x - cx0), cy1 - (p.y - cy0), p.z))
                 ob.rotation_euler.z = src.rotation_euler.z + math.pi
 
+    pend = bpy.data.objects.get("l2_pendant_lamp")
+    if pend is not None:
+        raise_pendant(pend)
+
     # --- двери: полотно точно по проёму, торцы проёма цвета наличника, круглые ручки
     doors(c)
     casing("l2_arch_casing", bpy.data.objects["l2_corr_s"], "x", ARCH[0], ARCH[1], ARCH[2], c)
@@ -667,8 +691,11 @@ def main():
         EAST * (BATH_Y0 - SOUTH) + (EAST - BATH_X1) * (CORR_Y0 - BATH_Y0)))
 
 
-# LAYOUT2_ONLY="skirting" в пространстве имён exec — только плинтусы, остальная сцена (и ручные правки) не трогается
-if globals().get("LAYOUT2_ONLY") == "skirting":
+# LAYOUT2_ONLY в пространстве имён exec: "skirting" — только плинтусы, "pendant" — только подъём подвесной лампы;
+# остальная сцена (и ручные правки) не трогается
+if globals().get("LAYOUT2_ONLY") == "pendant":
+    raise_pendant(bpy.data.objects["l2_pendant_lamp"])
+elif globals().get("LAYOUT2_ONLY") == "skirting":
     skirting(coll(COLL, bpy.data.collections["architecture"]))
 else:
     main()
