@@ -64,11 +64,11 @@ PHASES = {
                 "sun": ((1.0, 0.94, 0.82), 9.0, (-0.5, -0.75, -0.45), 0.6)},
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
                 "lamp": 26.0, "lamp_color": (1.0, 0.42, 0.10), "lamp_reach": 1.2, "halo": 0.0, "lamp_side": 1.0,
-                "monitor": 3.0, "fill": 8.0, "floor": 0.55, "tint": 0.6, "rack_led": 10.0,
+                "monitor": 3.0, "fill": 8.0, "floor": 0.55, "tint": 0.6, "rack_led": 5.0,
                 "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6, "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
                 "lamp": 26.0, "lamp_color": (1.0, 0.38, 0.08), "lamp_reach": 1.2, "halo": 0.0, "lamp_side": 1.0,
-                "monitor": 1.5, "fill": 0.0, "floor": 0.07, "tint": 0.85, "rack_led": 10.0,
+                "monitor": 1.5, "fill": 0.0, "floor": 0.07, "tint": 0.85, "rack_led": 5.0,
                 "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65, "vignette": 0.3},
 }
 
@@ -464,7 +464,9 @@ def case_glow(phase):
         bpy.context.scene.collection.objects.link(led)
 
 
-# Лента под полками стеллажа (hero_rack.py): цвет одной ленты на все полки, сила — rack_led в PHASES
+# Лента под полками стеллажа (hero_rack.py): цвет одной ленты на все полки, сила — rack_led в PHASES.
+# Цвет — акцент комнаты героя (бирюза, как сетка системника): фиолетовый — свет комнаты Джейн, и в
+# кадре героя он выходил третьим цветом рядом с тёплым торшером и бирюзой ПК (разработчик, 04.12.2026)
 # (Вт на отрезок). Светит вниз на полку под собой; блика нет, как у прочих близких ламп
 # Свет кончается в gap от стойки у окна: оттуда он выходил из стеллажа вбок и рисовал на стене у
 # окна клинья, разрезанные тенями полок (разработчик). Узкий конус клинья тоже убирал, но гасил и
@@ -472,7 +474,7 @@ def case_glow(phase):
 # Источник шире полоски ленты (soft — ширина по глубине полки, сдвиг к середине полки): от узкого
 # источника тени полок на стене у окна выходили резкой лесенкой. Свет на этой стене нужен (так
 # реалистично), широкий источник лишь размывает края ступеней (разработчик, 04.12.2026)
-RACK_LED = {"colour": (0.55, 0.25, 1.0), "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.18,
+RACK_LED = {"colour": "teal_vivid", "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.18,
             "soft": 0.25, "shift": 0.10}
 
 
@@ -481,7 +483,7 @@ def rack_led(power):
     import hero_rack as HR
     if power <= 0.0:
         return
-    col, w = RACK_LED["colour"], HR.LED["size"][0]
+    col, w = tuple(P.srgb(P.COLORS[RACK_LED["colour"]]))[:3], HR.LED["size"][0]
     for k, (x, y0, y1, z) in enumerate(HR.led_strips()):
         prof = bpy.data.objects.get("rack_led_profile_%d" % k)
         if prof is None or prof.hide_render:
