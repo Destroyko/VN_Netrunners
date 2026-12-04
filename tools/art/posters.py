@@ -1,6 +1,6 @@
 """Плакаты: приведение картинок к палитре игры и сборка blend-ассетов для сцен.
 
-    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6] [--blur 0] [--margin 0.04] [--frame 0.012] [--sat 0.75] [--mix 0.12] [--wall graphite] [--ramp a,b,c] [--only <часть имени>]
+    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6] [--blur 0] [--margin 0.04] [--frame 0.012] [--sat 0.75] [--mix 0.12] [--wall graphite] [--paper cream] [--ramp a,b,c] [--only <часть имени>]
 
 Берёт картинки из `assets/_source/posters/` (png, jpg), для каждой:
 1. уменьшает до `--long` пикселей по длинной стороне, слегка сглаживает мелкий шум;
@@ -21,7 +21,7 @@
 светлому (рисунок тот же, оттенок другой); применяется к одному плакату вместе с `--only`.
 Вид на стене (решено 29.11.2026): `--sat` — насыщенность (1 — как есть), `--mix` — доля цвета стены `--wall` (имя цвета палитры),
 которой плакат смешивается с комнатой: чёрное становится графитовым, белое кремовым; `--margin` — кремовое поле по краю
-(доля короткой стороны, 0 — без поля); `--frame` — ширина графитовой рамки в метрах (0 — без рамки и без тени). Рамка с толщиной и
+(доля короткой стороны, 0 — без поля), `--paper` — цвет поля (имя цвета палитры, по умолчанию кремовый); `--frame` — ширина графитовой рамки в метрах (0 — без рамки и без тени). Рамка с толщиной и
 мягкая тень под ней входят в ассет.
 Исходники не меняются. Лицензии фото — `docs/art/licenses.md`. Запускается во встроенном Python Blender (там есть numpy).
 """
@@ -378,7 +378,8 @@ def main():
     out_dir = opt("--out", "", str)
     ramp_names = [n for n in opt("--ramp", "", str).split(",") if n]
     hexrgb = lambda hx: [int(hx[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
-    wall_rgb, paper_rgb = hexrgb(P.COLORS[wall]), hexrgb(P.COLORS["cream"])
+    paper = opt("--paper", "cream", str)
+    wall_rgb, paper_rgb = hexrgb(P.COLORS[wall]), hexrgb(P.COLORS[paper])
     os.makedirs(out_dir if out_dir else OUT, exist_ok=True)
     files = sorted(f for f in os.listdir(SRC) if f.lower().endswith((".png", ".jpg", ".jpeg")) and only in f)
     report = []
