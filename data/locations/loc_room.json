@@ -4,9 +4,9 @@
   "title": "Комната",
   "background": {"color": "#1d2130", "image": "res://assets/backgrounds/room/bg_room_main_{time}_pc_{pc}.png"},
   "objects": [
-    {"id": "bed", "title": "Кровать", "kind": "bed", "rect": [0.0, 0.6, 0.43, 0.4], "mask": "res://assets/masks/room/loc_room_bed.png"},
-    {"id": "to_desk", "title": "К ПК", "kind": "door", "rect": [0.47, 0.42, 0.26, 0.2], "mask": "res://assets/masks/room/loc_room_to_desk.png", "to": "loc_room_desk"},
-    {"id": "rack", "title": "Стеллаж", "kind": "container", "container": "room_storage", "rect": [0.76, 0.06, 0.24, 0.92], "mask": "res://assets/masks/room/loc_room_rack.png"},
+    {"id": "bed", "title": "Кровать", "kind": "bed", "rect": [0.0, 0.62, 0.39, 0.38], "mask": "res://assets/masks/room/loc_room_bed.png"},
+    {"id": "to_desk", "title": "К ПК", "kind": "door", "rect": [0.41, 0.45, 0.22, 0.17], "mask": "res://assets/masks/room/loc_room_to_desk.png", "to": "loc_room_desk"},
+    {"id": "rack", "title": "Стеллаж", "kind": "container", "container": "room_storage", "rect": [0.65, 0.17, 0.18, 0.71], "mask": "res://assets/masks/room/loc_room_rack.png"},
     {"id": "back", "title": "В коридор", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "to": "loc_corridor"}
   ]
 }
