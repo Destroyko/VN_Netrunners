@@ -563,6 +563,12 @@ def extra(p):
     p.add_argument("--grain", type=float, default=0.004)
     p.add_argument("--no-nurse", action="store_true",
                    help="без манекена медсестры (по умолчанию он стоит в кадре выписки — место персонажа)")
+    p.add_argument("--nurse-vrm", default="",
+                   help="модель медсестры из VRoid (.vrm) вместо манекена; пилот персонажа")
+    p.add_argument("--nurse-outline-px", type=float, default=-1.0,
+                   help="толщина контура модели, пиксели при 2560 (по умолчанию — character.OUTLINE_PX); 0 — без контура")
+    p.add_argument("--nurse-shading", choices=["cel", "vrm"], default="cel",
+                   help="материалы модели: cel — наш узел VN_Light с её текстурами, vrm — родные MToon")
 
 
 def build():
@@ -583,7 +589,15 @@ def main():
     a = B.args(extra)
     cams = build()
     sc = bpy.context.scene
-    if not a.no_nurse:
+    if a.nurse_vrm:
+        import character as CH
+        # лицом к герою: он сидит на краю койки, камера кадра выписки — его глаза
+        CH.place(B.resolve(a.nurse_vrm), NURSE, look_at=FRAMES["exit"]["loc"][:2], name="ward_nurse",
+                 shading=a.nurse_shading)
+        for ob in bpy.data.objects:
+            if ob.name.startswith("ward_nurse") or (ob.users_collection and ob.users_collection[0].name == "ward_nurse"):
+                ob["state"] = "exit"
+    elif not a.no_nurse:
         B.mannequin(NURSE, "lit", "ward_nurse")
         for ob in bpy.data.objects:
             if ob.name.startswith("ward_nurse"):
@@ -606,6 +620,14 @@ def main():
         set_state(FRAMES[frame]["state"])
         sc.camera = cams[frame]
         blur_post(FRAMES[frame]["variants"][variant])
+        nurse = bpy.data.collections.get("ward_nurse")
+        if a.nurse_vrm and a.nurse_shading == "cel" and nurse is not None and frame == "exit":
+            px = CH.OUTLINE_PX if a.nurse_outline_px < 0 else a.nurse_outline_px
+            CH.outline_width(list(nurse.objects), sc.camera, px)
+            for ob in nurse.objects:
+                if CH.OUTLINE_MOD in getattr(ob, "modifiers", ()):
+                    ob.modifiers[CH.OUTLINE_MOD].show_render = px > 0
+            CH.measure_key(list(nurse.objects), os.path.join(out, "_key.exr"))   # свет кадра на модели
         path = os.path.join(out, "ward_%s_%s.png" % (frame, variant))
         sc.render.filepath = path
         bpy.ops.render.render(write_still=True)

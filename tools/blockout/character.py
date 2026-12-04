@@ -1,0 +1,551 @@
+"""Персонаж из VRoid (VRM) в кадре Blender: импорт, место, взгляд, руки из T-позы (04.12.2026).
+
+Модель делает разработчик в VRoid Studio и экспортирует в VRM 1.0 (`art/characters-in-scenes.md`).
+Импорт — аддон «VRM Add-on for Blender» (расширение `vrm` из каталога blender.org, MIT). Скелет VRoid
+общий у всех моделей (кости `J_Bip_*`), поэтому поза ставится по именам костей.
+
+    import character as CH
+    objs = CH.place("путь.vrm", (x, y), look_at=(x, y), name="nurse")     # shading="vrm" — родные MToon
+"""
+
+import math
+import os
+import sys
+
+import bpy
+import mathutils
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import cel_shader as C  # noqa: E402
+
+VRM_ADDON = "bl_ext.blender_org.vrm"
+# Плечо опускается из T-позы на этот угол (градусы): руки вдоль тела, чуть от бёдер
+ARMS_DOWN = 72.0
+ARMS = {"J_Bip_L_UpperArm": 1.0, "J_Bip_R_UpperArm": -1.0}   # левое плечо смотрит в +x, правое в -x
+
+
+def _import(path):
+    # сцены палаты и др. собираются с чистого листа (read_factory_settings): расширения выгружены
+    import addon_utils
+    if not addon_utils.check(VRM_ADDON)[1]:
+        addon_utils.enable(VRM_ADDON, default_set=True)   # аддону нужны свои настройки в preferences
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.vrm(filepath=path)
+    return [o for o in bpy.data.objects if o not in before]
+
+
+def arms_down(arm, angle=ARMS_DOWN):
+    """Повернуть плечи вниз вокруг оси «вперёд-назад» скелета (y): из T-позы в стойку."""
+    for name, side in ARMS.items():
+        pb = arm.pose.bones.get(name)
+        if pb is None:
+            continue
+        head = pb.head.copy()
+        rot = mathutils.Matrix.Rotation(math.radians(angle) * side, 4, "Y")
+        pb.matrix = mathutils.Matrix.Translation(head) @ rot @ mathutils.Matrix.Translation(-head) @ pb.matrix
+        bpy.context.view_layer.update()
+
+
+# Узлы текстур в материале MToon аддона: «Lit Color», тень (Shade Multiply) и свечение (Emissive).
+# Свечение у VRoid — это блики на волосах: без него волосы матовые
+LIT_TEXTURE = "Mtoon1BaseColorTexture.Image"
+SHADE_TEXTURE = "Mtoon1ShadeMultiplyTexture.Image"
+EMISSIVE_TEXTURE = "Mtoon1EmissiveTexture.Image"
+
+# Свет персонажа (04.12.2026). Свет считается дважды:
+# - «свет кадра» — Diffuse с нормалью к камере: сколько света доходит до этого места тела со стороны
+#   зрителя. Он идёт в общий узел VN_Light, как у мебели: ночью персонаж темнеет и синеет, лампа его
+#   окрашивает, тень от предмета его затемняет. Складки и изгибы его не меняют — плавных переходов
+#   по форме тела, по которым глаз узнаёт 3D-модель, нет;
+# - «свет формы» — Diffuse с настоящей нормалью. Его доля от света кадра решает, где своя тень модели
+#   (у кожи розовая): ниже SHADE_RATIO — тень. Доля не зависит от силы света, и граница тени одна днём
+#   и ночью. SHADE_SOFT — полуширина перехода: тень пятном, а не растяжкой.
+SHADE_RATIO = 0.6
+SHADE_SOFT = 0.06
+# Тень от предмета (нос на щеку, чёлка на лоб, рукав на руку) долю не меняет: оба света в тени.
+# Её ловит сам свет кадра: где он ниже CAST_FRAC от «ключа», тоже своя тень модели. Ключ — сколько света
+# получает освещённая сторона персонажа в этом кадре (measure_key: пробный рендер до основного). Порог
+# от ключа, а не числом: уровни света в палате днём и в комнате ночью различаются в десятки раз
+CAST_FRAC = 0.75
+KEY_PERCENTILE = 90
+KEY_NODE = "ch_key"
+VIEW_NODE = "ch_view"
+# Сдвиг тени MToon (shading shift) у каждого материала свой: у лица VRoid 0,71 — лицо почти всегда
+# светлое, у тела −0,05, у волос −0,2. Порог SHADE_RATIO опускается на shift·SHIFT_SCALE
+SHIFT_SCALE = 0.6
+# Лицо освещается как шар (доля FACE_ROUND): настоящие нормали аниме-лица дают тёмную полосу на
+# щеке, которой в рисунке нет. Центр шара — над головной костью
+FACE_ROUND = 0.6
+FACE_CENTRE_UP = 0.06
+HEAD_BONE = "J_Bip_C_Head"
+
+
+def _mtoon(src):
+    """Настройки MToon из аддона: (цвет тени, цвет свечения, сдвиг тени)."""
+    try:
+        mt = src.vrm_addon_extension.mtoon1
+        e = mt.extensions.vrmc_materials_mtoon
+        return tuple(e.shade_color_factor), tuple(mt.emissive_factor), float(e.shading_shift_factor)
+    except AttributeError:
+        return (1.0, 1.0, 1.0), (0.0, 0.0, 0.0), 0.0
+
+
+def _tex(nt, image):
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = image
+    t.interpolation = "Linear"
+    return t
+
+
+def _mul(nt, a, rgb):
+    m = nt.nodes.new("ShaderNodeMix")
+    m.data_type = "RGBA"
+    m.blend_type = "MULTIPLY"
+    m.inputs[0].default_value = 1.0
+    nt.links.new(a, m.inputs[6])
+    m.inputs[7].default_value = (*rgb[:3], 1.0)
+    return m.outputs[2]
+
+
+def cel_material(src, face_centre=None):
+    """Материал персонажа на общем cel-узле VN_Light. Цвета — свои текстуры модели: свет (Lit),
+    тень (Shade) и блики волос (Emissive). Палитра игры здесь не участвует: у неё нет цветов кожи и
+    волос. Узел VN_Light даёт то же, что у мебели комнаты: ночь, цвет лампы, ступени.
+    face_centre — пустышка в центре головы: материал освещается как шар (лицо)."""
+    nodes = src.node_tree.nodes if src.node_tree else {}
+    lit_node = nodes.get(LIT_TEXTURE)
+    if lit_node is None or lit_node.image is None:
+        return None
+    shade_node = nodes.get(SHADE_TEXTURE)
+    emis_node = nodes.get(EMISSIVE_TEXTURE)
+    shade_rgb, emis_rgb, shift = _mtoon(src)
+
+    mat = bpy.data.materials.new("ch_" + src.name.replace(" (Instance)", ""))
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    lit = _tex(nt, lit_node.image)
+    shade_img = shade_node.image if shade_node is not None and shade_node.image is not None else lit_node.image
+    shade = _mul(nt, _tex(nt, shade_img).outputs["Color"], shade_rgb)
+
+    # свет формы: белый Diffuse -> Shader to RGB, как у мебели
+    dif = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    dif.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    if face_centre is not None:
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        tc.object = face_centre
+        sph = nt.nodes.new("ShaderNodeVectorMath")
+        sph.operation = "NORMALIZE"
+        L(tc.outputs["Object"], sph.inputs[0])
+        mixn = nt.nodes.new("ShaderNodeMix")
+        mixn.data_type = "VECTOR"
+        mixn.inputs[0].default_value = FACE_ROUND
+        L(geo.outputs["Normal"], mixn.inputs[4])
+        L(sph.outputs[0], mixn.inputs[5])
+        nn = nt.nodes.new("ShaderNodeVectorMath")
+        nn.operation = "NORMALIZE"
+        L(mixn.outputs[1], nn.inputs[0])
+        L(nn.outputs[0], dif.inputs["Normal"])
+    s2rgb = nt.nodes.new("ShaderNodeShaderToRGB")
+    L(dif.outputs[0], s2rgb.inputs[0])
+    # свет кадра: нормаль к камере (Incoming смотрит из точки на камеру)
+    difv = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    difv.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    L(geo.outputs["Incoming"], difv.inputs["Normal"])
+    view = nt.nodes.new("ShaderNodeShaderToRGB")
+    view.name = VIEW_NODE
+    L(difv.outputs[0], view.inputs[0])
+
+    # своя тень модели: доля света формы от света кадра
+    lum = nt.nodes.new("ShaderNodeRGBToBW")
+    L(s2rgb.outputs["Color"], lum.inputs[0])
+    vlum = nt.nodes.new("ShaderNodeRGBToBW")
+    L(view.outputs["Color"], vlum.inputs[0])
+    vmax = nt.nodes.new("ShaderNodeMath")
+    vmax.operation = "MAXIMUM"
+    vmax.inputs[1].default_value = 0.002
+    L(vlum.outputs[0], vmax.inputs[0])
+    ratio = nt.nodes.new("ShaderNodeMath")
+    ratio.operation = "DIVIDE"
+    L(lum.outputs[0], ratio.inputs[0])
+    L(vmax.outputs[0], ratio.inputs[1])
+    band = nt.nodes.new("ShaderNodeMapRange")
+    band.interpolation_type = "SMOOTHSTEP"
+    th = SHADE_RATIO - shift * SHIFT_SCALE
+    band.inputs["From Min"].default_value = th - SHADE_SOFT
+    band.inputs["From Max"].default_value = th + SHADE_SOFT
+    L(ratio.outputs[0], band.inputs["Value"])
+    key = nt.nodes.new("ShaderNodeValue")
+    key.name = key.label = KEY_NODE
+    key.outputs[0].default_value = 1.0
+    cast = nt.nodes.new("ShaderNodeMapRange")
+    cast.interpolation_type = "SMOOTHSTEP"
+    for sock, k in (("From Min", 1.0 - SHADE_SOFT * 2), ("From Max", 1.0 + SHADE_SOFT * 2)):
+        m = nt.nodes.new("ShaderNodeMath")
+        m.operation = "MULTIPLY"
+        m.inputs[1].default_value = CAST_FRAC * k
+        L(key.outputs[0], m.inputs[0])
+        L(m.outputs[0], cast.inputs[sock])
+    L(vlum.outputs[0], cast.inputs["Value"])
+    lit_part = nt.nodes.new("ShaderNodeMath")
+    lit_part.operation = "MINIMUM"
+    L(band.outputs[0], lit_part.inputs[0])
+    L(cast.outputs[0], lit_part.inputs[1])
+    tone = nt.nodes.new("ShaderNodeMix")
+    tone.data_type = "RGBA"
+    L(lit_part.outputs[0], tone.inputs[0])
+    L(shade, tone.inputs[6])
+    L(lit.outputs["Color"], tone.inputs[7])
+    tone_out = tone.outputs[2]
+    if emis_node is not None and emis_node.image is not None and max(emis_rgb) > 0.0:
+        add = nt.nodes.new("ShaderNodeMix")
+        add.data_type = "RGBA"
+        add.blend_type = "ADD"
+        add.clamp_result = True
+        add.inputs[0].default_value = 1.0
+        L(tone_out, add.inputs[6])
+        L(_mul(nt, _tex(nt, emis_node.image).outputs["Color"], emis_rgb), add.inputs[7])
+        tone_out = add.outputs[2]
+
+    group = nt.nodes.new("ShaderNodeGroup")
+    group.node_tree = C.light_group()
+    L(tone_out, group.inputs["Tone"])
+    L(view.outputs["Color"], group.inputs["Light"])
+    em = nt.nodes.new("ShaderNodeEmission")
+    L(group.outputs["Color"], em.inputs["Color"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    L(lit.outputs["Alpha"], mix.inputs[0])
+    L(tr.outputs[0], mix.inputs[1])
+    L(em.outputs[0], mix.inputs[2])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    L(mix.outputs[0], out.inputs["Surface"])
+    mat.surface_render_method = "DITHERED"
+    return mat
+
+
+def face_centre(arm, name):
+    """Пустышка в центре головы, оси мира: по ней лицо освещается как шар."""
+    pb = arm.pose.bones.get(HEAD_BONE)
+    if pb is None:
+        return None
+    p = arm.matrix_world @ pb.head
+    e = bpy.data.objects.new(name + "_face_centre", None)
+    e.location = (p.x, p.y, p.z + FACE_CENTRE_UP)
+    for c in arm.users_collection:
+        c.objects.link(e)
+    return e
+
+
+def is_face(mat):
+    # кожа лица VRoid: N00_000_00_Face_00_SKIN
+    return "_Face_" in mat.name and "SKIN" in mat.name
+
+
+def cel(objs, centre=None):
+    """Перевести материалы модели на cel-узел комнаты (родные MToon остаются в файле)."""
+    done = {}
+    for o in objs:
+        if o.type != "MESH":
+            continue
+        for sl in o.material_slots:
+            m = sl.material
+            if m is None:
+                continue
+            if m.name not in done:
+                done[m.name] = cel_material(m, centre if is_face(m) else None)
+            if done[m.name] is not None:
+                sl.material = done[m.name]
+    return {v.name: bpy.data.materials[k] for k, v in done.items() if v is not None}
+
+
+def measure_key(objs, path):
+    """Ключ света персонажа в текущем кадре: пробный рендер, где персонаж показывает свой «свет кадра»,
+    а всё остальное скрыто от камеры (тени и свет остаются). Ключ — KEY_PERCENTILE-й процентиль по
+    пикселям персонажа. Камера и свет сцены уже должны стоять. path — куда положить пробный EXR."""
+    import numpy as np
+    sc = bpy.context.scene
+    mats = {sl.material for o in objs if o.type == "MESH" for sl in o.material_slots
+            if sl.material is not None and KEY_NODE in sl.material.node_tree.nodes}
+    rewired = []
+    for m in mats:
+        nt = m.node_tree
+        em = next(n for n in nt.nodes if n.type == "EMISSION")
+        old = em.inputs["Color"].links[0].from_socket
+        view = nt.nodes[VIEW_NODE]
+        lum = nt.nodes.new("ShaderNodeRGBToBW")
+        nt.links.new(view.outputs[0], lum.inputs[0])
+        nt.links.new(lum.outputs[0], em.inputs["Color"])
+        rewired.append((nt, em, old, lum))
+    for o in objs:
+        mod = o.modifiers.get(OUTLINE_MOD) if o.type == "MESH" else None
+        if mod is not None:
+            mod.show_render = False                   # контур в пробе не нужен: тёмный край сбил бы ключ
+    mine = set(objs)
+    hidden = [o for o in sc.objects if o not in mine and o.visible_camera]
+    for o in hidden:
+        o.visible_camera = False
+    vs, r = sc.view_settings, sc.render
+    saved = (vs.view_transform, vs.look, vs.exposure, vs.gamma, r.film_transparent, r.use_compositing,
+             r.resolution_percentage, sc.eevee.taa_render_samples, r.filepath,
+             r.image_settings.file_format, r.image_settings.color_depth)
+    vs.view_transform, vs.look, vs.exposure, vs.gamma = "Standard", "None", 0.0, 1.0
+    r.film_transparent, r.use_compositing = True, False
+    r.resolution_percentage = 50
+    sc.eevee.taa_render_samples = 8
+    r.image_settings.file_format, r.image_settings.color_depth = "OPEN_EXR", "32"
+    r.filepath = path
+    try:
+        bpy.ops.render.render(write_still=True)
+        img = bpy.data.images.load(path)
+        px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+    finally:
+        for o in hidden:
+            o.visible_camera = True
+        for o in objs:
+            mod = o.modifiers.get(OUTLINE_MOD) if o.type == "MESH" else None
+            if mod is not None:
+                mod.show_render = True
+        (vs.view_transform, vs.look, vs.exposure, vs.gamma, r.film_transparent, r.use_compositing,
+         r.resolution_percentage, sc.eevee.taa_render_samples, r.filepath,
+         r.image_settings.file_format, r.image_settings.color_depth) = saved
+        for nt, em, old, lum in rewired:
+            nt.links.new(old, em.inputs["Color"])
+            nt.nodes.remove(lum)
+    px = px.reshape(-1, 4)
+    vals = px[px[:, 3] > 0.9, 0]
+    value = float(np.percentile(vals, KEY_PERCENTILE)) if vals.size else 1.0
+    for m in mats:
+        m.node_tree.nodes[KEY_NODE].outputs[0].default_value = value
+    return value
+
+
+# Контур (04.12.2026, style-guide: у персонажей тёмный цветной мягкий). Оболочка: копия меша чуть
+# наружу с вывернутыми нормалями, видна только её изнанка за краем силуэта и складок. Цвет — своя
+# текстура части, затемнённая и насыщенная (c²·OUTLINE_DARK): у кожи коричнево-розовый, у волос
+# темнее волос, у чёрной ткани чёрный. Свет кадра — тот же VN_Light: ночью контур темнеет со всем.
+# Толщина задаётся в пикселях кадра (OUTLINE_PX при ширине 2560) и пересчитывается в метры по
+# расстоянию до камеры: родной контур VRoid 0,75 мм на расстоянии кадра тоньше пикселя
+OUTLINE_PX = 2.0
+OUTLINE_REF_WIDTH = 2560
+OUTLINE_DARK = 0.45
+OUTLINE_MOD = "ch_outline"
+# без контура: глаза, брови, ресницы, рот — они нарисованы на текстуре и обводки не просят
+OUTLINE_SKIP = ("_EYE", "_FACE")
+# маска контура лица у VRoid: контур только по краю подбородка и щёк, не по носу и губам
+OUTLINE_MASK = "Mtoon1OutlineWidthMultiplyTexture.Image"
+
+
+def outline_material(src):
+    """Материал оболочки контура для материала src (родного MToon). None — часть без контура."""
+    if any(k in src.name for k in OUTLINE_SKIP):
+        return None
+    nodes = src.node_tree.nodes if src.node_tree else {}
+    lit_node = nodes.get(LIT_TEXTURE)
+    if lit_node is None or lit_node.image is None:
+        return None
+    name = "ch_outline_" + src.name.replace(" (Instance)", "")
+    old = bpy.data.materials.get(name)
+    if old is not None:
+        return old
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    mat.use_backface_culling = True
+    mat.surface_render_method = "DITHERED"
+    nt = mat.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    tex = _tex(nt, lit_node.image)
+    sq = nt.nodes.new("ShaderNodeMix")
+    sq.data_type = "RGBA"
+    sq.blend_type = "MULTIPLY"
+    sq.inputs[0].default_value = 1.0
+    L(tex.outputs["Color"], sq.inputs[6])
+    L(tex.outputs["Color"], sq.inputs[7])
+    col = _mul(nt, sq.outputs[2], (OUTLINE_DARK,) * 3)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    difv = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    difv.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    L(geo.outputs["Incoming"], difv.inputs["Normal"])
+    view = nt.nodes.new("ShaderNodeShaderToRGB")
+    L(difv.outputs[0], view.inputs[0])
+    group = nt.nodes.new("ShaderNodeGroup")
+    group.node_tree = C.light_group()
+    L(col, group.inputs["Tone"])
+    L(view.outputs["Color"], group.inputs["Light"])
+    em = nt.nodes.new("ShaderNodeEmission")
+    L(group.outputs["Color"], em.inputs["Color"])
+    # видимость: альфа текстуры (вырезы волос) и маска контура лица
+    alpha = tex.outputs["Alpha"]
+    mask_node = nodes.get(OUTLINE_MASK)
+    if mask_node is not None and mask_node.image is not None:
+        mtex = _tex(nt, mask_node.image)
+        mm = nt.nodes.new("ShaderNodeMath")
+        mm.operation = "MULTIPLY"
+        L(alpha, mm.inputs[0])
+        L(mtex.outputs["Color"], mm.inputs[1])
+        alpha = mm.outputs[0]
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    L(alpha, mix.inputs[0])
+    L(tr.outputs[0], mix.inputs[1])
+    L(em.outputs[0], mix.inputs[2])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    L(mix.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def _clear_material():
+    m = bpy.data.materials.get("ch_outline_none")
+    if m is None:
+        m = bpy.data.materials.new("ch_outline_none")
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        nt.links.new(nt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], out.inputs["Surface"])
+        m.surface_render_method = "DITHERED"
+    return m
+
+
+def add_outline(objs, sources):
+    """Оболочка контура для мешей модели — отдельный объект на тех же данных меша. sources —
+    {имя материала в слоте: родной MToon}: цвет берётся из родной текстуры, даже если в слоте уже
+    cel-материал. Модификатор оболочки стоит только на копии: на самой модели он пересчитывал
+    нормали, и сглаженная ткань рассыпалась на грани. Родной контур аддона VRM (модификаторы
+    «MToon Outline») выключается: он тоньше пикселя и одного чёрно-бордового цвета.
+    Возвращает новые объекты оболочки."""
+    hulls = []
+    for o in list(objs):
+        if o.type != "MESH" or o.get("ch_outline_of"):
+            continue
+        for m in o.modifiers:
+            if m.type == "NODES" and m.name.startswith("MToon Outline"):
+                m.show_render = m.show_viewport = False
+        slots = [sl.material for sl in o.material_slots]
+        n = len(slots)
+        hull = o.copy()                                # те же данные меша: выражения лица общие
+        hull.name = o.name + "_outline"
+        hull["ch_outline_of"] = o.name
+        for c in o.users_collection:
+            c.objects.link(hull)
+        for m in list(hull.modifiers):
+            if m.type != "ARMATURE":
+                hull.modifiers.remove(m)
+        for _ in slots:
+            o.data.materials.append(None)              # места под оболочку; у модели они пустые
+        for i, sl in enumerate(hull.material_slots):
+            sl.link = "OBJECT"
+            if i < n:
+                sl.material = _clear_material()        # сама поверхность у копии невидима
+            else:
+                src = slots[i - n]
+                src = sources.get(src.name, src) if src is not None else None
+                sl.material = (outline_material(src) if src is not None else None) or _clear_material()
+        mod = hull.modifiers.new(OUTLINE_MOD, "SOLIDIFY")
+        mod.offset = 1.0
+        mod.use_flip_normals = True
+        mod.use_rim = False
+        mod.material_offset = n
+        mod.thickness = 0.002
+        hull.visible_shadow = False                    # тень даёт сама модель
+        hulls.append(hull)
+    return hulls
+
+
+def outline_width(objs, camera, px=OUTLINE_PX):
+    """Толщина контура в метрах под камеру кадра: px пикселей при ширине кадра OUTLINE_REF_WIDTH."""
+    sc = bpy.context.scene
+    arm = next((o for o in objs if o.type == "ARMATURE"), None)
+    pb = arm.pose.bones.get(HEAD_BONE) if arm is not None else None
+    target = (arm.matrix_world @ pb.head) if pb is not None else objs[0].matrix_world.translation
+    d = (camera.matrix_world.translation - target).length
+    cd = camera.data
+    sensor = cd.sensor_width if cd.sensor_fit != "VERTICAL" else cd.sensor_height
+    view_w = d * sensor / cd.lens                     # ширина кадра в метрах на расстоянии персонажа
+    w = px * view_w / OUTLINE_REF_WIDTH
+    for o in objs:
+        mod = o.modifiers.get(OUTLINE_MOD) if o.type == "MESH" else None
+        if mod is not None:
+            mod.thickness = w
+    return w
+
+
+# Тень на полу (04.12.2026). Свет комнат — большие мягкие источники (окно, подсветка потолка), и
+# тень персонажа от них расплывается почти до нуля: фигура висит над полом. Мебель садится на пол
+# пятнами (room_props.blob, contact_shadows.py) — персонаж так же: общее пятно под фигурой и плотнее
+# под каждой ступнёй. Пятно не зависит от света, поэтому плотность берётся как у мебели
+FLOOR_SHADOW = {"body": ((0.85, 0.6), 0.6), "foot": ((0.2, 0.34), 0.6)}
+FEET = ("J_Bip_L_Foot", "J_Bip_R_Foot")
+FLOOR_LIFT = 0.004          # над полом и ковром: иначе пятно мерцает с ними
+
+
+def _floor_z(objs, points):
+    """Высота пола под точками: луч вниз, модель на время скрыта (иначе луч упрётся в ступню).
+    Под ногами бывает коврик толщиной в сантиметр — пятно на нулевой высоте уходит под него."""
+    for o in objs:
+        o.hide_viewport = True
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    zs = []
+    for p in points:
+        hit, loc, *_ = bpy.context.scene.ray_cast(dg, mathutils.Vector((p.x, p.y, 0.5)), mathutils.Vector((0, 0, -1)))
+        zs.append(loc.z if hit else 0.0)
+    for o in objs:
+        o.hide_viewport = False
+    bpy.context.view_layer.update()
+    return zs
+
+
+def floor_shadow(arm, name, objs=()):
+    """Пятна тени под персонажем: на полу или коврике под каждой точкой."""
+    import room_props as RP
+    rot = arm.matrix_world.to_euler().z
+    obs = []
+    feet = [arm.matrix_world @ arm.pose.bones[b].head for b in FEET if b in arm.pose.bones]
+    spots = [("body", ((feet[0] + feet[1]) / 2.0) if len(feet) == 2 else arm.location)]
+    spots += [("foot", f) for f in feet]
+    # одна высота на все пятна — самая высокая: общее пятно шире коврика и не должно уходить под его край
+    z = max(_floor_z(objs, [p for _, p in spots]))
+    for i, (kind, p) in enumerate(spots):
+        size, alpha = FLOOR_SHADOW[kind]
+        ob = RP.blob("%s_floor_shadow_%d" % (name, i), (0.0, 0.0, 0.0), size, alpha)
+        ob.location = (p.x, p.y, z + FLOOR_LIFT * (1 + i))
+        ob.rotation_euler = (0.0, 0.0, rot)
+        for c in list(ob.users_collection):
+            c.objects.unlink(ob)
+        for c in arm.users_collection:
+            c.objects.link(ob)
+        obs.append(ob)
+    return obs
+
+
+def place(path, xy, look_at=None, name="character", collection=None, shading="cel"):
+    """Импортировать модель, поставить ступнями в точку xy, лицом к look_at (x, y)."""
+    objs = _import(path)
+    arm = next(o for o in objs if o.type == "ARMATURE")
+    arm.name = name
+    coll = collection or bpy.data.collections.get(name) or bpy.data.collections.new(name)
+    if coll.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(coll)
+    for o in objs:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        coll.objects.link(o)
+    arms_down(arm)
+    arm.location = (xy[0], xy[1], 0.0)
+    if look_at is not None:
+        # модель VRM смотрит в -y: поворачиваем так, чтобы -y скелета смотрел на точку
+        d = mathutils.Vector((look_at[0] - xy[0], look_at[1] - xy[1]))
+        arm.rotation_euler = (0.0, 0.0, math.atan2(d.x, -d.y))
+    bpy.context.view_layer.update()
+    objs += floor_shadow(arm, name, objs)
+    if shading == "cel":
+        # после постановки: центр головы для света лица берётся в мировых координатах
+        sources = cel(objs, face_centre(arm, name))
+        objs += add_outline(objs, sources)
+    return objs
