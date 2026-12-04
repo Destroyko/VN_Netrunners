@@ -1,6 +1,6 @@
 """Плакаты: приведение картинок к палитре игры и сборка blend-ассетов для сцен.
 
-    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6] [--blur 0] [--margin 0.04] [--frame 0.012] [--sat 0.75] [--mix 0.12] [--wall graphite] [--only <часть имени>]
+    & "...blender.exe" -b --python tools\\art\\posters.py -- [--colors 8] [--long 1500] [--size 0.6] [--blur 0] [--margin 0.04] [--frame 0.012] [--sat 0.75] [--mix 0.12] [--wall graphite] [--ramp a,b,c] [--only <часть имени>]
 
 Берёт картинки из `assets/_source/posters/` (png, jpg), для каждой:
 1. уменьшает до `--long` пикселей по длинной стороне, слегка сглаживает мелкий шум;
@@ -17,6 +17,8 @@
 картинкой низкого разрешения), 6–10 — мягко, 14 и больше — сильно.
 Фотографии с градиентами нужно больше цветов (`--colors 14`), плоским рисункам хватает 6–8; `--only` обрабатывает один файл,
 `--out <папка>` — пробный прогон: только обработанные картинки в папку, ассеты не трогаются.
+`--ramp a,b,c` — перекраска до палитры: уровни яркости картинки раскладываются по шкале цветов палитры от тёмного к
+светлому (рисунок тот же, оттенок другой); применяется к одному плакату вместе с `--only`.
 Вид на стене (решено 29.11.2026): `--sat` — насыщенность (1 — как есть), `--mix` — доля цвета стены `--wall` (имя цвета палитры),
 которой плакат смешивается с комнатой: чёрное становится графитовым, белое кремовым; `--margin` — кремовое поле по краю
 (доля короткой стороны, 0 — без поля); `--frame` — ширина графитовой рамки в метрах (0 — без рамки и без тени). Рамка с толщиной и
@@ -151,6 +153,22 @@ def palettize(rgba, colors):
     out = pal_rgb[np.array(chosen)[index]].reshape(h, w, 3)
     result = np.concatenate([out, rgba[:, :, 3:4]], axis=2).astype(np.float32)
     return result, [names[i] for i in chosen]
+
+
+def ramp(rgba, stops):
+    """Перекраска по яркости: каждый уровень яркости получает ближайший цвет шкалы (без смеси соседних).
+
+    Рисунок и тона остаются, меняется только оттенок (коричневый плакат становится сине-серым). Яркость
+    растягивается на всю шкалу: самый тёмный видимый пиксель — первый цвет, самый светлый — последний.
+    Цвет шкалы берётся целиком: смесь двух соседних цветов палитра сводила к чужому цвету (сине-серое
+    превращалось в зеленоватое). Плоскому рисунку на N уровней яркости нужна шкала из N цветов."""
+    rgb = rgba[:, :, :3]
+    lum = (rgb * np.array([0.2126, 0.7152, 0.0722])).sum(axis=2)
+    seen = lum[rgba[:, :, 3] > 0.5]                 # прозрачные пиксели по краю — чёрные, их не считаем
+    lo, hi = (float(seen.min()), float(seen.max())) if seen.size else (0.0, 1.0)
+    t = np.clip((lum - lo) / max(hi - lo, 1e-6), 0.0, 1.0) * (len(stops) - 1)
+    out = np.array(stops)[np.rint(t).astype(int)]
+    return np.concatenate([out, rgba[:, :, 3:4]], axis=2).astype(np.float32)
 
 
 def tone(pixels, sat, mix, wall_rgb):
@@ -358,6 +376,7 @@ def main():
     mix = opt("--mix", 0.12)
     wall = opt("--wall", "graphite", str)
     out_dir = opt("--out", "", str)
+    ramp_names = [n for n in opt("--ramp", "", str).split(",") if n]
     hexrgb = lambda hx: [int(hx[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
     wall_rgb, paper_rgb = hexrgb(P.COLORS[wall]), hexrgb(P.COLORS["cream"])
     os.makedirs(out_dir if out_dir else OUT, exist_ok=True)
@@ -367,6 +386,8 @@ def main():
         name = os.path.splitext(f)[0].replace("-unsplash", "").replace("-", "_")
         rgba, w, h = load_raw(os.path.join(SRC, f), long_side)
         has_alpha = bool(rgba[:, :, 3].min() < 0.98)
+        if ramp_names:
+            rgba = ramp(rgba, [hexrgb(P.COLORS[n]) for n in ramp_names])
         pixels, used = palettize(rgba, colors)
         pixels = tone(pixels, sat, mix, wall_rgb)
         pixels = blur(pixels, blur_px)
