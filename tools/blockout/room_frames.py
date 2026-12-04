@@ -464,18 +464,20 @@ def case_glow(phase):
         bpy.context.scene.collection.objects.link(led)
 
 
-# Лента под полками стеллажа (hero_rack.py): цвет одной ленты на все полки, сила — rack_led в PHASES.
+# Лента под полками стеллажа (hero_rack.py): цвет одной ленты на все полки, сила — rack_led в PHASES
+# (Вт на отрезок). Светит вниз на полку под собой; блика нет, как у прочих близких ламп.
 # Цвет — акцент комнаты героя (бирюза, как сетка системника): фиолетовый — свет комнаты Джейн, и в
-# кадре героя он выходил третьим цветом рядом с тёплым торшером и бирюзой ПК (разработчик, 04.12.2026)
-# (Вт на отрезок). Светит вниз на полку под собой; блика нет, как у прочих близких ламп
-# Свет кончается в gap от стойки у окна: оттуда он выходил из стеллажа вбок и рисовал на стене у
-# окна клинья, разрезанные тенями полок (разработчик). Узкий конус клинья тоже убирал, но гасил и
-# свечение задней стены — поэтому конус широкий, а отрезок короче
+# кадре героя он выходил третьим цветом рядом с тёплым торшером и бирюзой ПК (разработчик, 04.12.2026).
 # Источник шире полоски ленты (soft — ширина по глубине полки, сдвиг к середине полки): от узкого
 # источника тени полок на стене у окна выходили резкой лесенкой. Свет на этой стене нужен (так
-# реалистично), широкий источник лишь размывает края ступеней (разработчик, 04.12.2026)
-RACK_LED = {"colour": "teal_vivid", "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.18,
-            "soft": 0.25, "shift": 0.10}
+# реалистично), широкий источник лишь размывает края ступеней; отрезок света во всю длину ленты
+# (gap 0: прежняя обрезка у окна не давала свету дойти до стены у окна).
+# Тени у источников точные (shadow_res, filter): источник висит в 2 мм под доской, и с тенью по
+# умолчанию свет протекал сквозь доски на пол под стеллажом.
+# skip — сколько нижних лент без света: самая нижняя светила в упор на коробку на нижней доске, и
+# верх коробки горел полосой; низ стеллажа в тени (разработчик, 04.12.2026). Профиль ленты остаётся.
+RACK_LED = {"colour": "teal_vivid", "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.0,
+            "soft": 0.25, "shift": 0.10, "shadow_res": 0.0005, "filter": 0.1, "skip": 1}
 
 
 def rack_led(power):
@@ -486,7 +488,7 @@ def rack_led(power):
     col, w = tuple(P.srgb(P.COLORS[RACK_LED["colour"]]))[:3], HR.LED["size"][0]
     for k, (x, y0, y1, z) in enumerate(HR.led_strips()):
         prof = bpy.data.objects.get("rack_led_profile_%d" % k)
-        if prof is None or prof.hide_render:
+        if prof is None or prof.hide_render or k < RACK_LED["skip"]:
             continue
         ly1 = y1 - RACK_LED["gap"]
         la = area("rf_rack_led_%d" % k, (x + RACK_LED["shift"], (y0 + ly1) / 2, z - 0.002),
@@ -494,6 +496,11 @@ def rack_led(power):
                   (0.0, 0.0, -1.0), spread=RACK_LED["spread"], specular=0.0)
         la.data.use_custom_distance = True
         la.data.cutoff_distance = RACK_LED["reach"]
+        la.data.use_shadow_jitter = True
+        la.data.shadow_jitter_overblur = 0.0
+        la.data.shadow_filter_radius = RACK_LED["filter"]
+        la.data.use_absolute_resolution = True
+        la.data.shadow_maximum_resolution = RACK_LED["shadow_res"]
         bm = bmesh.new()
         vs = [bm.verts.new((x + dx, yy, z - 0.0006)) for dx, yy in
               ((-w * 0.35, y0), (w * 0.35, y0), (w * 0.35, y1), (-w * 0.35, y1))]
