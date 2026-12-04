@@ -476,8 +476,12 @@ def case_glow(phase):
 # умолчанию свет протекал сквозь доски на пол под стеллажом.
 # skip — сколько нижних лент без света: самая нижняя светила в упор на коробку на нижней доске, и
 # верх коробки горел полосой; низ стеллажа в тени (разработчик, 04.12.2026). Профиль ленты остаётся.
+# end — точечный свет у конца каждой ленты (доля силы ленты, end_inset — отступ от конца): лента светит
+# вниз, стена у окна стоит к ней торцом и получала свет вскользь — была серой рядом с бирюзовой стеной
+# за стеллажом (разработчик, 04.12.2026).
 RACK_LED = {"colour": "teal_vivid", "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.0,
-            "soft": 0.25, "shift": 0.10, "shadow_res": 0.0005, "filter": 0.1, "skip": 1}
+            "soft": 0.25, "shift": 0.10, "shadow_res": 0.0005, "filter": 0.1, "skip": 1,
+            "end": 0.3, "end_inset": 0.03}
 
 
 def rack_led(power):
@@ -501,6 +505,23 @@ def rack_led(power):
         la.data.shadow_filter_radius = RACK_LED["filter"]
         la.data.use_absolute_resolution = True
         la.data.shadow_maximum_resolution = RACK_LED["shadow_res"]
+        if RACK_LED["end"] > 0.0:
+            # конец ленты у стены у окна: светит во все стороны, иначе стена у окна получает свет вскользь
+            ed = bpy.data.lights.new("rf_rack_led_end_%d" % k, "POINT")
+            ed.color = col
+            ed.energy = power * RACK_LED["end"]
+            ed.shadow_soft_size = 0.02
+            ed.specular_factor = 0.0
+            ed.use_custom_distance = True
+            ed.cutoff_distance = RACK_LED["reach"]
+            ed.use_shadow_jitter = True
+            ed.shadow_jitter_overblur = 0.0
+            ed.shadow_filter_radius = RACK_LED["filter"]
+            ed.use_absolute_resolution = True
+            ed.shadow_maximum_resolution = RACK_LED["shadow_res"]
+            eo = bpy.data.objects.new("rf_rack_led_end_%d" % k, ed)
+            eo.location = (x + RACK_LED["shift"], y1 - RACK_LED["end_inset"], z - 0.01)
+            bpy.context.scene.collection.objects.link(eo)
         bm = bmesh.new()
         vs = [bm.verts.new((x + dx, yy, z - 0.0006)) for dx, yy in
               ((-w * 0.35, y0), (w * 0.35, y0), (w * 0.35, y1), (-w * 0.35, y1))]
