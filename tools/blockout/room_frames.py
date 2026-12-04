@@ -469,7 +469,11 @@ def case_glow(phase):
 # Свет кончается в gap от стойки у окна: оттуда он выходил из стеллажа вбок и рисовал на стене у
 # окна клинья, разрезанные тенями полок (разработчик). Узкий конус клинья тоже убирал, но гасил и
 # свечение задней стены — поэтому конус широкий, а отрезок короче
-RACK_LED = {"colour": (0.55, 0.25, 1.0), "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.18}
+# Источник шире полоски ленты (soft — ширина по глубине полки, сдвиг к середине полки): от узкого
+# источника тени полок на стене у окна выходили резкой лесенкой. Свет на этой стене нужен (так
+# реалистично), широкий источник лишь размывает края ступеней (разработчик, 04.12.2026)
+RACK_LED = {"colour": (0.55, 0.25, 1.0), "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.18,
+            "soft": 0.25, "shift": 0.10}
 
 
 def rack_led(power):
@@ -483,7 +487,8 @@ def rack_led(power):
         if prof is None or prof.hide_render:
             continue
         ly1 = y1 - RACK_LED["gap"]
-        la = area("rf_rack_led_%d" % k, (x, (y0 + ly1) / 2, z - 0.002), (w, ly1 - y0), col, power,
+        la = area("rf_rack_led_%d" % k, (x + RACK_LED["shift"], (y0 + ly1) / 2, z - 0.002),
+                  (RACK_LED["soft"], ly1 - y0), col, power,
                   (0.0, 0.0, -1.0), spread=RACK_LED["spread"], specular=0.0)
         la.data.use_custom_distance = True
         la.data.cutoff_distance = RACK_LED["reach"]
