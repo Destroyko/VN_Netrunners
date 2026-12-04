@@ -120,7 +120,7 @@ func test_game_starts_at_the_bed() -> void:
 
 func test_room_has_its_objects() -> void:
 	var room: Node = _room()
-	for id: String in ["monitor", "system_block", "window", "back"]:
+	for id: String in ["monitor", "system_block", "back"]:
 		assert_not_null(room.call("object_button", id), "на месте: " + id)
 	for node_name: String in ["Clock", "Output", "Menu"]:
 		assert_not_null(room.find_child(node_name, true, false), "на месте: " + node_name)
@@ -282,7 +282,13 @@ func test_doors_walk_through_the_flat() -> void:
 	await wait_process_frames(1)
 	assert_eq(room.call("title_text"), "Кухня")
 	assert_not_null(room.call("object_button", "fridge"))
-	room.call("click", "door_corridor")
+	# с порога кухни-гостиной — поворот к дивану и полоса назад в коридор
+	room.call("click", "turn_living")
+	await wait_process_frames(1)
+	assert_eq(room.call("title_text"), "Гостиная")
+	room.call("click", "back")
+	await wait_process_frames(1)
+	assert_eq(room.call("title_text"), "Коридор")
 	room.call("click", "door_hall")
 	room.call("click", "door_street")
 	assert_eq(room.call("title_text"), "Прихожая", "на улицу пока не выйти")

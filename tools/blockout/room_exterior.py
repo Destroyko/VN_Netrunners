@@ -84,6 +84,19 @@ EXT_PHASES = {
     },
 }
 
+# Солнце по фазам (03.12.2026) для освещённых материалов вида на север (north_exterior.py):
+# dir — направление НА солнце (x — запад, y — юг, z — вверх), lit и shade — множители цвета на
+# освещённой и теневой стороне. Положение примерное для средних широт весной-осенью: утро —
+# восток, 15° над горизонтом; полдень — юг, 45°; вечер — запад, 6°; ночью — луна на юге, 30°
+# (та же, что светит в окна героя, MOON ниже). Азимут a от севера по часовой даёт
+# dir = (−sin a·cos h, −cos a·cos h, sin h)
+SUN = {
+    "morning": {"dir": (-0.908, 0.330, 0.259), "lit": (1.25, 1.08, 0.88), "shade": (0.78, 0.82, 0.95)},
+    "day":     {"dir": (0.123, 0.696, 0.707), "lit": (1.15, 1.12, 1.04), "shade": (0.80, 0.84, 0.93)},
+    "evening": {"dir": (0.991, 0.087, 0.105), "lit": (1.90, 1.15, 0.70), "shade": (0.85, 0.82, 0.95)},
+    "night":   {"dir": (-0.205, 0.821, 0.533), "lit": (1.15, 1.18, 1.30), "shade": (0.85, 0.85, 0.90)},
+}
+
 
 # ---------- узлы -------------------------------------------------------------------
 
@@ -535,6 +548,7 @@ def apply_phase(phase):
     if bpy.data.collections.get(COLLECTION) is None:
         return False
     ph = EXT_PHASES["day" if phase == "morning" else phase]
+    sun = SUN[phase]
     for mat in bpy.data.materials:
         if not mat.name.startswith("ext_") or mat.node_tree is None:
             continue
@@ -552,6 +566,10 @@ def apply_phase(phase):
                 node.outputs[0].default_value = (*ph["sky_z"], 1.0)
             elif key in ("roof_k", "haze_dist", "haze_max", "p_lit", "lit_k", "lamp"):
                 node.outputs[0].default_value = ph[key]
+            elif key in ("sun_x", "sun_y", "sun_z"):
+                node.outputs[0].default_value = sun["dir"]["xyz".index(key[-1])]
+            elif key in ("sun_lit", "sun_shade"):
+                node.outputs[0].default_value = (*sun[key[4:]], 1.0)
     # камеры должны видеть далёкое небо
     for cam in bpy.data.cameras:
         cam.clip_end = max(cam.clip_end, CLIP_END)

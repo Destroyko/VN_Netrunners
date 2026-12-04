@@ -19,7 +19,7 @@ const FRIDGE: String = "fridge"
 const PC: String = "pc_usb"
 const CONTAINERS: PackedStringArray = [HERO, STORAGE, FRIDGE, PC]
 ## Названия контейнеров для игрока.
-const TITLES: Dictionary = {HERO: "Инвентарь", STORAGE: "Шкаф", FRIDGE: "Холодильник", PC: "Системный блок"}
+const TITLES: Dictionary = {HERO: "Инвентарь", STORAGE: "Стеллаж", FRIDGE: "Холодильник", PC: "Системный блок"}
 const DEFAULT_SLOTS: Dictionary = {HERO: 5, STORAGE: 50, FRIDGE: 30, PC: 1}
 
 ## Виды вещей из items.json. Еда — отдельная категория (`food`), её виды — товары магазина.
@@ -85,7 +85,7 @@ static func capacity(container: String) -> int:
 	return int(slots.get(container, DEFAULT_SLOTS.get(container, 0)))
 
 
-## Можно ли положить вид в контейнер: холодильник — только еда, шкаф — всё, кроме еды, гнездо ПК —
+## Можно ли положить вид в контейнер: холодильник — только еда, стеллаж — всё, кроме еды, гнездо ПК —
 ## только носители.
 static func accepts(container: String, kind: String) -> bool:
 	match container:
@@ -194,7 +194,7 @@ static func eat(uid: String) -> bool:
 
 # --- Совместимость со старым API (эффекты give_item / take_item, условие has_item) ---------
 
-## Есть ли у героя такая вещь — в любом его контейнере (инвентарь, шкаф, холодильник, гнездо ПК).
+## Есть ли у героя такая вещь — в любом его контейнере (инвентарь, стеллаж, холодильник, гнездо ПК).
 static func has(kind: String) -> bool:
 	return count(kind) > 0
 

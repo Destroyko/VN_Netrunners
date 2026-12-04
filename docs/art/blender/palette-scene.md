@@ -35,7 +35,8 @@
 1. `refresh_palette.py`;
 2. `pattern_wallpaper.py -- --color blue_dark --strength 0.28` — обои с узором;
 3. `monitor_screen.py` — экран включённого монитора;
-4. при необходимости `swap_material.py` и `matte_wallpaper.py`.
+4. `floor_pattern.py` — полы с рисунком (доски, плитка);
+5. при необходимости `swap_material.py` и `matte_wallpaper.py`.
 
 Если стена у лампы рисуется кругами — значит, материал собран старой версией узла света:
 шаги 1 и 2 его обновят.
@@ -85,3 +86,15 @@
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --python tools\blockout\material_sheet.py -- --color "#C25B52" --kinds wall,paper,fabric,wood,plastic,metal,glass,plant
 ```
+
+## Пол: доски и плитка
+
+`floor_pattern.py` кладёт на пол рисунок швов прямо в шейдере: доски 120×19 см вразбежку, каждая
+чуть своего тона, или плитка с затиркой. Цвет — из палитры, рисунок только темнит швы. Какой пол
+у какой комнаты — словарь `FLOORS` в начале скрипта; кухня-гостиная разрезана по `x = 1,4`:
+у гарнитура плитка 60×60, дальше ламинат. Материалы пола отдельные от мебели
+(`pal_wood_sand_dark_planks19`, `pal_plastic_silver_tiles60`). Запуск в открытой сцене:
+
+`exec(open(r"C:\PROJECTS\VN-netrunners\tools\blockout\floor_pattern.py", encoding="utf-8").read(), {"bpy": bpy})`
+
+Повторный запуск пересобирает материалы пола — так их обновляют после правки шейдера.

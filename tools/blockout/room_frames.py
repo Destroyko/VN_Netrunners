@@ -37,7 +37,7 @@ import room_exterior as X  # noqa: E402
 # (м от камеры), дальше которой всё считается улицей. Размытие считается в компоновщике по
 # глубине, а не диафрагмой камеры: диафрагма мылила бы и стол, и всё остальное в комнате
 CAMERAS = {
-    "main": {"loc": (1.6, 4.6, 1.45), "target": (1.6, 7.0, 1.0), "lens": 20.0, "ext_blur": 6.0, "ext_depth": 3.4},
+    "main": {"loc": (1.46, 4.66, 1.49), "target": (1.918, 7.016, 1.039), "lens": 17.0, "ext_blur": 6.0, "ext_depth": 3.4},
     "pc":   {"loc": (1.3, 5.9, 1.40), "target": (2.2, 6.95, 0.90), "lens": 32.0, "ext_blur": 14.0, "ext_depth": 3.0},
 }
 
@@ -64,11 +64,11 @@ PHASES = {
                 "sun": ((1.0, 0.94, 0.82), 9.0, (-0.5, -0.75, -0.45), 0.6)},
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
                 "lamp": 26.0, "lamp_color": (1.0, 0.42, 0.10), "lamp_reach": 1.2, "halo": 0.0, "lamp_side": 1.0,
-                "monitor": 3.0, "fill": 8.0, "floor": 0.55, "tint": 0.6,
+                "monitor": 3.0, "fill": 8.0, "floor": 0.55, "tint": 0.6, "rack_led": 5.0,
                 "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6, "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
                 "lamp": 26.0, "lamp_color": (1.0, 0.38, 0.08), "lamp_reach": 1.2, "halo": 0.0, "lamp_side": 1.0,
-                "monitor": 1.5, "fill": 0.0, "floor": 0.07, "tint": 0.85,
+                "monitor": 1.5, "fill": 0.0, "floor": 0.07, "tint": 0.85, "rack_led": 5.0,
                 "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65, "vignette": 0.3},
 }
 
@@ -464,6 +464,77 @@ def case_glow(phase):
         bpy.context.scene.collection.objects.link(led)
 
 
+# Лента под полками стеллажа (hero_rack.py): цвет одной ленты на все полки, сила — rack_led в PHASES
+# (Вт на отрезок). Светит вниз на полку под собой; блика нет, как у прочих близких ламп.
+# Цвет — акцент комнаты героя (бирюза, как сетка системника): фиолетовый — свет комнаты Джейн, и в
+# кадре героя он выходил третьим цветом рядом с тёплым торшером и бирюзой ПК (разработчик, 04.12.2026).
+# Источник шире полоски ленты (soft — ширина по глубине полки, сдвиг к середине полки): от узкого
+# источника тени полок на стене у окна выходили резкой лесенкой. Свет на этой стене нужен (так
+# реалистично), широкий источник лишь размывает края ступеней; отрезок света во всю длину ленты
+# (gap 0: прежняя обрезка у окна не давала свету дойти до стены у окна).
+# Тени у источников точные (shadow_res, filter): источник висит в 2 мм под доской, и с тенью по
+# умолчанию свет протекал сквозь доски на пол под стеллажом.
+# skip — сколько нижних лент без света: самая нижняя светила в упор на коробку на нижней доске, и
+# верх коробки горел полосой; низ стеллажа в тени (разработчик, 04.12.2026). Профиль ленты остаётся.
+# end — точечный свет у конца каждой ленты (доля силы ленты, end_inset — отступ от конца): лента светит
+# вниз, стена у окна стоит к ней торцом и получала свет вскользь — была серой рядом с бирюзовой стеной
+# за стеллажом (разработчик, 04.12.2026).
+RACK_LED = {"colour": "teal_vivid", "glow": 4.0, "reach": 0.9, "spread": 160.0, "gap": 0.0,
+            "soft": 0.25, "shift": 0.10, "shadow_res": 0.0005, "filter": 0.1, "skip": 1,
+            "end": 0.3, "end_inset": 0.03}
+
+
+def rack_led(power):
+    """Свечение ленты и её свет. Нет профиля ленты в кадре (пустая комната) — ленты нет."""
+    import hero_rack as HR
+    if power <= 0.0:
+        return
+    col, w = tuple(P.srgb(P.COLORS[RACK_LED["colour"]]))[:3], HR.LED["size"][0]
+    for k, (x, y0, y1, z) in enumerate(HR.led_strips()):
+        prof = bpy.data.objects.get("rack_led_profile_%d" % k)
+        if prof is None or prof.hide_render or k < RACK_LED["skip"]:
+            continue
+        ly1 = y1 - RACK_LED["gap"]
+        la = area("rf_rack_led_%d" % k, (x + RACK_LED["shift"], (y0 + ly1) / 2, z - 0.002),
+                  (RACK_LED["soft"], ly1 - y0), col, power,
+                  (0.0, 0.0, -1.0), spread=RACK_LED["spread"], specular=0.0)
+        la.data.use_custom_distance = True
+        la.data.cutoff_distance = RACK_LED["reach"]
+        la.data.use_shadow_jitter = True
+        la.data.shadow_jitter_overblur = 0.0
+        la.data.shadow_filter_radius = RACK_LED["filter"]
+        la.data.use_absolute_resolution = True
+        la.data.shadow_maximum_resolution = RACK_LED["shadow_res"]
+        if RACK_LED["end"] > 0.0:
+            # конец ленты у стены у окна: светит во все стороны, иначе стена у окна получает свет вскользь
+            ed = bpy.data.lights.new("rf_rack_led_end_%d" % k, "POINT")
+            ed.color = col
+            ed.energy = power * RACK_LED["end"]
+            ed.shadow_soft_size = 0.02
+            ed.specular_factor = 0.0
+            ed.use_custom_distance = True
+            ed.cutoff_distance = RACK_LED["reach"]
+            ed.use_shadow_jitter = True
+            ed.shadow_jitter_overblur = 0.0
+            ed.shadow_filter_radius = RACK_LED["filter"]
+            ed.use_absolute_resolution = True
+            ed.shadow_maximum_resolution = RACK_LED["shadow_res"]
+            eo = bpy.data.objects.new("rf_rack_led_end_%d" % k, ed)
+            eo.location = (x + RACK_LED["shift"], y1 - RACK_LED["end_inset"], z - 0.01)
+            bpy.context.scene.collection.objects.link(eo)
+        bm = bmesh.new()
+        vs = [bm.verts.new((x + dx, yy, z - 0.0006)) for dx, yy in
+              ((-w * 0.35, y0), (w * 0.35, y0), (w * 0.35, y1), (-w * 0.35, y1))]
+        bm.faces.new(vs)
+        me = bpy.data.meshes.new("rf_rack_led_strip_%d" % k)
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(_glow_mat("rf_rack_led_glow", col, RACK_LED["glow"]))
+        ob = bpy.data.objects.new("rf_rack_led_strip_%d" % k, me)
+        ob.visible_shadow = False
+        bpy.context.scene.collection.objects.link(ob)
+
+
 def screen_quad(cam):
     """Углы экрана в кадре (доли 0..1, начало слева сверху) для слоя экрана в игре.
 
@@ -521,21 +592,15 @@ def ob_is_light(data):
 
 
 def build_light(phase, pc=True):
-    sc = bpy.context.scene
-    clear()
-    ph = PHASES[phase]
-    w = sc.world or bpy.data.worlds.new("World")
-    sc.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes["Background"]
-    color, strength = ph["sky"]
-    bg.inputs["Color"].default_value = (*color, 1.0)
-    bg.inputs["Strength"].default_value = strength
+    """Свет всей квартиры с настройкой кадра комнаты героя (apartment_light.py)."""
+    import apartment_light as A
+    A.build(phase, "hero", pc)
 
-    # Прежние лампы сцены гасим: свет собираем заново и считаем сами
-    for o in bpy.data.objects:
-        if o.type == "LIGHT" and o.name != "FloorLamp_Light":
-            o.hide_render = True
+
+def room_lights(phase, pc=True):
+    """Свои источники комнаты героя: торшер, окно, системный блок, монитор, подсветка. Небо, отклик
+    материалов, солнце, улицу и луну ставит apartment_light.build — общие для всей квартиры."""
+    ph = PHASES[phase]
     lamp = bpy.data.objects.get("FloorLamp_Light")
     if lamp is not None:
         # Основная часть света уходит конусами вверх и вниз через отверстия абажура
@@ -556,17 +621,11 @@ def build_light(phase, pc=True):
         lamp_halo(ph.get("halo", 0.0))
         lamp_cones(ph["lamp"] * 1.2, ph["lamp_color"])
 
-    X.apply_phase(phase)                   # вид из окна: дома, небо, огни окон
-    X.street_light(phase)                  # фонари внизу и луна (общие с комнатой Джейн)
     X.frame_shadows(("окно",))             # тень рамы окна; стекло тень не отбрасывает
-
-    C.unify_light_groups()                 # материалы из браузера ассетов несут свои копии узла
-    C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], ph["night"], ph["grad"])
-    W.apply()
-
     wcol, wpow = ph["window"]
     # блик окна отключён: светящийся прямоугольник за стеклом отражался в нём и заливал вид белым
     area("rf_window", WINDOW["centre"], WINDOW["size"], wcol, wpow, (0.0, -1.0, 0.0), specular=0.0)
+    rack_led(ph.get("rack_led", 0.0))      # лента под полками стеллажа: только вечером и ночью
     if pc:
         case_glow(phase)                   # подсветка сетки системного блока и светодиод колонки
     if ph["monitor"] > 0.0 and pc:
@@ -574,44 +633,30 @@ def build_light(phase, pc=True):
                    ph["monitor"], (0.0, -1.0, -0.15), spread=70.0, specular=0.0)
         mon.data.use_custom_distance = True
         mon.data.cutoff_distance = 0.9
-    # Солнце: узкий источник даёт резкие тени предметов и полосы света сквозь жалюзи.
-    # Окно — большой мягкий прямоугольник, его тени размыты и полос не дают. Блик отключён
-    # по той же причине, что у окна: ступенчатое пятно на мебели читается прожектором
-    sun = ph.get("sun")
-    if sun:
-        scol, spower, sdir, sangle = sun
-        la = bpy.data.lights.new("rf_sun", "SUN")
-        la.color = scol
-        la.energy = spower
-        la.angle = math.radians(sangle)
-        la.specular_factor = 0.0
-        ob = bpy.data.objects.new("rf_sun", la)
-        ob.rotation_euler = mathutils.Vector(sdir).to_track_quat("-Z", "Y").to_euler()
-        bpy.context.scene.collection.objects.link(ob)
     # слабая подсветка сверху: без неё углы уходят в чёрное и теряют форму
     area("rf_fill", (1.7, 5.9, 2.55), (2.4, 2.4), (1.0, 0.95, 0.9), ph["fill"], (0.0, 0.0, -1.0))
 
 
+def sun_light(sun):
+    """Солнце: узкий источник даёт резкие тени предметов и полосы света сквозь жалюзи.
+    Окно — большой мягкий прямоугольник, его тени размыты и полос не дают. Блик отключён
+    по той же причине, что у окна: ступенчатое пятно на мебели читается прожектором.
+    sun — (цвет, сила, куда идёт луч, угол диска в градусах) из PHASES комнаты кадра."""
+    scol, spower, sdir, sangle = sun
+    la = bpy.data.lights.new("rf_sun", "SUN")
+    la.color = scol
+    la.energy = spower
+    la.angle = math.radians(sangle)
+    la.specular_factor = 0.0
+    ob = bpy.data.objects.new("rf_sun", la)
+    ob.rotation_euler = mathutils.Vector(sdir).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.collection.objects.link(ob)
+
+
 def setup(phase, samples=64, pc=True):
     """Настройки рендера и свет фазы. Одинаково для командной строки и окна Blender."""
-    sc = bpy.context.scene
-    sc.render.engine = "BLENDER_EEVEE"
-    sc.render.resolution_percentage = 100
-    sc.render.image_settings.file_format = "PNG"
-    sc.eevee.taa_render_samples = samples
-    # Окно Blender считает сэмплы отдельно (по умолчанию 16): на тёмном пластике это крупное зерно
-    sc.eevee.taa_samples = 128
-    B.flat_color(sc)
-    # Тени: при малом числе лучей слабо освещённые поверхности зернят (чёрный пластик
-    # выглядит дырявым), поэтому лучей и шагов больше, чем по умолчанию
-    sc.eevee.shadow_ray_count = 8
-    sc.eevee.shadow_step_count = 24
-    sc.eevee.shadow_resolution_scale = 2.0
-    # EEVEE обрезает свет там, где его сила падает ниже порога: при плавных переходах
-    # граница видна как круг на стене. Порог ниже, и круг уходит за пределы кадра
-    sc.eevee.light_threshold = 0.00001
-    set_pc(pc)
-    build_light("day" if phase == "morning" else phase, pc)
+    import apartment_light as A
+    A.setup(phase, "hero", samples, pc)
 
 
 def add_grain(path, strength):
@@ -646,7 +691,8 @@ def gui(phase="night", view="main", pc="on"):
     источники rf_* останутся в файле (убираются запуском с phase=off).
     """
     if phase == "off":
-        clear()
+        import apartment_light as A
+        A.clear()                                     # свет всей квартиры
         for area in bpy.context.screen.areas:
             if area.type == "VIEW_3D":
                 for sp in area.spaces:

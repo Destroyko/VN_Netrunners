@@ -384,7 +384,7 @@ msgstr ""
 
 #: res://src/systems/room/inventory.gd:22
 #: res://data/locations/loc_room.json
-msgid "Шкаф"
+msgid "Стеллаж"
 msgstr ""
 
 #: res://src/systems/room/inventory.gd:22
@@ -1141,15 +1141,15 @@ msgstr ""
 msgid "настройка загрузчика .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:217
+#: res://src/ui/boot/boot_overlay.gd:219
 msgid "носитель: %s"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:221
+#: res://src/ui/boot/boot_overlay.gd:223
 msgid "загружена тема: %s"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:331
+#: res://src/ui/boot/boot_overlay.gd:333
 msgid "Выключить питание"
 msgstr ""
 
@@ -2280,13 +2280,13 @@ msgid "Соседняя дверь"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
-#: res://data/locations/loc_kitchen.json
-msgid "Кухня"
+#: res://data/locations/loc_hall.json
+msgid "Прихожая"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
-#: res://data/locations/loc_hall.json
-msgid "Прихожая"
+#: res://data/locations/loc_kitchen.json
+msgid "Кухня"
 msgstr ""
 
 #: res://data/locations/loc_hall.json
@@ -2299,6 +2299,7 @@ msgstr ""
 
 #: res://data/locations/loc_hall.json
 #: res://data/locations/loc_kitchen.json
+#: res://data/locations/loc_living.json
 #: res://data/locations/loc_room.json
 msgid "В коридор"
 msgstr ""
@@ -2309,6 +2310,11 @@ msgstr ""
 
 #: res://data/locations/loc_kitchen.json
 msgid "Клеёнка в крошках. Чужая кружка."
+msgstr ""
+
+#: res://data/locations/loc_kitchen.json
+#: res://data/locations/loc_living.json
+msgid "Гостиная"
 msgstr ""
 
 #: res://data/locations/loc_room.json

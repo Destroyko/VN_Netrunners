@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmdu5d17rwswk"
-path="res://.godot/imported/loc_room_window.png-20a2ff1b92322e65ac374e284859af2b.ctex"
+uid="uid://dci2jgox37wg4"
+path="res://.godot/imported/phone_call.png-5541525a3609b20aadc62c86064ee748.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/masks/room/loc_room_window.png"
-dest_files=["res://.godot/imported/loc_room_window.png-20a2ff1b92322e65ac374e284859af2b.ctex"]
+source_file="res://assets/ui/phone/phone_call.png"
+dest_files=["res://.godot/imported/phone_call.png-5541525a3609b20aadc62c86064ee748.ctex"]
 
 [params]
 
