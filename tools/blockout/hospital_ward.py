@@ -33,7 +33,7 @@ import cel_shader as C  # noqa: E402
 ROOM = {"x": (-1.6, 1.5), "y": (-0.6, 3.4), "h": 3.0}
 WINDOW = {"y": (0.5, 2.1), "z": (0.9, 2.5)}            # проём в левой стене
 BED = {"x": (-0.45, 0.45), "y": (-0.15, 2.05), "top": 0.68}
-DOOR = {"y": (2.25, 3.15), "h": 2.1}                  # выход из палаты — в правой стене
+DOOR = {"y": (2.25, 3.15), "h": 2.1, "casing": 0.07}  # casing — ширина наличника                  # выход из палаты — в правой стене
 
 COLORS = {
     "wall":     (0.70, 0.79, 0.75),      # бледно-мятная больничная краска
@@ -189,8 +189,10 @@ def room():
     box("ward_skirting_far", (x0, y1 - 0.02, 0.0), (x1, y1, 0.10), sk)
     box("ward_skirting_back", (x0, y0, 0.0), (x1, y0 + 0.02, 0.10), sk)
     box("ward_skirting_left", (x0, y0, 0.0), (x0 + 0.02, y1, 0.10), sk)
-    box("ward_skirting_right_a", (x1 - 0.02, y0, 0.0), (x1, dy0, 0.10), sk)
-    box("ward_skirting_right_b", (x1 - 0.02, dy1, 0.0), (x1, y1, 0.10), sk)
+    # у двери плинтус упирается в наличник встык, а не заходит под него
+    c = DOOR["casing"]
+    box("ward_skirting_right_a", (x1 - 0.02, y0, 0.0), (x1, dy0 - c, 0.10), sk)
+    box("ward_skirting_right_b", (x1 - 0.02, dy1 + c, 0.0), (x1, y1, 0.10), sk)
 
 
 def window():
@@ -382,7 +384,7 @@ def furniture():
     box("ward_door_glass", (x1 + 0.025, dy0 + 0.30, 1.25), (x1 + 0.03, dy1 - 0.30, 1.75), mat("ceiling"))
     tube("ward_door_handle", (x1 - 0.02, dy0 + 0.10, 1.0), (x1 - 0.02, dy0 + 0.24, 1.0), 0.012, metal)
     tube("ward_door_handle_neck", (x1 + 0.03, dy0 + 0.10, 1.0), (x1 - 0.02, dy0 + 0.10, 1.0), 0.010, metal)
-    c = 0.07
+    c = DOOR["casing"]
     box("ward_door_casing_a", (x1 - 0.02, dy0 - c, 0.0), (x1, dy0, dh + c), fr)
     box("ward_door_casing_b", (x1 - 0.02, dy1, 0.0), (x1, dy1 + c, dh + c), fr)
     box("ward_door_casing_t", (x1 - 0.02, dy0, dh), (x1, dy1, dh + c), fr)
