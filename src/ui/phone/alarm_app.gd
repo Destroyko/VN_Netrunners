@@ -7,10 +7,14 @@ extends VBoxContainer
 
 signal rested(mode: String)
 
+## «Почитать книгу» — там же, где «Подождать» (skills.md, «Книги»): экран чтения открывает сцена.
+const MODE_READ: String = "read"
+
 var _hour: SpinBox
 var _minute: SpinBox
 var _sleep: Button
 var _wait: Button
+var _read: Button
 var _hint: Label
 
 
@@ -42,6 +46,13 @@ func _init() -> void:
 	_wait.text = Loc.t("Подождать")
 	_wait.pressed.connect(_rest.bind(Rest.MODE_WAIT))
 	add_child(_wait)
+	_read = Button.new()
+	_read.name = "Read"
+	_read.text = Loc.t("Почитать книгу")
+	_read.pressed.connect(func() -> void:
+		rested.emit(MODE_READ)
+		EventBus.reading_requested.emit())
+	add_child(_read)
 	_hint = Label.new()
 	_hint.name = "Hint"
 	_hint.text = Loc.t("Будильник включается перед сном.")
@@ -55,6 +66,7 @@ func _init() -> void:
 func set_modes(modes: PackedStringArray) -> void:
 	_sleep.visible = modes.has(Rest.MODE_SLEEP)
 	_wait.visible = modes.has(Rest.MODE_WAIT)
+	_read.visible = modes.has(MODE_READ)
 	_hint.visible = modes.is_empty()
 
 

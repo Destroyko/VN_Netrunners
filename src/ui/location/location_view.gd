@@ -70,6 +70,7 @@ func _ready() -> void:
 	EventBus.order_delivered.connect(func(_id: String) -> void: _output.text = HeroThoughts.thought("delivered"))
 	EventBus.hero_thought.connect(func(text: String) -> void: _output.text = text)
 	EventBus.passed_out.connect(_on_passed_out)
+	EventBus.reading_requested.connect(open_reading)
 	EventBus.inventory_changed.connect(func(_c: String) -> void: _refresh_panel())
 	EventBus.system_restored.connect(func(_paths: PackedStringArray, _os: bool) -> void: _refresh_panel())
 	EventBus.pc_power_changed.connect(func(_on: bool) -> void:
@@ -260,7 +261,7 @@ func click(object_id: String) -> void:
 		"dialogue":
 			DialogueManager.request(str(object.get("dialogue", "")))
 		"bed":
-			PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP, Rest.MODE_WAIT]))
+			PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP, Rest.MODE_WAIT, AlarmApp.MODE_READ]))
 		"container":
 			InventoryOverlay.open(str(object.get("container", "")))
 
@@ -392,6 +393,17 @@ func _check_eviction() -> void:
 	tween.tween_callback(func() -> void:
 		veil.queue_free()
 		_evicting = false)
+
+
+## Экран чтения поверх сцены (skills.md, «Экран чтения»).
+func open_reading() -> ReadingOverlay:
+	var existing: ReadingOverlay = get_node_or_null("ReadingOverlay") as ReadingOverlay
+	if existing != null:
+		return existing
+	_close_panel()
+	var overlay := ReadingOverlay.new()
+	add_child(overlay)
+	return overlay
 
 
 func is_evicting() -> bool:

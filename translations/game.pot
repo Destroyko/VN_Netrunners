@@ -411,6 +411,18 @@ msgstr ""
 msgid "событие %s"
 msgstr ""
 
+#: res://src/systems/room/books.gd:100
+msgid "прочитано"
+msgstr ""
+
+#: res://src/systems/room/books.gd:102
+msgid "не прочитано"
+msgstr ""
+
+#: res://src/systems/room/books.gd:103
+msgid "прочитано %d %%"
+msgstr ""
+
 #: res://src/systems/room/inventory.gd:22
 msgid "Инвентарь"
 msgstr ""
@@ -431,23 +443,23 @@ msgstr ""
 msgid "Системный блок"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:30
+#: res://src/systems/room/inventory.gd:31
 msgid "заполнен"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:31
+#: res://src/systems/room/inventory.gd:32
 msgid "сюда это не положить"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:32
+#: res://src/systems/room/inventory.gd:33
 msgid "квестовый предмет"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:64
+#: res://src/systems/room/inventory.gd:65
 msgid "Сытость +%d"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:64
+#: res://src/systems/room/inventory.gd:65
 msgid ", энергия +%d"
 msgstr ""
 
@@ -1441,6 +1453,7 @@ msgstr ""
 
 #: res://src/ui/desktop/file_editor.gd:37
 #: res://src/ui/desktop/mail_compose.gd:71
+#: res://src/ui/reading/reading_overlay.gd:105
 msgid "Отмена"
 msgstr ""
 
@@ -2085,15 +2098,15 @@ msgstr ""
 msgid "%s: пока недоступно"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:253
+#: res://src/ui/location/location_view.gd:254
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:290
+#: res://src/ui/location/location_view.gd:291
 msgid "Сейчас не о чем говорить"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:457
+#: res://src/ui/location/location_view.gd:469
 msgid "Меню (Esc)"
 msgstr ""
 
@@ -2165,19 +2178,23 @@ msgstr ""
 msgid "В главное меню"
 msgstr ""
 
-#: res://src/ui/phone/alarm_app.gd:24
+#: res://src/ui/phone/alarm_app.gd:28
 msgid "Будильник:"
 msgstr ""
 
-#: res://src/ui/phone/alarm_app.gd:37
+#: res://src/ui/phone/alarm_app.gd:41
 msgid "Спать"
 msgstr ""
 
-#: res://src/ui/phone/alarm_app.gd:42
+#: res://src/ui/phone/alarm_app.gd:46
 msgid "Подождать"
 msgstr ""
 
-#: res://src/ui/phone/alarm_app.gd:47
+#: res://src/ui/phone/alarm_app.gd:51
+msgid "Почитать книгу"
+msgstr ""
+
+#: res://src/ui/phone/alarm_app.gd:58
 msgid "Будильник включается перед сном."
 msgstr ""
 
@@ -2251,6 +2268,42 @@ msgstr ""
 
 #: res://src/ui/quests/quest_tracker.gd:132
 msgid "выполнено"
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:80
+msgid "Что почитать?"
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:88
+msgid "Сколько часов:"
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:99
+msgid "Читать"
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:137
+msgid "Остановить"
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:150
+msgid "Под рукой нет книг. Они лежат на стеллаже или в инвентаре."
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:164
+msgid "Сначала — предыдущий том."
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:237
+msgid "Прочитано %d %%"
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:253
+msgid "Дочитал «%s»."
+msgstr ""
+
+#: res://src/ui/reading/reading_overlay.gd:255
+msgid "Пока хватит. «%s» — прочитано %d %%."
 msgstr ""
 
 #: res://src/ui/settings_screen.gd:44
@@ -2363,6 +2416,22 @@ msgstr ""
 
 #: res://data/glossary.json
 msgid "Компания, куда героя взяли удалённым техспециалистом."
+msgstr ""
+
+#: res://data/items.json
+msgid "Сети без паники. Том 1"
+msgstr ""
+
+#: res://data/items.json
+msgid "Тонкая книжка с мятыми углами."
+msgstr ""
+
+#: res://data/items.json
+msgid "Сети без паники. Том 2"
+msgstr ""
+
+#: res://data/items.json
+msgid "Продолжение. Толще первого."
 msgstr ""
 
 #: res://data/items.json

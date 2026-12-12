@@ -1,6 +1,24 @@
 {
   "_note": "Предметы инвентаря (docs/gameplay/hacking.md, «Комната»). Предмет у героя, когда стоит флаг item.<имя без префикса item_>. Выдаёт сюжет эффектом give_item. kind: restore — резервный носитель (чинит /sys и ставит обычную ОС).",
 
+  "_note_books": "kind: book — книга (docs/gameplay/skills.md, «Книги»): read_minutes — сколько читать целиком, series и volume — серия и том (тома по порядку). Две книги ниже — заглушки для проверки экрана чтения; настоящие книги программ — M4.",
+  "item_book_test_1": {
+    "kind": "book",
+    "name": "Сети без паники. Том 1",
+    "about": "Тонкая книжка с мятыми углами.",
+    "read_minutes": 360,
+    "series": "test_networks",
+    "volume": 1
+  },
+  "item_book_test_2": {
+    "kind": "book",
+    "name": "Сети без паники. Том 2",
+    "about": "Продолжение. Толще первого.",
+    "read_minutes": 720,
+    "series": "test_networks",
+    "volume": 2
+  },
+
   "item_flash_backup": {
     "kind": "restore",
     "name": "Флешка-резерв",

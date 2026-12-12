@@ -24,7 +24,8 @@ const DEFAULT_SLOTS: Dictionary = {HERO: 5, STORAGE: 50, FRIDGE: 30, PC: 1}
 
 ## Виды вещей из items.json. Еда — отдельная категория (`food`), её виды — товары магазина.
 const KIND_RESTORE: String = "restore"  # резервный носитель
-const KINDS: PackedStringArray = [KIND_RESTORE]
+const KIND_BOOK: String = "book"  # книга: прогресс чтения — Books
+const KINDS: PackedStringArray = [KIND_RESTORE, KIND_BOOK]
 const CATEGORY_FOOD: String = "food"
 
 const ERROR_FULL: String = "заполнен"
@@ -62,7 +63,15 @@ static func about(kind: String) -> String:
 	if is_food(kind):
 		var def: Dictionary = Shop.item(kind)
 		return Loc.t("Сытость +%d") % int(def.get("satiety", 0)) + (Loc.t(", энергия +%d") % int(def["energy"]) if def.has("energy") else "")
-	return str((definitions().get(kind, {}) as Dictionary).get("about", ""))
+	var text: String = str((definitions().get(kind, {}) as Dictionary).get("about", ""))
+	# Книга при наведении говорит, сколько прочитано (skills.md, «Книги»).
+	if kind_of(kind) == KIND_BOOK:
+		text = (text + "\n" if not text.is_empty() else "") + _upper_first(str(Books.status(kind)["text"]))
+	return text
+
+
+static func _upper_first(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
 
 
 ## Вид вещи (`restore`…) или `food`.
