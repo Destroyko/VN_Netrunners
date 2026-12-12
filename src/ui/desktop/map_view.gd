@@ -5,6 +5,8 @@ extends ScrollContainer
 ## импульсы, сеть спокойно «дышит». Подписи не висят постоянно — карточка узла (адрес, имя, тип,
 ## состояние) появляется при наведении. Показывает только то, что игрок уже узнал
 ## (docs/gameplay/network.md). Правил нет: читает `Network` и текущий узел терминала.
+## Подробности — тип устройства, доступ, в сети ли узел, цвет кольца по состоянию — только на
+## хакерской ОС (`pc.os = hacker`); на обычной карточка — адрес, имя и «вы здесь» (12.12.2026).
 
 ## Клетка раскладки (`MapLayout`): по её центру стоит узел.
 const NODE_SIZE: Vector2 = Vector2(120, 44)
@@ -16,6 +18,7 @@ const PULSE_SECONDS: float = 1.8
 const BREATH_SECONDS: float = 4.0
 ## Скорость импульса по линии (px/с) и сколько их на линии.
 const PULSE_SPEED: float = 70.0
+const OS_HACKER: String = "hacker"
 ## Тип устройства для игрока; узел, о котором ещё ничего не знают, — «неизвестное устройство».
 const DEVICE_TITLES: Dictionary = {
 	"pc": "ПК", "router": "Роутер", "server": "Сервер", "phone": "Телефон", "unknown": "Неизвестное устройство",
@@ -89,6 +92,11 @@ func refresh() -> void:
 	_fit_canvas()
 
 
+## Хакерская ОС показывает на карте подробности; обычная — только адрес и имя.
+static func is_detailed() -> bool:
+	return str(GameState.get_var_or(Terminal.VAR_OS, Terminal.OS_NORMAL)) == OS_HACKER
+
+
 func known_nodes() -> PackedStringArray:
 	var result: PackedStringArray = []
 	for id: String in _positions.keys():
@@ -136,7 +144,8 @@ func _place_icons() -> void:
 			_canvas.add_child(icon)
 			_canvas.move_child(_card, -1)
 			_icons[id] = icon
-		icon.texture = GameTheme.glyph("node_" + device_of(id), theme_id)
+		# Значок выдаёт тип устройства — на обычной ОС круг пустой (тема игрока может быть хакерской).
+		icon.texture = GameTheme.glyph("node_" + device_of(id), theme_id) if is_detailed() else null
 		icon.position = _center(id) - side / 2.0
 		icon.size = side
 
@@ -236,8 +245,11 @@ func _draw_node(id: String, current: bool, colors: Dictionary) -> void:
 	var ring: Color = colors["ring"] as Color
 	if current:
 		ring = colors["hot"] as Color
-	elif bool(entry.get("hacked", false)) or id == Network.HOME_ID:
+	elif is_detailed() and (bool(entry.get("hacked", false)) or id == Network.HOME_ID):
 		ring = colors["ok"] as Color
+	# Узел вне сети на хакерской ОС — блёклый: видно, куда сейчас не подключиться.
+	if is_detailed() and not current and not is_online(id):
+		ring = Color(ring, 0.35)
 	var phase: float = float(absi(hash(id)) % 1000) / 1000.0
 	var breath: float = 0.5 + 0.5 * sin(TAU * (_time / BREATH_SECONDS + phase))
 	if current:
@@ -284,7 +296,8 @@ func _hover(id: String) -> void:
 	_card.global_position = at
 
 
-## Текст карточки: адрес, имя (если узнали), тип устройства и состояние.
+## Текст карточки: адрес и имя (если узнали); на хакерской ОС — ещё тип устройства, доступ и
+## в сети ли узел. На обычной вместо состояния — только «вы здесь».
 func card_text(id: String) -> String:
 	var entry: Dictionary = _entries.get(id, {}) as Dictionary
 	var colors: Dictionary = _colors()
@@ -297,9 +310,23 @@ func card_text(id: String) -> String:
 		title = Loc.t("Мой ПК") if title.is_empty() else title
 	if not title.is_empty():
 		lines.append(title)
+	if not is_detailed():
+		if terminal != null and id == here():
+			lines.append("[color=#%s]%s[/color]" % [(colors["hot"] as Color).to_html(false), state_of(id)])
+		return "\n".join(lines)
 	lines.append("[color=#%s]%s[/color]" % [dim, Loc.t(str(DEVICE_TITLES.get(device_of(id), "")))])
 	lines.append("[color=#%s]%s[/color]" % [_state_color(id, colors).to_html(false), state_of(id)])
+	if id != Network.HOME_ID:
+		var online: bool = is_online(id)
+		var tone: Color = (colors["ok"] if online else colors["dim"]) as Color
+		lines.append("[color=#%s]%s[/color]" % [tone.to_html(false), Loc.t("в сети") if online else Loc.t("не в сети")])
 	return "\n".join(lines)
+
+
+## В сети ли узел сейчас (по окну доступности, саботажу и перезагрузке — решает `Network`).
+func is_online(id: String) -> bool:
+	var net: Network = Network.for_game()
+	return net.is_online(id, net.abs_minute(GameState.day, GameState.minute))
 
 
 ## Состояние узла для игрока.

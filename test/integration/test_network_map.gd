@@ -60,6 +60,7 @@ func test_map_shows_only_known_nodes() -> void:
 
 
 func test_map_hides_what_the_device_is_until_probed() -> void:
+	GameState.set_var(Terminal.VAR_OS, MapView.OS_HACKER)
 	var map: MapView = desktop.open_app("map").body.get_child(0) as MapView
 	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
 	view.submit("scan")
@@ -73,9 +74,35 @@ func test_map_hides_what_the_device_is_until_probed() -> void:
 
 
 func test_card_shows_where_the_player_is() -> void:
+	GameState.set_var(Terminal.VAR_OS, MapView.OS_HACKER)
 	var map: MapView = desktop.open_app("map").body.get_child(0) as MapView
 	assert_eq(map.state_of(Network.HOME_ID), "вы здесь")
 	assert_string_contains(map.card_text(Network.HOME_ID), "ПК")
+
+
+## Разработчик 12.12.2026: подробности на карте — только у хакерской ОС.
+func test_normal_os_card_is_address_and_name_only() -> void:
+	var map: MapView = desktop.open_app("map").body.get_child(0) as MapView
+	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
+	view.submit("scan")
+	map.refresh()
+	assert_string_contains(map.card_text(Network.HOME_ID), "вы здесь")
+	for id: String in map.known_nodes():
+		if id == Network.HOME_ID:
+			continue
+		var card: String = map.card_text(id)
+		assert_string_contains(card, str(Network.for_game().book_entry(id).get("address", "")))
+		for detail: String in ["устройство", "доступ", "в сети", "вы здесь"]:
+			assert_false(card.contains(detail), "на обычной ОС нет «%s»" % detail)
+
+
+func test_hacker_os_card_tells_if_the_node_is_online() -> void:
+	GameState.set_var(Terminal.VAR_OS, MapView.OS_HACKER)
+	Effects.apply({"reveal_node": {"node": "node_training_pc"}})
+	var map: MapView = desktop.open_app("map").body.get_child(0) as MapView
+	map.refresh()
+	var expected: String = "в сети" if map.is_online("node_training_pc") else "не в сети"
+	assert_string_contains(map.card_text("node_training_pc"), expected)
 
 
 # --- Аварийная консоль ----------------------------------------------------------

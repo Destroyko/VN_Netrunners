@@ -1253,7 +1253,7 @@ msgid "Файлы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:22
-#: res://src/ui/desktop/desktop.gd:376
+#: res://src/ui/desktop/desktop.gd:384
 #: res://src/ui/phone/phone_overlay.gd:29
 msgid "Почта"
 msgstr ""
@@ -1264,7 +1264,7 @@ msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:25
-#: res://src/ui/desktop/desktop.gd:367
+#: res://src/ui/desktop/desktop.gd:375
 #: res://src/ui/phone/phone_overlay.gd:31
 msgid "Новости"
 msgstr ""
@@ -1296,24 +1296,24 @@ msgstr ""
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:333
+#: res://src/ui/desktop/desktop.gd:341
 #: res://src/ui/desktop/remote_session.gd:180
 msgid "Блокнот — %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:367
+#: res://src/ui/desktop/desktop.gd:375
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:376
+#: res://src/ui/desktop/desktop.gd:384
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:490
+#: res://src/ui/desktop/desktop.gd:498
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:832
+#: res://src/ui/desktop/desktop.gd:840
 msgid "Отойти от компьютера"
 msgstr ""
 
@@ -1373,49 +1373,49 @@ msgstr ""
 msgid "Хэш собран. Пароль: %s"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:69
+#: res://src/ui/desktop/file_browser.gd:74
 msgid "Открыть"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:71
+#: res://src/ui/desktop/file_browser.gd:76
 msgid "Копировать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:72
+#: res://src/ui/desktop/file_browser.gd:77
 msgid "Вырезать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:73
+#: res://src/ui/desktop/file_browser.gd:78
 #: res://src/ui/desktop/remote_windows.gd:89
 #: res://src/ui/inventory/inventory_overlay.gd:291
 #: res://src/ui/inventory/inventory_overlay.gd:448
 msgid "Вставить"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:75
-#: res://src/ui/desktop/file_browser.gd:81
+#: res://src/ui/desktop/file_browser.gd:80
+#: res://src/ui/desktop/file_browser.gd:86
 #: res://src/ui/inventory/inventory_overlay.gd:293
 msgid "Переименовать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:76
+#: res://src/ui/desktop/file_browser.gd:81
 #: res://src/ui/desktop/mail_app.gd:160
 msgid "Удалить"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:99
+#: res://src/ui/desktop/file_browser.gd:104
 msgid "  [закрыт]"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:130
+#: res://src/ui/desktop/file_browser.gd:135
 msgid "вырезано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:130
+#: res://src/ui/desktop/file_browser.gd:135
 msgid "скопировано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:153
+#: res://src/ui/desktop/file_browser.gd:162
 msgid "недостаточно"
 msgstr ""
 
@@ -1577,46 +1577,54 @@ msgstr ""
 msgid "Не отправлено"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:21
+#: res://src/ui/desktop/map_view.gd:24
 msgid "ПК"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:21
+#: res://src/ui/desktop/map_view.gd:24
 msgid "Роутер"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:21
+#: res://src/ui/desktop/map_view.gd:24
 msgid "Сервер"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:21
+#: res://src/ui/desktop/map_view.gd:24
 #: res://data/themes/phone/theme.json
 msgid "Телефон"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:21
+#: res://src/ui/desktop/map_view.gd:24
 #: res://src/ui/inventory/pc_case_panel.gd:205
 msgid "Неизвестное устройство"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:297
+#: res://src/ui/desktop/map_view.gd:310
 #: res://data/nodes/node_home_pc.json
 msgid "Мой ПК"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:317
-msgid "вы здесь"
-msgstr ""
-
-#: res://src/ui/desktop/map_view.gd:319
-msgid "свой компьютер"
-msgstr ""
-
-#: res://src/ui/desktop/map_view.gd:321
-msgid "доступ получен"
+#: res://src/ui/desktop/map_view.gd:322
+msgid "в сети"
 msgstr ""
 
 #: res://src/ui/desktop/map_view.gd:322
+msgid "не в сети"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:344
+msgid "вы здесь"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:346
+msgid "свой компьютер"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:348
+msgid "доступ получен"
+msgstr ""
+
+#: res://src/ui/desktop/map_view.gd:349
 msgid "доступа нет"
 msgstr ""
 
