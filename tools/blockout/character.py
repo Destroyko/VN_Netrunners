@@ -6,6 +6,7 @@
 
     import character as CH
     objs = CH.place("путь.vrm", (x, y), look_at=(x, y), name="nurse")     # shading="vrm" — родные MToon
+    objs = CH.place(CH.model("jane", "outdoor"), (x, y), name="jane")       # наряд — отдельный экспорт VRoid
 """
 
 import math
@@ -19,6 +20,22 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import cel_shader as C  # noqa: E402
 
 VRM_ADDON = "bl_ext.blender_org.vrm"
+# Наряды собираются в VRoid (12.12.2026): проект <персонаж>.vroid — сам персонаж, одежда переключается там же,
+# на каждый наряд — свой экспорт <персонаж>_<наряд>.vrm. VRoid сам вырезает кожу под одежду и поднимает тело
+# на каблук, поэтому наряды в Blender не пересаживаются: выбирается файл
+VROID_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                         "..", "..", "assets", "_source", "blockout", "vroid"))
+
+
+def model(person, outfit):
+    """Путь к экспорту наряда: model("jane", "outdoor") → vroid/jane_outdoor.vrm (регистр имени файла не важен)."""
+    want = f"{person}_{outfit}.vrm".lower()
+    files = os.listdir(VROID_DIR) if os.path.isdir(VROID_DIR) else []
+    for f in files:
+        if f.lower() == want:
+            return os.path.join(VROID_DIR, f)
+    have = sorted(f[len(person) + 1:-4] for f in files if f.lower().startswith(person.lower() + "_") and f.lower().endswith(".vrm"))
+    raise FileNotFoundError(f"нет наряда {outfit!r} у {person!r} в {VROID_DIR}; есть: {', '.join(have) or '—'}")
 # Плечо опускается из T-позы на этот угол (градусы): руки вдоль тела, чуть от бёдер
 ARMS_DOWN = 72.0
 ARMS = {"J_Bip_L_UpperArm": 1.0, "J_Bip_R_UpperArm": -1.0}   # левое плечо смотрит в +x, правое в -x
