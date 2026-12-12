@@ -9,6 +9,7 @@
     objs = CH.place(CH.model("jane", "outdoor"), (x, y), name="jane")       # наряд — отдельный экспорт VRoid
 """
 
+import json
 import math
 import os
 import sys
@@ -541,7 +542,39 @@ def floor_shadow(arm, name, objs=()):
     return obs
 
 
-def place(path, xy, look_at=None, name="character", collection=None, shading="cel"):
+POSES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "poses")
+
+
+def apply_bones(arm, bones):
+    """Поза из файла: повороты (и сдвиг таза) костей относительно покоя; остальные кости — в покое.
+    Кости у всех экспортов VRoid одни, поэтому поза переживает смену наряда и правку внешности."""
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        b = bones.get(pb.name)
+        pb.rotation_quaternion = b["q"] if b else (1.0, 0.0, 0.0, 0.0)
+        pb.location = b.get("loc", (0.0, 0.0, 0.0)) if b else (0.0, 0.0, 0.0)
+    bpy.context.view_layer.update()
+
+
+def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None):
+    """Персонаж в позе из poses/<pose_name>.json: модель, место, вещи сцены под позу (стул), кости.
+    Вещи двигаются только на время рендера: скрипты кадров сцену не сохраняют."""
+    with open(os.path.join(POSES_DIR, pose_name + ".json"), encoding="utf-8") as f:
+        p = json.load(f)
+    person, default_outfit = p["model"]
+    for obj_name, tr in p.get("props", {}).items():
+        ob = bpy.data.objects.get(obj_name)
+        if ob is None:
+            continue
+        ob.location = tr["location"]
+        ob.rotation_mode = "XYZ"
+        ob.rotation_euler = tr["rotation_euler"]
+    return place(model(person, outfit or default_outfit), p["place"]["xy"], look_at=p["place"].get("look_at"),
+                 name=name or person, collection=collection, shading=shading, bones=p["bones"],
+                 shadow=p.get("floor_shadow", True))
+
+
+def place(path, xy, look_at=None, name="character", collection=None, shading="cel", bones=None, shadow=True):
     """Импортировать модель, поставить ступнями в точку xy, лицом к look_at (x, y)."""
     objs = _import(path)
     arm = next(o for o in objs if o.type == "ARMATURE")
@@ -558,9 +591,15 @@ def place(path, xy, look_at=None, name="character", collection=None, shading="ce
     if look_at is not None:
         # модель VRM смотрит в -y: поворачиваем так, чтобы -y скелета смотрел на точку
         d = mathutils.Vector((look_at[0] - xy[0], look_at[1] - xy[1]))
+        arm.rotation_mode = "XYZ"   # аддон VRM ставит скелету кватернион: без этого rotation_euler не действует
         arm.rotation_euler = (0.0, 0.0, math.atan2(d.x, -d.y))
     bpy.context.view_layer.update()
-    objs += floor_shadow(arm, name, objs)
+    if bones is not None:
+        # поза до тени и света: тень на полу и центр лица берутся по позе
+        apply_bones(arm, bones)
+    if shadow:
+        # сидя тень «на полу» ловит луч в сиденье и повисает на его высоте; под стулом тень даёт сам стул
+        objs += floor_shadow(arm, name, objs)
     if shading == "cel":
         # после постановки: центр головы для света лица берётся в мировых координатах
         sources = cel(objs, face_centre(arm, name))
