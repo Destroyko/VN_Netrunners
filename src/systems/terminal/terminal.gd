@@ -44,7 +44,8 @@ static func usage(result: TermResult, syntax: String) -> void:
 const BUSY_TEXT: String = "терминал занят"
 
 ## Уровень ОС героя: от него зависит автодополнение (terminal-spec.md). Переменная состояния
-## `pc.os`: old / normal / hacker. Пока нет флешки соседки (шаг 6), по умолчанию normal.
+## `pc.os`: old / normal / hacker. По умолчанию normal; старт со сломанной ОС (`old`) выставляет
+## сюжет — пролог (story/main-arc.md, «Пролог и заселение»), ставит обычную ОС флешка восстановления.
 const VAR_OS: String = "pc.os"
 const OS_OLD: String = "old"
 const OS_NORMAL: String = "normal"
