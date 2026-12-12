@@ -299,6 +299,14 @@ func _make_file_icon(entry: Dictionary) -> Button:
 		button.add_theme_constant_override("h_separation", 0)
 	var path: String = str(entry["path"]) if bool(entry["is_dir"]) else Terminal.DESKTOP_DIR
 	button.pressed.connect(func() -> void: open_files(path))
+	# Файл со стола можно утащить в проводник трансляции чужого ПК (`put`), как из «Файлов».
+	if not bool(entry["is_dir"]):
+		var file_path: String = str(entry["path"])
+		button.set_drag_forwarding(func(_at: Vector2) -> Variant:
+			var preview := Label.new()
+			preview.text = str(entry["name"])
+			button.set_drag_preview(preview)
+			return {"remote_file": file_path, "node": Network.HOME_ID}, Callable(), Callable())
 	return button
 
 

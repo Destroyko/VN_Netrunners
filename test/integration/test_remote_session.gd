@@ -256,3 +256,48 @@ func test_closing_the_remote_window_mid_program_disconnects() -> void:
 	Clock.reload_config()
 	assert_false(desktop.terminal.has_job(), "программы нет")
 	assert_false(desktop.terminal.session.has_connection(), "закрыть трансляцию = отключиться")
+
+
+# --- Свой файл — на чужой ПК мышью (12.12.2026) -------------------------------------
+
+func _admin_explorer() -> Array:
+	Effects.apply({"reveal_node": {"node": "node_training_pc", "open": ["svc_login"], "admin": true}})
+	return await _explorer_in_home()
+
+
+func test_dropping_own_file_into_remote_explorer_puts_it() -> void:
+	var setup: Array = await _admin_explorer()
+	var desktop: Desktop = setup[0] as Desktop
+	var browser: FileBrowser = setup[1] as FileBrowser
+	desktop.terminal.home_fs().put_file(Terminal.DESKTOP_DIR + "/programma.exe", {"size_kb": 10})
+	var data: Dictionary = {"remote_file": Terminal.DESKTOP_DIR + "/programma.exe", "node": Network.HOME_ID}
+	assert_true(browser.can_receive(data), "свой файл можно бросить в проводник чужого ПК")
+	browser.receive(data)
+	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/programma.exe"), "лёг в текущую папку узла")
+
+
+func test_copy_at_home_and_paste_in_remote_explorer() -> void:
+	var setup: Array = await _admin_explorer()
+	var desktop: Desktop = setup[0] as Desktop
+	var browser: FileBrowser = setup[1] as FileBrowser
+	desktop.terminal.home_fs().put_file("/home/instrukciya.txt", {"text": "x"})
+	var home: FileBrowser = FileBrowser.new()
+	home.run_command = func(_line: String) -> String: return ""
+	home.setup(desktop.terminal, Network.HOME_ID)
+	home.path = "/home"
+	add_child_autofree(home)
+	home.refresh()
+	home.act(home.item_names().find("instrukciya.txt"), FileBrowser.MENU_COPY)
+	assert_true(browser._can_paste(), "в проводнике чужого ПК «Вставить» доступно")
+	browser.paste()
+	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/instrukciya.txt"))
+
+
+func test_guest_cannot_put_by_mouse() -> void:
+	var setup: Array = await _explorer_in_home()
+	var desktop: Desktop = setup[0] as Desktop
+	var browser: FileBrowser = setup[1] as FileBrowser
+	desktop.terminal.home_fs().put_file("/home/x.txt", {"text": "x"})
+	browser.receive({"remote_file": "/home/x.txt", "node": Network.HOME_ID})
+	assert_string_contains(browser.status_text(), "доступ запрещён", "те же права, что у put")
+	assert_false(Filesystem.for_node("node_training_pc").has_file("/home/x.txt"))

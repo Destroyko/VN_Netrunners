@@ -5,6 +5,9 @@ extends VBoxContainer
 ## Вырезать, Вставить, Переименовать, Удалить. Файл можно утащить мышью на свой рабочий стол.
 ## Своего каталога у консоли он не меняет.
 ##
+## Свой файл — на чужой ПК (12.12.2026): бросить значок своего файла в проводник трансляции или
+## «Копировать» у себя и «Вставить» здесь — это команда `put` в текущую папку узла.
+##
 ## Действия мышью — это те же команды консоли (`run_command("rm ...")`): права, фаервол, трейс и
 ## анализ действий работают одинаково, консоль показывает, что произошло, а последняя строка
 ## ответа видна внизу проводника (например, «недостаточно прав»).
@@ -59,6 +62,8 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 	_list.item_clicked.connect(_on_item_clicked)
 	_list.empty_clicked.connect(_on_empty_clicked)
 	_list.drag_source = drag_data
+	_list.drop_accepts = can_receive
+	_list.drop_handler = receive
 	add_child(_list)
 	_status = Label.new()
 	_status.theme_type_variation = "WarnLabel"
@@ -143,10 +148,13 @@ func act(index: int, action: int) -> void:
 					_run("rm " + _quoted(str(entry["path"])))
 
 
-## Вставить в текущую папку. Вырезанный файл этого узла перемещается (`mv`). Скопированный —
-## внутри узла не вставляется: так не умеет и консоль (`cp` на узле скачивает к себе); вставить
-## скопированное можно у себя на рабочем столе.
+## Вставить в текущую папку. Вырезанный файл этого узла перемещается (`mv`). Свой файл в
+## трансляции чужого ПК — кладётся туда (`put`, вырезанный — тоже копией). Скопированный файл узла
+## вставляется у себя на рабочем столе.
 func paste() -> void:
+	if _is_home_file_here(clipboard):
+		receive(clipboard)
+		return
 	if clipboard.is_empty() or str(clipboard.get("node", "")) != node_id or not bool(clipboard.get("cut", false)):
 		return
 	_run("mv %s %s" % [_quoted(str(clipboard["remote_file"])), _quoted(path.trim_suffix("/") + "/")])
@@ -235,7 +243,27 @@ func _on_empty_clicked(at_position: Vector2, button: int) -> void:
 
 
 func _can_paste() -> bool:
+	if _is_home_file_here(clipboard):
+		return true
 	return not clipboard.is_empty() and str(clipboard.get("node", "")) == node_id and bool(clipboard.get("cut", false))
+
+
+## Можно ли бросить сюда: свой файл в проводник чужого узла.
+func can_receive(data: Variant) -> bool:
+	return data is Dictionary and _is_home_file_here(data as Dictionary)
+
+
+## Свой файл брошен или вставлен в проводник чужого узла — `put` в текущую папку.
+func receive(data: Variant) -> void:
+	if not can_receive(data):
+		return
+	_run("put %s %s" % [_quoted(str((data as Dictionary)["remote_file"])), _quoted(path.trim_suffix("/") + "/")])
+
+
+## Файл своего ПК, а проводник — чужого узла (трансляция).
+func _is_home_file_here(data: Dictionary) -> bool:
+	return not data.is_empty() and str(data.get("node", "")) == Network.HOME_ID and node_id != Network.HOME_ID \
+		and data.has("remote_file") and run_command.is_valid()
 
 
 func _popup_menu(index: int, at_position: Vector2) -> void:
