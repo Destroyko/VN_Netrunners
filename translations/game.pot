@@ -105,7 +105,7 @@ msgstr ""
 msgid "Сразу"
 msgstr ""
 
-#: res://src/core/effects.gd:107
+#: res://src/core/effects.gd:108
 msgid "Перевод"
 msgstr ""
 
@@ -405,7 +405,7 @@ msgid "Холодильник"
 msgstr ""
 
 #: res://src/systems/room/inventory.gd:22
-#: res://src/ui/inventory/pc_case_panel.gd:164
+#: res://src/ui/inventory/pc_case_panel.gd:165
 #: res://data/locations/loc_room_desk.json
 msgid "Системный блок"
 msgstr ""
@@ -428,6 +428,14 @@ msgstr ""
 
 #: res://src/systems/room/inventory.gd:64
 msgid ", энергия +%d"
+msgstr ""
+
+#: res://src/systems/room/pc_password.gd:28
+msgid "пароль: от %d до %d символов"
+msgstr ""
+
+#: res://src/systems/room/pc_password.gd:30
+msgid "пароли не совпадают"
 msgstr ""
 
 #: res://src/systems/room/room.gd:33
@@ -1245,7 +1253,7 @@ msgid "Файлы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:22
-#: res://src/ui/desktop/desktop.gd:368
+#: res://src/ui/desktop/desktop.gd:376
 #: res://src/ui/phone/phone_overlay.gd:29
 msgid "Почта"
 msgstr ""
@@ -1256,7 +1264,7 @@ msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:25
-#: res://src/ui/desktop/desktop.gd:359
+#: res://src/ui/desktop/desktop.gd:367
 #: res://src/ui/phone/phone_overlay.gd:31
 msgid "Новости"
 msgstr ""
@@ -1284,28 +1292,28 @@ msgstr ""
 msgid "Сайт группы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:220
+#: res://src/ui/desktop/desktop.gd:228
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:325
+#: res://src/ui/desktop/desktop.gd:333
 #: res://src/ui/desktop/remote_session.gd:180
 msgid "Блокнот — %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:359
+#: res://src/ui/desktop/desktop.gd:367
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:368
+#: res://src/ui/desktop/desktop.gd:376
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:482
+#: res://src/ui/desktop/desktop.gd:490
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:802
+#: res://src/ui/desktop/desktop.gd:832
 msgid "Отойти от компьютера"
 msgstr ""
 
@@ -1417,6 +1425,7 @@ msgid "Отмена"
 msgstr ""
 
 #: res://src/ui/desktop/file_editor.gd:42
+#: res://src/ui/desktop/pc_login.gd:59
 #: res://src/ui/inventory/inventory_overlay.gd:337
 msgid "Сохранить"
 msgstr ""
@@ -1586,7 +1595,7 @@ msgid "Телефон"
 msgstr ""
 
 #: res://src/ui/desktop/map_view.gd:21
-#: res://src/ui/inventory/pc_case_panel.gd:204
+#: res://src/ui/inventory/pc_case_panel.gd:205
 msgid "Неизвестное устройство"
 msgstr ""
 
@@ -1685,6 +1694,18 @@ msgstr ""
 
 #: res://src/ui/desktop/password_panel.gd:272
 msgid "Собери пароль (%d букв) · попыток: %d из %d"
+msgstr ""
+
+#: res://src/ui/desktop/pc_login.gd:53
+msgid "Задайте пароль"
+msgstr ""
+
+#: res://src/ui/desktop/pc_login.gd:54
+msgid "пароль"
+msgstr ""
+
+#: res://src/ui/desktop/pc_login.gd:55
+msgid "повторите"
 msgstr ""
 
 #: res://src/ui/desktop/puzzle_dialog.gd:49
@@ -1969,7 +1990,7 @@ msgid "Инвентарь (I)"
 msgstr ""
 
 #: res://src/ui/inventory/inventory_overlay.gd:420
-#: res://src/ui/inventory/pc_case_panel.gd:172
+#: res://src/ui/inventory/pc_case_panel.gd:173
 msgid "Закрыть (Esc)"
 msgstr ""
 
@@ -2016,35 +2037,35 @@ msgstr ""
 msgid "Компьютер выключен."
 msgstr ""
 
-#: res://src/ui/inventory/pc_case_panel.gd:150
+#: res://src/ui/inventory/pc_case_panel.gd:151
 msgid "Система установлена с флешки."
 msgstr ""
 
-#: res://src/ui/inventory/pc_case_panel.gd:152
+#: res://src/ui/inventory/pc_case_panel.gd:153
 msgid "Компьютер включён."
 msgstr ""
 
-#: res://src/ui/inventory/pc_case_panel.gd:189
+#: res://src/ui/inventory/pc_case_panel.gd:190
 msgid "Вынуть"
 msgstr ""
 
-#: res://src/ui/inventory/pc_case_panel.gd:193
+#: res://src/ui/inventory/pc_case_panel.gd:194
 msgid "Комплектующие"
 msgstr ""
 
-#: res://src/ui/inventory/pc_case_panel.gd:204
+#: res://src/ui/inventory/pc_case_panel.gd:205
 msgid "%s: пока недоступно"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:236
+#: res://src/ui/location/location_view.gd:243
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:273
+#: res://src/ui/location/location_view.gd:280
 msgid "Сейчас не о чем говорить"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:410
+#: res://src/ui/location/location_view.gd:417
 msgid "Меню (Esc)"
 msgstr ""
 
@@ -5542,6 +5563,9 @@ msgstr ""
 #: res://data/quests/side/side_first_job.json
 #: res://data/quests/side/side_first_job.json
 #: res://data/quests/side/side_first_job.json
+msgid "Следующий заказ придёт скоро"
+msgstr ""
+
 #: res://data/quests/side/side_first_job.json
 #: res://data/quests/side/side_first_job.json
 msgid "Дождаться утра — новый заказ придёт в 9:00"

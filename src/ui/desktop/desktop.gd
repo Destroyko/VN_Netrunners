@@ -60,6 +60,8 @@ var _remote: RemoteWindows
 var _widgets: HackWidgets
 var _rows: VBoxContainer
 var _emergency: Control
+## Экран пароля своего ПК поверх стола (первый запуск хакерской ОС или вход после загрузки).
+var _login: PcLogin
 var _opened_count: int = 0
 ## Id темы этого стола (`GameTheme`): окна, значки и фон берут цвета из неё.
 var theme_id: String = GameTheme.DEFAULT_ID
@@ -94,6 +96,12 @@ func _ready() -> void:
 			call_deferred("_restart")
 		elif not on and is_inside_tree() and is_visible_in_tree():
 			_on_power_off.call_deferred())
+	# Сюжет перенёс героя в другое место, пока он за ПК (ISS-005): сначала уйти от ПК — программы
+	# идут фоном, стол спрятан, — потом сцена покажет новое место. Перенос — в подготовленной
+	# сцене (диалог с затемнением), поэтому смена кадра не видна.
+	EventBus.location_entered.connect(func(_id: String) -> void:
+		if is_inside_tree() and is_visible_in_tree():
+			leave_pc.call_deferred())
 	EventBus.mail_received.connect(func(_uid: String, _id: String) -> void: _refresh_mail_icon())
 	EventBus.mail_read.connect(func(_uid: String, _id: String) -> void: _refresh_mail_icon())
 	_refresh_mail_icon()
@@ -779,6 +787,28 @@ func apply_mode() -> void:
 	elif not broken and _emergency != null:
 		_emergency.queue_free()
 		_emergency = null
+	if not broken:
+		_apply_login()
+
+
+## Пароль своего ПК (`PcPassword`): не задан на хакерской ОС — «задайте пароль»; ПК только что
+## загрузился — экран входа, где пароль печатается сам.
+func _apply_login() -> void:
+	if is_instance_valid(_login):
+		return
+	var what: String = ""
+	if PcPassword.needs_setup():
+		what = PcLogin.SETUP
+	elif PcPassword.take_login():
+		what = PcLogin.LOGIN
+	if what.is_empty():
+		return
+	_login = PcLogin.new(what)
+	add_child(_login)
+
+
+func login_screen() -> PcLogin:
+	return _login if is_instance_valid(_login) else null
 
 
 func is_emergency() -> bool:

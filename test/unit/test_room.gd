@@ -179,3 +179,36 @@ func test_item_without_prefix_or_known_kind_is_an_error() -> void:
 
 func test_empty_items_file_is_an_error() -> void:
 	assert_gt(_validate({}).errors.size(), 0)
+
+
+# --- Пароль своего ПК (12.12.2026) ------------------------------------------------
+
+func test_hacker_os_asks_for_password_once() -> void:
+	assert_false(PcPassword.needs_setup(), "на обычной ОС пароля нет")
+	GameState.set_var(Terminal.VAR_OS, "hacker")
+	assert_true(PcPassword.needs_setup())
+	assert_string_contains(PcPassword.save("abc", "abc"), "от 4 до 24")
+	assert_eq(PcPassword.save("abcd", "abce"), Loc.t("пароли не совпадают"))
+	watch_signals(EventBus)
+	assert_eq(PcPassword.save("lisa2026", "lisa2026"), "")
+	assert_signal_emitted(EventBus, "pc_password_set")
+	assert_false(PcPassword.needs_setup())
+
+
+func test_login_screen_after_each_boot() -> void:
+	GameState.set_var(Terminal.VAR_OS, "hacker")
+	PcPassword.save("lisa2026", "lisa2026")
+	assert_false(PcPassword.take_login(), "без загрузки — без экрана входа")
+	PcPassword.on_booted()
+	assert_true(PcPassword.take_login())
+	assert_false(PcPassword.take_login(), "один раз на загрузку")
+
+
+# --- Запись в лог от сюжета (12.12.2026) -------------------------------------------
+
+func test_log_entry_effect_writes_to_node_log() -> void:
+	var book: Logbook = Logbook.for_node(Network.HOME_ID)
+	var before: int = book.count()
+	assert_true(Effects.apply({"log_entry": {"text": "попытка подключения с узла 203.0.113.9"}}))
+	assert_eq(Logbook.for_node(Network.HOME_ID).count(), before + 1)
+	assert_true(Effects.is_implemented("log_entry"))

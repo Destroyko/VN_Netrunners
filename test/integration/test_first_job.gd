@@ -61,12 +61,17 @@ func test_week_goes_on_next_morning() -> void:
 	run("dc")
 	_report()
 	assert_true(GameState.is_quest_completed("side_job_2"))
+	# Два заказа в день (12.12.2026): второй — через короткую задержку после сдачи первого.
+	assert_false(Quests.is_active("side_job_3"), "не мгновенно — как живой ответ")
+	Clock.advance(15)
+	assert_true(Quests.is_active("side_job_3"), "второй заказ дня пришёл")
+	Quests.finish("side_job_3", "done")
 	var steps: Array = Planner.current_steps("side_first_job")
-	assert_string_contains(str(steps[0]["text"]), "утра", "между заказами — «дождаться утра»")
-	Clock.advance(23 * 60)  # 08:00 следующего дня
-	assert_false(Quests.is_active("side_job_3"), "раньше девяти заказа нет")
+	assert_string_contains(str(steps[0]["text"]), "утра", "после двух заказов — «дождаться утра»")
+	Clock.set_time(GameState.day + 1, 8 * 60)
+	assert_false(Quests.is_active("side_job_1"), "раньше девяти заказа нет")
 	Clock.advance(60)
-	assert_true(Quests.is_active("side_job_3"), "утром — следующий заказ")
+	assert_true(Quests.is_active("side_job_1"), "утром — следующий заказ")
 	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Проверить почту")
 
 

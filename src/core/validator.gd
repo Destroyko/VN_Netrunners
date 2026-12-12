@@ -278,7 +278,7 @@ static func _placeholders(text: String) -> PackedStringArray:
 
 ## Действия, которые код спрашивает у двигателя сюжета перед выполнением (`StoryEngine.check`).
 ## Новое — вместе с местом в коде, которое спрашивает (docs/tech/quest-format.md).
-const ATTEMPTS: PackedStringArray = ["attempt.pc_power_on"]
+const ATTEMPTS: PackedStringArray = ["attempt.pc_power_on", "attempt.open_pc"]
 
 
 func _validate_trigger(
@@ -292,6 +292,7 @@ func _validate_trigger(
 		if not ATTEMPTS.has(event_name):
 			errors.append("%s: действие нельзя перехватить: '%s' (можно: %s)" % [where, event_name, ", ".join(ATTEMPTS)])
 		_validate_conditions(where, trigger.get("requires", []) as Array)
+		_validate_effects(where, trigger.get("effects", []) as Array, quests)
 		return
 	_require_fields(where, trigger, ["id", "on", "effects"])
 

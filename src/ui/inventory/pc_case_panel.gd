@@ -137,10 +137,11 @@ func _on_power() -> void:
 		said.emit(Loc.t("Компьютер выключен."))
 		return
 	# Сценарная реакция (docs/tech/story-engine.md): сюжет может попросить не включать ПК.
-	var allowed: Dictionary = StoryEngine.check("attempt.pc_power_on")
+	var allowed: Dictionary = StoryEngine.attempt("attempt.pc_power_on")
 	if not bool(allowed["ok"]):
-		EventBus.hero_thought.emit(str(allowed["text"]))
-		said.emit(str(allowed["text"]))
+		if not str(allowed["text"]).is_empty():
+			EventBus.hero_thought.emit(str(allowed["text"]))
+			said.emit(str(allowed["text"]))
 		return
 	var report: Dictionary = PcPower.power_on()
 	if bool(report.get("pending", false)):

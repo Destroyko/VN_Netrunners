@@ -1,5 +1,5 @@
 {
-  "_note": "Неделя первой подработки одним квестом (плейтест M2, разработчик 17.11.2026): этапы — мини-квесты заказов (complete_quest) и условия перехода между ними. Порядок заказов 2 → 3 → 1 → 4 → 5 → 6. Тексты — заглушки.",
+  "_note": "Неделя первой подработки одним квестом: этапы — мини-квесты заказов (complete_quest). По два заказа в день (решено 12.12.2026): второй приходит через короткую задержку после сдачи первого (эффект schedule с delay_minutes — живой ответ, а не автомат), третий — на следующее утро. Порядок заказов 2 → 3 → 1 → 4 → 5 → 6 — до переработки заказов. Тексты — заглушки.",
   "id": "side_first_job",
   "title": "Подработка: первая неделя",
   "type": "side",
@@ -34,34 +34,29 @@
       ]
     },
     {
-      "id": "wait_1",
-      "objectives": [
-        {
-          "type": "wait_until",
-          "after": {
-            "days": 1,
-            "at": "09:00"
-          },
-          "title": "Дождаться утра — новый заказ придёт в 9:00"
-        }
-      ]
-    },
-    {
       "id": "job_2",
       "effects": [
         {
-          "unlock_quest": "side_job_3"
+          "schedule": {
+            "delay_minutes": 15,
+            "effects": [
+              {
+                "unlock_quest": "side_job_3"
+              }
+            ]
+          }
         }
       ],
       "objectives": [
         {
           "type": "complete_quest",
-          "quest": "side_job_3"
+          "quest": "side_job_3",
+          "title": "Следующий заказ придёт скоро"
         }
       ]
     },
     {
-      "id": "wait_2",
+      "id": "wait_1",
       "objectives": [
         {
           "type": "wait_until",
@@ -88,34 +83,29 @@
       ]
     },
     {
-      "id": "wait_3",
-      "objectives": [
-        {
-          "type": "wait_until",
-          "after": {
-            "days": 1,
-            "at": "09:00"
-          },
-          "title": "Дождаться утра — новый заказ придёт в 9:00"
-        }
-      ]
-    },
-    {
       "id": "job_4",
       "effects": [
         {
-          "unlock_quest": "side_job_4"
+          "schedule": {
+            "delay_minutes": 20,
+            "effects": [
+              {
+                "unlock_quest": "side_job_4"
+              }
+            ]
+          }
         }
       ],
       "objectives": [
         {
           "type": "complete_quest",
-          "quest": "side_job_4"
+          "quest": "side_job_4",
+          "title": "Следующий заказ придёт скоро"
         }
       ]
     },
     {
-      "id": "wait_4",
+      "id": "wait_2",
       "objectives": [
         {
           "type": "wait_until",
@@ -142,29 +132,24 @@
       ]
     },
     {
-      "id": "wait_5",
-      "objectives": [
-        {
-          "type": "wait_until",
-          "after": {
-            "days": 1,
-            "at": "09:00"
-          },
-          "title": "Дождаться утра — новый заказ придёт в 9:00"
-        }
-      ]
-    },
-    {
       "id": "job_6",
       "effects": [
         {
-          "unlock_quest": "side_job_6"
+          "schedule": {
+            "delay_minutes": 15,
+            "effects": [
+              {
+                "unlock_quest": "side_job_6"
+              }
+            ]
+          }
         }
       ],
       "objectives": [
         {
           "type": "complete_quest",
-          "quest": "side_job_6"
+          "quest": "side_job_6",
+          "title": "Следующий заказ придёт скоро"
         }
       ]
     }

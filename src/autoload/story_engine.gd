@@ -84,3 +84,14 @@ func _on_time(_minute: int, passed: int) -> void:
 ## {ok: true} — можно; {ok: false, text} — правило запретило, `text` — мысль героя.
 func check(action: String) -> Dictionary:
 	return Triggers.check_attempt(action)
+
+
+## Попытка действия: правило запретило — его эффекты применяются (диалог вместо действия), ответ
+## тот же, что у `check`. Код, который выполняет действие, зовёт это, а не `check`.
+func attempt(action: String) -> Dictionary:
+	var found: Dictionary = Triggers.check_attempt(action)
+	if not bool(found["ok"]):
+		StoryQueue.hold()
+		Triggers.apply_attempt(found)
+		StoryQueue.release()
+	return found

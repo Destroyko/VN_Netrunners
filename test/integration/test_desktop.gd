@@ -667,3 +667,35 @@ func test_console_shows_noise_while_a_puzzle_is_open() -> void:
 	view.terminal.set_puzzle({})
 	view.call("_tick_noise", 1.0)
 	assert_eq(view.output_text().split("\n").size(), during, "головоломка закрыта — шума нет")
+
+
+func test_hacker_os_asks_password_over_desktop() -> void:
+	GameState.set_var(Terminal.VAR_OS, "hacker")
+	desktop.apply_mode()
+	var login: PcLogin = desktop.login_screen()
+	assert_not_null(login, "первый запуск хакерской ОС — «задайте пароль»")
+	assert_eq(login.mode, PcLogin.SETUP)
+	login.fill("abcd", "abce")
+	login.save()
+	assert_eq(login.error_text(), Loc.t("пароли не совпадают"))
+	login.fill("lisa2026", "lisa2026")
+	login.save()
+	await wait_frames(1)
+	assert_null(desktop.login_screen(), "сохранил — экран ушёл")
+	assert_eq(PcPassword.password(), "lisa2026")
+
+
+func test_story_move_leaves_the_pc_first() -> void:
+	# ISS-005: сюжет перенёс героя, пока он за ПК, — сначала уход от ПК (стол спрятан, программы
+	# идут фоном), потом сцена покажет новое место.
+	Effects.apply({"move_to": "loc_kitchen"})
+	await wait_frames(2)
+	assert_false(desktop.visible, "стол спрятан")
+	assert_eq(Desktop.kept(), desktop, "стол сохранён — программы идут фоном")
+	assert_eq(str(GameState.get_var_or(Locations.VAR_LOCATION, "")), "loc_kitchen")
+	await wait_frames(1)
+	var scene: Node = get_tree().current_scene
+	if scene != null and scene.scene_file_path == Screens.ROOM:
+		get_tree().current_scene = null
+		scene.free()
+	Desktop.discard_kept()

@@ -32,10 +32,10 @@ func test_part_done_moves_parent_on() -> void:
 	_start_week()
 	Clock.advance(60)
 	Quests.finish("side_job_2", Quests.OUTCOME_DONE)
-	assert_eq(GameState.get_quest_stage("side_first_job"), "wait_1", "заказ сдан — ждать утра")
-	assert_eq(Planner.subtitle("side_first_job"), "")
-	Clock.advance(24 * 60)
-	assert_true(Quests.is_active("side_job_3"))
+	assert_eq(GameState.get_quest_stage("side_first_job"), "job_2", "заказ сдан — второй заказ дня в пути")
+	assert_false(Quests.is_active("side_job_3"), "не мгновенно")
+	Clock.advance(15)
+	assert_true(Quests.is_active("side_job_3"), "через короткую задержку")
 
 
 func test_wait_counts_from_stage_start() -> void:

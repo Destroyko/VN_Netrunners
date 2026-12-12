@@ -8,7 +8,9 @@ extends RefCounted
 ## аргументы события (`{"path": "/log/…"}`), `requires` — состояние мира.
 ##
 ## Перехват действия: триггер с `"on": "attempt.<действие>"` и `"block": "текст"` запрещает
-## действие, пока выполнены его `requires` (`check_attempt`); текст — мысль героя.
+## действие, пока выполнены его `requires` (`check_attempt`); текст — мысль героя (может быть
+## пустым). `effects` перехвата применяются вместо действия — например, диалог героя вместо стола
+## (12.12.2026); с `once` перехват срабатывает один раз.
 
 ## Сработавший триггер с `"once": true` больше не срабатывает (переменная состояния — сейв помнит).
 const VAR_FIRED_PREFIX: String = "trigger_fired."
@@ -75,9 +77,22 @@ static func check_attempt(action: String, list: Dictionary = {}) -> Dictionary:
 		var t: Dictionary = list[id]
 		if str(t.get("on", "")) != action or not t.has("block"):
 			continue
+		if bool(t.get("once", false)) and has_fired(id):
+			continue
 		if Conditions.check_all(t.get("requires", []) as Array):
-			return {"ok": false, "text": str(t["block"])}
-	return {"ok": true, "text": ""}
+			return {"ok": false, "text": str(t["block"]), "id": id, "effects": t.get("effects", []) as Array,
+				"once": bool(t.get("once", false))}
+	return {"ok": true, "text": "", "id": "", "effects": [], "once": false}
+
+
+## Перехват сработал: применить его эффекты, одноразовый — отметить.
+static func apply_attempt(found: Dictionary) -> void:
+	var id: String = str(found.get("id", ""))
+	if id.is_empty():
+		return
+	if bool(found.get("once", false)):
+		GameState.set_var(VAR_FIRED_PREFIX + id, true)
+	Effects.apply_all(found.get("effects", []) as Array)
 
 
 static func has_fired(id: String) -> bool:

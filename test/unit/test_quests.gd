@@ -220,3 +220,23 @@ func test_rule_loop_is_cut_off() -> void:
 	StoryQueue.release()
 	assert_false(StoryQueue.is_busy(), "очередь разобрана и отпущена")
 
+
+
+func test_attempt_with_effects_runs_instead_of_action() -> void:
+	# Перехват с эффектами (12.12.2026): вместо стола — диалог героя; once — один раз.
+	var list: Dictionary = {
+		"trigger_pc_talk": {"id": "trigger_pc_talk", "on": "attempt.open_pc", "block": "", "once": true,
+			"effects": [{"set_flag": "world.test_talked"}]},
+	}
+	var found: Dictionary = Triggers.check_attempt("attempt.open_pc", list)
+	assert_false(bool(found["ok"]), "стол перехвачен")
+	assert_eq((found["effects"] as Array).size(), 1)
+
+
+func test_attempt_effects_apply_once() -> void:
+	var list: Dictionary = {"trigger_test_open_pc": {"id": "trigger_test_open_pc", "on": "attempt.open_pc",
+		"block": "", "once": true, "effects": [{"set_flag": "world.test_talked"}]}}
+	Triggers.apply_attempt(Triggers.check_attempt("attempt.open_pc", list))
+	assert_true(GameState.has_flag("world.test_talked"), "эффекты перехвата применены")
+	assert_true(bool(Triggers.check_attempt("attempt.open_pc", list)["ok"]), "одноразовый — второй раз стол открывается")
+	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "в данных перехвата стола пока нет")

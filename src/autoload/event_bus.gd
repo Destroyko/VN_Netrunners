@@ -27,6 +27,8 @@ signal messages_read(contact: String)
 signal message_replied(uid: String, message_id: String, reply_id: String)
 ## Герой написал первым (тема `chat_topics`).
 signal message_sent(contact: String, topic_id: String)
+## Герой задал пароль своего ПК (первый запуск хакерской ОС, docs/gameplay/hacking.md).
+signal pc_password_set
 ## Собеседник «печатает» — сообщение придёт с задержкой.
 signal message_typing(contact: String)
 ## Показано всплывающее уведомление (`kind`: "message"…) — звук уведомления (шаг 17 M3).

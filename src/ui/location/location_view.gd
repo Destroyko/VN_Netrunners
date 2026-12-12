@@ -230,6 +230,13 @@ func click(object_id: String) -> void:
 	_close_panel()
 	match kind:
 		"monitor":
+			# Сценарная реакция (docs/tech/story-engine.md): на этапе сюжета вместо стола — диалог
+			# героя (поиск работы, решено 12.12.2026).
+			var allowed: Dictionary = StoryEngine.attempt("attempt.open_pc")
+			if not bool(allowed["ok"]):
+				if not str(allowed["text"]).is_empty():
+					_output.text = str(allowed["text"])
+				return
 			if PcPower.is_on():
 				_on_sit()
 			else:

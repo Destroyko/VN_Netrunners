@@ -104,6 +104,7 @@ static func finish_power_on() -> Dictionary:
 	if install:
 		installed = Room.use_item(str(Room.inserted().get("kind", "")), home)
 	GameState.set_var(VAR_POWER, ON)
+	PcPassword.on_booted()
 	var report: Dictionary = SystemFiles.reboot(home)
 	if install:
 		report["installed"] = true

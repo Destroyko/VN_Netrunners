@@ -35,6 +35,7 @@ const KNOWN_TYPES: PackedStringArray = [
 	"forget_contact",
 	"start_dialogue",
 	"move_to",
+	"log_entry",
 ]
 
 ## Типы из документации, которым нужны системы следующих этапов.
@@ -199,6 +200,18 @@ static func _apply_one(type: String, value: Variant) -> bool:
 		"start_dialogue":
 			# Формат: {"start_dialogue": "dlg_x"} — диалог новеллы (идёт другой — встанет в очередь).
 			return DialogueManager.request(str(value))
+		"log_entry":
+			# Формат: {"log_entry": {"node": "node_x", "category": "session", "text": "..."}} — запись
+			# в журнал узла от имени сюжета (по умолчанию ПК героя): след вторжения на своём ПК.
+			# Сюжетная запись (`story`) в заметность героя не идёт.
+			var entry: Dictionary = value as Dictionary if value is Dictionary else {}
+			var node: String = str(entry.get("node", Network.HOME_ID))
+			if not DataLoader.nodes().has(node):
+				push_error("Effects: log_entry — нет узла %s" % node)
+				return false
+			var written: String = Logbook.for_node(node).append(str(entry.get("category", Logbook.CATEGORY_SESSION)),
+				DialogueText.with_names(str(entry.get("text", ""))), GameState.day, GameState.minute, true)
+			return not written.is_empty()
 		"move_to":
 			# Формат: {"move_to": "loc_x"} — перевести героя в локацию (сцена, после диалога).
 			return Locations.enter(str(value))
