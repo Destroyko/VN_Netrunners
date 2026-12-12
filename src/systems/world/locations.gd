@@ -75,13 +75,15 @@ static func def_of(id: String) -> Dictionary:
 	return all().get(id, {}) as Dictionary
 
 
-## Объекты локации, которые сейчас видны (их `requires` выполнены), в порядке из данных.
+## Объекты локации, которые сейчас видны (их `requires` выполнены), в порядке из данных; за ними —
+## персонажи, которые стоят здесь по расписанию (`CharacterSchedule`).
 static func objects(id: String) -> Array:
 	var visible: Array = []
 	for object_variant: Variant in def_of(id).get("objects", []) as Array:
 		var object: Dictionary = object_variant as Dictionary
 		if Conditions.check_all(object.get("requires", []) as Array):
 			visible.append(object)
+	visible.append_array(CharacterSchedule.objects_in(id))
 	return visible
 
 
@@ -109,7 +111,9 @@ static func use_door(object_id: String) -> Dictionary:
 	var door: Dictionary = object(object_id)
 	if not PASSAGES.has(str(door.get("kind", ""))):
 		return {"ok": false, "text": ""}
-	if not Conditions.check_all(door.get("open_requires", []) as Array):
+	var owner: String = str(door.get("owner", ""))
+	var closed: bool = not owner.is_empty() and not CharacterSchedule.room_open(owner)
+	if closed or not Conditions.check_all(door.get("open_requires", []) as Array):
 		return {"ok": false, "text": str(door.get("locked_text", Loc.t(DEFAULT_LOCKED_TEXT)))}
 	return {"ok": enter(str(door.get("to", ""))), "text": ""}
 

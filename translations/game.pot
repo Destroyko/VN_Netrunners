@@ -5,30 +5,51 @@ msgstr ""
 "Source-Language: ru\n"
 
 #: res://src/autoload/clock.gd:251
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
 msgid "вс"
 msgstr ""
 
 #: res://src/autoload/clock.gd:251
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
 msgid "пн"
 msgstr ""
 
 #: res://src/autoload/clock.gd:251
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
 msgid "вт"
 msgstr ""
 
 #: res://src/autoload/clock.gd:251
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
 msgid "ср"
 msgstr ""
 
 #: res://src/autoload/clock.gd:251
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
 msgid "чт"
 msgstr ""
 
 #: res://src/autoload/clock.gd:251
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
 msgid "пт"
 msgstr ""
 
 #: res://src/autoload/clock.gd:251
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
 msgid "сб"
 msgstr ""
 
@@ -1117,7 +1138,6 @@ msgid "%s [порт]"
 msgstr ""
 
 #: res://src/systems/world/locations.gd:24
-#: res://data/locations/loc_corridor.json
 msgid "Заперто."
 msgstr ""
 
@@ -2065,15 +2085,15 @@ msgstr ""
 msgid "%s: пока недоступно"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:243
+#: res://src/ui/location/location_view.gd:253
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:280
+#: res://src/ui/location/location_view.gd:290
 msgid "Сейчас не о чем говорить"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:417
+#: res://src/ui/location/location_view.gd:457
 msgid "Меню (Esc)"
 msgstr ""
 
@@ -2387,6 +2407,7 @@ msgstr ""
 #: res://data/locations/loc_kitchen.json
 #: res://data/locations/loc_living.json
 #: res://data/locations/loc_room.json
+#: res://data/locations/loc_roommate_room.json
 msgid "В коридор"
 msgstr ""
 
@@ -2422,6 +2443,10 @@ msgstr ""
 
 #: res://data/locations/loc_room_desk.json
 msgid "Отойти от ПК"
+msgstr ""
+
+#: res://data/locations/loc_roommate_room.json
+msgid "Комната соседки"
 msgstr ""
 
 #: res://data/mail/mail_job_1.json
@@ -2625,6 +2650,10 @@ msgstr ""
 
 #: res://data/needs.json
 msgid "Ты еле добрался до кровати и уснул."
+msgstr ""
+
+#: res://data/needs.json
+msgid "Уже поздно. Пора к себе."
 msgstr ""
 
 #: res://data/news/news_coma_years.json

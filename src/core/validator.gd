@@ -102,9 +102,35 @@ func validate_all() -> bool:
 			var at: String = "локация %s, объект %s" % [id, object.get("id", "")]
 			_validate_conditions(at, object.get("requires", []) as Array)
 			_validate_conditions(at, object.get("open_requires", []) as Array)
+			var owner: String = str(object.get("owner", ""))
+			if not owner.is_empty() and not (characters.get(owner) is Dictionary):
+				errors.append("%s: owner '%s' — нет такого персонажа в characters.json" % [at, owner])
+	_validate_schedules(characters)
 	ok = ok and errors.is_empty()
 	_validate_balance()
 	return ok and errors.is_empty()
+
+
+## Расписание персонажей (CharacterSchedule): локация есть или null, условия известны, door — только locked.
+func _validate_schedules(characters: Dictionary) -> void:
+	for who: String in characters.keys():
+		if not (characters[who] is Dictionary):
+			continue
+		var rows: Array = (characters[who] as Dictionary).get("schedule", []) as Array
+		for i: int in rows.size():
+			var row: Dictionary = rows[i] as Dictionary
+			var where: String = "персонаж %s, расписание, строка %d" % [who, i + 1]
+			if row == null:
+				errors.append("%s: строка должна быть словарём" % where)
+				continue
+			if not row.has("when") or not row.has("at"):
+				errors.append("%s: нужны поля when и at" % where)
+			_validate_conditions(where, row.get("when", []) as Array)
+			var place: Variant = row.get("at", null)
+			if place != null and not _locations.has(str(place)):
+				errors.append("%s: нет локации '%s'" % [where, place])
+			if row.has("door") and str(row["door"]) != CharacterSchedule.DOOR_LOCKED:
+				errors.append("%s: door может быть только \"locked\"" % where)
 
 
 ## Та же проверка, но на переданных данных — так валидатор можно проверить тестами.

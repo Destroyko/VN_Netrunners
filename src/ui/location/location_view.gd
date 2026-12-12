@@ -13,6 +13,8 @@ extends Control
 ##   кадру комнаты: рисуется стрелкой у края экрана; `back` — то же, полоса внизу экрана с подписью
 ##   («В коридор», «Отойти от ПК»);
 ## - `look` — текст в строке внизу; `dialogue` — диалог новеллы.
+## - `character` — персонаж по расписанию (`CharacterSchedule`): панель тем разговора. Его комната
+##   закрылась, пока герой в ней, — затемнение и герой в соседней локации.
 ##
 ## Арта пока нет: фон — цвет из данных, объект — полупрозрачная плашка с подписью. Появится
 ## картинка по пути из данных — встанет сама, код менять не нужно.
@@ -36,6 +38,11 @@ var _selected: String = ""
 var _shown_ids: PackedStringArray = []
 ## Какой фон показан: меняем, только когда сменилось время суток или локация.
 var _shown_background: String = ""
+## Идёт затемнение «пора к себе»: второй раз не запускать.
+var _evicting: bool = false
+
+const EVICT_FADE_SECONDS: float = 0.4
+const EVICT_THOUGHT: String = "room_closed"
 
 
 func _ready() -> void:
@@ -54,7 +61,10 @@ func _ready() -> void:
 	EventBus.dialogue_ended.connect(func(_id: String) -> void: _refresh_objects())
 	EventBus.time_advanced.connect(func(_minute_now: int, _passed: int) -> void:
 		_refresh_clock()
-		_refresh_background())
+		_refresh_background()
+		# Персонажи приходят и уходят по расписанию; закрылась чужая комната — выйти из неё.
+		_refresh_objects()
+		_check_eviction())
 	EventBus.need_warned.connect(func(kind: String) -> void: _output.text = HeroThoughts.thought(kind))
 	# Герой дома — курьера слышит в любой комнате квартиры, а не только за ПК.
 	EventBus.order_delivered.connect(func(_id: String) -> void: _output.text = HeroThoughts.thought("delivered"))
@@ -356,6 +366,36 @@ func _show_wake(curtain: PassOutCurtain = null) -> void:
 		curtain = PassOutCurtain.new()
 		add_child(curtain)
 	curtain.play_waking_up()
+
+
+## Комната хозяина закрылась (ночь), а герой в ней: затемнение, герой — в локации с дверью,
+## мысль героя. Перенос здесь, в подготовленной сцене (ISS-005).
+func _check_eviction() -> void:
+	if _evicting:
+		return
+	var to: String = CharacterSchedule.evict_to(Locations.current())
+	if to.is_empty():
+		return
+	_evicting = true
+	_close_panel()
+	var veil := ColorRect.new()
+	veil.name = "EvictVeil"
+	veil.color = Color(0, 0, 0, 0)
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(veil)
+	var tween: Tween = create_tween()
+	tween.tween_property(veil, "color:a", 1.0, EVICT_FADE_SECONDS)
+	tween.tween_callback(func() -> void:
+		Locations.enter(to)
+		EventBus.hero_thought.emit(HeroThoughts.thought(EVICT_THOUGHT)))
+	tween.tween_property(veil, "color:a", 0.0, EVICT_FADE_SECONDS)
+	tween.tween_callback(func() -> void:
+		veil.queue_free()
+		_evicting = false)
+
+
+func is_evicting() -> bool:
+	return _evicting
 
 
 func _refresh_clock() -> void:

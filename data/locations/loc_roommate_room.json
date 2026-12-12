@@ -1,0 +1,9 @@
+{
+  "_note": "Комната соседки — заглушка: кадра ещё нет (art/characters-in-scenes.md). Дверь из коридора открыта по расписанию хозяйки (owner у двери, docs/gameplay/locations.md).",
+  "id": "loc_roommate_room",
+  "title": "Комната соседки",
+  "background": {"color": "#2b2230"},
+  "objects": [
+    {"id": "back", "title": "В коридор", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "to": "loc_corridor"}
+  ]
+}
