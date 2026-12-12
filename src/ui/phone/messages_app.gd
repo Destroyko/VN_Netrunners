@@ -81,6 +81,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	EventBus.message_received.connect(func(_uid: String, _id: String) -> void: _refresh())
+	EventBus.message_typing.connect(func(_contact: String) -> void: _refresh())
 	_refresh()
 
 
@@ -137,7 +138,8 @@ func _refresh() -> void:
 
 func _fill_chats() -> void:
 	_clear(_chats)
-	var contacts: PackedStringArray = Messenger.chats()
+	# С перепиской и те, кому герой может написать первым.
+	var contacts: PackedStringArray = Messenger.chat_list()
 	if contacts.is_empty():
 		var empty := Label.new()
 		empty.name = "Empty"
@@ -173,8 +175,26 @@ func _fill_thread() -> void:
 		if mine:
 			line.theme_type_variation = "MineLabel"
 		_thread_lines.add_child(line)
+	if Messenger.is_typing(_contact):
+		var typing := Label.new()
+		typing.name = "Typing"
+		typing.text = Loc.t("печатает…")
+		typing.theme_type_variation = "DimLabel"
+		_thread_lines.add_child(typing)
 	_clear(_replies)
 	var uid: String = Messenger.awaiting_reply(_contact)
+	if uid.is_empty():
+		# Ответить не на что — герой может написать первым (темы `chat_topics`).
+		var topics: Array = Messenger.write_topics(_contact)
+		for i: int in topics.size():
+			var topic: Dictionary = topics[i] as Dictionary
+			var write := Button.new()
+			write.name = "Write_%d" % i
+			write.text = DialogueText.with_names(str(topic.get("text", "")))
+			write.pressed.connect(func() -> void:
+				Messenger.write(_contact, str(topic.get("id", "")))
+				_refresh())
+			_replies.add_child(write)
 	if not uid.is_empty():
 		var replies: Array = Messenger.available_replies(uid)
 		for i: int in replies.size():
@@ -229,6 +249,14 @@ func thread_text() -> String:
 
 func reply_button(index: int) -> Button:
 	return _replies.get_node_or_null("Reply_%d" % index) as Button
+
+
+func write_button(index: int) -> Button:
+	return _replies.get_node_or_null("Write_%d" % index) as Button
+
+
+func is_showing_typing() -> bool:
+	return _thread_lines.get_node_or_null("Typing") != null
 
 
 func chat_button(contact: String) -> Button:

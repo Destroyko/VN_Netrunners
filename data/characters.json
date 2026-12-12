@@ -10,6 +10,11 @@
     "portrait": "roommate",
     "color": "#c98a6b",
     "_note_topics": "Заготовка тем разговора (docs/tech/dialogue-format.md, «Взаимодействие с персонажами»): настоящие темы — вместе с диалогами.",
+    "_note_chat_topics": "Что герой пишет первым (docs/gameplay/messages.md, «Герой пишет первым»). test_ping — пробная тема за флагом world.test_chat.",
+    "chat_topics": [
+      {"id": "test_ping", "text": "Ты дома?", "requires": [{"flag": "world.test_chat"}], "once": true,
+       "effects": [{"send_text": {"id": "msg_test_after", "after_minutes": 3}}]}
+    ],
     "topics": [
       {"id": "smalltalk", "title": "Поболтать", "dialogue": "dlg_test"},
       {"id": "run", "title": "О совместной пробежке", "dialogue": "dlg_test", "requires": [{"flag": "quest.example.ask_run"}], "once": true}

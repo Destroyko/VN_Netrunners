@@ -155,3 +155,33 @@ func test_nav_bar_back_home_hide() -> void:
 	(nav.get_node("Hide") as Button).emit_signal("pressed")
 	assert_false(PhoneOverlay.is_open(), "крестик сворачивает")
 
+
+
+func test_banner_over_folded_phone_opens_chat() -> void:
+	Messenger.deliver("msg_test")
+	var banner: PhoneBanner = PhoneOverlay.banner()
+	assert_true(banner.visible, "сообщение — плашка над свёрнутым телефоном")
+	assert_eq(banner.contact(), "roommate")
+	banner.chat_requested.emit("roommate")
+	assert_eq(PhoneOverlay.current_app(), "messages", "клик — телефон на «Сообщениях»")
+	assert_eq((PhoneOverlay.app_node() as MessagesApp).current_chat(), "roommate", "на этом чате")
+	PhoneOverlay.close()
+
+
+func test_no_banner_while_reading_messages() -> void:
+	PhoneOverlay.open("messages")
+	Messenger.deliver("msg_test")
+	assert_false(PhoneOverlay.banner().visible, "открыты «Сообщения» — плашка не нужна")
+	PhoneOverlay.close()
+
+
+func test_typing_and_write_first_in_the_app() -> void:
+	GameState.set_flag("world.test_chat")
+	PhoneOverlay.open("messages")
+	var app: MessagesApp = PhoneOverlay.app_node() as MessagesApp
+	app.open_chat("roommate")
+	assert_not_null(app.write_button(0), "можно написать первым")
+	app.write_button(0).emit_signal("pressed")
+	assert_string_contains(app.thread_text(), "Ты дома?")
+	assert_true(app.is_showing_typing(), "«печатает…» до ответа")
+	PhoneOverlay.close()

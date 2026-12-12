@@ -213,8 +213,10 @@ static func _apply_one(type: String, value: Variant) -> bool:
 			# Формат: {"send_message": "mail_x"} — письмо из data/mail. Мессенджер — `send_text`.
 			return Mailbox.deliver(str(value))
 		"send_text":
-			# Формат: {"send_text": "msg_x"} — сообщение в мессенджер (docs/gameplay/messages.md).
-			return Messenger.deliver(str(value))
+			# Формат: {"send_text": "msg_x"} — сообщение в мессенджер сразу (docs/gameplay/messages.md);
+			# {"send_text": {"id": "msg_x", "after_minutes": 2}} — через N игровых минут, пока в чате
+			# собеседника «печатает…».
+			return Messenger.send(value)
 		"give_item":
 			# Формат: "item_x" или {"item": "item_x", "quest": "quest_id"} — квестовую вещь нельзя
 			# выбросить, пока квест не завершён (docs/gameplay/inventory.md).

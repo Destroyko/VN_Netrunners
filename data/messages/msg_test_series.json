@@ -1,0 +1,7 @@
+{
+  "_note": "Пробная серия сообщений (консоль F1: effect {\"send_text\": \"msg_test_series\"}): следом приходит msg_test_after через 2 игровые минуты, в чате — «печатает…». Тексты — заглушка.",
+  "id": "msg_test_series",
+  "from": "roommate",
+  "text": "Слушай.",
+  "then": [{"send": "msg_test_after", "after_minutes": 2}]
+}

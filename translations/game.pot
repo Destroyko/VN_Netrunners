@@ -2140,11 +2140,15 @@ msgstr ""
 msgid "‹ Чаты"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:144
+#: res://src/ui/phone/messages_app.gd:146
 msgid "Сообщений нет."
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:206
+#: res://src/ui/phone/messages_app.gd:181
+msgid "печатает…"
+msgstr ""
+
+#: res://src/ui/phone/messages_app.gd:226
 msgid "Вы: "
 msgstr ""
 
@@ -2156,19 +2160,19 @@ msgstr ""
 msgid "Карта"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:339
+#: res://src/ui/phone/phone_overlay.gd:378
 msgid "Телефон (Q)"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:355
+#: res://src/ui/phone/phone_overlay.gd:394
 msgid "Назад"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:360
+#: res://src/ui/phone/phone_overlay.gd:399
 msgid "Домой"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:365
+#: res://src/ui/phone/phone_overlay.gd:404
 msgid "Свернуть (Q)"
 msgstr ""
 
@@ -2222,6 +2226,10 @@ msgstr ""
 
 #: res://src/ui/trace/trace_overlay.gd:97
 msgid "ТРЕЙС"
+msgstr ""
+
+#: res://data/characters.json
+msgid "Ты дома?"
 msgstr ""
 
 #: res://data/characters.json
@@ -2536,6 +2544,10 @@ msgstr ""
 
 #: res://data/messages/msg_test_after.json
 msgid "Ок. Не шуми после одиннадцати."
+msgstr ""
+
+#: res://data/messages/msg_test_series.json
+msgid "Слушай."
 msgstr ""
 
 #: res://data/names.json

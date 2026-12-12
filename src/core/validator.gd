@@ -78,6 +78,16 @@ func validate_all() -> bool:
 			if not _dialogues.has(str(topic.get("dialogue", ""))):
 				errors.append("%s: нет диалога '%s'" % [where, topic.get("dialogue", "")])
 			_validate_conditions(where, topic.get("requires", []) as Array)
+	# Что герой пишет первым (chat_topics): текст есть, условия и эффекты известны.
+	for who: String in characters.keys():
+		if not (characters[who] is Dictionary):
+			continue
+		for chat_variant: Variant in (characters[who] as Dictionary).get("chat_topics", []) as Array:
+			var chat: Dictionary = chat_variant as Dictionary
+			var at: String = "персонаж %s, сообщение героя %s" % [who, chat.get("id", "?")]
+			_require_fields(at, chat, ["id", "text"])
+			_validate_conditions(at, chat.get("requires", []) as Array)
+			_validate_effects(at, chat.get("effects", []) as Array, DataLoader.quests())
 	for id: String in _messages.keys():
 		_validate_text_message(id, _messages[id] as Dictionary, characters)
 	var location_validator := LocationValidator.new()
@@ -317,6 +327,10 @@ func _validate_text_message(id: String, message: Dictionary, characters: Diction
 		seen[reply_id] = true
 		_validate_conditions(where + ", ответ " + reply_id, reply.get("requires", []) as Array)
 		_validate_effects(where + ", ответ " + reply_id, reply.get("effects", []) as Array, DataLoader.quests())
+	for next_variant: Variant in message.get("then", []) as Array:
+		var next_id: String = str((next_variant as Dictionary).get("send", "")) if next_variant is Dictionary else ""
+		if not _messages.has(next_id):
+			errors.append("%s: в then нет сообщения '%s'" % [where, next_id])
 
 
 func _validate_mail(id: String, letter: Dictionary, quests: Dictionary) -> void:
@@ -398,8 +412,10 @@ func _validate_effects(where: String, effects: Array, quests: Dictionary) -> voi
 				errors.append_array(NodeValidator.check_reveal(where, effect[type], _nodes))
 			if type == "start_dialogue" and not _dialogues.is_empty() and not _dialogues.has(str(effect[type])):
 				errors.append("%s: start_dialogue ссылается на несуществующий диалог '%s'" % [where, effect[type]])
-			if type == "send_text" and not _messages.is_empty() and not _messages.has(str(effect[type])):
-				errors.append("%s: send_text ссылается на несуществующее сообщение '%s'" % [where, effect[type]])
+			if type == "send_text" and not _messages.is_empty():
+				var text_id: String = str((effect[type] as Dictionary).get("id", "")) if effect[type] is Dictionary else str(effect[type])
+				if not _messages.has(text_id):
+					errors.append("%s: send_text ссылается на несуществующее сообщение '%s'" % [where, text_id])
 			if type == "move_to" and not _locations.is_empty() and not _locations.has(str(effect[type])):
 				errors.append("%s: move_to ссылается на несуществующую локацию '%s'" % [where, effect[type]])
 			if type == "schedule_news":

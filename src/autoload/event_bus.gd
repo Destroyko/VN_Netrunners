@@ -25,6 +25,10 @@ signal mail_deleted(uid: String, mail_id: String)
 signal message_received(uid: String, message_id: String)
 signal messages_read(contact: String)
 signal message_replied(uid: String, message_id: String, reply_id: String)
+## Герой написал первым (тема `chat_topics`).
+signal message_sent(contact: String, topic_id: String)
+## Собеседник «печатает» — сообщение придёт с задержкой.
+signal message_typing(contact: String)
 ## Показано всплывающее уведомление (`kind`: "message"…) — звук уведомления (шаг 17 M3).
 signal notification_shown(kind: String)
 signal attachment_saved(uid: String, path: String)

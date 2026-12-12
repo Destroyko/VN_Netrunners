@@ -10,7 +10,8 @@ const VAR_QUEUE: String = "schedule.queue"
 
 
 ## Поставить в очередь. `delay_days` — через сколько суток (0 — сегодня), `at` — «09:00»; без
-## `at` — ровно через `delay_days` суток от сейчас. Время уже прошло — сработает на ближайшей минуте.
+## `at` — ровно через `delay_days` суток и `delay_minutes` минут от сейчас. Время уже прошло —
+## сработает на ближайшей минуте. `typing` — id собеседника: пока ждём, в его чате «печатает…».
 static func add(spec: Dictionary) -> bool:
 	var effects: Array = spec.get("effects", []) as Array
 	if effects.is_empty():
@@ -24,9 +25,12 @@ static func add(spec: Dictionary) -> bool:
 			return false
 		at_total = (GameState.day - 1 + days) * Clock.minutes_per_day + minute
 	else:
-		at_total = Clock.total_minutes() + days * Clock.minutes_per_day
+		at_total = Clock.total_minutes() + days * Clock.minutes_per_day + int(spec.get("delay_minutes", 0))
 	var queue: Array = (GameState.get_var_or(VAR_QUEUE, []) as Array).duplicate()
-	queue.append({"at": at_total, "effects": effects})
+	var item: Dictionary = {"at": at_total, "effects": effects}
+	if spec.has("typing"):
+		item["typing"] = str(spec["typing"])
+	queue.append(item)
 	GameState.set_var(VAR_QUEUE, queue)
 	return true
 
@@ -47,6 +51,14 @@ static func on_time_passed() -> void:
 	GameState.set_var(VAR_QUEUE, left)
 	for item: Dictionary in due:
 		Effects.apply_all(item["effects"] as Array)
+
+
+## Ждёт ли сообщение от этого собеседника (в чате — «печатает…»).
+static func typing(contact: String) -> bool:
+	for item: Dictionary in pending():
+		if str(item.get("typing", "")) == contact:
+			return true
+	return false
 
 
 static func pending() -> Array:

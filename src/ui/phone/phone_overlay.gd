@@ -46,6 +46,8 @@ var _image_size: Vector2 = Vector2.ZERO
 var _inset: float = 16.0
 var _status_height: float = 34.0
 var _status: PhoneStatus
+## Уведомление о новом сообщении над свёрнутым телефоном (когда герой не за ПК).
+var _banner: PhoneBanner
 var _screen: MarginContainer
 var _nav: HBoxContainer
 var _app: String = APP_HOME
@@ -62,6 +64,28 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_apply()
+	EventBus.message_received.connect(func(uid: String, _id: String) -> void: _on_message(uid))
+
+
+## Новое сообщение: телефон на экране и не открыт на «Сообщениях» — плашка над ним. За ПК телефона
+## на экране нет — там уведомления показывает стол (`MessageToasts`).
+func _on_message(uid: String) -> void:
+	if not is_available() or (_open and _app == "messages"):
+		return
+	var entry: Dictionary = Messenger.entry(uid)
+	if entry.is_empty():
+		return
+	var contact: String = Messenger.contact_of(entry)
+	_banner.show_message(contact, MessagesApp.name_of(contact), Messenger.text_of(entry))
+	_place_banner()
+
+
+## Открыть телефон сразу на чате собеседника (клик по уведомлению).
+func open_chat(contact: String) -> void:
+	open("messages")
+	var app: MessagesApp = app_node() as MessagesApp
+	if app != null:
+		app.open_chat(contact)
 
 
 ## Ширина телефона на экране (логическая, без поправки на тесное окно): сцены оставляют под него место.
@@ -105,6 +129,7 @@ func in_game() -> bool:
 func open(app: String = "") -> void:
 	if not is_available():
 		return
+	_banner.dismiss()
 	_open = true
 	show_app(app if not app.is_empty() else _app)
 
@@ -225,6 +250,20 @@ func _apply() -> void:
 	frame.offset_top = top
 	frame.offset_right = left + _image_size.x
 	frame.offset_bottom = top + _image_size.y
+	if not shown:
+		_banner.dismiss()
+	_place_banner()
+
+
+## Плашка — над торчащей строкой телефона, по ширине корпуса.
+func _place_banner() -> void:
+	if _banner == null or frame == null:
+		return
+	var width: float = _image_size.x * frame.scale.x
+	_banner.offset_right = -MARGIN
+	_banner.offset_left = -MARGIN - width
+	_banner.offset_bottom = frame.offset_top - 8.0
+	_banner.offset_top = _banner.offset_bottom - _banner.get_combined_minimum_size().y
 
 
 ## Рамка по времени суток комнаты: день, вечер или ночь (утро как день).
@@ -376,6 +415,13 @@ func _build() -> void:
 	_bezel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(_bezel)
 	frame.size = _image_size
+	_banner = PhoneBanner.new()
+	_banner.anchor_left = 1.0
+	_banner.anchor_right = 1.0
+	_banner.anchor_top = 1.0
+	_banner.anchor_bottom = 1.0
+	_banner.chat_requested.connect(open_chat)
+	add_child(_banner)
 	get_viewport().size_changed.connect(_apply)
 
 
@@ -383,6 +429,10 @@ func _build() -> void:
 
 func status() -> PhoneStatus:
 	return _status
+
+
+func banner() -> PhoneBanner:
+	return _banner
 
 
 func app_node() -> Control:

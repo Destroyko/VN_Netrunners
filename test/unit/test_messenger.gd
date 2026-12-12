@@ -74,3 +74,46 @@ func test_validator_catches_broken_messages() -> void:
 	assert_string_contains(text, "неизвестный отправитель")
 	assert_string_contains(text, "нужны id и text")
 	assert_string_contains(text, "два ответа")
+
+
+# --- Живой темп и «герой пишет первым» (12.12.2026) ----------------------------------
+
+func test_delayed_message_shows_typing_until_it_arrives() -> void:
+	assert_true(Effects.apply({"send_text": {"id": "msg_test_after", "after_minutes": 2}}))
+	assert_eq(Messenger.unread_count(), 0, "ещё не пришло")
+	assert_true(Messenger.is_typing("roommate"), "в чате «печатает…»")
+	Clock.advance(1)
+	assert_eq(Messenger.unread_count(), 0)
+	Clock.advance(1)
+	assert_eq(Messenger.unread_count(), 1, "пришло через две минуты")
+	assert_false(Messenger.is_typing("roommate"))
+
+
+func test_series_sends_next_message_after_a_pause() -> void:
+	Messenger.deliver("msg_test_series")
+	assert_eq(Messenger.thread("roommate").size(), 1)
+	assert_true(Messenger.is_typing("roommate"))
+	Clock.advance(2)
+	assert_eq(Messenger.thread("roommate").size(), 2, "следом — второе сообщение")
+
+
+func test_hero_writes_first_by_topic() -> void:
+	watch_signals(EventBus)
+	assert_eq(Messenger.write_topics("roommate").size(), 0, "тема за флагом")
+	assert_false(Messenger.chat_list().has("roommate"))
+	GameState.set_flag("world.test_chat")
+	assert_true(Messenger.chat_list().has("roommate"), "собеседник в списке — можно написать первым")
+	assert_true(Messenger.write("roommate", "test_ping"))
+	assert_signal_emitted(EventBus, "message_sent")
+	var first: Dictionary = Messenger.thread("roommate")[0] as Dictionary
+	assert_eq(str(first["kind"]), Messenger.OUT)
+	assert_eq(Messenger.text_of(first), "Ты дома?")
+	assert_true(Messenger.is_typing("roommate"), "ответ — с задержкой")
+	assert_eq(Messenger.write_topics("roommate").size(), 0, "одноразовая тема ушла")
+	Clock.advance(3)
+	assert_eq(Messenger.unread_count("roommate"), 1, "пришёл ответ")
+
+
+func test_validator_checks_series_and_chat_topics() -> void:
+	var v := Validator.new()
+	assert_true(v.validate_all(), "\n".join(v.errors))
