@@ -19,6 +19,7 @@ import mathutils
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import cel_shader as C  # noqa: E402
+import cloth_fit  # noqa: E402
 
 VRM_ADDON = "bl_ext.blender_org.vrm"
 # Наряды собираются в VRoid (12.12.2026): проект <персонаж>.vroid — сам персонаж, одежда переключается там же,
@@ -454,6 +455,7 @@ def add_outline(objs, sources):
         for m in list(hull.modifiers):
             if m.type != "ARMATURE":
                 hull.modifiers.remove(m)
+        cloth_fit.apply(hull)                          # контур идёт за поправленной тканью
         for _ in slots:
             o.data.materials.append(None)              # места под оболочку; у модели они пустые
         for i, sl in enumerate(hull.material_slots):
@@ -557,7 +559,8 @@ def apply_bones(arm, bones):
 
 
 def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None):
-    """Персонаж в позе из poses/<pose_name>.json: модель, место, вещи сцены под позу (стул), кости.
+    """Персонаж в позе из poses/<pose_name>.json: модель, место, вещи сцены под позу (стул), кости,
+    вещи на персонаже (wear).
     Вещи двигаются только на время рендера: скрипты кадров сцену не сохраняют."""
     with open(os.path.join(POSES_DIR, pose_name + ".json"), encoding="utf-8") as f:
         p = json.load(f)
@@ -569,9 +572,40 @@ def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None
         ob.location = tr["location"]
         ob.rotation_mode = "XYZ"
         ob.rotation_euler = tr["rotation_euler"]
-    return place(model(person, outfit or default_outfit), p["place"]["xy"], look_at=p["place"].get("look_at"),
+    objs = place(model(person, outfit or default_outfit), p["place"]["xy"], look_at=p["place"].get("look_at"),
                  name=name or person, collection=collection, shading=shading, bones=p["bones"],
                  shadow=p.get("floor_shadow", True))
+    wear(next(o for o in objs if o.type == "ARMATURE"), p.get("wear", {}))
+    return objs
+
+
+def wear(arm, items):
+    """Вещи сцены на персонаже (наушники на голове). В позе записана матрица из локальных координат вещи
+    в координаты кости — с растяжкой по осям самой вещи: голова аниме-модели шире настоящей. Такую растяжку
+    объект Blender не хранит (перекос теряется), поэтому сетки вещи запекаются копией «<вещь>.worn» на кости,
+    а сама вещь прячется — персонаж взял её со стола. Сцену скрипт не сохраняет."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    coll = arm.users_collection[0]
+    for obj_name, w in items.items():
+        ob = bpy.data.objects.get(obj_name)
+        pb = arm.pose.bones.get(w["bone"])
+        if ob is None or pb is None:
+            continue
+        rel = mathutils.Matrix([w["matrix"][i * 4:i * 4 + 4] for i in range(4)])
+        ob_inv = ob.matrix_world.inverted()
+        for part in [ob] + list(ob.children_recursive):
+            if part.type == "MESH":
+                me = bpy.data.meshes.new_from_object(part.evaluated_get(dg))
+                me.transform(rel @ ob_inv @ part.matrix_world)
+                copy = bpy.data.objects.new(part.name + ".worn", me)
+                coll.objects.link(copy)
+                copy.parent = arm
+                copy.parent_type = "BONE"
+                copy.parent_bone = pb.name
+                # родитель-кость считает от хвоста кости: обратная матрица ставит сетку ровно в координаты кости
+                copy.matrix_world = arm.matrix_world @ pb.matrix
+            part.hide_viewport = part.hide_render = True
+    bpy.context.view_layer.update()
 
 
 def place(path, xy, look_at=None, name="character", collection=None, shading="cel", bones=None, shadow=True):
@@ -597,6 +631,10 @@ def place(path, xy, look_at=None, name="character", collection=None, shading="ce
     if bones is not None:
         # поза до тени и света: тень на полу и центр лица берутся по позе
         apply_bones(arm, bones)
+    for ob in objs:
+        # одежда VRoid без физики: ткань из тела наружу, рукав провисает (cloth_fit.py)
+        if ob.type == "MESH":
+            cloth_fit.apply(ob)
     if shadow:
         # сидя тень «на полу» ловит луч в сиденье и повисает на его высоте; под стулом тень даёт сам стул
         objs += floor_shadow(arm, name, objs)
