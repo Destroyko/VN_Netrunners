@@ -115,7 +115,7 @@ static func on_day_started(day: int) -> void:
 			if not bool(b["reminded"]):
 				b["reminded"] = true
 				EventBus.bill_overdue.emit(str(b["id"]))
-	if int(Clock.date_of(day)["weekday"]) == _num("rent_day_of_week", 1):
+	if int(Clock.date_of(day)["weekday"]) == _num("rent_day_of_week", 5):
 		issue(KIND_RENT, Loc.t("Аренда комнаты"), _num("rent_per_week", 200))
 
 

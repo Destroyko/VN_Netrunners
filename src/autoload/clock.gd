@@ -253,7 +253,7 @@ const MONTHS: PackedStringArray = [
 	"января", "февраля", "марта", "апреля", "мая", "июня",
 	"июля", "августа", "сентября", "октября", "ноября", "декабря",
 ]
-const DEFAULT_START_DATE: String = "2026-04-02"
+const DEFAULT_START_DATE: String = "2026-04-04"
 
 var start_date: String = DEFAULT_START_DATE
 

@@ -173,7 +173,7 @@ func test_room_bed_sleeps_until_alarm() -> void:
 	assert_eq(GameState.day, 2)
 	assert_eq(GameState.minute, 9 * 60)
 	assert_false(PhoneOverlay.is_open(), "проснулся — телефон убран")
-	assert_string_contains(str(room.call("clock_text")), "пт, 3 апреля 09:00")
+	assert_string_contains(str(room.call("clock_text")), "вс, 5 апреля 09:00")
 	assert_string_contains(str(room.call("output_text")), "09:00")
 
 

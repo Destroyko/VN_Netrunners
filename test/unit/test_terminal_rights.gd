@@ -519,7 +519,7 @@ func test_decrypt_is_in_help() -> void:
 
 func test_rent_bill_is_for_a_room() -> void:
 	var b: Dictionary = Economy.issue(Economy.KIND_RENT, "x", 1)
-	Economy.on_day_started(5)
+	Economy.on_day_started(7)
 	assert_eq(str(Economy.unpaid()[-1]["title"]), "Аренда комнаты", "по завязке герой снимает комнату")
 
 

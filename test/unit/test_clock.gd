@@ -156,19 +156,19 @@ func test_progress_text_is_a_console_bar() -> void:
 
 # --- Дата ------------------------------------------------------------------
 
-func test_first_day_is_thursday_2_april() -> void:
+func test_first_day_is_saturday_4_april() -> void:
 	Clock.reload_config()
-	assert_eq(Clock.format_date(1), "чт, 2 апреля")
+	assert_eq(Clock.format_date(1), "сб, 4 апреля")
 
 
 func test_date_follows_day_counter_across_month() -> void:
 	Clock.reload_config()
-	assert_eq(Clock.format_date(5), "пн, 6 апреля", "аренда по понедельникам — на пятый день")
-	assert_eq(Clock.format_date(30), "пт, 1 мая")
+	assert_eq(Clock.format_date(7), "пт, 10 апреля", "аренда по пятницам — на 7-й день")
+	assert_eq(Clock.format_date(28), "пт, 1 мая")
 
 
 func test_format_now_has_date_and_time() -> void:
 	Clock.reload_config()
 	Clock.set_time(1, 14 * 60 + 30)
-	assert_eq(Clock.format_now(), "чт, 2 апреля 14:30")
+	assert_eq(Clock.format_now(), "сб, 4 апреля 14:30")
 
