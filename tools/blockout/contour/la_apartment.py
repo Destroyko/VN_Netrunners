@@ -1,6 +1,6 @@
-"""Линии Line Art для кадра квартиры (комната Джейн или героя), вдвое крупнее кадра, плюс проход геометрии.
+"""Линии Line Art для кадра квартиры (комната Джейн, героя или кухня-гостиная), вдвое крупнее кадра, плюс проход геометрии.
 Проба 05.12.2026; каждый кадр доводится своими параметрами.
-    blender -b assets/_source/blockout/apartment_lit.blend --python tools/blockout/contour/la_apartment.py -- папка тег lines room=jane|hero [ключ=значение]
+    blender -b assets/_source/blockout/apartment_lit.blend --python tools/blockout/contour/la_apartment.py -- папка тег lines room=jane|hero|living [cam=sofa|kitchen] [ключ=значение]
 Дальше — combine_la.py."""
 import bpy, sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -8,9 +8,9 @@ sys.path.append(os.path.dirname(HERE))
 import character as CH, jane_frames as J, apartment_light as A, room_frames as R
 args = sys.argv[sys.argv.index("--")+1:]
 out, tag, mode = args[:3]
-P = dict(room="jane", bevel=1, sil="INDIVIDUAL", dbg=0, rad=0.0012, crad=0.6, inter=1, nudge="", only="", cthick=0.6, lsamples=16, small=0.5, sminlen=30, thick=1.6, crease=135, minlen=12, far=0.55, phase="day", res="1280,720", samples=32, char=1)
+P = dict(room="jane", cam="sofa", bevel=1, sil="INDIVIDUAL", dbg=0, rad=0.0012, crad=0.6, inter=1, nudge="", only="", cthick=0.6, lsamples=16, small=0.5, sminlen=30, thick=1.6, crease=135, minlen=12, far=0.55, phase="day", res="1280,720", samples=32, char=1)
 for kv in args[3:]:
-    k, v = kv.split("="); P[k] = v if k in ("room", "phase", "res", "only", "nudge", "sil") else float(v)
+    k, v = kv.split("="); P[k] = v if k in ("room", "cam", "phase", "res", "only", "nudge", "sil") else float(v)
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in P["res"].split(","))
 objs = []   # room=hero — комната без персонажа
@@ -22,17 +22,32 @@ for o in objs:
 A.setup(P["phase"], P["room"], int(P["samples"]), True)
 if P["room"] == "jane":
     sc.camera = J.ensure_camera(); J.post(P["phase"])
+elif P["room"] == "living":
+    import living_frames as LF
+    sc.camera = LF.ensure_camera(P["cam"]); LF.post(P["phase"], P["cam"])
 else:
     sc.camera = R.make_camera("main"); R.post(R.PHASES[P["phase"]].get("vignette", 0.0), "main")
+# в кадре только то, что рендерится: объекты исключённых и выключенных коллекций (старая планировка) при переносе
+# в свои коллекции ожили бы и закрыли комнату
+def _rendered(lc):
+    """Объекты, которые попадают в рендер: коллекция не исключена из слоя и не выключена для рендера."""
+    if lc.exclude or lc.collection.hide_render: return set()
+    names = {o.name for o in lc.collection.objects if not o.hide_render}
+    for ch in lc.children: names |= _rendered(ch)
+    return names
+vis = _rendered(bpy.context.view_layer.layer_collection)
+for o in sc.objects:
+    if o.name not in vis: o.hide_render = True
 # что не обводится: улица за окнами, пятна-тени, старая планировка, оболочки контура
 skip = bpy.data.collections.new("fs_skip"); sc.collection.children.link(skip)
 skip.hide_render = False
 for c in ("exterior", "exterior_north", "_ref_old_layout"):
     col = bpy.data.collections.get(c)
     if col:
-        for o in col.all_objects: skip.objects.link(o)
+        for o in col.all_objects:
+            if o.name in vis: skip.objects.link(o)
 for o in bpy.data.objects:
-    if o.type == "MESH" and ("shadow" in o.name or "decal" in o.name or o.get("ch_outline_of")
+    if o.name in vis and o.type == "MESH" and ("shadow" in o.name or "decal" in o.name or o.get("ch_outline_of")
                              or any("тени" in c.name for c in o.users_collection)):
         if o.name not in skip.objects: skip.objects.link(o)
 if not P["char"]:

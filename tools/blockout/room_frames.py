@@ -33,12 +33,12 @@ import matte_wallpaper as W  # noqa: E402
 import room_exterior as X  # noqa: E402
 
 # Расчётные камеры: положение, цель, фокусное. Комната по x 0–3,3 и y 4,5–7,3, окно в стене y≈7,3
-# ext_blur — размытие того, что за окном, в пикселях кадра шириной 1920; ext_depth — глубина кадра
-# (м от камеры), дальше которой всё считается улицей. Размытие считается в компоновщике по
-# глубине, а не диафрагмой камеры: диафрагма мылила бы и стол, и всё остальное в комнате
+# ext_blur — размытие того, что за окном, в пикселях кадра шириной 1920. Улица — пиксели с
+# материалами ext_* (маска Cryptomatte), а не диафрагма камеры и не порог глубины: диафрагма мылила
+# бы стол, а порог глубины — дальние предметы комнаты (холодильник в глубине кухни)
 CAMERAS = {
-    "main": {"loc": (1.46, 4.66, 1.49), "target": (1.918, 7.016, 1.039), "lens": 17.0, "ext_blur": 6.0, "ext_depth": 3.4},
-    "pc":   {"loc": (1.3, 5.9, 1.40), "target": (2.2, 6.95, 0.90), "lens": 32.0, "ext_blur": 14.0, "ext_depth": 3.0},
+    "main": {"loc": (1.46, 4.66, 1.49), "target": (1.918, 7.016, 1.039), "lens": 17.0, "ext_blur": 6.0},
+    "pc":   {"loc": (1.3, 5.9, 1.40), "target": (2.2, 6.95, 0.90), "lens": 32.0, "ext_blur": 14.0},
 }
 
 # Окно: центр и размер светящегося прямоугольника снаружи стены
@@ -267,10 +267,27 @@ AO = 0.5
 AO_LOSS = (1.0, 0.9, 0.7)
 
 
+EXT_PREFIX = "ext_"   # материалы улицы за окнами (room_exterior.py, north_exterior.py)
+
+
+def street_matte(n, ng):
+    """Маска улицы: покрытие пикселя материалами ext_* по проходу Cryptomatte (сглаженная по краю)."""
+    sc = bpy.context.scene
+    vl = bpy.context.view_layer
+    vl.use_pass_cryptomatte_material = True
+    names = sorted({m.name for m in bpy.data.materials if m.name.startswith(EXT_PREFIX) and m.users})
+    cm = n.new("CompositorNodeCryptomatteV2")
+    cm.source = "RENDER"
+    cm.scene = sc
+    cm.layer_name = vl.name + ".CryptoMaterial"
+    cm.matte_id = ",".join(names)
+    return cm.outputs["Matte"]
+
+
 def post(vignette, frame=None, ao=AO):
     """Постобработка кадра в компоновщике: размытие улицы за окном и мягкая виньетка.
 
-    Улица — всё, что глубже `ext_depth` кадра: она размывается нормированной сверткой, то есть
+    Улица — пиксели материалов `ext_*` (маска Cryptomatte): она размывается нормированной сверткой, то есть
     только по пикселям улицы, и цвет жалюзи и рамы в неё не подмешивается. Комната остаётся
     резкой. Затем края темнее на долю vignette. Группа rf_post создаётся на время рендера и
     убирается в clear(); чужой компоновщик сцены не трогается."""
@@ -323,13 +340,10 @@ def post(vignette, frame=None, ao=AO):
         colour = mix("MULTIPLY", colour, tint.outputs[2])
 
     if blur_px > 0.0:
-        far = n.new("ShaderNodeMath")
-        far.operation = "GREATER_THAN"
-        far.inputs[1].default_value = spec["ext_depth"]
-        ng.links.new(rl.outputs["Depth"], far.inputs[0])
-        masked = mix("MULTIPLY", colour, far.outputs[0])
-        street = mix("DIVIDE", blur(masked, blur_px), blur(far.outputs[0], blur_px))
-        edge = blur(far.outputs[0], 1.5)
+        far = street_matte(n, ng)
+        masked = mix("MULTIPLY", colour, far)
+        street = mix("DIVIDE", blur(masked, blur_px), blur(far, blur_px))
+        edge = blur(far, 1.5)
         node = n.new("ShaderNodeMix")
         node.data_type = "RGBA"
         node.blend_type = "MIX"

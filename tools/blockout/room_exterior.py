@@ -37,7 +37,7 @@ GROUND_Z = -17.0            # земля под окнами (7-й этаж, 6 �
 WALL_Y = 7.55               # внешняя грань фасада дома героя
 FLOOR_H = 2.8               # этаж панельного дома
 BAY_W = 3.0                 # секция по ширине (окно + простенок)
-CLIP_END = 4000.0           # дальняя плоскость камер: небо стоит далеко
+CLIP_END = 6000.0           # дальняя плоскость камер: небо далеко, а север (задник в 3,9 км) камера кухни видит наискосок
 
 # Ряды домов: имя, расстояние от фасада до ближнего торца (м), глубина корпуса, этажи (от, до),
 # длина секции (от, до), разрыв между домами (от, до), диапазон по x. fixed — дома, поставленные
@@ -408,9 +408,11 @@ def make_lamp():
     return mat
 
 
-def make_sky():
-    """Небо: градиент от горизонта к зениту по высоте на далёком заднике."""
-    mat = _new_material("ext_sky")
+def make_sky(name="ext_sky", top=420.0, power=0.55):
+    """Небо: градиент от горизонта к зениту по высоте на далёком заднике.
+    top — высота задника (м), где небо уже зенитное: чем дальше задник, тем выше, иначе над
+    горизонтом сразу зенит; power < 1 — цвет горизонта держится ниже."""
+    mat = _new_material(name)
     g = G(mat.node_tree)
     pos, _ = g.geometry()
     _, _, pz = g.sep(pos)
@@ -418,9 +420,9 @@ def make_sky():
     g._loc(mr)
     mr.clamp = True
     mr.inputs["From Min"].default_value = GROUND_Z
-    mr.inputs["From Max"].default_value = 420.0
+    mr.inputs["From Max"].default_value = top
     g.nt.links.new(pz, mr.inputs["Value"])
-    t = g.math("POWER", mr.outputs[0], 0.55)
+    t = g.math("POWER", mr.outputs[0], power)
     col = g.mix(t, g.rgb("sky_h", (0.8, 0.85, 0.95)), g.rgb("sky_z", (0.4, 0.6, 0.9)))
     g.finish(col)
     return mat
