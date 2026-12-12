@@ -14,6 +14,9 @@ var always_on: bool = false
 var _pass_out_pending: bool = false
 ## Экран взял подачу вырубания на себя и сам позовёт сон, когда погаснет.
 var _claimed: bool = false
+## Кто взял подачу. Ушёл из дерева, не дождавшись конца занавеса (смена сцены, тест закрыл окно), —
+## сон идёт без него: иначе `_pass_out_pending` висит и герой больше не вырубается (ISS-021).
+var _claimer: Node = null
 
 
 func _ready() -> void:
@@ -48,13 +51,37 @@ func _begin_pass_out() -> void:
 		sleep_after_pass_out()
 
 
-func claim_pass_out() -> void:
+func claim_pass_out(by: Node = null) -> void:
 	_claimed = true
+	_forget_claimer()
+	if by != null:
+		_claimer = by
+		by.tree_exiting.connect(_on_claimer_gone)
+
+
+func _on_claimer_gone() -> void:
+	_forget_claimer()
+	if _pass_out_pending:
+		call_deferred("sleep_after_pass_out")
+
+
+func _forget_claimer() -> void:
+	if _claimer != null and is_instance_valid(_claimer) and _claimer.tree_exiting.is_connected(_on_claimer_gone):
+		_claimer.tree_exiting.disconnect(_on_claimer_gone)
+	_claimer = null
+
+
+## Подача вырубания ещё идёт (экран не позвал сон).
+func is_pass_out_pending() -> bool:
+	return _pass_out_pending
 
 
 ## Сон до полного восстановления, без будильника. Подключение к узлу никто не закрывает — трейс
 ## идёт. Отметка — для комнаты: она открывается уже после сна и проявляет картинку из черноты.
 func sleep_after_pass_out() -> void:
+	if not _pass_out_pending:
+		return
+	_forget_claimer()
 	_pass_out_pending = false
 	var report: Dictionary = Rest.sleep_until_rested()
 	GameState.set_var(Needs.VAR_WOKE_AFTER_PASS_OUT, true)

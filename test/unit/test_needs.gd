@@ -233,6 +233,39 @@ func test_screen_can_hold_sleep_until_it_goes_dark() -> void:
 	assert_eq(Needs.energy(), 100.0)
 
 
+## ISS-021: экран взял подачу и закрылся до конца занавеса — герой всё равно спит, а следующее
+## вырубание наступает (раньше флаг подачи висел, и вырубаний больше не было).
+func test_screen_gone_before_curtain_ends_still_sleeps() -> void:
+	var screen := Node.new()
+	add_child(screen)
+	var claim := func() -> void: NeedsManager.claim_pass_out(screen)
+	EventBus.passed_out.connect(claim)
+	Needs.set_energy(0.1)
+	Clock.advance(5)
+	await get_tree().process_frame
+	EventBus.passed_out.disconnect(claim)
+	assert_true(NeedsManager.is_pass_out_pending(), "экран держит сон")
+	screen.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(NeedsManager.is_pass_out_pending(), "подача не повисла")
+	assert_eq(Needs.energy(), 100.0, "сон прошёл без экрана")
+	_passed_out = 0
+	Needs.set_energy(0.1)
+	Clock.advance(5)
+	await get_tree().process_frame
+	assert_eq(_passed_out, 1, "следующее вырубание наступает")
+
+
+func test_curtain_removed_midway_does_not_freeze_the_clock() -> void:
+	var curtain := PassOutCurtain.new()
+	add_child(curtain)
+	curtain.play_falling_asleep()
+	assert_true(Clock.is_paused_by(PassOutCurtain.PAUSE_REASON))
+	curtain.free()
+	assert_false(Clock.is_paused_by(PassOutCurtain.PAUSE_REASON), "часы снова идут")
+
+
 func test_curtain_says_line_then_caption_and_pauses_clock() -> void:
 	PassOutCurtain.animate = false
 	var curtain := PassOutCurtain.new()

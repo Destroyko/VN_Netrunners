@@ -558,7 +558,7 @@ func _on_passed_out() -> void:
 	# Спрятанный стол (герой в комнате) не отвечает: занавес покажет комната.
 	if not is_visible_in_tree():
 		return
-	NeedsManager.claim_pass_out()
+	NeedsManager.claim_pass_out(self)
 	var curtain := PassOutCurtain.new()
 	add_child(curtain)
 	curtain.finished.connect(func() -> void:

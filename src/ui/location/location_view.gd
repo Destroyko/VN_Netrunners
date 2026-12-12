@@ -345,7 +345,7 @@ func _exit_tree() -> void:
 ## Вырубился здесь: тот же занавес; просыпается герой у себя, на кровати — в какой бы комнате
 ## квартиры ни упал («еле добрался до кровати», docs/gameplay/needs.md).
 func _on_passed_out() -> void:
-	NeedsManager.claim_pass_out()
+	NeedsManager.claim_pass_out(self)
 	_close_panel()
 	var curtain := PassOutCurtain.new()
 	add_child(curtain)

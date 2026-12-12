@@ -66,6 +66,7 @@ func play_falling_asleep() -> void:
 
 ## Уже в комнате: из черноты проявляется картинка, часы снова идут.
 func play_waking_up() -> void:
+	Clock.pause(PAUSE_REASON)
 	_black.modulate.a = 1.0
 	if not animate:
 		_wake_done()
@@ -90,6 +91,12 @@ func _done() -> void:
 func _wake_done() -> void:
 	Clock.resume(PAUSE_REASON)
 	queue_free()
+
+
+## Пауза часов живёт столько же, сколько занавес: убрали его посреди анимации (смена сцены,
+## тест) — часы не остаются стоять (ISS-020, ISS-021).
+func _exit_tree() -> void:
+	Clock.resume(PAUSE_REASON)
 
 
 func _label(preset: Control.LayoutPreset) -> Label:
