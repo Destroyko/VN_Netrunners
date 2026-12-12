@@ -55,8 +55,45 @@
 
 Решено 02.12.2026 (разработчик): в игре будет дисклеймер — все названия выдуманы и не имеют ничего
 общего с реальными событиями, людьми и компаниями. Перед релизом названия всё равно проверить
-поиском: совпадение с настоящим брендом лучше убрать. Запас названий компаний — `../../ideas/inbox.md`,
-«Запас названий компаний».
+поиском: совпадение с настоящим брендом лучше убрать. Общие слова (HiTech — «высокие технологии») можно:
+нельзя только представлять игру чужими брендами и брать зарегистрированные логотипы (12.12.2026).
+
+## Запас (12.12.2026)
+
+Готовые выдуманные названия и имена: берём отсюда, когда нужна метка или фоновый персонаж
+(отправитель письма-отказа, владелец чужого ПК, сотрудник в переписке). Взятое — вычеркнуть и
+записать в реестр ниже. Культура — американская (выше).
+
+### Компании
+
+- *IT и софт:* Brightloop Solutions, Pinegate Services (кандидаты для компании первой подработки — будничные), Halcyra Systems, Tessium, Dataraft, Ovenbird Software, Quillnet.
+- *Корпорации:* Meridiane Group, Halvorsen Holdings, Orvane Industries, Castellane Corp., Aster & Vane.
+- *Медицина и фарма:* Vitalyne, Sanomed Dynamics, Curaline, Medicaltek (пример разработчика — корпорация медтехнологий).
+- *Банки и финансы:* Gildstone Bank, Copperleaf Finance, Paypocket, Ledgerly.
+- *Связь:* Skylark Mobile, Ninebar Telecom, Echobridge.
+- *Доставка еды:* Spoonrunner, Hotplate Express, Grabbit.
+- *Фастфуд и кафе:* Burger Baron, Cluck & Co., Frytopia, Kettle & Crumb, Steam Owl Coffee.
+- *Супермаркеты:* FreshCart, ValueBasket, Daily Pantry.
+- *Одежда:* Threadline, Northpaw, Urbanfold, Loomwell.
+- *Издания:* The Morning Signal, Daily Pulse, Lantern News, Buzzcast, Headline Hub.
+- *Игры:* Pixel Moth Games, Hollow Lantern Studio, Sixfold Interactive.
+- *Машины и энергия:* Ostra Motors, Kelvar Automotive, Brightwatt, Solvane Energy.
+- *Камеры и безопасность:* Sentra Vision, Oculis Systems (кандидат для «Умного квартала»).
+- *Город, мелочи:* Dog-Eared Books, Paper Lantern Books (книжные), Second Byte, Rewire Market (барахолка железа), IronHaus Fitness, Pulse Gym (фитнес), CarePoint Pharmacy, Keystone Lettings (агентство аренды).
+
+### Имена
+
+Для фоновых персонажей (`name_npc_side_N`), владельцев узлов, подписей в письмах и файлах.
+
+- *Женские:* Abigail, Ava, Brooke, Chloe, Claire, Dana, Ellie, Grace, Hannah, Holly, Iris, Jenna,
+  Kayla, Laura, Megan, Molly, Nora, Paige, Rachel, Sadie, Tessa, Vivian, Wendy, Zoe.
+- *Мужские:* Aaron, Ben, Caleb, Connor, Dean, Derek, Eli, Ethan, Gavin, Grant, Henry, Isaac,
+  Jake, Kyle, Leo, Logan, Mason, Nathan, Owen, Ray, Sean, Toby, Vince, Wyatt.
+- *Фамилии:* Abbott, Barlow, Brennan, Carver, Dalton, Ellison, Fletcher, Garner, Hale, Hartley,
+  Keller, Lawson, Mercer, Nolan, Parrish, Quinn, Radley, Sawyer, Talbot, Upton, Vance, Whitmore,
+  Yates, Ziegler.
+- Имя «Ник» не брать — совпадает со словом «ник» (решено 12.12.2026). «Max Miller» — подставное
+  имя куратора в письмах (`../story/side-quests/first-job.md`).
 
 ## Реестр
 

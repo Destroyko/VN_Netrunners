@@ -270,22 +270,7 @@
 
 - **Кофеварка на кухне (разработчик, 02.12.2026).** В магазине — банка кофе на 10–20 использований. Есть банка в инвентаре — на кухне у кофеварки можно сделать чашку кофе (крафт). Выпил — немного энергии, но не чаще раза в 12 часов (против абуза); раньше — мысль героя «я уже пил недавно кофе». Связь с энергетиком (`docs/gameplay/needs.md`): кофе слабее, но без отката. **Для арта:** на кухне — кофемашина и стопка бумажных одноразовых стаканчиков (кликабельные объекты кадра кухни).
 
-- **Запас названий компаний (02.12.2026).** Выдуманные, в американском духе мира (`docs/world/names.md`). Перед релизом проверить поиском на совпадения с реальными брендами. Когда название получает метку — переносить в реестр `names.md`.
-  - *IT и софт:* Brightloop Solutions, Pinegate Services (кандидаты для компании первой подработки — будничные), Halcyra Systems, Tessium, Dataraft, Ovenbird Software, Quillnet.
-  - *Корпорации:* Meridiane Group, Halvorsen Holdings, Orvane Industries, Castellane Corp., Aster & Vane.
-  - *Медицина и фарма:* Vitalyne, Sanomed Dynamics, Curaline, Medicaltek (пример разработчика — корпорация медтехнологий).
-  - *Банки и финансы:* Gildstone Bank, Copperleaf Finance, Paypocket, Ledgerly.
-  - *Связь:* Skylark Mobile, Ninebar Telecom, Echobridge.
-  - *Доставка еды:* Spoonrunner, Hotplate Express, Grabbit.
-  - *Фастфуд и кафе:* Burger Baron, Cluck & Co., Frytopia, Kettle & Crumb, Steam Owl Coffee.
-  - *Супермаркеты:* FreshCart, ValueBasket, Daily Pantry.
-  - *Одежда:* Threadline, Northpaw, Urbanfold, Loomwell.
-  - *Издания:* The Morning Signal, Daily Pulse, Lantern News, Buzzcast, Headline Hub.
-  - *Игры:* Pixel Moth Games, Hollow Lantern Studio, Sixfold Interactive.
-  - *Машины и энергия:* Ostra Motors, Kelvar Automotive, Brightwatt, Solvane Energy.
-  - *Камеры и безопасность:* Sentra Vision, Oculis Systems (кандидат для «Умного квартала»).
-  - *Город, мелочи:* Dog-Eared Books, Paper Lantern Books (книжные), Second Byte, Rewire Market (барахолка железа), IronHaus Fitness, Pulse Gym (фитнес), CarePoint Pharmacy, Keystone Lettings (агентство аренды).
-
+- ~~**Запас названий компаний**~~ — перенесён в `docs/world/names.md`, «Запас» (12.12.2026).
 - **Друзья героя из общежития — сюжетная ветка (разработчик, 03.12.2026).** Как сложилась их жизнь за 8 лет, пока он был в коме: работа, семьи, переезды. Герой находит их профили, кто-то откликается, кто-то нет. Отдельная ветка, не для MVP (`docs/characters/protagonist.md`, «До аварии»).
 
 - **Готовка (разработчик, 04.12.2026; после MVP-ядра).** Задействует кухню и магазин (ингредиенты — только там), открывает новые диалоги и взаимодействия с Джейн, добавляет веса симулятору жизни. Только после параметра еды, которого на пути к MVP нет: еда накладывается поверх, решим, когда главное готово.
