@@ -148,16 +148,17 @@ func act(index: int, action: int) -> void:
 					_run("rm " + _quoted(str(entry["path"])))
 
 
-## Вставить в текущую папку. Вырезанный файл этого узла перемещается (`mv`). Свой файл в
-## трансляции чужого ПК — кладётся туда (`put`, вырезанный — тоже копией). Скопированный файл узла
-## вставляется у себя на рабочем столе.
+## Вставить в текущую папку. Файл этого узла: вырезанный перемещается (`mv`), скопированный —
+## копируется здесь же (`cp`, на чужом узле — с правами администратора). Свой файл в трансляции
+## чужого ПК — кладётся туда (`put`, вырезанный — тоже копией).
 func paste() -> void:
 	if _is_home_file_here(clipboard):
 		receive(clipboard)
 		return
-	if clipboard.is_empty() or str(clipboard.get("node", "")) != node_id or not bool(clipboard.get("cut", false)):
+	if clipboard.is_empty() or str(clipboard.get("node", "")) != node_id:
 		return
-	_run("mv %s %s" % [_quoted(str(clipboard["remote_file"])), _quoted(path.trim_suffix("/") + "/")])
+	var verb: String = "mv" if bool(clipboard.get("cut", false)) else "cp"
+	_run("%s %s %s" % [verb, _quoted(str(clipboard["remote_file"])), _quoted(path.trim_suffix("/") + "/")])
 	if not _status.text.begins_with(Loc.t("недостаточно")):
 		clipboard = {}
 
@@ -245,7 +246,7 @@ func _on_empty_clicked(at_position: Vector2, button: int) -> void:
 func _can_paste() -> bool:
 	if _is_home_file_here(clipboard):
 		return true
-	return not clipboard.is_empty() and str(clipboard.get("node", "")) == node_id and bool(clipboard.get("cut", false))
+	return not clipboard.is_empty() and str(clipboard.get("node", "")) == node_id
 
 
 ## Можно ли бросить сюда: свой файл в проводник чужого узла.

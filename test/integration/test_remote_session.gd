@@ -301,3 +301,18 @@ func test_guest_cannot_put_by_mouse() -> void:
 	browser.receive({"remote_file": "/home/x.txt", "node": Network.HOME_ID})
 	assert_string_contains(browser.status_text(), "доступ запрещён", "те же права, что у put")
 	assert_false(Filesystem.for_node("node_training_pc").has_file("/home/x.txt"))
+
+
+func test_copy_and_paste_inside_the_node_makes_a_copy() -> void:
+	var setup: Array = await _admin_explorer()
+	var browser: FileBrowser = setup[1] as FileBrowser
+	var node_fs: Filesystem = Filesystem.for_node("node_training_pc")
+	node_fs.put_file("/home/arhiv/.keep", {"text": ""})
+	GameState.set_filesystem_state("node_training_pc", node_fs.to_dict())
+	browser.refresh()
+	browser.act(_row(browser, "spisok_pokupok.txt"), FileBrowser.MENU_COPY)
+	browser.open_item(_row(browser, "arhiv/"))
+	assert_true(browser._can_paste())
+	browser.paste()
+	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/arhiv/spisok_pokupok.txt"), "копия на узле (cp)")
+	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/spisok_pokupok.txt"), "исходный на месте")
