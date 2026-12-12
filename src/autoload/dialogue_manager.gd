@@ -32,6 +32,16 @@ func advance() -> void:
 	_after_step()
 
 
+## Ввести текст в узел `input`. "" — принято, иначе причина для игрока (окно её показывает).
+func submit(text: String) -> String:
+	if current == null:
+		return ""
+	var error: String = current.submit(text)
+	if error.is_empty():
+		_after_step()
+	return error
+
+
 func choose(index: int) -> bool:
 	if current == null:
 		return false

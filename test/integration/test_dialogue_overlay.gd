@@ -121,3 +121,34 @@ func test_first_click_completes_line_second_goes_on() -> void:
 	_click(text.get_global_rect().get_center())
 	await wait_process_frames(1)
 	assert_eq(DialogueManager.current.node_id, "ask", "второй клик — следующая реплика")
+
+
+func test_novel_nodes_in_the_window() -> void:
+	DialogueManager.request("dlg_test_novel")
+	overlay.call("set_speed", 0.0)
+	overlay.call("show_node")
+	assert_true(bool(overlay.call("backdrop_visible")), "фон палаты поверх сцены")
+	overlay.call("proceed")
+	var field: LineEdit = overlay.call("input_field") as LineEdit
+	assert_not_null(field, "поле ввода на месте выборов")
+	field.text = "Ли"
+	field.text_changed.emit(field.text)
+	overlay.call("submit_input")
+	assert_eq(DialogueManager.current.node_id, "greet")
+	assert_string_contains(str(overlay.call("shown_text")), "Ли")
+	overlay.call("proceed")
+	assert_eq(str(overlay.call("fade_text")), "спустя какое-то время", "подпись на чёрном")
+	assert_false(overlay.box.visible, "окно реплики спрятано на затемнении")
+	overlay.call("proceed")
+	assert_false(bool(overlay.call("backdrop_visible")), "после пустого image — снова сцена")
+	assert_eq(str(overlay.call("fade_text")), "")
+
+
+func test_call_shows_phone_instead_of_portrait() -> void:
+	DialogueManager.request("dlg_test_call")
+	overlay.call("set_speed", 0.0)
+	overlay.call("show_node")
+	assert_true(bool(overlay.call("phone_visible")), "телефон у уха")
+	assert_false(bool(overlay.call("portrait_shown")), "собеседника не видно")
+	DialogueManager.clear()
+	assert_false(bool(overlay.call("phone_visible")), "диалог кончился — телефон убран")

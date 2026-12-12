@@ -14,10 +14,25 @@ const PORTRAIT_DIR: String = "res://assets/portraits"
 ## Высота панели реплики и размер имени говорящего (имя заметнее текста).
 const BOX_HEIGHT: float = 220.0
 const SPEAKER_FONT_SIZE: int = 20
+## Телефон у уха на время звонка: картинка и её место в кадре 2560×1440 (art/blender-scenes.md).
+const PHONE_IMAGE: String = "res://assets/ui/phone/phone_call.png"
+const PHONE_LAYOUT: String = "res://assets/ui/phone/phone_call.json"
+const FADE_SECONDS: float = 0.6
 
 var box: PanelContainer
 ## Прозрачная подложка на весь экран: клик где угодно — дальше; сцена под диалогом не кликается.
 var _blocker: Control
+## Свой фон диалога (узел `image`) — поверх сцены, под окном.
+var _backdrop: TextureRect
+## Телефон у уха при звонке — над фоном, под окном, не кликается.
+var _phone: TextureRect
+## Затемнение с подписью (узел `fade`).
+var _fade: ColorRect
+var _fade_label: Label
+## Поле ввода (узел `input`) и строка с причиной отказа.
+var _input: LineEdit
+var _input_done: Button
+var _input_error: Label
 var _portrait: TextureRect
 var _plaque: Panel
 var _plaque_style: StyleBoxFlat
@@ -47,6 +62,7 @@ func _ready() -> void:
 	EventBus.dialogue_ended.connect(func(_id: String) -> void:
 		_set_shown(false)
 		_tooltip.visible = false)
+	get_viewport().size_changed.connect(_place_phone)
 
 
 func _on_started() -> void:
@@ -65,13 +81,22 @@ func show_node() -> void:
 		_set_shown(false)
 		return
 	var node: Dictionary = run.node()
+	_show_backdrop(run.background)
+	_phone.visible = run.is_call()
+	_place_phone()
+	if node.has("fade"):
+		_show_fade(str(node["fade"]))
+		return
+	_fade.visible = false
+	box.visible = true
 	var speaker: String = str(node.get("speaker", ""))
 	var character: Dictionary = DataLoader.characters().get(speaker, {}) as Dictionary
 	var thought: bool = bool(node.get("thought", false))
 	_name.visible = not speaker.is_empty() and not thought
 	_name.text = DialogueText.with_names(str(character.get("name", speaker)))
 	_name.add_theme_color_override("font_color", _character_color(character, "text"))
-	_show_portrait(character, str(node.get("emotion", "neutral")), not speaker.is_empty() and not thought)
+	# Звонок: собеседника не видно — на его месте телефон у уха.
+	_show_portrait(character, str(node.get("emotion", "neutral")), not speaker.is_empty() and not thought and not run.is_call())
 	var bb: String = _themed_terms(str(node.get("text", "")))
 	# Мысль героя — курсивом и приглушённо: так её не спутать со сказанным вслух.
 	_text.text = "[i][color=%s]%s[/color][/i]" % [_hex("text_dim"), bb] if thought else bb
@@ -92,7 +117,7 @@ func proceed() -> void:
 		_text.visible_characters = -1
 		_choices.visible = true
 		return
-	if not DialogueManager.current.has_choices():
+	if not DialogueManager.current.has_choices() and not DialogueManager.current.has_input():
 		DialogueManager.advance()
 
 
@@ -108,6 +133,40 @@ func _process(delta: float) -> void:
 func _set_shown(on: bool) -> void:
 	box.visible = on
 	_blocker.visible = on
+	if not on:
+		_backdrop.visible = false
+		_phone.visible = false
+		_fade.visible = false
+
+
+func _show_backdrop(path: String) -> void:
+	var has_image: bool = not path.is_empty() and ResourceLoader.exists(path)
+	_backdrop.visible = has_image
+	if has_image and (_backdrop.texture == null or _backdrop.texture.resource_path != path):
+		_backdrop.texture = load(path) as Texture2D
+
+
+## Затемнение: окно реплики прячется, по центру подпись; клик — дальше (время уже прошло).
+func _show_fade(caption: String) -> void:
+	box.visible = false
+	_fade_label.text = DialogueText.plain(caption)
+	if not _fade.visible:
+		_fade.modulate.a = 0.0
+		_fade.visible = true
+		create_tween().tween_property(_fade, "modulate:a", 1.0, FADE_SECONDS)
+
+
+## Телефон — в том же месте кадра, что на рендере: прямоугольник из `phone_call.json`, растянутый
+## под окно.
+func _place_phone() -> void:
+	if _phone == null or not _phone.visible:
+		return
+	var layout: Dictionary = DataLoader.load_json(PHONE_LAYOUT) as Dictionary if FileAccess.file_exists(PHONE_LAYOUT) else {}
+	var frame: Array = layout.get("frame", [2560, 1440]) as Array
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var k: Vector2 = Vector2(view.x / float(frame[0]), view.y / float(frame[1]))
+	_phone.position = Vector2(float(layout.get("x", 2137)), float(layout.get("y", 145))) * k
+	_phone.size = Vector2(float(layout.get("w", 423)), float(layout.get("h", 1295))) * k
 
 
 ## Клик по подложке или по панели — то же, что пробел.
@@ -148,6 +207,9 @@ func _fill_choices(run: DialogueRun) -> void:
 	for child: Node in _choices.get_children():
 		_choices.remove_child(child)
 		child.queue_free()
+	if run.has_input():
+		_add_input(run)
+		return
 	var visible_choices: Array = run.choices() if run.has_choices() else []
 	for i: int in visible_choices.size():
 		var button := Button.new()
@@ -160,6 +222,45 @@ func _fill_choices(run: DialogueRun) -> void:
 		button.pressed.connect(func() -> void: DialogueManager.choose(i))
 		_choices.add_child(button)
 	_choices.visible = not is_typing()
+
+
+## Поле ввода на месте выборов (как в Ren'Py): «Готово» доступно, когда набрано не меньше `min`.
+func _add_input(run: DialogueRun) -> void:
+	var spec: Dictionary = run.node().get("input", {}) as Dictionary
+	var min_len: int = int(spec.get("min", DialogueInput.DEFAULT_MIN))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_input = LineEdit.new()
+	_input.name = "Input"
+	_input.max_length = int(spec.get("max", DialogueInput.DEFAULT_MAX))
+	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_input)
+	_input_done = Button.new()
+	_input_done.name = "InputDone"
+	_input_done.text = Loc.t("Готово")
+	_input_done.disabled = true
+	row.add_child(_input_done)
+	_choices.add_child(row)
+	_input_error = Label.new()
+	_input_error.name = "InputError"
+	_input_error.add_theme_color_override("font_color", GameTheme.color("danger", _theme_id))
+	_choices.add_child(_input_error)
+	_input.text_changed.connect(func(text: String) -> void:
+		_input_done.disabled = text.strip_edges().length() < min_len
+		_input_error.text = "")
+	_input.text_submitted.connect(func(_text: String) -> void: submit_input())
+	_input_done.pressed.connect(submit_input)
+	_choices.visible = not is_typing()
+	_input.grab_focus.call_deferred()
+
+
+## Отправить набранное: отказ — причина под полем, принято — диалог идёт дальше.
+func submit_input() -> void:
+	if _input == null or not is_instance_valid(_input):
+		return
+	var error: String = DialogueManager.submit(_input.text)
+	if not error.is_empty() and is_instance_valid(_input_error):
+		_input_error.text = error
 
 
 func _show_portrait(character: Dictionary, emotion: String, shown: bool) -> void:
@@ -207,12 +308,43 @@ func _typing_in_field() -> bool:
 
 
 func _build() -> void:
+	_backdrop = TextureRect.new()
+	_backdrop.name = "Backdrop"
+	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop.visible = false
+	add_child(_backdrop)
 	_blocker = Control.new()
 	_blocker.name = "ClickCatcher"
 	_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	_blocker.gui_input.connect(_on_click)
 	add_child(_blocker)
+	_phone = TextureRect.new()
+	_phone.name = "PhoneCall"
+	_phone.texture = load(PHONE_IMAGE) as Texture2D if ResourceLoader.exists(PHONE_IMAGE) else null
+	_phone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_phone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	_phone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_phone.visible = false
+	add_child(_phone)
+	_fade = ColorRect.new()
+	_fade.name = "Fade"
+	_fade.color = Color.BLACK
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.visible = false
+	add_child(_fade)
+	_fade_label = Label.new()
+	_fade_label.name = "FadeCaption"
+	_fade_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_fade_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_fade_label.add_theme_font_size_override("font_size", 26)
+	_fade_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85))
+	_fade.add_child(_fade_label)
 	box = PanelContainer.new()
 	box.name = "DialogueBox"
 	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -364,6 +496,26 @@ func _apply_theme() -> void:
 ## Для тестов: текст реплики и подписи как их видит игрок.
 func shown_text() -> String:
 	return _text.get_parsed_text()
+
+
+func backdrop_visible() -> bool:
+	return _backdrop.visible
+
+
+func phone_visible() -> bool:
+	return _phone.visible
+
+
+func portrait_shown() -> bool:
+	return _portrait.visible or _plaque.visible
+
+
+func fade_text() -> String:
+	return _fade_label.text if _fade.visible else ""
+
+
+func input_field() -> LineEdit:
+	return _input if _input != null and is_instance_valid(_input) else null
 
 
 func speaker_text() -> String:

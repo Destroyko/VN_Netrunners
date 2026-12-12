@@ -136,6 +136,18 @@ msgstr ""
 msgid "ошибка: файл не зашифрован"
 msgstr ""
 
+#: res://src/systems/dialogue/dialogue_input.gd:17
+msgid "слишком коротко"
+msgstr ""
+
+#: res://src/systems/dialogue/dialogue_input.gd:19
+msgid "слишком длинно"
+msgstr ""
+
+#: res://src/systems/dialogue/dialogue_input.gd:26
+msgid "только буквы, пробел и дефис"
+msgstr ""
+
 #: res://src/systems/economy/economy.gd:119
 msgid "Аренда комнаты"
 msgstr ""
@@ -171,7 +183,7 @@ msgstr ""
 #: res://src/systems/filesystem/fs_result.gd:86
 #: res://src/systems/terminal/file_commands.gd:469
 #: res://src/systems/terminal/program_commands.gd:222
-#: res://src/systems/terminal/terminal.gd:368
+#: res://src/systems/terminal/terminal.gd:369
 #: res://src/ui/desktop/remote_windows.gd:54
 msgid "доступ запрещён"
 msgstr ""
@@ -285,13 +297,13 @@ msgid "ошибка: %s не подходит к защите этого пор�
 msgstr ""
 
 #: res://src/systems/puzzles/password_puzzle.gd:174
-#: res://src/systems/terminal/terminal.gd:367
+#: res://src/systems/terminal/terminal.gd:368
 #: res://src/ui/desktop/password_panel.gd:202
 msgid "ё"
 msgstr ""
 
 #: res://src/systems/puzzles/password_puzzle.gd:174
-#: res://src/systems/terminal/terminal.gd:367
+#: res://src/systems/terminal/terminal.gd:368
 #: res://src/ui/desktop/password_panel.gd:202
 msgid "е"
 msgstr ""
@@ -509,7 +521,7 @@ msgid "в сейве нет состояния игры"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:42
-#: res://src/systems/terminal/terminal.gd:620
+#: res://src/systems/terminal/terminal.gd:621
 #: res://src/ui/desktop/terminal_highlight.gd:22
 msgid "пусто"
 msgstr ""
@@ -881,86 +893,86 @@ msgstr ""
 msgid "терминал занят"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:187
-#: res://src/systems/terminal/terminal.gd:326
+#: res://src/systems/terminal/terminal.gd:188
+#: res://src/systems/terminal/terminal.gd:327
 #: res://src/ui/desktop/terminal_highlight.gd:22
 msgid "отменено"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:266
+#: res://src/systems/terminal/terminal.gd:267
 msgid "пароль: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:361
+#: res://src/systems/terminal/terminal.gd:362
 msgid "вход отменён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:394
+#: res://src/systems/terminal/terminal.gd:395
 msgid "вход не выполнен"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:424
-#: res://src/systems/terminal/terminal.gd:429
+#: res://src/systems/terminal/terminal.gd:425
+#: res://src/systems/terminal/terminal.gd:430
 #: res://src/systems/terminal/terminal_help.gd:56
 msgid "команда не найдена: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:481
+#: res://src/systems/terminal/terminal.gd:482
 #: res://src/ui/desktop/terminal_highlight.gd:13
 msgid "прервано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:529
+#: res://src/systems/terminal/terminal.gd:530
 msgid "трейс: осталась половина (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:531
+#: res://src/systems/terminal/terminal.gd:532
 msgid "трейс: осталась последняя четверть (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:533
+#: res://src/systems/terminal/terminal.gd:534
 msgid "соединение разорвано: узел не в сети"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:536
+#: res://src/systems/terminal/terminal.gd:537
 msgid "трейс завершён: соединение с узлом разорвано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:602
+#: res://src/systems/terminal/terminal.gd:603
 msgid "сейчас нет открытой головоломки"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:632
+#: res://src/systems/terminal/terminal.gd:633
 msgid "ошибка: decrypt на удалённом узле запрещён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:641
+#: res://src/systems/terminal/terminal.gd:642
 #: res://src/systems/terminal/terminal_help.gd:27
 msgid "decrypt <файл> [ключ]"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:644
+#: res://src/systems/terminal/terminal.gd:645
 msgid "выполняется расшифровка: %s, осталось %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:662
+#: res://src/systems/terminal/terminal.gd:663
 msgid "расшифровка запущена: оставшееся время %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:669
+#: res://src/systems/terminal/terminal.gd:670
 msgid "расшифровано: %s → %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:670
+#: res://src/systems/terminal/terminal.gd:671
 msgid "ключ: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:678
-#: res://src/systems/terminal/terminal.gd:685
+#: res://src/systems/terminal/terminal.gd:679
+#: res://src/systems/terminal/terminal.gd:686
 msgid "перезагрузка..."
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:689
+#: res://src/systems/terminal/terminal.gd:690
 msgid "прервано фоновых задач: %d"
 msgstr ""
 
@@ -1911,11 +1923,20 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:144
+#: res://src/ui/dialogue/dialogue_overlay.gd:203
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:303
+#: res://src/ui/dialogue/dialogue_overlay.gd:240
+#: res://data/mail/mail_job_1.json
+#: res://data/mail/mail_job_2.json
+#: res://data/mail/mail_job_3.json
+#: res://data/mail/mail_job_5.json
+#: res://data/mail/mail_job_6.json
+msgid "Готово"
+msgstr ""
+
+#: res://src/ui/dialogue/dialogue_overlay.gd:435
 msgid "Журнал реплик (H — закрыть)"
 msgstr ""
 
@@ -2239,6 +2260,34 @@ msgstr ""
 msgid "Дверь за ней закрылась."
 msgstr ""
 
+#: res://data/dialogues/dlg_test_call.json
+msgid "Алло? Это я."
+msgstr ""
+
+#: res://data/dialogues/dlg_test_call.json
+msgid "Слышу. Пока."
+msgstr ""
+
+#: res://data/dialogues/dlg_test_novel.json
+msgid "Палата. Тихо пищит аппарат."
+msgstr ""
+
+#: res://data/dialogues/dlg_test_novel.json
+msgid "Как вас зовут?"
+msgstr ""
+
+#: res://data/dialogues/dlg_test_novel.json
+msgid "Приятно познакомиться, {name_hero}."
+msgstr ""
+
+#: res://data/dialogues/dlg_test_novel.json
+msgid "спустя какое-то время"
+msgstr ""
+
+#: res://data/dialogues/dlg_test_novel.json
+msgid "Ну вот я и дома."
+msgstr ""
+
 #: res://data/glossary.json
 msgid "Программа: перехват хэша пароля из дампа памяти сервиса."
 msgstr ""
@@ -2327,16 +2376,6 @@ msgid "Кровать"
 msgstr ""
 
 #: res://data/locations/loc_room.json
-#: res://data/locations/loc_room_desk.json
-msgid "Окно"
-msgstr ""
-
-#: res://data/locations/loc_room.json
-#: res://data/locations/loc_room_desk.json
-msgid "Двор, чужие окна, мокрый асфальт."
-msgstr ""
-
-#: res://data/locations/loc_room.json
 msgid "К ПК"
 msgstr ""
 
@@ -2358,14 +2397,6 @@ msgstr ""
 
 #: res://data/mail/mail_job_1.json
 msgid "Отправляйте еженедельные отчёты через эту программу. Руководство дополнительно не уведомлять."
-msgstr ""
-
-#: res://data/mail/mail_job_1.json
-#: res://data/mail/mail_job_2.json
-#: res://data/mail/mail_job_3.json
-#: res://data/mail/mail_job_5.json
-#: res://data/mail/mail_job_6.json
-msgid "Готово"
 msgstr ""
 
 #: res://data/mail/mail_job_2.json

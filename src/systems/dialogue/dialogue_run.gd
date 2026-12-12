@@ -5,6 +5,11 @@ extends RefCounted
 ##
 ## Вход в узел: развилка (`branch`) проходится сразу до первого подходящего узла; эффекты узла
 ## применяются; реплика пишется в журнал. Узел с `end` — последний.
+##
+## Узлы новеллы (решено 12.12.2026): `image` — свой фон диалога (держится до следующего `image`,
+## пустая строка — снова сцена); `input` — поле ввода вместо выборов, значение — в переменную
+## состояния; `fade` — затемнение с подписью, часы проматываются на `minutes`. Звонок — `call`
+## у самого диалога: на месте собеседника телефон.
 
 const VAR_JOURNAL: String = "dialogue.journal"
 const JOURNAL_LIMIT: int = 300
@@ -15,6 +20,8 @@ var id: String = ""
 var node_id: String = ""
 var _def: Dictionary = {}
 var _finished: bool = false
+## Фон диалога сейчас (путь к картинке) — от последнего узла с `image`; "" — поверх сцены.
+var background: String = ""
 
 
 static func definition(dialogue_id: String) -> Dictionary:
@@ -56,9 +63,39 @@ func has_choices() -> bool:
 	return node().has("choices")
 
 
-## Дальше по `next` (у узла с выборами — ничего: ждём выбор). Узел с `end` — диалог закончен.
+## Узел ждёт ввода текста (имя героя): дальше — только через `submit`.
+func has_input() -> bool:
+	return node().has("input")
+
+
+## Звонок: весь диалог идёт по телефону — на месте собеседника телефон у уха.
+func is_call() -> bool:
+	return bool(_def.get("call", false))
+
+
+## Ввести текст в узел `input`. "" — принято (значение в переменной, диалог пошёл дальше), иначе
+## причина для игрока.
+func submit(text: String) -> String:
+	if _finished or not has_input():
+		return ""
+	var spec: Dictionary = node().get("input", {}) as Dictionary
+	var result: Dictionary = DialogueInput.clean(text, int(spec.get("min", DialogueInput.DEFAULT_MIN)),
+		int(spec.get("max", DialogueInput.DEFAULT_MAX)))
+	if not bool(result["ok"]):
+		return str(result["error"])
+	GameState.set_var(str(spec.get("var", "")), str(result["value"]))
+	_journal("hero", str(result["value"]), true)
+	var current: Dictionary = node()
+	if current.has("next"):
+		_enter(str(current["next"]))
+	else:
+		_finished = true
+	return ""
+
+
+## Дальше по `next` (у узла с выборами или вводом — ничего: ждём игрока). Узел с `end` — конец.
 func advance() -> void:
-	if _finished or has_choices():
+	if _finished or has_choices() or has_input():
 		return
 	var current: Dictionary = node()
 	if bool(current.get("end", false)) or not current.has("next"):
@@ -105,7 +142,12 @@ func _enter(target: String) -> void:
 			return
 		node_id = next_id
 	var shown: Dictionary = node()
+	if shown.has("image"):
+		background = str(shown["image"])
 	Effects.apply_all(shown.get("effects", []) as Array)
+	# Затемнение: время идёт сразу, окно только показывает подпись на чёрном.
+	if shown.has("fade"):
+		Clock.advance(int(shown.get("minutes", 0)))
 	if shown.has("text"):
 		_journal(str(shown.get("speaker", "")), str(shown["text"]), false)
 

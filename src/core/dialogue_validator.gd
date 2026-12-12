@@ -6,6 +6,8 @@ extends RefCounted
 
 const EMOTIONS: PackedStringArray = ["neutral", "smile", "surprise", "anger", "sad", "embarrassed", "thoughtful"]
 const ENDINGS: PackedStringArray = ["next", "choices", "branch", "end"]
+## Переменные, куда узел `input` может писать (имена, которые вводит игрок).
+const INPUT_VARS: PackedStringArray = ["hero.name", "hero.nick"]
 
 var errors: PackedStringArray = []
 var warnings: PackedStringArray = []
@@ -40,6 +42,19 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary
 			errors.append("%s: неизвестный говорящий '%s'" % [at, node["speaker"]])
 		if node.has("emotion") and not EMOTIONS.has(str(node["emotion"])):
 			errors.append("%s: неизвестная эмоция '%s'" % [at, node["emotion"]])
+		if node.has("input"):
+			var spec: Variant = node["input"]
+			if not (spec is Dictionary) or not INPUT_VARS.has(str((spec as Dictionary).get("var", ""))):
+				errors.append("%s: у input нужна переменная из %s" % [at, ", ".join(INPUT_VARS)])
+			if not node.has("next") and not node.has("end"):
+				errors.append("%s: после ввода нужен next или end" % at)
+		if node.has("fade") and int(node.get("minutes", 0)) < 0:
+			errors.append("%s: minutes у затемнения не может быть меньше нуля" % at)
+		if node.has("image"):
+			var image: String = str(node["image"])
+			# Картинки может ещё не быть — арт идёт параллельно: предупреждение, не ошибка.
+			if not image.is_empty() and not ResourceLoader.exists(image):
+				warnings.append("%s: нет картинки фона '%s'" % [at, image])
 		for target: String in _targets(node):
 			if not nodes.has(target):
 				errors.append("%s: ссылка на несуществующий узел '%s'" % [at, target])

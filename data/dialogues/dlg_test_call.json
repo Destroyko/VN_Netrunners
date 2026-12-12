@@ -1,0 +1,18 @@
+{
+  "_note": "Пробный звонок (консоль F1: dialogue dlg_test_call): на месте собеседника — телефон у уха. Тексты — заглушка.",
+  "id": "dlg_test_call",
+  "call": true,
+  "start": "hello",
+  "nodes": {
+    "hello": {
+      "speaker": "roommate",
+      "text": "Алло? Это я.",
+      "next": "bye"
+    },
+    "bye": {
+      "speaker": "hero",
+      "text": "Слышу. Пока.",
+      "end": true
+    }
+  }
+}

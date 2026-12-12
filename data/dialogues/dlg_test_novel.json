@@ -1,0 +1,33 @@
+{
+  "_note": "Пробный диалог узлов новеллы (консоль F1: dialogue dlg_test_novel): свой фон, ввод имени, затемнение с промоткой. Тексты — заглушка.",
+  "id": "dlg_test_novel",
+  "start": "ward",
+  "nodes": {
+    "ward": {
+      "image": "res://assets/backgrounds/intro/bg_ward_bed_soft.png",
+      "text": "Палата. Тихо пищит аппарат.",
+      "next": "ask_name"
+    },
+    "ask_name": {
+      "text": "Как вас зовут?",
+      "input": {"var": "hero.name", "min": 2, "max": 16},
+      "next": "greet"
+    },
+    "greet": {
+      "text": "Приятно познакомиться, {name_hero}.",
+      "next": "later"
+    },
+    "later": {
+      "fade": "спустя какое-то время",
+      "minutes": 90,
+      "next": "after"
+    },
+    "after": {
+      "image": "",
+      "speaker": "hero",
+      "thought": true,
+      "text": "Ну вот я и дома.",
+      "end": true
+    }
+  }
+}

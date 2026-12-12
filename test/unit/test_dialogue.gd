@@ -159,3 +159,52 @@ func test_text_speed_is_saved_in_settings() -> void:
 	loaded.load_from(path)
 	assert_eq(loaded.text_speed, 80.0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+# --- Узлы новеллы (решено 12.12.2026) --------------------------------------------
+
+func test_name_input_rules() -> void:
+	assert_eq(str(DialogueInput.clean("  анна ")["value"]), "Анна", "края обрезаны, первая заглавная")
+	assert_true(bool(DialogueInput.clean("Mary-Jane")["ok"]), "дефис можно")
+	assert_true(bool(DialogueInput.clean("Ли Мин")["ok"]), "пробел можно")
+	assert_false(bool(DialogueInput.clean("")["ok"]), "пустое не проходит")
+	assert_false(bool(DialogueInput.clean("A")["ok"]), "меньше двух")
+	assert_false(bool(DialogueInput.clean("Абвгдежзийклмнопр")["ok"]), "больше шестнадцати")
+	assert_false(bool(DialogueInput.clean("R2D2")["ok"]), "цифры нельзя")
+
+
+func test_novel_dialogue_background_input_and_fade() -> void:
+	DialogueManager.request("dlg_test_novel")
+	var run: DialogueRun = DialogueManager.current
+	assert_eq(run.background, "res://assets/backgrounds/intro/bg_ward_bed_soft.png", "свой фон")
+	DialogueManager.advance()
+	assert_true(run.has_input(), "узел ввода")
+	DialogueManager.advance()
+	assert_eq(run.node_id, "ask_name", "без ввода дальше не идёт")
+	assert_ne(DialogueManager.submit("7"), "", "неверное — отказ с причиной")
+	assert_eq(DialogueManager.submit(" вера "), "")
+	assert_eq(str(GameState.get_var_or("hero.name", "")), "Вера")
+	assert_eq(run.node_id, "greet")
+	assert_eq(DialogueText.with_names("{name_hero}"), "Вера", "имя подставляется в тексты")
+	assert_eq(run.background, "res://assets/backgrounds/intro/bg_ward_bed_soft.png", "фон держится")
+	var before: int = GameState.minute
+	DialogueManager.advance()
+	assert_eq(run.node_id, "later")
+	assert_eq(GameState.minute, before + 90, "затемнение проматывает часы")
+	DialogueManager.advance()
+	assert_eq(run.background, "", "пустой image — снова сцена")
+
+
+func test_call_dialogue_is_marked() -> void:
+	DialogueManager.request("dlg_test_call")
+	assert_true(DialogueManager.current.is_call())
+
+
+func test_validator_checks_input_and_image() -> void:
+	var v := DialogueValidator.new()
+	v.validate({"dlg_x": {"id": "dlg_x", "start": "a", "nodes": {
+		"a": {"text": "?", "input": {"var": "story.secret"}, "next": "b"},
+		"b": {"image": "res://nope.png", "text": "!", "end": true},
+	}}}, DataLoader.characters(), DataLoader.glossary())
+	assert_string_contains("\n".join(v.errors), "у input нужна переменная")
+	assert_string_contains("\n".join(v.warnings), "нет картинки фона")

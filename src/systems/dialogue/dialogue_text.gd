@@ -10,9 +10,18 @@ const TERM_COLOR: String = "#9fd4ff"
 const TERM_PREFIX: String = "term:"
 
 
+## Имена, которые вводит игрок: метка → переменная состояния. Пока не введено — значение из
+## `data/names.json` (заглушка).
+const PLAYER_NAMES: Dictionary = {"name_hero": "hero.name", "name_nick_hero": "hero.nick"}
+
+
 ## Подставить имена из `data/names.json`. Неизвестная подстановка остаётся как есть — видно ошибку.
 static func with_names(text: String) -> String:
 	var result: String = text
+	for key: String in PLAYER_NAMES.keys():
+		var entered: String = str(GameState.get_var_or(str(PLAYER_NAMES[key]), ""))
+		if not entered.is_empty():
+			result = result.replace("{%s}" % key, entered)
 	var names: Dictionary = DataLoader.names()
 	for key: String in names.keys():
 		if key.begins_with("_"):
