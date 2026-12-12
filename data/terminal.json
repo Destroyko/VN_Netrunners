@@ -9,14 +9,14 @@
   ],
   "banner": {
     "old": [
-      "Corvid Linux 2.6.32 (tty1)",
+      "Cirrus 6.2 (tty1)",
       "ядро 2.6.32-71 i686",
       "",
       " * справка: help или help <команда>",
       ""
     ],
     "normal": [
-      "Corvid Linux 5.4 LTS (tty1)",
+      "Cirrus 11.4 (tty1)",
       "ядро 5.4.0-148-generic x86_64",
       "обновлений безопасности: 0",
       "",

@@ -59,8 +59,8 @@ const INSTALL_LINES: Array = [
 ]
 ## Выключение: первая часть — окна закрываются по одному (это делает стол), вторая — гаснет экран.
 const SHUTDOWN_FADE_FROM: float = 0.55
-## Название ОС на заставке (заглушка — как в заставке терминала, open-questions.md).
-const OS_TITLE: String = "Corvid Linux"
+## Название обычной ОС на заставке (разработчик, 12.12.2026: Cirrus; старая ОС — её старая версия).
+const OS_TITLE: String = "Cirrus"
 ## Хакерская ОС на заставке: логотип — голова лисы без надписи, имя пишет движок, чтобы смена
 ## названия не требовала перерисовки (разработчик, 02.12.2026: VulpeOS вместо HiddenFox).
 const HACKER_LOGO: String = "res://assets/ui/icons/hacker/vulpeos_logo.png"
