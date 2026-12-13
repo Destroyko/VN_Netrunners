@@ -12,6 +12,8 @@
 | 3D-модели и материалы CC0 | CC0 (проверять каждую вещь) | `art/blender-scenes.md`, «Лицензии» |
 | Звуки и музыка | CC0, CC-BY и аналоги, без CC-BY-NC | `art/audio.md`, реестр файлов |
 | Шрифт | SIL Open Font License 1.1 | `art/style-guide.md`, `assets/fonts/OFL.txt` |
+| Клипы анимации VRM (`.vrma`) | условия библиотеки shapeweld.com | раздел ниже |
+| Одежда VRoid с BOOTH (`.vroidcustomitem`) | условия на странице вещи | раздел ниже |
 | Модели ИИ и LoRA | по лицензии модели | `art/archive/ai-pipeline.md` (архив) |
 
 ## Unsplash License
@@ -57,6 +59,26 @@
 | `assets/_source/posters/poster_mjh_shikder_U62hhCof3xA.blend` | `mjh-shikder-U62hhCof3xA-unsplash.jpg` | mjh shikder | unsplash.com/photos/U62hhCof3xA | 03.12.2026 | плакаты на стенах: комната героя, над кроватью под полкой | 14 цветов палитры, `--wall blue_dark`, без рамки и поля | да: рендер-пейзаж (сетка, горы, солнце), знаков нет |
 | `assets/_source/posters/poster_puzzle_creative_70ZGbt2cQpE.blend` | `puzzle-creative-70ZGbt2cQpE-unsplash.png` | puzzle creative | unsplash.com/photos/70ZGbt2cQpE | 03.12.2026 | не в кадре: снят со стены комнаты героя 04.12.2026 (слишком броский), объект спрятан в сцене | 10 цветов палитры, `--wall brown_light`, поле без рамки | иллюстрация (чужое произведение, автор указан); человек нарисован, узнаваемых знаков нет |
 | `assets/_source/posters/poster_public_domain_vectors_K7M_Rfa_JAQ.blend` | `public-domain-vectors-K7M-Rfa-JAQ-unsplash.png` | Public Domain Vectors | unsplash.com/photos/K7M-Rfa-JAQ | 04.12.2026 | плакаты на стенах: комната героя, справа от стеллажа | перекрашен из коричневого в сине-серый (`--ramp blue_deep,blue_dark,steel_mid,grey,steel_light,silver,snow`), 8 цветов палитры, `--sat 1 --mix 0.06 --wall steel_dark --size 0.5`, рамка и поле | иллюстрация (спутник, планета, звёзды), знаков нет |
+
+## Клипы анимации VRM (shapeweld.com)
+
+Библиотека shapeweld.com/tools/vrm-animations, условия от 02.11.2026 (`handoff.md`): бесплатно, в любом проекте, в том
+числе коммерческом, без указания авторства; перепродавать сами клипы нельзя. В игру идёт не клип, а рендер позы: клип
+ставится на модель, кости дорабатываются руками и записываются в файл позы.
+
+| Файл | Клип | Источник | Дата | Где используется | Как изменён |
+| --- | --- | --- | --- | --- | --- |
+| `assets/_source/blockout/vroid/pose/Arms_Crossed_Idle-adapted.vrma` | Arms crossed | shapeweld.com/tools/vrm-animations | 13.12.2026 | спрайт Джейн по пояс, поза `jane_sprite_cross` | взяты руки и плечи одного кадра; корпус, голова и взгляд — свои |
+
+## Одежда VRoid с BOOTH
+
+Вещи для VRoid Studio с booth.pm. Условия — на странице каждой вещи (раздел 利用にあたっての注意事項 / 注意事項);
+снимок страницы и условий с датой — `art/license-proofs/booth_<номер>_*.jpg`. В игру идёт рендер
+персонажа, сами файлы вещей не распространяются.
+
+| Вещь | Автор | Источник | Условия | Дата | Где используется | Как изменена |
+| --- | --- | --- | --- | --- | --- | --- |
+| Майка без рукавов «ありきたりなノースリーブのインナー», `kuro_SleevelessShirt` | くろの倉庫 (kurosakiworks) | booth.pm/items/8480426 | «по правилам CC0»: изменение, коммерческое использование и распространение без указания автора; выгрузки VRoid — по условиям VRoid Studio | 13.12.2026 | домашний наряд Джейн (`jane_home.vrm`) | средняя длина (`[Middle]`), оранжевый; живот открыт намеренно — длинная читалась однотонной водолазкой |
 
 ## Титры
 

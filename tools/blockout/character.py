@@ -579,6 +579,50 @@ def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None
     return objs
 
 
+EMOTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emotions.json")
+EYES = ("J_Adj_L_FaceEye", "J_Adj_R_FaceEye")
+# Глаз к носу поворачивается слабее, чем к виску: у моделей VRoid предел 8° внутрь и 12° наружу (lookAt модели).
+# Одинаковый поворот обоих глаз уводит внутренний за предел — выходит косоглазие
+EYE_INNER = 8.0 / 12.0
+
+
+def apply_emotion(objs, name):
+    """Эмоция из emotions.json поверх позы: ключи формы лица и поворот глаз. Ключи Fcl_* сначала сбрасываются —
+    эмоция задаёт лицо целиком. Глаза поворачиваются в осях скелета вокруг своей головки; знаки сверены рендером
+    спрайта: yaw минус — зрачки к правому краю кадра (прочь от собеседника в центре), pitch плюс — вниз.
+    Голова и глаза, выставленные руками, хранятся в bones: поворот и сдвиг кости относительно позы."""
+    with open(EMOTIONS, encoding="utf-8") as f:
+        e = json.load(f)[name]
+    for ob in objs:
+        if ob.type == "MESH" and ob.data.shape_keys:
+            for kb in ob.data.shape_keys.key_blocks:
+                if kb.name.startswith("Fcl_"):
+                    kb.value = e["keys"].get(kb.name, 0.0)
+    eyes = e.get("eyes")
+    arm = next((o for o in objs if o.type == "ARMATURE"), None)
+    # голова и глаза, выставленные руками в sprites.blend: поворот (и сдвиг) кости поверх позы, в осях самой кости
+    for bone, t in e.get("bones", {}).items():
+        pb = arm.pose.bones.get(bone) if arm else None
+        if pb is not None:
+            pb.rotation_quaternion = pb.rotation_quaternion @ mathutils.Quaternion(t["q"])
+            pb.location = pb.location + mathutils.Vector(t.get("loc", (0.0, 0.0, 0.0)))
+    if arm:
+        bpy.context.view_layer.update()
+    if eyes and arm:
+        yaw = eyes.get("yaw", 0.0)
+        for bone in EYES:
+            pb = arm.pose.bones.get(bone)
+            if pb is None:
+                continue
+            # yaw минус уводит зрачки к левому плечу персонажа: левый глаз идёт к виску, правый — к носу
+            outer = (yaw < 0) == (bone == "J_Adj_L_FaceEye")
+            r = (mathutils.Matrix.Rotation(math.radians(yaw * (1.0 if outer else EYE_INNER)), 4, "Z")
+                 @ mathutils.Matrix.Rotation(math.radians(eyes.get("pitch", 0.0)), 4, "X"))
+            h = pb.head.copy()
+            pb.matrix = mathutils.Matrix.Translation(h) @ r @ mathutils.Matrix.Translation(-h) @ pb.matrix
+            bpy.context.view_layer.update()
+
+
 def wear(arm, items):
     """Вещи сцены на персонаже (наушники на голове). В позе записана матрица из локальных координат вещи
     в координаты кости — с растяжкой по осям самой вещи: голова аниме-модели шире настоящей. Такую растяжку

@@ -1,0 +1,160 @@
+"""Сцена спрайтов по пояс: свой файл `assets/_source/blockout/sprites.blend` (разработчик, 13.12.2026).
+
+Спрайт — персонаж на прозрачном фоне при ровном студийном свете (`docs/art/characters-in-scenes.md`,
+«Спрайты для диалога»). В квартире свет — по комнатам и фазам суток, поэтому спрайты живут в отдельном
+файле: одна камера по пояс, один набор света, прозрачный фон. Персонаж стоит в начале координат лицом к
+камере (−y); позы для спрайтов — те же файлы `poses/`, эмоции — выражения VRM.
+
+Сборка с чистого листа (пересоздаёт файл):
+    blender -b --factory-startup --python tools/blockout/sprite_scene.py -- --save
+Поза спрайта — `--pose jane_sprite_cross` (наряд из позы, `--outfit` меняет его); без позы — стойка модели
+вполоборота, для примерки. Скрипт пересобирает сцену целиком: позу, доведённую руками в sprites.blend, сначала
+считать в файл позы. Камера и свет — числа FRAME и KEY здесь.
+Пробный спрайт: `-- --pose jane_sprite_cross --render <путь.png>`; эмоция — `--emotion smile` (emotions.json).
+"""
+
+import argparse
+import math
+import os
+import sys
+
+import bpy
+import mathutils
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import bl_common as B  # noqa: E402
+import cel_shader as C  # noqa: E402
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+BLEND = os.path.join(ROOT, "assets", "_source", "blockout", "sprites.blend")
+
+# Кадр по пояс: от середины бедра до макушки с запасом; ортографическая камера — без перспективы,
+# пропорции спрайта не зависят от расстояния (как рисованный спрайт новеллы)
+FRAME = {"bottom": 0.80, "top": 1.66, "aspect": 0.72}      # высота кадра в метрах, ширина/высота
+RES_H = 1400                                               # пилот; итоговый размер — по пробе в игре
+CAM_DIST = 4.0
+# Студийный свет: ключ сверху-спереди слева (тень ложится вправо-вниз), мягкое небо — чтобы тень не провалилась
+KEY = {"dir": (0.55, 0.75, -0.55), "power": 3.0, "color": (1.0, 0.97, 0.92), "angle": 6.0}
+SKY = ((0.82, 0.84, 0.88), 0.35)
+RESPONSE = {"floor": 0.55, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55}
+COLL = "Спрайт · персонаж"
+# Спрайт стоит у правого края экрана (разработчик, 13.12.2026) и развёрнут вполоборота к центру — влево
+# в кадре; голова возвращается к зрителю частично: взгляд в сторону собеседника, лицо читается
+TURN = 28.0                     # градусы разворота тела от анфаса
+HEAD_BACK = (("J_Bip_C_Neck", 0.25), ("J_Bip_C_Head", 0.30))   # доля разворота, которую шея и голова возвращают
+
+
+def clear():
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob, do_unlink=True)
+
+
+def settings():
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.render.film_transparent = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.resolution_y = RES_H
+    sc.render.resolution_x = int(round(RES_H * FRAME["aspect"]))
+    sc.render.resolution_percentage = 100
+    sc.eevee.taa_render_samples = 64
+    sc.eevee.shadow_ray_count = 8
+    sc.eevee.shadow_step_count = 24
+    sc.eevee.light_threshold = 0.00001
+    B.flat_color(sc)
+
+
+def lights():
+    sc = bpy.context.scene
+    w = sc.world or bpy.data.worlds.new("World")
+    sc.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (*SKY[0], 1.0)
+    bg.inputs["Strength"].default_value = SKY[1]
+    la = bpy.data.lights.new("sprite_key", "SUN")
+    la.color, la.energy = KEY["color"], KEY["power"]
+    la.angle = math.radians(KEY["angle"])
+    la.specular_factor = 0.0
+    ob = bpy.data.objects.new("sprite_key", la)
+    ob.rotation_euler = mathutils.Vector(KEY["dir"]).to_track_quat("-Z", "Y").to_euler()
+    sc.collection.objects.link(ob)
+    C.light_group()
+    C.set_light_response(**RESPONSE)
+
+
+def camera():
+    h = FRAME["top"] - FRAME["bottom"]
+    cd = bpy.data.cameras.new("sprite_cam")
+    cd.type = "ORTHO"
+    cd.ortho_scale = h                    # кадр выше, чем шире: масштаб ортокамеры — по большей стороне
+    cd.clip_start = 0.1
+    ob = bpy.data.objects.new("sprite_cam", cd)
+    ob.location = (0.0, -CAM_DIST, (FRAME["top"] + FRAME["bottom"]) / 2)
+    ob.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.scene.camera = ob
+    return ob
+
+
+def put_character(person, outfit, pose=""):
+    """Персонаж в начале координат. pose — файл poses/<pose>.json (поза спрайта с разворотом и головой);
+    без позы — стойка модели с разворотом TURN и головой к зрителю, для примерки кадра."""
+    import character as CH
+    coll = bpy.data.collections.new(COLL)
+    bpy.context.scene.collection.children.link(coll)
+    if pose:
+        return CH.place_pose(pose, collection=coll, outfit=outfit or None)
+    t = math.radians(TURN)
+    # камера смотрит в +y: левый край кадра — мировой −x, туда и разворачивается тело
+    objs = CH.place(CH.model(person, outfit), (0.0, 0.0), look_at=(-math.sin(t), -math.cos(t)), name=person,
+                    collection=coll, shading="cel", shadow=False)
+    arm = next(o for o in objs if o.type == "ARMATURE")
+    for name, k in HEAD_BACK:
+        pb = arm.pose.bones[name]
+        h = pb.head.copy()
+        # поворот вокруг вертикали скелета: обратно к камере
+        q = mathutils.Matrix.Rotation(t * k, 4, "Z")
+        pb.matrix = mathutils.Matrix.Translation(h) @ q @ mathutils.Matrix.Translation(-h) @ pb.matrix
+        bpy.context.view_layer.update()
+    return objs
+
+
+def build(person="jane", outfit="home", pose=""):
+    clear()
+    settings()
+    lights()
+    camera()
+    return put_character(person, outfit, pose) if person or pose else []
+
+
+def render(objs, path):
+    """Рендер спрайта: ключ света и толщина контура — под камеру спрайта, как у кадров с персонажем."""
+    import character as CH
+    sc = bpy.context.scene
+    if objs:
+        CH.outline_width(objs, sc.camera)
+        CH.measure_key(objs, os.path.splitext(path)[0] + "_key.exr")
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    p = argparse.ArgumentParser()
+    p.add_argument("--person", default="jane", help="персонаж для примерки; пусто — без персонажа")
+    p.add_argument("--outfit", default="", help="наряд; пусто — из позы, без позы — home")
+    p.add_argument("--pose", default="", help="поза спрайта из poses/ (например jane_sprite_cross)")
+    p.add_argument("--save", nargs="?", const=BLEND, default=None, help="сохранить сцену (по умолчанию sprites.blend)")
+    p.add_argument("--render", default="", help="пробный рендер в этот PNG")
+    p.add_argument("--emotion", default="", help="эмоция из emotions.json (neutral, smile, serious, look_away)")
+    a = p.parse_args(argv)
+    objs = build(a.person, a.outfit or ("" if a.pose else "home"), a.pose)
+    if a.emotion:
+        import character as CH
+        CH.apply_emotion(objs, a.emotion)
+    if a.render:
+        render(objs, B.resolve(a.render))
+    if a.save:
+        bpy.ops.wm.save_as_mainfile(filepath=B.resolve(a.save))
