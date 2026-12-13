@@ -574,7 +574,7 @@ def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None
         ob.rotation_euler = tr["rotation_euler"]
     objs = place(model(person, outfit or default_outfit), p["place"]["xy"], look_at=p["place"].get("look_at"),
                  name=name or person, collection=collection, shading=shading, bones=p["bones"],
-                 shadow=p.get("floor_shadow", True))
+                 shadow=p.get("floor_shadow", True), lean=p["place"].get("lean", 0.0))
     wear(next(o for o in objs if o.type == "ARMATURE"), p.get("wear", {}))
     return objs
 
@@ -608,7 +608,8 @@ def wear(arm, items):
     bpy.context.view_layer.update()
 
 
-def place(path, xy, look_at=None, name="character", collection=None, shading="cel", bones=None, shadow=True):
+def place(path, xy, look_at=None, name="character", collection=None, shading="cel", bones=None, shadow=True,
+          lean=0.0):
     """Импортировать модель, поставить ступнями в точку xy, лицом к look_at (x, y)."""
     objs = _import(path)
     arm = next(o for o in objs if o.type == "ARMATURE")
@@ -627,6 +628,15 @@ def place(path, xy, look_at=None, name="character", collection=None, shading="ce
         d = mathutils.Vector((look_at[0] - xy[0], look_at[1] - xy[1]))
         arm.rotation_mode = "XYZ"   # аддон VRM ставит скелету кватернион: без этого rotation_euler не действует
         arm.rotation_euler = (0.0, 0.0, math.atan2(d.x, -d.y))
+    if lean:
+        # наклон всем телом от ступней вправо (+) или влево (−): так стоит тот, кто опирается плечом
+        # о косяк; ступни остаются на месте, ноги наклоняются вместе с телом
+        bpy.context.view_layer.update()     # matrix_world ещё старая: место и поворот выставлены только что
+        m = arm.matrix_world.copy()
+        fwd = (m.to_3x3() @ mathutils.Vector((0.0, -1.0, 0.0))).normalized()
+        arm.matrix_world = (mathutils.Matrix.Translation(m.translation)
+                            @ mathutils.Matrix.Rotation(math.radians(lean), 4, fwd)
+                            @ mathutils.Matrix.Translation(-m.translation) @ m)
     bpy.context.view_layer.update()
     if bones is not None:
         # поза до тени и света: тень на полу и центр лица берутся по позе
