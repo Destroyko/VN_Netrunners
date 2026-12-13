@@ -54,6 +54,19 @@ SCREEN_BG = (0.110, 0.118, 0.137)     # #1C1E23
 SCREEN_TEXT = (0.780, 0.796, 0.824)   # #C7CBD2
 SCREEN_PROMPT = (0.431, 0.620, 0.416) # #6E9E6A
 SCREEN_LIGHT = (0.62, 0.70, 0.72)
+# Что на экранах (разработчик, 13.12.2026): за работой — консоль на обоих; на досуге — на одном сайт со статьёй,
+# на другом видео. Цвета досуга приглушённые, в тон тёмной теме: экраны не должны тянуть взгляд из кадра.
+# Режим ставит setup(screens=...) до сборки света
+SCREENS = {"console": ("console", "console"), "leisure": ("page", "video")}
+SCREEN_MODE = "console"
+PAGE_PANEL = (0.165, 0.172, 0.190)    # шапка и карточки страницы
+PAGE_TEXT = (0.560, 0.575, 0.600)     # строки текста — тусклее консольных
+PAGE_PICTURE = ((0.300, 0.360, 0.380), (0.420, 0.380, 0.330))   # картинка статьи: приглушённые сине-серый и охра
+VIDEO_BG = (0.085, 0.088, 0.095)
+VIDEO_SKY = ((0.260, 0.300, 0.380), (0.470, 0.360, 0.300))      # кадр ролика: сумеречное небо сверху вниз
+VIDEO_HILL = (0.160, 0.170, 0.190)
+VIDEO_PLAYED = (0.520, 0.330, 0.320)  # пройденная часть полосы — приглушённый красный
+VIDEO_THUMBS = ((0.330, 0.300, 0.270), (0.250, 0.300, 0.330), (0.300, 0.320, 0.270), (0.340, 0.280, 0.300))
 # sheer в PHASES — сколько света пропускают шторы. Просвечивание ловит свет с обеих сторон, и вечером
 # гирлянда перед тканью пересвечивала её верх, поэтому сила зависит от того, светло ли за окном
 CURTAIN_BACK = 0.12                   # свет со спины штор — доля силы окна
@@ -165,14 +178,105 @@ def console_image(w=640, h=400, seed=7):
     return img
 
 
-def screen_material(strength):
-    """Экран: картинка консоли свечением, без блика — матовый дисплей."""
-    mat = bpy.data.materials.get("rf_jane_screen") or bpy.data.materials.new("rf_jane_screen")
+def _canvas(name, w, h, bg):
+    import numpy as np
+    img = bpy.data.images.get(name)
+    if img is not None:
+        bpy.data.images.remove(img)
+    px = np.empty((h, w, 4), dtype=np.float32)
+    px[:, :] = (*bg, 1.0)
+    return px
+
+
+def _finish(name, px):
+    h, w = px.shape[:2]
+    img = bpy.data.images.new(name, w, h)
+    img.pixels.foreach_set(px.reshape(-1))
+    img.pack()
+    return img
+
+
+def _text(px, rnd, x0, x1, y_top, lines, col, bar=4, line=11):
+    """Абзац строками-полосками сверху вниз (у Blender начало картинки внизу); последняя строка короче."""
+    y = y_top
+    for i in range(lines):
+        end = x1 if i < lines - 1 else x0 + int((x1 - x0) * rnd.uniform(0.3, 0.7))
+        x = x0
+        while x < end:
+            word = rnd.randint(10, 40)
+            px[y - bar:y, x:min(x + word, end)] = (*col, 1.0)
+            x += word + 6
+        y -= line
+    return y
+
+
+def page_image(w=640, h=400, seed=11):
+    """Сайт со статьёй: шапка, заголовок, картинка и абзацы, справа колонка карточек. Без букв, как консоль."""
+    import random
+    rnd = random.Random(seed)
+    px = _canvas("rf_page", w, h, SCREEN_BG)
+    px[h - 34:h, :] = (*PAGE_PANEL, 1.0)                                  # шапка сайта
+    px[h - 22:h - 12, 16:70] = (*PAGE_TEXT, 1.0)
+    for x in (430, 480, 530, 580):
+        px[h - 20:h - 15, x:x + 34] = (*[c * 0.7 for c in PAGE_TEXT], 1.0)
+    col_r = int(w * 0.68)
+    px[h - 64:h - 52, 24:col_r - 60] = (*[c * 1.15 for c in PAGE_TEXT], 1.0)   # заголовок статьи
+    top, bot = h - 80, h - 200                                             # картинка статьи: градиент
+    for y in range(bot, top):
+        t = (y - bot) / (top - bot)
+        px[y, 24:col_r - 20] = (*[a * t + b * (1 - t) for a, b in zip(*PAGE_PICTURE)], 1.0)
+    y = bot - 14
+    while y > 30:
+        y = _text(px, rnd, 24, col_r - 20, y, rnd.randint(3, 5), PAGE_TEXT) - 10
+    for i in range(4):                                                     # колонка карточек
+        yt = h - 56 - i * 82
+        px[yt - 70:yt, col_r + 10:w - 18] = (*PAGE_PANEL, 1.0)
+        _text(px, rnd, col_r + 20, w - 28, yt - 12, 3, [c * 0.8 for c in PAGE_TEXT], line=10)
+    return _finish("rf_page", px)
+
+
+def video_image(w=640, h=400, seed=13):
+    """Видеоплеер: кадр ролика (сумеречное небо и холмы), полоса прогресса, название, справа список роликов."""
+    import math as m
+    import random
+    rnd = random.Random(seed)
+    px = _canvas("rf_video", w, h, VIDEO_BG)
+    pw = int(w * 0.68)
+    x0, x1, top = 14, pw - 8, h - 16
+    bot = top - int((x1 - x0) * 9 / 16)
+    for y in range(bot, top):
+        t = (y - bot) / (top - bot)
+        px[y, x0:x1] = (*[a * t + b * (1 - t) for a, b in zip(*VIDEO_SKY)], 1.0)
+    for x in range(x0, x1):                                                # холмы силуэтом
+        u = (x - x0) / (x1 - x0)
+        hill = bot + int((top - bot) * (0.22 + 0.08 * m.sin(u * 7.0) + 0.05 * m.sin(u * 17.0 + 1.0)))
+        px[bot:hill, x] = (*VIDEO_HILL, 1.0)
+    pb = bot - 8                                                           # полоса прогресса
+    px[pb - 3:pb, x0:x1] = (*[c * 2.2 for c in VIDEO_BG], 1.0)
+    px[pb - 3:pb, x0:x0 + int((x1 - x0) * 0.37)] = (*VIDEO_PLAYED, 1.0)
+    y = _text(px, rnd, x0, x1 - 60, pb - 14, 1, [c * 1.1 for c in PAGE_TEXT], bar=6)
+    _text(px, rnd, x0 + 30, x0 + 160, y - 6, 1, [c * 0.7 for c in PAGE_TEXT])
+    px[y - 12:y + 2, x0:x0 + 22] = (*PAGE_PANEL, 1.0)                     # значок канала
+    for i in range(5):                                                     # список роликов справа
+        yt = h - 16 - i * 74
+        tw = int((w - pw - 22) * 0.48)
+        px[yt - int(tw * 9 / 16):yt, pw + 6:pw + 6 + tw] = (*VIDEO_THUMBS[i % len(VIDEO_THUMBS)], 1.0)
+        _text(px, rnd, pw + 12 + tw, w - 10, yt - 4, 2, [c * 0.8 for c in PAGE_TEXT], line=10)
+    return _finish("rf_video", px)
+
+
+IMAGES = {"console": console_image, "page": page_image, "video": video_image}
+
+
+def screen_material(strength, kind="console"):
+    """Экран: картинка (консоль, сайт или видео) свечением, без блика — матовый дисплей."""
+    name = "rf_jane_screen" if kind == "console" else "rf_jane_screen_" + kind
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
     tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = console_image()
+    tex.image = IMAGES[kind]()
     tex.interpolation = "Linear"
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Strength"].default_value = strength
@@ -342,13 +446,12 @@ def room_lights(phase, pc=True):
 
     # мониторы: свечение экрана без блика и рассеянный свет перед ним
     if pc and ph["monitor"] > 0.0:
-        screen = screen_material(ph["screen"])
-        for n in MONITORS:
+        for n, kind in zip(MONITORS, SCREENS[SCREEN_MODE]):
             ob = bpy.data.objects.get(n)
             if ob is None:
                 continue
             screen_uv(ob)
-            swap_slot(ob, SCREEN_SLOT, screen)
+            swap_slot(ob, SCREEN_SLOT, screen_material(ph["screen"], kind))
             face = next(p for p in ob.data.polygons if p.material_index == SCREEN_SLOT)
             c = ob.matrix_world @ face.center
             nrm = (ob.matrix_world.to_3x3() @ face.normal).normalized()
@@ -358,7 +461,10 @@ def room_lights(phase, pc=True):
             mon.data.cutoff_distance = 1.2
 
 
-def setup(phase, samples=64, pc=True):
+def setup(phase, samples=64, pc=True, screens="console"):
+    """screens — что на мониторах: console (за работой) или leisure (сайт и видео)."""
+    global SCREEN_MODE
+    SCREEN_MODE = screens
     import apartment_light as A
     A.setup(phase, "jane", samples, pc)
 
