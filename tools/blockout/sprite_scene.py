@@ -162,6 +162,23 @@ def smooth(objs):
             m = o.modifiers.new("sprite_smooth", "SUBSURF")
             m.levels = m.render_levels = SMOOTH_LEVELS
             m.use_custom_normals = SMOOTH_CUSTOM
+            hard_cloth(o)
+
+
+def hard_cloth(o):
+    """Ткань не сглаживается: край вещи VRoid нарисован прозрачностью на открытой сетке, и сглаживание
+    сдвигает её край — ровный край выреза и полы кардигана шёл зубцами по граням. Рёбра граней ткани
+    получают полную складку (crease) — подразделение оставляет их форму как есть."""
+    me = o.data
+    cloth = {i for i, mt in enumerate(me.materials) if mt and "CLOTH" in mt.name}
+    edges = {me.loops[li].edge_index for p in me.polygons if p.material_index in cloth
+             for li in range(p.loop_start, p.loop_start + p.loop_total)}
+    at = me.attributes.get("crease_edge") or me.attributes.new("crease_edge", "FLOAT", "EDGE")
+    vals = [0.0] * len(me.edges)
+    at.data.foreach_get("value", vals)
+    for i in edges:
+        vals[i] = 1.0
+    at.data.foreach_set("value", vals)
 
 
 def flat_view(objs, key):
@@ -176,6 +193,22 @@ def flat_view(objs, key):
         em.name = "sprite_flat_view"
         em.inputs["Strength"].default_value = key
         nt.links.new(em.outputs[0], view.inputs[0])
+
+
+def look_camera(objs, side=0.0):
+    """Взгляд на зрителя: глаза по правилам взгляда модели на точку далеко по оси камеры (камера спрайта
+    ортогональная — лучи параллельны). Без этого глаза стоят как в позе и при повороте головы косят.
+    side — взгляд в сторону: направление на зрителя поворачивается вокруг вертикали на side° (плюс — к левому
+    краю кадра), как будто сбоку на той же высоте стоит вторая камера."""
+    import character as CH
+    arm = next((o for o in objs if o.type == "ARMATURE"), None)
+    cam = bpy.context.scene.camera
+    if arm is None or cam is None:
+        return
+    fwd = cam.matrix_world.to_3x3() @ mathutils.Vector((0.0, 0.0, -1.0))
+    to_viewer = mathutils.Matrix.Rotation(math.radians(-side), 3, "Z") @ -fwd
+    head = arm.matrix_world @ arm.pose.bones[CH.HEAD_BONE].head
+    CH.look_at(arm, head + to_viewer * 20.0)
 
 
 def render(objs, path):
@@ -207,6 +240,7 @@ if __name__ == "__main__":
     if a.emotion:
         import character as CH
         CH.apply_emotion(objs, a.emotion)
+        look_camera(objs, CH.emotion_look(a.emotion))
     if a.render:
         render(objs, B.resolve(a.render))
     if a.save:

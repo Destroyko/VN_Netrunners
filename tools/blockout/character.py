@@ -20,6 +20,7 @@ import mathutils
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import cel_shader as C  # noqa: E402
 import cloth_fit  # noqa: E402
+import sleeve_bones  # noqa: E402
 
 VRM_ADDON = "bl_ext.blender_org.vrm"
 # Наряды собираются в VRoid (12.12.2026): проект <персонаж>.vroid — сам персонаж, одежда переключается там же,
@@ -627,6 +628,52 @@ EYES = ("J_Adj_L_FaceEye", "J_Adj_R_FaceEye")
 EYE_INNER = 8.0 / 12.0
 
 
+def look_at(arm, target):
+    """Глаза на точку target (мировые координаты) по правилам взгляда самой модели VRM (look at), как VRoid
+    ведёт глаза за камерой: направление на цель раскладывается на рыскание и тангаж в осях головы, углы
+    сжимаются кривыми модели (вход до input_max_value° → выход до output_scale°; к виску и к носу, вверх
+    и вниз — свои), и глаз поворачивается вокруг своей головки. Предпросмотр взгляда аддона VRM не годится:
+    его результат зависит от числа пересчётов. Модель смотрит в −y, её левая сторона — +x."""
+    import math
+    import mathutils as M
+    la = arm.data.vrm_addon_extension.vrm1.look_at
+    head = arm.pose.bones[HEAD_BONE]
+    turn = (head.matrix @ head.bone.matrix_local.inverted()).to_3x3()
+    fwd, left, up = (turn @ M.Vector(v) for v in ((0, -1, 0), (1, 0, 0), (0, 0, 1)))
+    inv = arm.matrix_world.inverted()
+
+    def curve(rng, deg):
+        return min(abs(deg), rng.input_max_value) / rng.input_max_value * rng.output_scale
+
+    for name in EYES:
+        pb = arm.pose.bones.get(name)
+        if pb is None:
+            continue
+        pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+        bpy.context.view_layer.update()
+        m0 = pb.matrix.copy()
+        d = (inv @ M.Vector(target) - m0.translation).normalized()
+        yaw = math.degrees(math.atan2(d.dot(left), d.dot(fwd)))
+        pitch = math.degrees(math.asin(max(-1.0, min(1.0, d.dot(up)))))
+        outer = (yaw > 0) == ("_L_" in name)                 # левый глаз влево — к виску
+        y = math.radians(curve(la.range_map_horizontal_outer if outer else la.range_map_horizontal_inner, yaw))
+        y = math.copysign(y, yaw)
+        p = math.radians(curve(la.range_map_vertical_up if pitch > 0 else la.range_map_vertical_down, pitch))
+        p = math.copysign(p, pitch)
+        aim = (math.cos(p) * (math.cos(y) * fwd + math.sin(y) * left) + math.sin(p) * up).normalized()
+        r = fwd.rotation_difference(aim).to_matrix().to_4x4()
+        t = M.Matrix.Translation(m0.translation)
+        pb.matrix = t @ r @ t.inverted() @ m0
+        bpy.context.view_layer.update()
+
+
+def emotion_look(name):
+    """Куда смотрит эмоция: угол (°) от направления на зрителя вокруг вертикали, на той же высоте — как вторая
+    камера сбоку; плюс — к левому краю кадра. 0 — на зрителя."""
+    with open(EMOTIONS, encoding="utf-8") as f:
+        return float(json.load(f)[name].get("look", 0.0))
+
+
 def apply_emotion(objs, name):
     """Эмоция из emotions.json поверх позы: ключи формы лица и поворот глаз. Ключи Fcl_* сначала сбрасываются —
     эмоция задаёт лицо целиком. Глаза поворачиваются в осях скелета вокруг своей головки; знаки сверены рендером
@@ -723,6 +770,8 @@ def place(path, xy, look_at=None, name="character", collection=None, shading="ce
                             @ mathutils.Matrix.Rotation(math.radians(lean), 4, fwd)
                             @ mathutils.Matrix.Translation(-m.translation) @ m)
     bpy.context.view_layer.update()
+    # кости раструбов — до позы: в файле позы могут быть их повороты (sleeve_bones.py)
+    sleeve_bones.add(arm, [o for o in objs if o.type == "MESH"])
     if bones is not None:
         # поза до тени и света: тень на полу и центр лица берутся по позе
         apply_bones(arm, bones)

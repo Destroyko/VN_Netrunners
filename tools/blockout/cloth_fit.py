@@ -6,21 +6,30 @@
      уходит вниз — как свободное кольцо
      на горизонтальной палке: верх ложится на руку, низ провисает. У плечевого шва вес плеча меньше —
      там рукав почти не двигается;
-  2. всё, что после этого оказалось внутри кожи неглубоко (до Depth) или ближе Gap, выносится на
-     поверхность; глубже — нога прошла сквозь штанину, ткань там закрыта телом и остаётся внутри.
+  2. всё, что после этого оказалось внутри кожи неглубоко (до Depth) или ближе 2·Gap, выносится в полосу
+     Gap…2·Gap над кожей с сохранением порядка слоёв; глубже — нога прошла сквозь штанину, ткань там закрыта телом и остаётся внутри.
+  3. слои одежды друг над другом (топ поверх пояса шорт): там, где нижний слой подходит к верхнему ближе
+     Layer gap или выходит над ним, он утапливается под верхний. Порядок слоёв считается по модели в покое
+     (layers): какой слой в среднем дальше от кожи там, где они рядом.
+Раструб рукава у руки поперёк тела укладывается костью раструба в позе (sleeve_bones.py).
+
 Одна сетка VRoid хранит кожу и одежду материалами, поэтому кожа отделяется по слотам материала SKIN.
 Оболочка контура получает тот же модификатор — иначе в поправленных местах контур просвечивает сквозь ткань.
 """
 import bpy
 
 NAME = "cloth_fit"
+# слои рядом: вершина одного слоя ближе этого к другому слою (м) — они лежат друг на друге
+LAYER_NEAR = 0.006
+# кости, чей вес делает ткань рукавом (сужение к коже и провисание)
+SLEEVE_BONES = ("UpperArm",)
 
 
-def _group(skin, cloth):
+def _group(skin, cloth, layers=()):
     ng = bpy.data.node_groups.new(NAME, "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    for nm, val in (("Gap", 0.003), ("Reach", 0.04), ("Depth", 0.008), ("Sleeve tight", 0.5), ("Sleeve drop", 1.0), ("Sleeve max", 0.06)):
+    for nm, val in (("Gap", 0.003), ("Reach", 0.04), ("Depth", 0.008), ("Sleeve tight", 0.5), ("Sleeve drop", 1.0), ("Sleeve max", 0.06), ("Layer gap", 0.0015), ("Layer reach", 0.003),):
         ng.interface.new_socket(nm, in_out="INPUT", socket_type="NodeSocketFloat").default_value = val
     N, L = ng.nodes, ng.links
     gi = N.new("NodeGroupInput"); go = N.new("NodeGroupOutput")
@@ -85,8 +94,9 @@ def _group(skin, cloth):
     g, nor, dist = nearest(gi.outputs["Geometry"])
     w = None
     for side in ("L", "R"):
-        a = n("GeometryNodeInputNamedAttribute", data_type="FLOAT"); a.inputs["Name"].default_value = f"J_Bip_{side}_UpperArm"
-        w = a.outputs["Attribute"] if w is None else m("ADD", w, a.outputs["Attribute"], clamp=True)
+        for bone in SLEEVE_BONES:
+            a = n("GeometryNodeInputNamedAttribute", data_type="FLOAT"); a.inputs["Name"].default_value = f"J_Bip_{side}_{bone}"
+            w = a.outputs["Attribute"] if w is None else m("ADD", w, a.outputs["Attribute"], clamp=True)
     slack = m("MINIMUM", m("MAXIMUM", m("SUBTRACT", g, gi.outputs["Gap"]), 0.0), gi.outputs["Sleeve max"])
     drop = m("MULTIPLY", m("MULTIPLY", slack, w), gi.outputs["Sleeve drop"])
     down = n("ShaderNodeCombineXYZ"); L.new(m("MULTIPLY", drop, -1.0), down.inputs["Z"])
@@ -101,11 +111,65 @@ def _group(skin, cloth):
     # глубоко ушедшую ткань не трогаем: там нога прошла сквозь штанину, ткань закрыта телом, а вынутая
     # наружу ложится на кожу чёрными клочьями
     shallow = m("GREATER_THAN", g2, m("MULTIPLY", gi.outputs["Depth"], -1.0))
-    need = m("MULTIPLY", m("MULTIPLY", m("MAXIMUM", m("SUBTRACT", gi.outputs["Gap"], g2), 0.0), m("LESS_THAN", dist2, gi.outputs["Reach"])), shallow)
+    # зазор от -Depth до 2·Gap сжимается в полосу Gap…2·Gap с сохранением порядка: слои одежды друг над другом
+    # (топ поверх пояса шорт) не прижимаются к одному расстоянию Gap — иначе они в одной плоскости и нижний
+    # проступает пятнами сквозь верхний. Выше 2·Gap ткань не трогаем; на границе полосы сдвиг нулевой
+    hi = m("MULTIPLY", gi.outputs["Gap"], 2.0)
+    t = m("DIVIDE", m("ADD", g2, gi.outputs["Depth"]), m("ADD", hi, gi.outputs["Depth"]))
+    want = m("ADD", gi.outputs["Gap"], m("MULTIPLY", t, gi.outputs["Gap"]))
+    band = m("MULTIPLY", shallow, m("LESS_THAN", g2, hi))
+    need = m("MULTIPLY", m("MULTIPLY", m("MAXIMUM", m("SUBTRACT", want, g2), 0.0), m("LESS_THAN", dist2, gi.outputs["Reach"])), band)
     s2 = n("GeometryNodeSetPosition"); L.new(s1.outputs[0], s2.inputs["Geometry"])
     L.new(cloth_sel(), s2.inputs["Selection"]); L.new(vm("SCALE", nor2, need), s2.inputs["Offset"])
-    L.new(s2.outputs[0], go.inputs[0])
+
+    # 3. нижний слой под верхний
+    geo = s2.outputs[0]
+    for outer, inner in layers:
+        _, nor3, _ = nearest(geo)
+        sep = n("GeometryNodeSeparateGeometry", domain="FACE"); L.new(geo, sep.inputs["Geometry"]); L.new(idx_sel([outer]), sep.inputs["Selection"])
+        sp = n("GeometryNodeSampleNearestSurface", data_type="FLOAT_VECTOR"); L.new(sep.outputs["Selection"], sp.inputs["Mesh"])
+        L.new(n("GeometryNodeInputPosition").outputs[0], sp.inputs["Value"])
+        off = vm("SUBTRACT", n("GeometryNodeInputPosition").outputs[0], sp.outputs["Value"])
+        d = vm("DOT_PRODUCT", off, nor3, out="Value")                  # >0 — нижний слой снаружи верхнего
+        close = m("LESS_THAN", vm("LENGTH", off, out="Value"), gi.outputs["Layer reach"])
+        sink = m("MULTIPLY", m("MAXIMUM", m("ADD", d, gi.outputs["Layer gap"]), 0.0), close)
+        s3 = n("GeometryNodeSetPosition"); L.new(geo, s3.inputs["Geometry"]); L.new(idx_sel([inner]), s3.inputs["Selection"])
+        L.new(vm("SCALE", nor3, m("MULTIPLY", sink, -1.0)), s3.inputs["Offset"])
+        geo = s3.outputs[0]
+
+    L.new(geo, go.inputs[0])
     return ng
+
+
+def layers(body, cloth, skin):
+    """Пары слоёв (верхний, нижний) по сетке в покое: для вершин слоя A рядом со слоем B — знак смещения от B
+    вдоль нормали кожи; если чаще наружу (медиана > 0), A лежит поверх B."""
+    from mathutils.bvhtree import BVHTree
+    import statistics
+    me = body.data
+    co = [v.co.copy() for v in me.vertices]
+
+    def tree(slots):
+        return BVHTree.FromPolygons(co, [list(p.vertices) for p in me.polygons if p.material_index in slots])
+    sk = tree(skin)
+    of = {}
+    for p in me.polygons:
+        for v in p.vertices:
+            of.setdefault(p.material_index, set()).add(v)
+    pairs = []
+    for a in cloth:
+        for b in cloth:
+            if a >= b:
+                continue
+            tb = tree([b]); s = []
+            for vi in of.get(a, ()):
+                hit = tb.find_nearest(co[vi], LAYER_NEAR)
+                k = sk.find_nearest(co[vi])
+                if hit[0] is not None and k[0] is not None:
+                    s.append((co[vi] - hit[0]).dot(k[1]))
+            if len(s) >= 10:
+                pairs.append((a, b) if statistics.median(s) > 0 else (b, a))
+    return pairs
 
 
 def apply(body, after=None):
@@ -120,8 +184,9 @@ def apply(body, after=None):
     if old:
         body.modifiers.remove(old)
     mod = body.modifiers.new(NAME, "NODES")
-    key = f"{NAME}:{skin}:{cloth}"
-    ng = bpy.data.node_groups.get(key) or _group(skin, cloth)
+    lay = layers(body, cloth, skin)
+    key = f"{NAME}:{skin}:{cloth}:{lay}"
+    ng = bpy.data.node_groups.get(key) or _group(skin, cloth, lay)
     ng.name = key
     mod.node_group = ng
     arm_i = next((i for i, md in enumerate(body.modifiers) if md.type == "ARMATURE"), 0)
