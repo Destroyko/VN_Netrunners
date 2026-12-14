@@ -42,6 +42,15 @@ COLL = "Спрайт · персонаж"
 # в кадре; голова возвращается к зрителю частично: взгляд в сторону собеседника, лицо читается
 TURN = 28.0                     # градусы разворота тела от анфаса
 HEAD_BACK = (("J_Bip_C_Neck", 0.25), ("J_Bip_C_Head", 0.30))   # доля разворота, которую шея и голова возвращают
+# Крупный план (14.12.2026): на грубой сетке шеи VRoid EEVEE считает свет треугольниками, и шея и плечи шли
+# гранями и пятнами — не контур, не тени и не отражённый свет (проверено по одному). Два средства:
+# - свет кадра (character.VIEW_NODE) в спрайте ровный, равный ключу: свет один студийный, а тень от предмета
+#   на спрайте не нужна — её место в кадрах комнаты; ключ спрайта без тени (lights);
+# - тело сглаживается при рендере (SMOOTH_LEVELS): граница своей тени на плечах и шее идёт ровно. Сглаживание
+#   ведёт родные нормали VRoid (SMOOTH_CUSTOM): с пересчитанными нормалями край тени на руках шёл волной
+SMOOTH_MESHES = ("Body",)
+SMOOTH_LEVELS = 1
+SMOOTH_CUSTOM = True
 
 
 def clear():
@@ -62,6 +71,9 @@ def settings():
     sc.eevee.shadow_ray_count = 8
     sc.eevee.shadow_step_count = 24
     sc.eevee.light_threshold = 0.00001
+    # без экранного рассеянного света (fast GI): его шум и половинное разрешение рвали границу своей тени на руках
+    # лесенкой и зубцами. Небо светит через световой зонд — ровно; отражённого света спрайту в пустоте всё равно нет
+    sc.eevee.use_fast_gi = False
     B.flat_color(sc)
 
 
@@ -77,6 +89,9 @@ def lights():
     la.color, la.energy = KEY["color"], KEY["power"]
     la.angle = math.radians(KEY["angle"])
     la.specular_factor = 0.0
+    # без тени: при ровном свете кадра (flat_view) тень от ключа попадала бы в свет формы лесенкой
+    # карты теней — раньше её гасил такой же затенённый свет кадра. Тени от предметов спрайту не нужны
+    la.use_shadow = False
     ob = bpy.data.objects.new("sprite_key", la)
     ob.rotation_euler = mathutils.Vector(KEY["dir"]).to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(ob)
@@ -126,7 +141,32 @@ def build(person="jane", outfit="home", pose=""):
     settings()
     lights()
     camera()
-    return put_character(person, outfit, pose) if person or pose else []
+    objs = put_character(person, outfit, pose) if person or pose else []
+    smooth(objs)
+    return objs
+
+
+def smooth(objs):
+    """Сглаживание тела на рендер — модификатор в конце стека, после позы и поправки ткани."""
+    for o in objs:
+        if o.type == "MESH" and o.name.split(".")[0] in SMOOTH_MESHES and not o.modifiers.get("sprite_smooth"):
+            m = o.modifiers.new("sprite_smooth", "SUBSURF")
+            m.levels = m.render_levels = SMOOTH_LEVELS
+            m.use_custom_normals = SMOOTH_CUSTOM
+
+
+def flat_view(objs, key):
+    """Свет кадра — ровный, равный ключу: Shader to RGB от излучения вместо Diffuse с нормалью к камере."""
+    import character as CH
+    for m in {sl.material for o in objs if o.type == "MESH" for sl in o.material_slots if sl.material}:
+        nt = m.node_tree
+        view = nt.nodes.get(CH.VIEW_NODE) if nt else None
+        if view is None:
+            continue
+        em = nt.nodes.get("sprite_flat_view") or nt.nodes.new("ShaderNodeEmission")
+        em.name = "sprite_flat_view"
+        em.inputs["Strength"].default_value = key
+        nt.links.new(em.outputs[0], view.inputs[0])
 
 
 def render(objs, path):
@@ -135,7 +175,7 @@ def render(objs, path):
     sc = bpy.context.scene
     if objs:
         CH.outline_width(objs, sc.camera)
-        CH.measure_key(objs, os.path.splitext(path)[0] + "_key.exr")
+        flat_view(objs, CH.measure_key(objs, os.path.splitext(path)[0] + "_key.exr"))
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
 
