@@ -30,6 +30,12 @@ func _ready() -> void:
 	DialogueManager.choose(0)
 	DialogueManager.advance()
 	await _shot("dialogue_%s_thought" % phase)
+	# Все позы подряд — проверить, что персонаж стоит на одном месте (талия по центру картинки).
+	var run: DialogueRun = DialogueManager.current
+	for pose: String in ["calm", "cross", "hold"]:
+		run._looks[run.stage] = {"pose": pose, "emotion": "neutral"}
+		DialogueOverlay.show_node()
+		await _shot("dialogue_%s_pose_%s" % [phase, pose])
 	get_tree().quit()
 
 

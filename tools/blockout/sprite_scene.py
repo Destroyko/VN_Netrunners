@@ -30,9 +30,10 @@ BLEND = os.path.join(ROOT, "assets", "_source", "blockout", "sprites.blend")
 
 # Кадр по пояс: от середины бедра до макушки с запасом; ортографическая камера — без перспективы,
 # пропорции спрайта не зависят от расстояния (как рисованный спрайт новеллы)
-FRAME = {"bottom": 0.80, "top": 1.66, "aspect": 0.72}      # высота кадра в метрах, ширина/высота
+FRAME = {"bottom": 0.80, "top": 1.66, "aspect": 0.82}      # высота кадра в метрах, ширина/высота; ширина — с запасом на локоть широкой позы при талии по центру
 RES_H = 1400                                               # пилот; итоговый размер — по пробе в игре
 CAM_DIST = 4.0
+WAIST_BONE = "J_Bip_C_Spine"     # талия: по ней спрайт центруется по ширине кадра
 # Студийный свет: ключ сверху-спереди слева (тень ложится вправо-вниз), мягкое небо — чтобы тень не провалилась
 KEY = {"dir": (0.55, 0.75, -0.55), "power": 3.0, "color": (1.0, 0.97, 0.92), "angle": 6.0}
 SKY = ((0.82, 0.84, 0.88), 0.35)
@@ -58,6 +59,7 @@ OUTLINE_HAIR = 0.5
 SMOOTH_MESHES = ("Body",)
 SMOOTH_LEVELS = 1
 SMOOTH_CUSTOM = True
+CLOTH_SOLID = 0.95              # непрозрачность, ниже которой грань ткани считается краем вещи
 
 
 def clear():
@@ -151,33 +153,79 @@ def build(person="jane", outfit="home", pose=""):
     lights()
     camera()
     objs = put_character(person, outfit, pose) if person or pose else []
+    center_waist(objs)
     smooth(objs)
     return objs
 
 
+def center_waist(objs):
+    """Талия — по центру кадра по ширине (разработчик, 14.12.2026): в игре спрайт ставится по центру картинки,
+    и персонаж стоит на одном месте во всех позах; иначе при смене позы его сдвигало бы влево-вправо."""
+    arm = next((o for o in objs if o.type == "ARMATURE"), None)
+    pb = arm.pose.bones.get(WAIST_BONE) if arm else None
+    if pb is None:
+        return
+    bpy.context.view_layer.update()
+    bpy.context.scene.camera.location.x = (arm.matrix_world @ pb.head).x
+
+
 def smooth(objs):
-    """Сглаживание тела на рендер — модификатор в конце стека, после позы и поправки ткани."""
+    """Сглаживание тела на рендер — модификатор в конце стека, после позы и поправки ткани. Оболочка контура
+    сглаживается так же, перед своей толщиной: иначе сглаженная ткань усаживается внутрь оболочки, и контур
+    по краю силуэта толстел (14.12.2026)."""
+    import character as CH
     for o in objs:
-        if o.type == "MESH" and o.name.split(".")[0] in SMOOTH_MESHES and not o.modifiers.get("sprite_smooth"):
-            m = o.modifiers.new("sprite_smooth", "SUBSURF")
-            m.levels = m.render_levels = SMOOTH_LEVELS
-            m.use_custom_normals = SMOOTH_CUSTOM
+        if o.type != "MESH" or o.modifiers.get("sprite_smooth"):
+            continue
+        src = o.get("ch_outline_of")
+        if (src or o.name).split(".")[0] not in SMOOTH_MESHES:
+            continue
+        m = o.modifiers.new("sprite_smooth", "SUBSURF")
+        m.levels = m.render_levels = SMOOTH_LEVELS
+        m.use_custom_normals = SMOOTH_CUSTOM
+        if src:
+            i = o.modifiers.find(CH.OUTLINE_MOD)
+            if i >= 0:
+                with bpy.context.temp_override(object=o):
+                    bpy.ops.object.modifier_move_to_index(modifier=m.name, index=i)
+        else:
             hard_cloth(o)
 
 
 def hard_cloth(o):
-    """Ткань не сглаживается: край вещи VRoid нарисован прозрачностью на открытой сетке, и сглаживание
-    сдвигает её край — ровный край выреза и полы кардигана шёл зубцами по граням. Рёбра граней ткани
-    получают полную складку (crease) — подразделение оставляет их форму как есть."""
+    """Края вещей не сглаживаются: край вещи VRoid нарисован прозрачностью внутри граней, и сглаживание
+    сдвигает его — ровный край выреза и полы кардигана шёл зубцами по граням. Складку (crease) получают только
+    грани ткани, где текстура не сплошная (там проходит край); остальная ткань сглаживается, и силуэт локтя,
+    манжет и плеч идёт без граней (14.12.2026; раньше складка стояла на всей ткани)."""
+    import numpy as np
     me = o.data
-    cloth = {i for i, mt in enumerate(me.materials) if mt and "CLOTH" in mt.name}
-    edges = {me.loops[li].edge_index for p in me.polygons if p.material_index in cloth
-             for li in range(p.loop_start, p.loop_start + p.loop_total)}
+    alpha = {}
+    for i, mt in enumerate(me.materials):
+        if not (mt and "CLOTH" in mt.name and mt.node_tree):
+            continue
+        ims = [n.image for n in mt.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and n.image.size[0] > 64]
+        if not ims:
+            continue
+        im = max(ims, key=lambda x: x.size[0] * x.size[1])
+        w, h = im.size
+        px = np.empty(w * h * 4, dtype=np.float32)
+        im.pixels.foreach_get(px)
+        alpha[i] = (px.reshape(h, w, 4)[:, :, 3], w, h)
+    uv = me.uv_layers.active.data
     at = me.attributes.get("crease_edge") or me.attributes.new("crease_edge", "FLOAT", "EDGE")
     vals = [0.0] * len(me.edges)
     at.data.foreach_get("value", vals)
-    for i in edges:
-        vals[i] = 1.0
+    for p in me.polygons:
+        if p.material_index not in alpha:
+            continue
+        a, w, h = alpha[p.material_index]
+        us = [uv[li].uv for li in range(p.loop_start, p.loop_start + p.loop_total)]
+        # углы, центр и середины рёбер грани
+        pts = us + [sum(us, us[0] * 0) / len(us)] + [(us[k] + us[(k + 1) % len(us)]) / 2 for k in range(len(us))]
+        low = min(a[min(h - 1, int((q.y % 1.0) * h)), min(w - 1, int((q.x % 1.0) * w))] for q in pts)
+        if low < CLOTH_SOLID:
+            for li in range(p.loop_start, p.loop_start + p.loop_total):
+                vals[me.loops[li].edge_index] = 1.0
     at.data.foreach_set("value", vals)
 
 

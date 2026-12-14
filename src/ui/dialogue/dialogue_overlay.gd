@@ -13,17 +13,18 @@ extends CanvasLayer
 ## края, справа от неё спрайт того, кто в кадре, почти во всю высоту; под ними — размытый кадр.
 ## Кто в кадре, его поза и эмоция — `DialogueRun.stage` / `look()`, файл — `DialogueSprite`.
 
-## Панель: правый край — доля ширины экрана, высота — на три строки реплики и строку кнопок.
-const BOX_RIGHT: float = 0.68
+## Панель: правый край — доля ширины экрана, высота — на три строки реплики и строку кнопок. Талия спрайта
+## (SPRITE_CENTER) — посередине между краем панели и краем экрана (разработчик, 14.12.2026).
+const BOX_RIGHT: float = 0.58
 const BOX_HEIGHT: float = 190.0
 const BOX_MARGIN: float = 12.0
-## Спрайт: высота — доля высоты экрана, низ уходит за край на долю высоты спрайта.
+## Спрайт: высота — доля высоты экрана, низ уходит за край на долю высоты спрайта. Талия персонажа —
+## в центре картинки (sprite_scene.center_waist), центр ставится на долю ширины экрана: во всех позах
+## персонаж стоит на одном месте (разработчик, 14.12.2026).
 const SPRITE_HEIGHT: float = 1.12
 const SPRITE_DROP: float = 0.17
-const SPRITE_RIGHT: float = 0.01
+const SPRITE_CENTER: float = 0.79
 ## Плашка вместо спрайта, пока арта нет.
-## Зазор между панелью и видимым краем силуэта: спрайт и панель друг друга не закрывают.
-const SPRITE_GAP: float = 8.0
 const PLAQUE_SIZE: Vector2 = Vector2(240, 320)
 const CHOICES_WIDTH: float = 420.0
 const BLUR_SHADER: String = "res://src/ui/dialogue/dialogue_blur.gdshader"
@@ -37,8 +38,6 @@ var box: PanelContainer
 ## Размытый кадр под окном — когда у диалога нет своего фона.
 var _blur: ColorRect
 var _sprite: TextureRect
-## Непрозрачная часть картинки спрайта (в пикселях картинки) — по пути файла.
-var _used: Dictionary = {}
 var _frame: DialogueFrame
 var _name_tab: PanelContainer
 ## Прозрачная подложка на весь экран: клик где угодно — дальше; сцена под диалогом не кликается.
@@ -322,28 +321,17 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 		_plaque_label.text = "%s\n(%s, %s)" % [DialogueText.with_names(str(character.get("name", who))), pose, emotion]
 
 
-## Спрайт у правого края: высота от высоты экрана, ширина — по пропорциям картинки. Если силуэт
-## (локоть, рука) заходит на панель, спрайт отодвигается вправо — у поз разная ширина.
+## Спрайт справа от панели: высота от высоты экрана, ширина — по пропорциям картинки, центр картинки
+## (талия) — на одном месте во всех позах.
 func _place_sprite() -> void:
 	if _sprite == null or _sprite.texture == null:
 		return
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var tex: Vector2 = _sprite.texture.get_size()
 	var height: float = view.y * SPRITE_HEIGHT
-	var k: float = height / tex.y
-	var x: float = view.x * (1.0 - SPRITE_RIGHT) - tex.x * k
-	var used: Rect2i = _used_rect(_sprite.texture)
-	x = maxf(x, view.x * BOX_RIGHT + SPRITE_GAP - float(used.position.x) * k)
-	_sprite.size = tex * k
-	_sprite.position = Vector2(x, view.y + height * SPRITE_DROP - height)
-
-
-func _used_rect(texture: Texture2D) -> Rect2i:
-	var key: String = texture.resource_path
-	if not _used.has(key):
-		var image: Image = texture.get_image()
-		_used[key] = image.get_used_rect() if image != null else Rect2i(Vector2i.ZERO, Vector2i(texture.get_size()))
-	return _used[key] as Rect2i
+	var width: float = height * tex.x / tex.y
+	_sprite.size = Vector2(width, height)
+	_sprite.position = Vector2(view.x * SPRITE_CENTER - width * 0.5, view.y + height * SPRITE_DROP - height)
 
 
 func _on_meta_hover(meta: Variant) -> void:
