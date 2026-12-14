@@ -4,7 +4,9 @@ extends RefCounted
 ## в существующие узлы, все узлы достижимы, говорящие и эмоции известны, термины есть в
 ## глоссарии. Условия и эффекты проверяет общий `Validator`.
 
-const EMOTIONS: PackedStringArray = ["neutral", "smile", "surprise", "anger", "sad", "embarrassed", "thoughtful"]
+## Эмоции и позы спрайтов на MVP (art/characters-in-scenes.md, «Спрайты для диалога»).
+const EMOTIONS: PackedStringArray = ["neutral", "smile", "serious", "look_away"]
+const POSES: PackedStringArray = ["calm", "cross", "hold"]
 const ENDINGS: PackedStringArray = ["next", "choices", "branch", "end"]
 ## Переменные, куда узел `input` может писать (имена, которые вводит игрок).
 const INPUT_VARS: PackedStringArray = ["hero.name", "hero.nick"]
@@ -42,6 +44,8 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary
 			errors.append("%s: неизвестный говорящий '%s'" % [at, node["speaker"]])
 		if node.has("emotion") and not EMOTIONS.has(str(node["emotion"])):
 			errors.append("%s: неизвестная эмоция '%s'" % [at, node["emotion"]])
+		if node.has("pose") and not POSES.has(str(node["pose"])):
+			errors.append("%s: неизвестная поза '%s'" % [at, node["pose"]])
 		if node.has("input"):
 			var spec: Variant = node["input"]
 			if not (spec is Dictionary) or not INPUT_VARS.has(str((spec as Dictionary).get("var", ""))):

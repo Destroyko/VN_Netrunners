@@ -1,5 +1,5 @@
 {
-  "_note": "Кто говорит в диалогах (docs/tech/dialogue-format.md): подпись (подстановка имени из names.json), портрет (assets/portraits/chr_<portrait>_<эмоция>.png; нет файла — плашка), цвет имени.",
+  "_note": "Кто говорит в диалогах (docs/tech/dialogue-format.md): подпись (подстановка имени из names.json), спрайт (assets/portraits/chr_<portrait>_<наряд>_<поза>_<эмоция>.png, наряд — из расписания: home, outdoor; нет файла — плашка), цвет имени.",
   "hero": {
     "name": "{name_hero}",
     "portrait": "hero",
@@ -13,12 +13,12 @@
   "schedule": [
    {"when": [{"time_between": ["00:00", "06:00"]}], "at": "loc_roommate_room", "pose": "at_pc", "outfit": "home", "door": "locked"},
    {"when": [{"time_between": ["22:00", "07:00"]}], "at": "loc_roommate_room", "pose": "sleeping", "outfit": "home", "door": "locked"},
-   {"when": [{"weekday": ["пн", "вт", "ср", "чт", "пт"]}, {"time_between": ["07:00", "10:00"]}], "at": "loc_kitchen", "pose": "sitting", "outfit": "casual", "rect": [0.24, 0.24, 0.12, 0.4]},
+   {"when": [{"weekday": ["пн", "вт", "ср", "чт", "пт"]}, {"time_between": ["07:00", "10:00"]}], "at": "loc_kitchen", "pose": "sitting", "outfit": "outdoor", "rect": [0.24, 0.24, 0.12, 0.4]},
    {"when": [{"weekday": ["пн", "вт", "ср", "чт", "пт"]}, {"time_between": ["10:00", "18:00"]}], "at": null},
    {"when": [{"weekday": ["пн", "ср", "пт", "вс"]}, {"time_between": ["18:00", "22:00"]}], "at": null},
    {"when": [{"weekday": ["вт", "чт", "сб"]}, {"time_between": ["18:00", "22:00"]}], "at": "loc_roommate_room", "pose": "bed", "outfit": "home"},
    {"when": [{"weekday": ["сб", "вс"]}, {"time_between": ["07:00", "11:00"]}], "at": "loc_kitchen", "pose": "sitting", "outfit": "home", "rect": [0.24, 0.24, 0.12, 0.4]},
-   {"when": [{"weekday": ["сб", "вс"]}, {"time_between": ["11:00", "18:00"]}], "at": "loc_roommate_room", "pose": "sitting", "outfit": "casual"}
+   {"when": [{"weekday": ["сб", "вс"]}, {"time_between": ["11:00", "18:00"]}], "at": "loc_roommate_room", "pose": "sitting", "outfit": "outdoor"}
   ],
   "_note_topics": "Заготовка тем разговора (docs/tech/dialogue-format.md, «Взаимодействие с персонажами»): настоящие темы — вместе с диалогами.",
     "_note_chat_topics": "Что герой пишет первым (docs/gameplay/messages.md, «Герой пишет первым»). test_ping — пробная тема за флагом world.test_chat.",

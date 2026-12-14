@@ -34,7 +34,8 @@
     },
     "more": {
       "speaker": "roommate",
-      "emotion": "thoughtful",
+      "emotion": "serious",
+      "pose": "cross",
       "text": "Потом. Сначала разберись с ПК.",
       "effects": [
         {

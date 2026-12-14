@@ -8,11 +8,25 @@ extends CanvasLayer
 ##
 ## Оформление — общая тема экранов (`GameTheme.current_id`): панель, рамка и цвета берутся по ролям.
 ## Свой цвет у окна только один — цвет имени персонажа из `data/characters.json`.
+##
+## Раскладка — макет B (art/characters-in-scenes.md, «Вид кадра диалога»): панель реплики у левого
+## края, справа от неё спрайт того, кто в кадре, почти во всю высоту; под ними — размытый кадр.
+## Кто в кадре, его поза и эмоция — `DialogueRun.stage` / `look()`, файл — `DialogueSprite`.
 
-const PORTRAIT_SIZE: Vector2 = Vector2(192, 384)
-const PORTRAIT_DIR: String = "res://assets/portraits"
-## Высота панели реплики и размер имени говорящего (имя заметнее текста).
-const BOX_HEIGHT: float = 220.0
+## Панель: правый край — доля ширины экрана, высота — на три строки реплики и строку кнопок.
+const BOX_RIGHT: float = 0.68
+const BOX_HEIGHT: float = 190.0
+const BOX_MARGIN: float = 12.0
+## Спрайт: высота — доля высоты экрана, низ уходит за край на долю высоты спрайта.
+const SPRITE_HEIGHT: float = 1.12
+const SPRITE_DROP: float = 0.17
+const SPRITE_RIGHT: float = 0.01
+## Плашка вместо спрайта, пока арта нет.
+## Зазор между панелью и видимым краем силуэта: спрайт и панель друг друга не закрывают.
+const SPRITE_GAP: float = 8.0
+const PLAQUE_SIZE: Vector2 = Vector2(240, 320)
+const CHOICES_WIDTH: float = 420.0
+const BLUR_SHADER: String = "res://src/ui/dialogue/dialogue_blur.gdshader"
 const SPEAKER_FONT_SIZE: int = 20
 ## Телефон у уха на время звонка: картинка и её место в кадре 2560×1440 (art/blender-scenes.md).
 const PHONE_IMAGE: String = "res://assets/ui/phone/phone_call.png"
@@ -20,6 +34,13 @@ const PHONE_LAYOUT: String = "res://assets/ui/phone/phone_call.json"
 const FADE_SECONDS: float = 0.6
 
 var box: PanelContainer
+## Размытый кадр под окном — когда у диалога нет своего фона.
+var _blur: ColorRect
+var _sprite: TextureRect
+## Непрозрачная часть картинки спрайта (в пикселях картинки) — по пути файла.
+var _used: Dictionary = {}
+var _frame: DialogueFrame
+var _name_tab: PanelContainer
 ## Прозрачная подложка на весь экран: клик где угодно — дальше; сцена под диалогом не кликается.
 var _blocker: Control
 ## Свой фон диалога (узел `image`) — поверх сцены, под окном.
@@ -33,13 +54,14 @@ var _fade_label: Label
 var _input: LineEdit
 var _input_done: Button
 var _input_error: Label
-var _portrait: TextureRect
 var _plaque: Panel
 var _plaque_style: StyleBoxFlat
 var _plaque_label: Label
 var _name: Label
 var _text: RichTextLabel
 var _choices: VBoxContainer
+## Место вариантов ответа: столбик по центру над панелью, левее спрайта.
+var _choices_area: CenterContainer
 var _tooltip: PanelContainer
 var _tooltip_label: Label
 var _journal: PanelContainer
@@ -63,6 +85,7 @@ func _ready() -> void:
 		_set_shown(false)
 		_tooltip.visible = false)
 	get_viewport().size_changed.connect(_place_phone)
+	get_viewport().size_changed.connect(_place_sprite)
 
 
 func _on_started() -> void:
@@ -82,21 +105,22 @@ func show_node() -> void:
 		return
 	var node: Dictionary = run.node()
 	_show_backdrop(run.background)
+	_blur.visible = not _backdrop.visible
 	_phone.visible = run.is_call()
 	_place_phone()
 	if node.has("fade"):
 		_show_fade(str(node["fade"]))
 		return
 	_fade.visible = false
-	box.visible = true
+	_set_box(true)
 	var speaker: String = str(node.get("speaker", ""))
 	var character: Dictionary = DataLoader.characters().get(speaker, {}) as Dictionary
 	var thought: bool = bool(node.get("thought", false))
-	_name.visible = not speaker.is_empty() and not thought
+	_name_tab.visible = not speaker.is_empty() and not thought
 	_name.text = DialogueText.with_names(str(character.get("name", speaker)))
 	_name.add_theme_color_override("font_color", _character_color(character, "text"))
 	# Звонок: собеседника не видно — на его месте телефон у уха.
-	_show_portrait(character, str(node.get("emotion", "neutral")), not speaker.is_empty() and not thought and not run.is_call())
+	_show_sprite(run.stage, run.look(), not run.is_call())
 	var bb: String = _themed_terms(str(node.get("text", "")))
 	# Мысль героя — курсивом и приглушённо: так её не спутать со сказанным вслух.
 	_text.text = "[i][color=%s]%s[/color][/i]" % [_hex("text_dim"), bb] if thought else bb
@@ -131,12 +155,25 @@ func _process(delta: float) -> void:
 
 
 func _set_shown(on: bool) -> void:
-	box.visible = on
+	_set_box(on)
 	_blocker.visible = on
 	if not on:
 		_backdrop.visible = false
+		_blur.visible = false
+		_sprite.visible = false
+		_plaque.visible = false
 		_phone.visible = false
 		_fade.visible = false
+		_choices_area.visible = false
+
+
+## Панель реплики вместе с рамкой, ярлыком имени и вариантами ответа.
+func _set_box(on: bool) -> void:
+	box.visible = on
+	_frame.visible = on
+	_choices_area.visible = on
+	if not on:
+		_name_tab.visible = false
 
 
 func _show_backdrop(path: String) -> void:
@@ -148,7 +185,7 @@ func _show_backdrop(path: String) -> void:
 
 ## Затемнение: окно реплики прячется, по центру подпись; клик — дальше (время уже прошло).
 func _show_fade(caption: String) -> void:
-	box.visible = false
+	_set_box(false)
 	_fade_label.text = DialogueText.plain(caption)
 	if not _fade.visible:
 		_fade.modulate.a = 0.0
@@ -263,18 +300,50 @@ func submit_input() -> void:
 		_input_error.text = error
 
 
-func _show_portrait(character: Dictionary, emotion: String, shown: bool) -> void:
-	var base: String = str(character.get("portrait", ""))
-	var path: String = "%s/chr_%s_%s.png" % [PORTRAIT_DIR, base, emotion]
-	var has_art: bool = shown and not base.is_empty() and ResourceLoader.exists(path)
-	_portrait.visible = has_art
-	_plaque.visible = shown and not has_art
-	if has_art:
-		_portrait.texture = load(path) as Texture2D
+## Спрайт того, кто в кадре: файл по наряду из расписания, позе и эмоции; тон времени суток
+## вполсилы. Файла нет — плашка цветом персонажа с именем, позой и эмоцией.
+func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
+	var character: Dictionary = DataLoader.characters().get(who, {}) as Dictionary
+	shown = shown and not who.is_empty()
+	var pose: String = str(look.get("pose", DialogueRun.DEFAULT_POSE))
+	var emotion: String = str(look.get("emotion", DialogueRun.DEFAULT_EMOTION))
+	var outfit: String = str(CharacterSchedule.entry(who).get("outfit", "")) if shown else ""
+	var path: String = DialogueSprite.path(str(character.get("portrait", "")), outfit, pose, emotion,
+		func(p: String) -> bool: return ResourceLoader.exists(p)) if shown else ""
+	_sprite.visible = not path.is_empty()
+	_plaque.visible = shown and path.is_empty()
+	if _sprite.visible:
+		if _sprite.texture == null or _sprite.texture.resource_path != path:
+			_sprite.texture = load(path) as Texture2D
+		_sprite.modulate = DialogueSprite.tone(Clock.time_of_day(), DataLoader.balance())
+		_place_sprite()
 	elif shown:
-		# Арта ещё нет — плашка цветом персонажа с именем и эмоцией.
 		_plaque_style.bg_color = _character_color(character, "panel_raised").darkened(0.4)
-		_plaque_label.text = "%s\n(%s)" % [DialogueText.with_names(str(character.get("name", ""))), emotion]
+		_plaque_label.text = "%s\n(%s, %s)" % [DialogueText.with_names(str(character.get("name", who))), pose, emotion]
+
+
+## Спрайт у правого края: высота от высоты экрана, ширина — по пропорциям картинки. Если силуэт
+## (локоть, рука) заходит на панель, спрайт отодвигается вправо — у поз разная ширина.
+func _place_sprite() -> void:
+	if _sprite == null or _sprite.texture == null:
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var tex: Vector2 = _sprite.texture.get_size()
+	var height: float = view.y * SPRITE_HEIGHT
+	var k: float = height / tex.y
+	var x: float = view.x * (1.0 - SPRITE_RIGHT) - tex.x * k
+	var used: Rect2i = _used_rect(_sprite.texture)
+	x = maxf(x, view.x * BOX_RIGHT + SPRITE_GAP - float(used.position.x) * k)
+	_sprite.size = tex * k
+	_sprite.position = Vector2(x, view.y + height * SPRITE_DROP - height)
+
+
+func _used_rect(texture: Texture2D) -> Rect2i:
+	var key: String = texture.resource_path
+	if not _used.has(key):
+		var image: Image = texture.get_image()
+		_used[key] = image.get_used_rect() if image != null else Rect2i(Vector2i.ZERO, Vector2i(texture.get_size()))
+	return _used[key] as Rect2i
 
 
 func _on_meta_hover(meta: Variant) -> void:
@@ -316,6 +385,15 @@ func _build() -> void:
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_backdrop.visible = false
 	add_child(_backdrop)
+	_blur = ColorRect.new()
+	_blur.name = "Blur"
+	_blur.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var blur_material := ShaderMaterial.new()
+	blur_material.shader = load(BLUR_SHADER) as Shader
+	_blur.material = blur_material
+	_blur.visible = false
+	add_child(_blur)
 	_blocker = Control.new()
 	_blocker.name = "ClickCatcher"
 	_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -345,34 +423,26 @@ func _build() -> void:
 	_fade_label.add_theme_font_size_override("font_size", 26)
 	_fade_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85))
 	_fade.add_child(_fade_label)
-	box = PanelContainer.new()
-	box.name = "DialogueBox"
-	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	box.offset_top = -BOX_HEIGHT
-	box.gui_input.connect(_on_click)
-	add_child(box)
-	# Клик по любому месту панели — дальше: всё внутри пропускает мышь к панели. Иначе текст и
-	# плашка «съедали» клик (плейтест M3).
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 16)
-	box.add_child(row)
-	var portrait_slot := Control.new()
-	portrait_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait_slot.custom_minimum_size = Vector2(PORTRAIT_SIZE.x, 200)
-	row.add_child(portrait_slot)
-	_portrait = TextureRect.new()
-	_portrait.size = PORTRAIT_SIZE
-	_portrait.position = Vector2(0, 200 - PORTRAIT_SIZE.y)
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait_slot.add_child(_portrait)
+	# Спрайт и плашка — над фоном и телефоном, под панелью: рука у края спрайта может зайти под панель.
+	_sprite = TextureRect.new()
+	_sprite.name = "Sprite"
+	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sprite.visible = false
+	add_child(_sprite)
 	_plaque = Panel.new()
-	_plaque.size = Vector2(PORTRAIT_SIZE.x, 200)
+	_plaque.name = "Plaque"
+	_plaque.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_plaque.offset_left = -PLAQUE_SIZE.x - 60.0
+	_plaque.offset_right = -60.0
+	_plaque.offset_top = -PLAQUE_SIZE.y * 0.5 - 40.0
+	_plaque.offset_bottom = PLAQUE_SIZE.y * 0.5 - 40.0
 	_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plaque.visible = false
 	_plaque_style = StyleBoxFlat.new()
 	_plaque.add_theme_stylebox_override("panel", _plaque_style)
-	portrait_slot.add_child(_plaque)
+	add_child(_plaque)
 	_plaque_label = Label.new()
 	_plaque_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_plaque_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -380,24 +450,26 @@ func _build() -> void:
 	_plaque_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_plaque_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_plaque.add_child(_plaque_label)
+
+	box = PanelContainer.new()
+	box.name = "DialogueBox"
+	_anchor_box(box)
+	box.gui_input.connect(_on_click)
+	add_child(box)
+	_frame = DialogueFrame.new()
+	_anchor_box(_frame)
+	add_child(_frame)
+	# Клик по любому месту панели — дальше: всё внутри пропускает мышь к панели. Иначе текст и
+	# плашка «съедали» клик (плейтест M3).
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(column)
 	column.add_theme_constant_override("separation", 6)
-	_name = Label.new()
-	_name.name = "Speaker"
-	_name.add_theme_font_size_override("font_size", SPEAKER_FONT_SIZE)
-	# Имя — шрифтом заголовков (IBM Plex Mono SemiBold), реплика — обычным.
-	_name.add_theme_font_override("font", GameTheme.font("heading"))
-	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_name)
+	box.add_child(column)
 	_text = RichTextLabel.new()
 	# Мысли героя в `[i]` — настоящим курсивом Plex Sans, без искусственного наклона.
 	_text.add_theme_font_override("italics_font", GameTheme.font("italic"))
 	_text.name = "Text"
 	_text.bbcode_enabled = true
-	_text.fit_content = true
 	_text.scroll_active = false
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# PASS, а не IGNORE: наведение на термин должно работать, а клик — уйти дальше к панели.
@@ -405,11 +477,53 @@ func _build() -> void:
 	_text.meta_hover_started.connect(_on_meta_hover)
 	_text.meta_hover_ended.connect(func(_meta: Variant) -> void: _tooltip.visible = false)
 	column.add_child(_text)
+	# Строка кнопок окна, как в Ren'Py: пока — журнал реплик.
+	var quick := HBoxContainer.new()
+	quick.name = "QuickMenu"
+	quick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quick.add_theme_constant_override("separation", 18)
+	column.add_child(quick)
+	var history := Button.new()
+	history.name = "History"
+	history.text = Loc.t("История")
+	history.flat = true
+	history.focus_mode = Control.FOCUS_NONE
+	history.pressed.connect(toggle_journal)
+	quick.add_child(history)
+
+	# Имя говорящего — ярлыком над левым краем панели.
+	_name_tab = PanelContainer.new()
+	_name_tab.name = "SpeakerTab"
+	_name_tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_tab.anchor_top = 1.0
+	_name_tab.anchor_bottom = 1.0
+	_name_tab.offset_left = BOX_MARGIN * 3.0
+	_name_tab.offset_bottom = -BOX_HEIGHT - BOX_MARGIN
+	_name_tab.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_name_tab.visible = false
+	add_child(_name_tab)
+	_name = Label.new()
+	_name.name = "Speaker"
+	_name.add_theme_font_size_override("font_size", SPEAKER_FONT_SIZE)
+	# Имя — шрифтом заголовков (IBM Plex Mono SemiBold), реплика — обычным.
+	_name.add_theme_font_override("font", GameTheme.font("heading"))
+	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_tab.add_child(_name)
+
+	_choices_area = CenterContainer.new()
+	_choices_area.name = "ChoicesArea"
+	_choices_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_choices_area.anchor_right = BOX_RIGHT
+	_choices_area.anchor_bottom = 1.0
+	_choices_area.offset_bottom = -BOX_HEIGHT - BOX_MARGIN * 4.0
+	_choices_area.visible = false
+	add_child(_choices_area)
 	_choices = VBoxContainer.new()
 	_choices.name = "Choices"
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_choices.add_theme_constant_override("separation", 6)
-	column.add_child(_choices)
+	_choices.custom_minimum_size = Vector2(CHOICES_WIDTH, 0)
+	_choices.add_theme_constant_override("separation", 8)
+	_choices_area.add_child(_choices)
 
 	_tooltip = PanelContainer.new()
 	_tooltip.name = "TermHint"
@@ -445,6 +559,18 @@ func _build() -> void:
 	add_child(_journal)
 
 
+## Панель и её рамка — у левого края внизу, правый край — доля ширины экрана.
+func _anchor_box(control: Control) -> void:
+	control.anchor_left = 0.0
+	control.anchor_right = BOX_RIGHT
+	control.anchor_top = 1.0
+	control.anchor_bottom = 1.0
+	control.offset_left = BOX_MARGIN
+	control.offset_right = 0.0
+	control.offset_top = -BOX_HEIGHT - BOX_MARGIN
+	control.offset_bottom = -BOX_MARGIN
+
+
 ## Оформление по общей теме: кнопки, подписи и текст — из `GameTheme.build`, панели — свои
 ## плашки по ролям (панель реплики прилегает к низу экрана, поэтому скруглена только сверху).
 func _apply_theme() -> void:
@@ -457,22 +583,31 @@ func _apply_theme() -> void:
 	var panel: Color = GameTheme.color("panel", _theme_id)
 	var border: Color = GameTheme.color("border", _theme_id)
 	var built: Theme = GameTheme.build(_theme_id)
-	for control: Control in [box, _tooltip, _journal]:
+	for control: Control in [box, _name_tab, _choices_area, _tooltip, _journal]:
 		control.theme = built
 
-	var bottom := StyleBoxFlat.new()
-	bottom.bg_color = panel
-	bottom.border_color = border
-	bottom.border_width_top = border_width
-	bottom.corner_radius_top_left = radius * 2
-	bottom.corner_radius_top_right = radius * 2
-	bottom.content_margin_left = 24
-	bottom.content_margin_right = 24
-	bottom.content_margin_top = 14
-	bottom.content_margin_bottom = 14
-	bottom.shadow_color = Color(0, 0, 0, 0.3)
-	bottom.shadow_size = 10
-	box.add_theme_stylebox_override("panel", bottom)
+	# Панель без прозрачности (разработчик, 14.12.2026): текст читается на любом фоне.
+	var solid: Color = Color(panel, 1.0)
+	var framed := StyleBoxFlat.new()
+	framed.bg_color = solid
+	framed.border_color = border
+	framed.set_border_width_all(border_width)
+	framed.set_corner_radius_all(radius)
+	framed.content_margin_left = 26
+	framed.content_margin_right = 26
+	framed.content_margin_top = 18
+	framed.content_margin_bottom = 8
+	framed.shadow_color = Color(0, 0, 0, 0.3)
+	framed.shadow_size = 10
+	box.add_theme_stylebox_override("panel", framed)
+	var tab: StyleBoxFlat = framed.duplicate() as StyleBoxFlat
+	tab.content_margin_left = 16
+	tab.content_margin_right = 16
+	tab.content_margin_top = 4
+	tab.content_margin_bottom = 4
+	tab.shadow_size = 0
+	_name_tab.add_theme_stylebox_override("panel", tab)
+	_frame.color = GameTheme.color("accent", _theme_id)
 
 	# Подсказка и журнал всплывают над сценой — с тенью, иначе сливаются с фоном.
 	for control: PanelContainer in [_tooltip, _journal]:
@@ -507,7 +642,15 @@ func phone_visible() -> bool:
 
 
 func portrait_shown() -> bool:
-	return _portrait.visible or _plaque.visible
+	return _sprite.visible or _plaque.visible
+
+
+func sprite_path() -> String:
+	return _sprite.texture.resource_path if _sprite.visible and _sprite.texture != null else ""
+
+
+func blur_visible() -> bool:
+	return _blur.visible
 
 
 func fade_text() -> String:
@@ -519,7 +662,7 @@ func input_field() -> LineEdit:
 
 
 func speaker_text() -> String:
-	return _name.text if _name.visible else ""
+	return _name.text if _name_tab.visible else ""
 
 
 func journal_text() -> String:

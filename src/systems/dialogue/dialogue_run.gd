@@ -6,6 +6,9 @@ extends RefCounted
 ## Вход в узел: развилка (`branch`) проходится сразу до первого подходящего узла; эффекты узла
 ## применяются; реплика пишется в журнал. Узел с `end` — последний.
 ##
+## Спрайт: `pose` и `emotion` узла относятся к тому, кто в кадре (`stage`), — так и на реплике героя
+## можно показать реакцию собеседника.
+##
 ## Узлы новеллы (решено 12.12.2026): `image` — свой фон диалога (держится до следующего `image`,
 ## пустая строка — снова сцена); `input` — поле ввода вместо выборов, значение — в переменную
 ## состояния; `fade` — затемнение с подписью, часы проматываются на `minutes`. Звонок — `call`
@@ -15,6 +18,10 @@ const VAR_JOURNAL: String = "dialogue.journal"
 const JOURNAL_LIMIT: int = 300
 ## Предел переходов подряд без показа реплики: защита от развилок, ведущих по кругу.
 const MAX_HOPS: int = 64
+## Герой — это игрок: в кадре он не стоит, его реплики собеседника не сменяют.
+const HERO: String = "hero"
+const DEFAULT_POSE: String = "calm"
+const DEFAULT_EMOTION: String = "neutral"
 
 var id: String = ""
 var node_id: String = ""
@@ -22,6 +29,11 @@ var _def: Dictionary = {}
 var _finished: bool = false
 ## Фон диалога сейчас (путь к картинке) — от последнего узла с `image`; "" — поверх сцены.
 var background: String = ""
+## Кто стоит в кадре: последний говоривший со спрайтом. На репликах героя, автора и мыслях
+## собеседник остаётся — видно, как он слушает (решение 14.12.2026). "" — никого.
+var stage: String = ""
+## Поза и эмоция каждого персонажа в этом диалоге — «липкие»: держатся до узла, где их сменили.
+var _looks: Dictionary = {}
 
 
 static func definition(dialogue_id: String) -> Dictionary:
@@ -144,12 +156,31 @@ func _enter(target: String) -> void:
 	var shown: Dictionary = node()
 	if shown.has("image"):
 		background = str(shown["image"])
+	_update_stage(shown)
 	Effects.apply_all(shown.get("effects", []) as Array)
 	# Затемнение: время идёт сразу, окно только показывает подпись на чёрном.
 	if shown.has("fade"):
 		Clock.advance(int(shown.get("minutes", 0)))
 	if shown.has("text"):
 		_journal(str(shown.get("speaker", "")), str(shown["text"]), false)
+
+
+func _update_stage(shown: Dictionary) -> void:
+	var speaker: String = str(shown.get("speaker", ""))
+	if not speaker.is_empty() and speaker != HERO and not bool(shown.get("thought", false)):
+		stage = speaker
+	if stage.is_empty():
+		return
+	var look: Dictionary = _looks.get(stage, {"pose": DEFAULT_POSE, "emotion": DEFAULT_EMOTION}) as Dictionary
+	for field: String in ["pose", "emotion"]:
+		if shown.has(field):
+			look[field] = str(shown[field])
+	_looks[stage] = look
+
+
+## Поза и эмоция того, кто в кадре: {pose, emotion}; никого — пусто.
+func look() -> Dictionary:
+	return (_looks.get(stage, {}) as Dictionary).duplicate()
 
 
 ## Журнал реплик (`H`): последние `JOURNAL_LIMIT` строк, в сейве.

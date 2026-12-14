@@ -208,3 +208,36 @@ func test_validator_checks_input_and_image() -> void:
 	}}}, DataLoader.characters(), DataLoader.glossary())
 	assert_string_contains("\n".join(v.errors), "у input нужна переменная")
 	assert_string_contains("\n".join(v.warnings), "нет картинки фона")
+
+
+# --- Кто в кадре и его спрайт ------------------------------------------------------------
+
+func test_stage_keeps_last_speaker_and_sticky_look() -> void:
+	DialogueManager.request("dlg_test")
+	var run: DialogueRun = DialogueManager.current
+	assert_eq(run.stage, "roommate")
+	assert_eq(run.look(), {"pose": "calm", "emotion": "smile"}, "поза по умолчанию, эмоция из узла")
+	DialogueManager.advance()  # ask: neutral
+	DialogueManager.choose(0)  # more: serious, cross
+	assert_eq(run.look(), {"pose": "cross", "emotion": "serious"})
+	DialogueManager.advance()  # bye: мысль героя
+	assert_eq(run.stage, "roommate", "на мысли героя собеседник остаётся в кадре")
+	assert_eq(run.look(), {"pose": "cross", "emotion": "serious"}, "поза и эмоция держатся")
+	DialogueManager.advance()  # narr: автор
+	assert_eq(run.stage, "roommate", "и на тексте автора")
+
+
+func test_sprite_path_falls_back_to_calm_and_neutral() -> void:
+	var have: Array = ["res://assets/portraits/chr_x_outdoor_calm_smile.png", "res://assets/portraits/chr_x_home_calm_neutral.png"]
+	var exists := func(p: String) -> bool: return have.has(p)
+	assert_eq(DialogueSprite.path("x", "outdoor", "cross", "smile", exists), have[0], "позы нет в наряде — спокойная")
+	assert_eq(DialogueSprite.path("x", "", "hold", "serious", exists), have[1], "наряд по умолчанию, нейтральная")
+	assert_eq(DialogueSprite.path("x", "outdoor", "calm", "serious", exists), "", "нет ни своей, ни нейтральной — плашка")
+	assert_eq(DialogueSprite.path("", "home", "calm", "smile", exists), "")
+
+
+func test_sprite_tone_is_half_strength() -> void:
+	var balance: Dictionary = {"dialogue_sprite_tone": {"strength": 0.5, "night": [0.7, 0.72, 0.84]}}
+	assert_eq(DialogueSprite.tone("day", balance), Color.WHITE, "днём без тона")
+	assert_almost_eq(DialogueSprite.tone("night", balance).r, 0.85, 0.001)
+
