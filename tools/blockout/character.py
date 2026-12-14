@@ -97,6 +97,11 @@ SHIFT_SCALE = 0.6
 FACE_ROUND = 0.6
 FACE_CENTRE_UP = 0.06
 HEAD_BONE = "J_Bip_C_Head"
+# Край одежды (14.12.2026). У ткани VRoid край выреза — мягкий спад прозрачности в текстуре: на крупном плане
+# по вырезу и проймам шла белёсая размытая кайма, а линии края, как в рисунке, не было. Ткань режется по
+# порогу (ниже CLOTH_EDGE[0] — нет ткани), а полоса прозрачности до CLOTH_EDGE[1] становится линией края
+# цветом контура (c²·OUTLINE_DARK)
+CLOTH_EDGE = (0.35, 0.65)
 
 
 def _mtoon(src):
@@ -239,10 +244,41 @@ def cel_material(src, face_centre=None):
     L(lit.outputs["Alpha"], mix.inputs[0])
     L(tr.outputs[0], mix.inputs[1])
     L(em.outputs[0], mix.inputs[2])
+    if "CLOTH" in src.name:
+        _cloth_edge(nt, lit, em, mix)
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     L(mix.outputs[0], out.inputs["Surface"])
     mat.surface_render_method = "DITHERED"
     return mat
+
+
+def _cloth_edge(nt, lit, em, mix):
+    """Ткань: прозрачность по порогу и линия края по полосе спада прозрачности (CLOTH_EDGE)."""
+    L = nt.links.new
+    alpha = lit.outputs["Alpha"]
+    cut = nt.nodes.new("ShaderNodeMath")
+    cut.operation = "GREATER_THAN"
+    cut.inputs[1].default_value = CLOTH_EDGE[0]
+    L(alpha, cut.inputs[0])
+    L(cut.outputs[0], mix.inputs[0])
+    band = nt.nodes.new("ShaderNodeMath")
+    band.operation = "LESS_THAN"
+    band.inputs[1].default_value = CLOTH_EDGE[1]
+    L(alpha, band.inputs[0])
+    colour = em.inputs["Color"].links[0].from_socket
+    sq = nt.nodes.new("ShaderNodeMix")
+    sq.data_type = "RGBA"
+    sq.blend_type = "MULTIPLY"
+    sq.inputs[0].default_value = 1.0
+    L(colour, sq.inputs[6])
+    L(colour, sq.inputs[7])
+    line = _mul(nt, sq.outputs[2], (OUTLINE_DARK,) * 3)
+    pick = nt.nodes.new("ShaderNodeMix")
+    pick.data_type = "RGBA"
+    L(band.outputs[0], pick.inputs[0])
+    L(colour, pick.inputs[6])
+    L(line, pick.inputs[7])
+    L(pick.outputs[2], em.inputs["Color"])
 
 
 def face_centre(arm, name):
@@ -485,8 +521,13 @@ def outline_width(objs, camera, px=OUTLINE_PX):
     target = (arm.matrix_world @ pb.head) if pb is not None else objs[0].matrix_world.translation
     d = (camera.matrix_world.translation - target).length
     cd = camera.data
-    sensor = cd.sensor_width if cd.sensor_fit != "VERTICAL" else cd.sensor_height
-    view_w = d * sensor / cd.lens                     # ширина кадра в метрах на расстоянии персонажа
+    if cd.type == "ORTHO":
+        # ортокамера (спрайт): ширина кадра не зависит от расстояния; ortho_scale — по большей стороне
+        r = sc.render
+        view_w = cd.ortho_scale * r.resolution_x / max(r.resolution_x, r.resolution_y)
+    else:
+        sensor = cd.sensor_width if cd.sensor_fit != "VERTICAL" else cd.sensor_height
+        view_w = d * sensor / cd.lens                 # ширина кадра в метрах на расстоянии персонажа
     w = px * view_w / OUTLINE_REF_WIDTH
     for o in objs:
         mod = o.modifiers.get(OUTLINE_MOD) if o.type == "MESH" else None

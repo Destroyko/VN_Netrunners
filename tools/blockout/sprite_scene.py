@@ -48,6 +48,13 @@ HEAD_BACK = (("J_Bip_C_Neck", 0.25), ("J_Bip_C_Head", 0.30))   # доля раз
 #   на спрайте не нужна — её место в кадрах комнаты; ключ спрайта без тени (lights);
 # - тело сглаживается при рендере (SMOOTH_LEVELS): граница своей тени на плечах и шее идёт ровно. Сглаживание
 #   ведёт родные нормали VRoid (SMOOTH_CUSTOM): с пересчитанными нормалями край тени на руках шёл волной
+# Контур спрайта (14.12.2026, по пробам на крупном плане): толщина в пикселях спрайта (2,5 и без контура проиграли:
+# толстый давал обрывки у ключиц, без контура подбородок сливался с шеей); темнее, чем в кадрах
+# комнаты (c²·OUTLINE_DARK) — светлая кожа давала серо-бежевый ореол вместо линии; на волосах тоньше — оболочка
+# проступала тёмными штрихами там, где пряди лежат друг на друге
+OUTLINE_PX = 1.25
+OUTLINE_DARK = 0.3
+OUTLINE_HAIR = 0.5
 SMOOTH_MESHES = ("Body",)
 SMOOTH_LEVELS = 1
 SMOOTH_CUSTOM = True
@@ -137,6 +144,8 @@ def put_character(person, outfit, pose=""):
 
 
 def build(person="jane", outfit="home", pose=""):
+    import character as CH
+    CH.OUTLINE_DARK = OUTLINE_DARK                 # до сборки: цвет контура и линии края ткани задаётся в материалах
     clear()
     settings()
     lights()
@@ -174,7 +183,11 @@ def render(objs, path):
     import character as CH
     sc = bpy.context.scene
     if objs:
-        CH.outline_width(objs, sc.camera)
+        CH.outline_width(objs, sc.camera, OUTLINE_PX * CH.OUTLINE_REF_WIDTH / sc.render.resolution_x)
+        for o in objs:
+            mod = o.modifiers.get(CH.OUTLINE_MOD) if o.type == "MESH" and o.name.startswith("Hair") else None
+            if mod is not None:
+                mod.thickness *= OUTLINE_HAIR
         flat_view(objs, CH.measure_key(objs, os.path.splitext(path)[0] + "_key.exr"))
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
