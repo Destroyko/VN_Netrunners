@@ -257,6 +257,9 @@ def render(objs, path):
         flat_view(objs, CH.measure_key(objs, os.path.splitext(path)[0] + "_key.exr"))
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
+    if objs:
+        import cloth_shadow
+        cloth_shadow.apply(objs, path)        # тень от края вещи — по кадру (cloth_shadow.py)
 
 
 if __name__ == "__main__":

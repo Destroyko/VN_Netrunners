@@ -90,6 +90,7 @@ CAST_FRAC = 0.75
 KEY_PERCENTILE = 90
 KEY_NODE = "ch_key"
 VIEW_NODE = "ch_view"
+TONE_NODE = "ch_tone"     # смесь света и тени модели: по её входам спрайт берёт цвет тени (cloth_shadow)
 # Сдвиг тени MToon (shading shift) у каждого материала свой: у лица VRoid 0,71 — лицо почти всегда
 # светлое, у тела −0,05, у волос −0,2. Порог SHADE_RATIO опускается на shift·SHIFT_SCALE
 SHIFT_SCALE = 0.6
@@ -219,6 +220,7 @@ def cel_material(src, face_centre=None):
     L(band.outputs[0], lit_part.inputs[0])
     L(cast.outputs[0], lit_part.inputs[1])
     tone = nt.nodes.new("ShaderNodeMix")
+    tone.name = TONE_NODE
     tone.data_type = "RGBA"
     L(lit_part.outputs[0], tone.inputs[0])
     L(shade, tone.inputs[6])
