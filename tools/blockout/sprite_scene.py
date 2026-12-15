@@ -59,7 +59,7 @@ OUTLINE_HAIR = 0.5
 SMOOTH_MESHES = ("Body",)
 SMOOTH_LEVELS = 1
 SMOOTH_CUSTOM = True
-CLOTH_SOLID = 0.95              # непрозрачность, ниже которой грань ткани считается краем вещи
+WELD_DIST = 0.00002             # м: вершины шва VRoid ближе этого склеиваются перед сглаживанием
 
 
 def clear():
@@ -172,7 +172,11 @@ def center_waist(objs):
 def smooth(objs):
     """Сглаживание тела на рендер — модификатор в конце стека, после позы и поправки ткани. Оболочка контура
     сглаживается так же, перед своей толщиной: иначе сглаженная ткань усаживается внутрь оболочки, и контур
-    по краю силуэта толстел (14.12.2026)."""
+    по краю силуэта толстел (14.12.2026).
+    Перед сглаживанием швы сетки склеиваются (sprite_weld): VRoid режет сетку по швам выкройки, и при
+    сглаживании куски у шва расходились — край вещи у шва давал зубец. Развёртка сглаживается вместе с сеткой:
+    нарисованный край вещи (пройма, вырез, строчка у края) идёт плавной дугой, без изломов на стыках граней
+    (15.12.2026; раньше грани края держала складка, и пройма шла волной)."""
     import character as CH
     for o in objs:
         if o.type != "MESH" or o.modifiers.get("sprite_smooth"):
@@ -180,53 +184,34 @@ def smooth(objs):
         src = o.get("ch_outline_of")
         if (src or o.name).split(".")[0] not in SMOOTH_MESHES:
             continue
+        w = o.modifiers.new("sprite_weld", "NODES")
+        w.node_group = weld_group()
         m = o.modifiers.new("sprite_smooth", "SUBSURF")
         m.levels = m.render_levels = SMOOTH_LEVELS
         m.use_custom_normals = SMOOTH_CUSTOM
-        if src:
-            i = o.modifiers.find(CH.OUTLINE_MOD)
-            if i >= 0:
-                with bpy.context.temp_override(object=o):
-                    bpy.ops.object.modifier_move_to_index(modifier=m.name, index=i)
-        else:
-            hard_cloth(o)
+        m.uv_smooth = "PRESERVE_CORNERS"
+        i = o.modifiers.find(CH.OUTLINE_MOD) if src else -1
+        if i >= 0:
+            with bpy.context.temp_override(object=o):
+                bpy.ops.object.modifier_move_to_index(modifier=w.name, index=i)
+                bpy.ops.object.modifier_move_to_index(modifier=m.name, index=i + 1)
 
 
-def hard_cloth(o):
-    """Края вещей не сглаживаются: край вещи VRoid нарисован прозрачностью внутри граней, и сглаживание
-    сдвигает его — ровный край выреза и полы кардигана шёл зубцами по граням. Складку (crease) получают только
-    грани ткани, где текстура не сплошная (там проходит край); остальная ткань сглаживается, и силуэт локтя,
-    манжет и плеч идёт без граней (14.12.2026; раньше складка стояла на всей ткани)."""
-    import numpy as np
-    me = o.data
-    alpha = {}
-    for i, mt in enumerate(me.materials):
-        if not (mt and "CLOTH" in mt.name and mt.node_tree):
-            continue
-        ims = [n.image for n in mt.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and n.image.size[0] > 64]
-        if not ims:
-            continue
-        im = max(ims, key=lambda x: x.size[0] * x.size[1])
-        w, h = im.size
-        px = np.empty(w * h * 4, dtype=np.float32)
-        im.pixels.foreach_get(px)
-        alpha[i] = (px.reshape(h, w, 4)[:, :, 3], w, h)
-    uv = me.uv_layers.active.data
-    at = me.attributes.get("crease_edge") or me.attributes.new("crease_edge", "FLOAT", "EDGE")
-    vals = [0.0] * len(me.edges)
-    at.data.foreach_get("value", vals)
-    for p in me.polygons:
-        if p.material_index not in alpha:
-            continue
-        a, w, h = alpha[p.material_index]
-        us = [uv[li].uv for li in range(p.loop_start, p.loop_start + p.loop_total)]
-        # углы, центр и середины рёбер грани
-        pts = us + [sum(us, us[0] * 0) / len(us)] + [(us[k] + us[(k + 1) % len(us)]) / 2 for k in range(len(us))]
-        low = min(a[min(h - 1, int((q.y % 1.0) * h)), min(w - 1, int((q.x % 1.0) * w))] for q in pts)
-        if low < CLOTH_SOLID:
-            for li in range(p.loop_start, p.loop_start + p.loop_total):
-                vals[me.loops[li].edge_index] = 1.0
-    at.data.foreach_set("value", vals)
+def weld_group():
+    """Узлы склейки швов: вершины в одной точке сливаются, развёртка (у углов граней) остаётся своя."""
+    ng = bpy.data.node_groups.get("sprite_weld")
+    if ng is not None:
+        return ng
+    ng = bpy.data.node_groups.new("sprite_weld", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    gi = ng.nodes.new("NodeGroupInput")
+    go = ng.nodes.new("NodeGroupOutput")
+    mg = ng.nodes.new("GeometryNodeMergeByDistance")
+    mg.inputs["Distance"].default_value = WELD_DIST
+    ng.links.new(gi.outputs[0], mg.inputs["Geometry"])
+    ng.links.new(mg.outputs[0], go.inputs[0])
+    return ng
 
 
 def flat_view(objs, key):

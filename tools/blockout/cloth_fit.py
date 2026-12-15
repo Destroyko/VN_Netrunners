@@ -6,8 +6,12 @@
      уходит вниз — как свободное кольцо
      на горизонтальной палке: верх ложится на руку, низ провисает. У плечевого шва вес плеча меньше —
      там рукав почти не двигается;
-  2. всё, что после этого оказалось внутри кожи неглубоко (до Depth) или ближе 2·Gap, выносится в полосу
-     Gap…2·Gap над кожей с сохранением порядка слоёв; глубже — нога прошла сквозь штанину, ткань там закрыта телом и остаётся внутри.
+  1б. верх (вес костей корпуса, шеи и рук, UPPER_BONES) ближе Pull reach притягивается к коже на 1,5·Gap,
+     верхний слой одежды — на Pull outer дальше (15.12.2026: на спрайте край вещи висел в воздухе);
+  2. всё, что после этого оказалось внутри кожи неглубоко (до Depth) или ближе 2·зазора, выносится в полосу
+     зазор…2·зазор над кожей с сохранением порядка слоёв; глубже — нога прошла сквозь штанину, ткань там закрыта
+     телом и остаётся внутри. Зазор у верха — Gap, у низа (без веса костей верха) — Gap leg: нога в позе сдвигается
+     под юбкой и шортами и проступает сквозь близкую ткань.
   3. слои одежды друг над другом (топ поверх пояса шорт): там, где нижний слой подходит к верхнему ближе
      Layer gap или выходит над ним, он утапливается под верхний. Порядок слоёв считается по модели в покое
      (layers): какой слой в среднем дальше от кожи там, где они рядом.
@@ -23,13 +27,16 @@ NAME = "cloth_fit"
 LAYER_NEAR = 0.006
 # кости, чей вес делает ткань рукавом (сужение к коже и провисание)
 SLEEVE_BONES = ("UpperArm",)
+# кости верха: ткань с их весом прижимается к телу (зазор Gap)
+UPPER_BONES = tuple(f"J_Bip_{b}" for b in ("C_Spine", "C_Chest", "C_UpperChest", "C_Neck")) + tuple(
+    f"J_Bip_{s}_{b}" for s in "LR" for b in ("Shoulder", "UpperArm", "LowerArm"))
 
 
 def _group(skin, cloth, layers=()):
     ng = bpy.data.node_groups.new(NAME, "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    for nm, val in (("Gap", 0.003), ("Reach", 0.04), ("Depth", 0.008), ("Sleeve tight", 0.5), ("Sleeve drop", 1.0), ("Sleeve max", 0.06), ("Layer gap", 0.0015), ("Layer reach", 0.003),):
+    for nm, val in (("Gap", 0.001), ("Gap leg", 0.003), ("Pull reach", 0.012), ("Pull outer", 0.003), ("Reach", 0.04), ("Depth", 0.008), ("Sleeve tight", 0.5), ("Sleeve drop", 1.0), ("Sleeve max", 0.06), ("Layer gap", 0.0015), ("Layer reach", 0.003),):
         ng.interface.new_socket(nm, in_out="INPUT", socket_type="NodeSocketFloat").default_value = val
     N, L = ng.nodes, ng.links
     gi = N.new("NodeGroupInput"); go = N.new("NodeGroupOutput")
@@ -106,20 +113,46 @@ def _group(skin, cloth, layers=()):
     s1 = n("GeometryNodeSetPosition"); L.new(gi.outputs["Geometry"], s1.inputs["Geometry"])
     L.new(cloth_sel(), s1.inputs["Selection"]); L.new(off1, s1.inputs["Offset"])
 
+    # зазор Gap — только у верха (вес костей корпуса, шеи и рук); у низа Gap leg: нога в позе сдвигается под
+    # юбкой и шортами и проступает сквозь близкую ткань
+    up = None
+    for bone in UPPER_BONES:
+        a = n("GeometryNodeInputNamedAttribute", data_type="FLOAT"); a.inputs["Name"].default_value = bone
+        up = a.outputs["Attribute"] if up is None else m("ADD", up, a.outputs["Attribute"])
+    leg = m("SUBTRACT", 1.0, up, clamp=True)
+    gap = m("ADD", gi.outputs["Gap"], m("MULTIPLY", leg, m("SUBTRACT", gi.outputs["Gap leg"], gi.outputs["Gap"])))
+
+    # 1б. верх прижимается к телу: VRoid держит ткань в миллиметрах от кожи, и на спрайте край вещи висит в
+    # воздухе. Притягивается ткань ближе Pull reach (дальше — свободный крой: раструб, полы); рукава и низ
+    # (вес плеча и бедра) не трогаем. Верхний слой (кардиган поверх маечки) ложится на Pull outer дальше
+    g1, nor1, dist1 = nearest(s1.outputs[0])
+    outer = sorted({o for o, _ in layers})
+    target = m("MULTIPLY", gap, 1.5)
+    if outer:
+        target = m("ADD", target, m("MULTIPLY", idx_sel(outer), gi.outputs["Pull outer"]))
+    fall = n("ShaderNodeMapRange", clamp=True)
+    L.new(g1, fall.inputs["Value"]); L.new(m("MULTIPLY", gi.outputs["Pull reach"], 0.6), fall.inputs["From Min"])
+    L.new(gi.outputs["Pull reach"], fall.inputs["From Max"]); fall.inputs["To Min"].default_value = 1.0; fall.inputs["To Max"].default_value = 0.0
+    keep = m("MULTIPLY", m("SUBTRACT", 1.0, w, clamp=True), m("SUBTRACT", 1.0, leg, clamp=True))
+    pull = m("MULTIPLY", m("MULTIPLY", m("MAXIMUM", m("SUBTRACT", g1, target), 0.0), fall.outputs[0]), keep)
+    pull = m("MULTIPLY", pull, m("LESS_THAN", dist1, gi.outputs["Reach"]))
+    s1b = n("GeometryNodeSetPosition"); L.new(s1.outputs[0], s1b.inputs["Geometry"])
+    L.new(cloth_sel(), s1b.inputs["Selection"]); L.new(vm("SCALE", nor1, m("MULTIPLY", pull, -1.0)), s1b.inputs["Offset"])
+
     # 2. ткань наружу из кожи
-    g2, nor2, dist2 = nearest(s1.outputs[0])
+    g2, nor2, dist2 = nearest(s1b.outputs[0])
     # глубоко ушедшую ткань не трогаем: там нога прошла сквозь штанину, ткань закрыта телом, а вынутая
     # наружу ложится на кожу чёрными клочьями
     shallow = m("GREATER_THAN", g2, m("MULTIPLY", gi.outputs["Depth"], -1.0))
     # зазор от -Depth до 2·Gap сжимается в полосу Gap…2·Gap с сохранением порядка: слои одежды друг над другом
     # (топ поверх пояса шорт) не прижимаются к одному расстоянию Gap — иначе они в одной плоскости и нижний
     # проступает пятнами сквозь верхний. Выше 2·Gap ткань не трогаем; на границе полосы сдвиг нулевой
-    hi = m("MULTIPLY", gi.outputs["Gap"], 2.0)
+    hi = m("MULTIPLY", gap, 2.0)
     t = m("DIVIDE", m("ADD", g2, gi.outputs["Depth"]), m("ADD", hi, gi.outputs["Depth"]))
-    want = m("ADD", gi.outputs["Gap"], m("MULTIPLY", t, gi.outputs["Gap"]))
+    want = m("ADD", gap, m("MULTIPLY", t, gap))
     band = m("MULTIPLY", shallow, m("LESS_THAN", g2, hi))
     need = m("MULTIPLY", m("MULTIPLY", m("MAXIMUM", m("SUBTRACT", want, g2), 0.0), m("LESS_THAN", dist2, gi.outputs["Reach"])), band)
-    s2 = n("GeometryNodeSetPosition"); L.new(s1.outputs[0], s2.inputs["Geometry"])
+    s2 = n("GeometryNodeSetPosition"); L.new(s1b.outputs[0], s2.inputs["Geometry"])
     L.new(cloth_sel(), s2.inputs["Selection"]); L.new(vm("SCALE", nor2, need), s2.inputs["Offset"])
 
     # 3. нижний слой под верхний
