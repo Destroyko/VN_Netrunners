@@ -9,6 +9,10 @@
 - тень того же цвета, что своя тень модели (тон × тень/свет, в линейном цвете), и с таким же чётким краем;
   там, где модель уже в тени, ничего не меняется — полоса переходит в боковую тень без шва.
 Мягкая тень своим оттенком читалась синяком (проба 15.12.2026).
+
+В кадре сцены (apply_scene, разработчик 17.12.2026: у шорт VRoid край в 0 пикселей, вещь читалась трубой) —
+то же по кадру сцены: сдвиг задан в метрах на теле (SHIFT_M — тот же, что у спрайта) и переводится в пиксели
+по камере у груди персонажа; служебный рендер — с малым числом сэмплов (маски и глубине хватает).
 """
 
 import os
@@ -20,7 +24,11 @@ import OpenImageIO as oiio
 SHIFT = (2, 6)          # пиксели спрайта: вправо и вниз, по ключу сверху-слева (sprite_scene.KEY)
 EPS = 0.0003            # м: насколько глубже вещи должна лежать поверхность, чтобы на неё легла тень
 REACH = 0.03            # м: дальше этого тень не падает — край кардигана не тенит фон за рукой
-AOVS = (("cloth", "VALUE"), ("cid", "VALUE"), ("tone", "COLOR"), ("shade", "COLOR"))
+SPRITE_PX_PER_M = 1400 / 0.86   # sprite_scene: RES_H на высоту кадра FRAME
+SHIFT_M = (SHIFT[0] / SPRITE_PX_PER_M, SHIFT[1] / SPRITE_PX_PER_M)
+MIN_SHIFT = (1, 2)      # пиксели: мельче полоса в кадре не видна
+PASS_SAMPLES = 8        # сэмплы служебного рендера кадра сцены
+AOVS = (("cloth", "VALUE"), ("cid", "VALUE"), ("tone", "COLOR"), ("shade", "COLOR"), ("lit", "COLOR"))
 NODE = "sprite_cloth_shadow"
 
 
@@ -46,7 +54,8 @@ def _setup(objs):
         if tone is None or nt.nodes.get(NODE + "_tone") is not None:
             continue
         L = nt.links.new
-        outs = [("tone", tone.outputs[2]), ("shade", tone.inputs[6].links[0].from_socket)]
+        outs = [("tone", tone.outputs[2]), ("shade", tone.inputs[6].links[0].from_socket),
+                ("lit", tone.inputs[7].links[0].from_socket)]
         if _is_cloth(mat):
             out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
             cut = out.inputs["Surface"].links[0].from_node.inputs[0].links[0].from_socket   # видимая часть ткани
@@ -98,11 +107,11 @@ def _shift(a, dx, dy, fill=0.0):
     return out
 
 
-def mask(cloth, cid, z, alpha):
+def mask(cloth, cid, z, alpha, shift=SHIFT):
     """Доля тени в каждом пикселе (0..1). Чистая функция — проверяется без рендера."""
     zc = np.where(cloth > 0.5, z, np.inf)
     sh = np.zeros_like(cloth)
-    dx, dy = SHIFT
+    dx, dy = shift
     steps = max(abs(dx), abs(dy))
     for s in range(1, steps + 1):            # все промежуточные сдвиги: полоса сплошная, а не копия края
         sx, sy = round(dx * s / steps), round(dy * s / steps)
@@ -115,16 +124,55 @@ def mask(cloth, cid, z, alpha):
     return np.clip((sh - 0.5) * 1.5 + 0.5, 0.0, 1.0)
 
 
-def apply(objs, png):
+def apply(objs, png, shift=SHIFT):
     """Наложить тень от края вещей на готовый спрайт png (камера и свет — как при его рендере)."""
     if not any(_is_cloth(sl.material) for o in objs if o.type == "MESH" for sl in o.material_slots if sl.material):
         return
     _setup(objs)
     ch = _passes(os.path.splitext(png)[0] + "_passes.exr")
+    _compose(ch, png, shift)
+
+
+def scene_shift(arm, cam=None):
+    """Сдвиг тени в пикселях кадра сцены: SHIFT_M у груди персонажа через камеру сцены."""
+    from bpy_extras.object_utils import world_to_camera_view
+    import mathutils
+    sc = bpy.context.scene
+    cam = cam or sc.camera
+    pb = arm.pose.bones.get("J_Bip_C_UpperChest") or arm.pose.bones[0]
+    p = arm.matrix_world @ pb.head
+    up = cam.matrix_world.to_3x3() @ mathutils.Vector((0.0, 1.0, 0.0))
+    a = world_to_camera_view(sc, cam, p)
+    b = world_to_camera_view(sc, cam, p + up * 0.1)
+    px_m = abs(b.y - a.y) * sc.render.resolution_y * sc.render.resolution_percentage / 100 / 0.1
+    return (max(MIN_SHIFT[0], round(SHIFT_M[0] * px_m)), max(MIN_SHIFT[1], round(SHIFT_M[1] * px_m)))
+
+
+def apply_scene(objs, png):
+    """Тень от края вещей на готовом кадре сцены png: служебный рендер той же камерой с PASS_SAMPLES."""
+    if not any(_is_cloth(sl.material) for o in objs if o.type == "MESH" for sl in o.material_slots if sl.material):
+        return
+    arm = next(o for o in objs if o.type == "ARMATURE")
+    shift = scene_shift(arm)
+    _setup(objs)
+    ee = bpy.context.scene.eevee
+    saved = ee.taa_render_samples
+    ee.taa_render_samples = PASS_SAMPLES
+    try:
+        ch = _passes(os.path.splitext(png)[0] + "_passes.exr")
+    finally:
+        ee.taa_render_samples = saved
+    _compose(ch, png, shift, "lit")
+    return shift
+
+
+def _compose(ch, png, shift, ref="tone"):
+    """ref — с чем сравнивается цвет тени: у спрайта с тоном пикселя (в своей тени модели отношение 1), в кадре
+    сцены — со светом материала: там тон модели всегда равен её тени, свет даёт сцена."""
     cloth = np.clip(ch["cloth.X"], 0.0, 1.0)
     cid = np.where(cloth > 0.5, np.round(ch["cid.X"] / np.maximum(cloth, 1e-4)), 0.0)
-    k = mask(cloth, cid, ch["Depth.Z"], ch["Combined.A"])[..., None]
-    tone = np.stack([ch["tone." + c] for c in "RGB"], -1)
+    k = mask(cloth, cid, ch["Depth.Z"], ch["Combined.A"], shift)[..., None]
+    tone = np.stack([ch[ref + "." + c] for c in "RGB"], -1)
     shade = np.stack([ch["shade." + c] for c in "RGB"], -1)
     # тень/тон: в своей тени модели тон уже равен тени — отношение 1, пиксель не меняется
     ratio = np.where((tone.max(-1) > 1e-3)[..., None], np.clip(shade / np.maximum(tone, 1e-3), 0.0, 1.0), 1.0)
@@ -134,6 +182,6 @@ def apply(objs, png):
     lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)     # PNG в sRGB, отношение — линейное
     lin = lin * (1.0 - k) + lin * ratio * k
     px[..., :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.maximum(lin, 0.0) ** (1 / 2.4) - 0.055)
-    out = oiio.ImageBuf(oiio.ImageSpec(px.shape[1], px.shape[0], 4, oiio.UINT8))
+    out = oiio.ImageBuf(oiio.ImageSpec(px.shape[1], px.shape[0], px.shape[2], oiio.UINT8))
     out.set_pixels(oiio.ROI(), px)
     out.write(png)

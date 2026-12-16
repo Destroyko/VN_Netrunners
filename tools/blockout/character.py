@@ -21,6 +21,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import cel_shader as C  # noqa: E402
 import cloth_fit  # noqa: E402
 import sleeve_bones  # noqa: E402
+import tex_pad  # noqa: E402
 
 VRM_ADDON = "bl_ext.blender_org.vrm"
 # Наряды собираются в VRoid (12.12.2026): проект <персонаж>.vroid — сам персонаж, одежда переключается там же,
@@ -546,10 +547,25 @@ def outline_width(objs, camera, px=OUTLINE_PX):
 FLOOR_SHADOW = {"body": ((0.85, 0.6), 0.6), "foot": ((0.2, 0.34), 0.6)}
 FEET = ("J_Bip_L_Foot", "J_Bip_R_Foot")
 FLOOR_LIFT = 0.004          # над полом и ковром: иначе пятно мерцает с ними
+# Стопа на носке: щиколотка выше пальцев больше, чем у стоящей на всей стопе (5,5 см у VRoid). С подъёмом пятки
+# пятно уходит из-под щиколотки под пальцы и сжимается: под поднятой пяткой его нет, иначе нога висит над тенью
+TIPTOE_FROM, TIPTOE_SPAN, TIPTOE_SHRINK = 0.06, 0.04, 0.45
 
 
-def _floor_z(objs, points):
-    """Высота пола под точками: луч вниз, модель на время скрыта (иначе луч упрётся в ступню).
+def _foot_spot(arm, bone):
+    """Точка опоры ступни и во сколько раз уменьшить пятно: (Vector, scale)."""
+    W, pb = arm.matrix_world, arm.pose.bones
+    ankle = W @ pb[bone].head
+    toe_name = bone.replace("_Foot", "_ToeBase")
+    if toe_name not in pb:
+        return ankle, 1.0
+    toe = W @ pb[toe_name].head
+    t = max(0.0, min(1.0, (ankle.z - toe.z - TIPTOE_FROM) / TIPTOE_SPAN))
+    return ankle.lerp(toe, t), 1.0 - TIPTOE_SHRINK * t
+
+
+def _floor_z(objs, points, top=0.5):
+    """Высота пола под точками: луч вниз с высоты top, модель на время скрыта (иначе луч упрётся в ступню).
     Под ногами бывает коврик толщиной в сантиметр — пятно на нулевой высоте уходит под него."""
     for o in objs:
         o.hide_viewport = True
@@ -557,7 +573,7 @@ def _floor_z(objs, points):
     dg = bpy.context.evaluated_depsgraph_get()
     zs = []
     for p in points:
-        hit, loc, *_ = bpy.context.scene.ray_cast(dg, mathutils.Vector((p.x, p.y, 0.5)), mathutils.Vector((0, 0, -1)))
+        hit, loc, *_ = bpy.context.scene.ray_cast(dg, mathutils.Vector((p.x, p.y, top)), mathutils.Vector((0, 0, -1)))
         zs.append(loc.z if hit else 0.0)
     for o in objs:
         o.hide_viewport = False
@@ -570,14 +586,14 @@ def floor_shadow(arm, name, objs=()):
     import room_props as RP
     rot = arm.matrix_world.to_euler().z
     obs = []
-    feet = [arm.matrix_world @ arm.pose.bones[b].head for b in FEET if b in arm.pose.bones]
-    spots = [("body", ((feet[0] + feet[1]) / 2.0) if len(feet) == 2 else arm.location)]
-    spots += [("foot", f) for f in feet]
+    feet = [_foot_spot(arm, b) for b in FEET if b in arm.pose.bones]
+    spots = [("body", ((feet[0][0] + feet[1][0]) / 2.0) if len(feet) == 2 else arm.location, 1.0)]
+    spots += [("foot", f, k) for f, k in feet]
     # одна высота на все пятна — самая высокая: общее пятно шире коврика и не должно уходить под его край
-    z = max(_floor_z(objs, [p for _, p in spots]))
-    for i, (kind, p) in enumerate(spots):
+    z = max(_floor_z(objs, [p for _, p, _ in spots]))
+    for i, (kind, p, k) in enumerate(spots):
         size, alpha = FLOOR_SHADOW[kind]
-        ob = RP.blob("%s_floor_shadow_%d" % (name, i), (0.0, 0.0, 0.0), size, alpha)
+        ob = RP.blob("%s_floor_shadow_%d" % (name, i), (0.0, 0.0, 0.0), (size[0] * k, size[1] * k), alpha)
         ob.location = (p.x, p.y, z + FLOOR_LIFT * (1 + i))
         ob.rotation_euler = (0.0, 0.0, rot)
         for c in list(ob.users_collection):
@@ -586,6 +602,49 @@ def floor_shadow(arm, name, objs=()):
             c.objects.link(ob)
         obs.append(ob)
     return obs
+
+
+CONTACT_LIFT = 0.004        # контактное пятно над опорой
+
+
+def contact_shadow(arm, name, objs, spots):
+    """Контактные тени позы (раздел contact файла позы): пятно на опоре под костью — сиденье дивана, кровать.
+    Персонаж сидит, утонув в мягкой подушке; пятно ложится на верх подушки вокруг него и «сажает» его на неё.
+    Опора — то, во что упирается луч вниз от кости + 0,3 м при скрытой модели. Подушка выпуклая: плоское пятно
+    уходило под её верх, поэтому пятно — сетка, прижатая к опоре (Shrinkwrap) на CONTACT_LIFT над ней."""
+    import room_props as RP
+    rot = arm.matrix_world.to_euler().z
+    out = []
+    for i, sp in enumerate(spots):
+        p = arm.matrix_world @ arm.pose.bones[sp["bone"]].head
+        off = mathutils.Matrix.Rotation(rot, 3, "Z") @ mathutils.Vector(sp.get("offset", (0.0, 0.0, 0.0)))
+        c = mathutils.Vector((p.x + off.x, p.y + off.y, p.z))
+        for o in objs:
+            o.hide_viewport = True
+        bpy.context.view_layer.update()
+        hit, loc, _, _, seat, _ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), c + mathutils.Vector((0, 0, 0.3)),
+                                                             mathutils.Vector((0, 0, -1)))
+        for o in objs:
+            o.hide_viewport = False
+        ob = RP.blob("%s_contact_%d" % (name, i), (0.0, 0.0, 0.0), sp["size"], sp["alpha"])
+        ob.location = (c.x, c.y, (loc.z if hit else 0.0) + FLOOR_LIFT)
+        ob.rotation_euler = (0.0, 0.0, rot)
+        if hit:
+            sub = ob.modifiers.new("contact_grid", "SUBSURF")
+            sub.subdivision_type = "SIMPLE"
+            sub.levels = sub.render_levels = 5
+            sw = ob.modifiers.new("contact_wrap", "SHRINKWRAP")
+            sw.target = seat
+            sw.wrap_method = "PROJECT"
+            sw.use_project_z = True
+            sw.use_negative_direction = sw.use_positive_direction = True
+            sw.offset = CONTACT_LIFT
+        for c in list(ob.users_collection):
+            c.objects.unlink(ob)
+        for c in arm.users_collection:
+            c.objects.link(ob)
+        out.append(ob)
+    return out
 
 
 POSES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "poses")
@@ -616,10 +675,17 @@ def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None
         ob.location = tr["location"]
         ob.rotation_mode = "XYZ"
         ob.rotation_euler = tr["rotation_euler"]
-    objs = place(model(person, outfit or default_outfit), p["place"]["xy"], look_at=p["place"].get("look_at"),
-                 name=name or person, collection=collection, shading=shading, bones=p["bones"],
-                 shadow=p.get("floor_shadow", True), lean=p["place"].get("lean", 0.0), person=person,
-                 outfit=outfit or default_outfit)
+    cloth_fit.SETTINGS = p.get("cloth", {})      # подгонка одежды под эту позу (cloth_fit.py, 1в)
+    try:
+        objs = place(model(person, outfit or default_outfit), p["place"]["xy"], look_at=p["place"].get("look_at"),
+                     name=name or person, collection=collection, shading=shading, bones=p["bones"],
+                     shadow=p.get("floor_shadow", True), lean=p["place"].get("lean", 0.0), person=person,
+                     outfit=outfit or default_outfit, z=p["place"].get("z", 0.0))
+    finally:
+        cloth_fit.SETTINGS = {}
+    if p.get("contact"):
+        arm = next(o for o in objs if o.type == "ARMATURE")
+        objs += contact_shadow(arm, name or person, objs, p["contact"])
     wear(next(o for o in objs if o.type == "ARMATURE"), p.get("wear", {}))
     return objs
 
@@ -733,6 +799,7 @@ def wear(arm, items):
                 me = bpy.data.meshes.new_from_object(part.evaluated_get(dg))
                 me.transform(rel @ ob_inv @ part.matrix_world)
                 copy = bpy.data.objects.new(part.name + ".worn", me)
+                copy["wear_matrix"] = list(w["matrix"])     # с какой матрицей собрана: от неё считает pose_capture
                 coll.objects.link(copy)
                 copy.parent = arm
                 copy.parent_type = "BONE"
@@ -744,10 +811,13 @@ def wear(arm, items):
 
 
 def place(path, xy, look_at=None, name="character", collection=None, shading="cel", bones=None, shadow=True,
-          lean=0.0, person=None, outfit=None):
+          lean=0.0, person=None, outfit=None, z=0.0):
     """Импортировать модель, поставить ступнями в точку xy, лицом к look_at (x, y). person — чьи украшения
-    надеть (accessories.ITEMS), outfit — в каком наряде; без person — модель как есть."""
+    надеть (accessories.ITEMS), outfit — в каком наряде; без person — модель как есть. z — высота скелета
+над полом."""
     objs = _import(path)
+    # VRoid красит всё вне островов развёртки кожей: на швах одежды, нарисованной на теле, светлая линия
+    tex_pad.apply(objs)
     arm = next(o for o in objs if o.type == "ARMATURE")
     arm.name = name
     coll = collection or bpy.data.collections.get(name) or bpy.data.collections.new(name)
@@ -758,7 +828,7 @@ def place(path, xy, look_at=None, name="character", collection=None, shading="ce
             c.objects.unlink(o)
         coll.objects.link(o)
     arms_down(arm)
-    arm.location = (xy[0], xy[1], 0.0)
+    arm.location = (xy[0], xy[1], z)        # z — сидящего опускают целиком (поза за ПК)
     if look_at is not None:
         # модель VRM смотрит в -y: поворачиваем так, чтобы -y скелета смотрел на точку
         d = mathutils.Vector((look_at[0] - xy[0], look_at[1] - xy[1]))

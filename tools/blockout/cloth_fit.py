@@ -8,6 +8,9 @@
      там рукав почти не двигается;
   1б. верх (вес костей корпуса, шеи и рук, UPPER_BONES) ближе Pull reach притягивается к коже на 1,5·Gap,
      верхний слой одежды — на Pull outer дальше (15.12.2026: на спрайте край вещи висел в воздухе);
+  1в. низ (вес таза и бедра) — так же, но только если поза просит (Pull leg, раздел cloth файла позы): при поднятом
+     колене штанина шорт отходит от бедра на 2–3 см, и в проёме видна пустота под тканью. Дотягивается
+     дальше — Leg reach. В обычных позах низ сидит свободно: ближе к телу проступает нога;
   2. всё, что после этого оказалось внутри кожи неглубоко (до Depth) или ближе 2·зазора, выносится в полосу
      зазор…2·зазор над кожей с сохранением порядка слоёв; глубже — нога прошла сквозь штанину, ткань там закрыта
      телом и остаётся внутри. Зазор у верха — Gap, у низа (без веса костей верха) — Gap leg: нога в позе сдвигается
@@ -32,12 +35,18 @@ UPPER_BONES = tuple(f"J_Bip_{b}" for b in ("C_Spine", "C_Chest", "C_UpperChest",
     f"J_Bip_{s}_{b}" for s in "LR" for b in ("Shoulder", "UpperArm", "LowerArm"))
 
 
-def _group(skin, cloth, layers=()):
+# настройки позы (раздел cloth файла позы): character.place_pose ставит их на время сборки — их получает и
+# сетка, и оболочка контура
+SETTINGS = {}
+
+
+def _group(skin, cloth, layers=(), settings=None):
+    settings = settings or {}
     ng = bpy.data.node_groups.new(NAME, "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    for nm, val in (("Gap", 0.001), ("Gap leg", 0.003), ("Pull reach", 0.012), ("Pull outer", 0.003), ("Reach", 0.04), ("Depth", 0.008), ("Sleeve tight", 0.5), ("Sleeve drop", 1.0), ("Sleeve max", 0.06), ("Layer gap", 0.0015), ("Layer reach", 0.003),):
-        ng.interface.new_socket(nm, in_out="INPUT", socket_type="NodeSocketFloat").default_value = val
+    for nm, val in (("Gap", 0.001), ("Gap leg", 0.003), ("Pull reach", 0.012), ("Pull outer", 0.003), ("Reach", 0.04), ("Depth", 0.008), ("Sleeve tight", 0.5), ("Sleeve drop", 1.0), ("Sleeve max", 0.06), ("Layer gap", 0.0015), ("Layer reach", 0.003), ("Pull leg", 0.0), ("Leg reach", 0.05),):
+        ng.interface.new_socket(nm, in_out="INPUT", socket_type="NodeSocketFloat").default_value = settings.get(nm, val)
     N, L = ng.nodes, ng.links
     gi = N.new("NodeGroupInput"); go = N.new("NodeGroupOutput")
 
@@ -130,12 +139,15 @@ def _group(skin, cloth, layers=()):
     target = m("MULTIPLY", gap, 1.5)
     if outer:
         target = m("ADD", target, m("MULTIPLY", idx_sel(outer), gi.outputs["Pull outer"]))
+    # 1в: низ — на долю Pull leg и с дальностью Leg reach
+    legp = m("MULTIPLY", leg, gi.outputs["Pull leg"])
+    reach = m("ADD", gi.outputs["Pull reach"], m("MULTIPLY", legp, m("SUBTRACT", gi.outputs["Leg reach"], gi.outputs["Pull reach"])))
     fall = n("ShaderNodeMapRange", clamp=True)
-    L.new(g1, fall.inputs["Value"]); L.new(m("MULTIPLY", gi.outputs["Pull reach"], 0.6), fall.inputs["From Min"])
-    L.new(gi.outputs["Pull reach"], fall.inputs["From Max"]); fall.inputs["To Min"].default_value = 1.0; fall.inputs["To Max"].default_value = 0.0
-    keep = m("MULTIPLY", m("SUBTRACT", 1.0, w, clamp=True), m("SUBTRACT", 1.0, leg, clamp=True))
+    L.new(g1, fall.inputs["Value"]); L.new(m("MULTIPLY", reach, 0.6), fall.inputs["From Min"])
+    L.new(reach, fall.inputs["From Max"]); fall.inputs["To Min"].default_value = 1.0; fall.inputs["To Max"].default_value = 0.0
+    keep = m("MULTIPLY", m("SUBTRACT", 1.0, w, clamp=True), m("SUBTRACT", 1.0, m("SUBTRACT", leg, legp), clamp=True))
     pull = m("MULTIPLY", m("MULTIPLY", m("MAXIMUM", m("SUBTRACT", g1, target), 0.0), fall.outputs[0]), keep)
-    pull = m("MULTIPLY", pull, m("LESS_THAN", dist1, gi.outputs["Reach"]))
+    pull = m("MULTIPLY", pull, m("LESS_THAN", dist1, m("MAXIMUM", gi.outputs["Reach"], reach)))
     s1b = n("GeometryNodeSetPosition"); L.new(s1.outputs[0], s1b.inputs["Geometry"])
     L.new(cloth_sel(), s1b.inputs["Selection"]); L.new(vm("SCALE", nor1, m("MULTIPLY", pull, -1.0)), s1b.inputs["Offset"])
 
@@ -218,8 +230,8 @@ def apply(body, after=None):
         body.modifiers.remove(old)
     mod = body.modifiers.new(NAME, "NODES")
     lay = layers(body, cloth, skin)
-    key = f"{NAME}:{skin}:{cloth}:{lay}"
-    ng = bpy.data.node_groups.get(key) or _group(skin, cloth, lay)
+    key = f"{NAME}:{skin}:{cloth}:{lay}" + (f":{sorted(SETTINGS.items())}" if SETTINGS else "")
+    ng = bpy.data.node_groups.get(key) or _group(skin, cloth, lay, SETTINGS)
     ng.name = key
     mod.node_group = ng
     arm_i = next((i for i, md in enumerate(body.modifiers) if md.type == "ARMATURE"), 0)
