@@ -618,7 +618,8 @@ def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None
         ob.rotation_euler = tr["rotation_euler"]
     objs = place(model(person, outfit or default_outfit), p["place"]["xy"], look_at=p["place"].get("look_at"),
                  name=name or person, collection=collection, shading=shading, bones=p["bones"],
-                 shadow=p.get("floor_shadow", True), lean=p["place"].get("lean", 0.0))
+                 shadow=p.get("floor_shadow", True), lean=p["place"].get("lean", 0.0), person=person,
+                 outfit=outfit or default_outfit)
     wear(next(o for o in objs if o.type == "ARMATURE"), p.get("wear", {}))
     return objs
 
@@ -743,8 +744,9 @@ def wear(arm, items):
 
 
 def place(path, xy, look_at=None, name="character", collection=None, shading="cel", bones=None, shadow=True,
-          lean=0.0):
-    """Импортировать модель, поставить ступнями в точку xy, лицом к look_at (x, y)."""
+          lean=0.0, person=None, outfit=None):
+    """Импортировать модель, поставить ступнями в точку xy, лицом к look_at (x, y). person — чьи украшения
+    надеть (accessories.ITEMS), outfit — в каком наряде; без person — модель как есть."""
     objs = _import(path)
     arm = next(o for o in objs if o.type == "ARMATURE")
     arm.name = name
@@ -781,6 +783,10 @@ def place(path, xy, look_at=None, name="character", collection=None, shading="ce
         # одежда VRoid без физики: ткань из тела наружу, рукав провисает (cloth_fit.py)
         if ob.type == "MESH":
             cloth_fit.apply(ob)
+    if person:
+        # украшения — по поставленной и подогнанной сетке, до материалов: cel и контур берут их как модель
+        import accessories
+        objs += accessories.add(person, arm, objs, outfit)
     if shadow:
         # сидя тень «на полу» ловит луч в сиденье и повисает на его высоте; под стулом тень даёт сам стул
         objs += floor_shadow(arm, name, objs)

@@ -133,7 +133,8 @@ def put_character(person, outfit, pose=""):
     t = math.radians(TURN)
     # камера смотрит в +y: левый край кадра — мировой −x, туда и разворачивается тело
     objs = CH.place(CH.model(person, outfit), (0.0, 0.0), look_at=(-math.sin(t), -math.cos(t)), name=person,
-                    collection=coll, shading="cel", shadow=False)
+                    collection=coll, shading="cel", shadow=False, person=person,
+                    outfit=outfit)
     arm = next(o for o in objs if o.type == "ARMATURE")
     for name, k in HEAD_BACK:
         pb = arm.pose.bones[name]
@@ -262,6 +263,22 @@ def render(objs, path):
         cloth_shadow.apply(objs, path)        # тень от края вещи — по кадру (cloth_shadow.py)
 
 
+def light_viewport(objs=None):
+    """Лёгкий вьюпорт для доводки позы руками: подгонка ткани, склейка швов и сглаживание пересчитываются
+    при каждом движении кости (у тела и у оболочки контура), и Blender подвисал на каждом перетаскивании
+    (15.12.2026). Выключаются только во вьюпорте; рендер их не теряет. Для рендера из этого же процесса
+    не вызывать: часть шагов рендера читает сетку по вьюпорту."""
+    objs = objs if objs is not None else list(bpy.data.objects)
+    for o in objs:
+        if o.type != "MESH":
+            continue
+        for m in o.modifiers:
+            if m.name in ("cloth_fit", "sprite_weld", "sprite_smooth"):
+                m.show_viewport = False
+        if o.get("ch_outline_of") or o.name.endswith("_outline"):
+            o.hide_set(True)
+
+
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
@@ -280,4 +297,5 @@ if __name__ == "__main__":
     if a.render:
         render(objs, B.resolve(a.render))
     if a.save:
+        light_viewport(objs)
         bpy.ops.wm.save_as_mainfile(filepath=B.resolve(a.save))
