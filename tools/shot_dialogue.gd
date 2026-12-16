@@ -1,6 +1,7 @@
 extends Node
 ## Снимки окна диалога 1280×720 для проверки вёрстки (макет B, art/characters-in-scenes.md):
-##   godot --path . res://tools/shot_dialogue.tscn -- [day|evening|night]
+##   godot --path . res://tools/shot_dialogue.tscn -- [day|evening|night] [id диалога]
+## Второй аргумент — другой диалог (например dlg_test_call — звонок): только первая реплика.
 ## Под окном — кадр комнаты героя, диалог dlg_test: реплика, выборы, мысль героя (собеседник остаётся).
 ## Нужен обычный режим с окном (не --headless). Кладёт PNG в tools/out/.
 
@@ -20,10 +21,15 @@ func _ready() -> void:
 	back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(back)
 	root.theme = GameTheme.build()
-	DialogueManager.request("dlg_test")
+	var dialogue: String = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "dlg_test"
+	DialogueManager.request(dialogue)
 	# Скорость из настроек ставится при старте диалога — для снимка текст сразу целиком.
 	DialogueOverlay.set_speed(0.0)
 	DialogueOverlay.show_node()
+	if dialogue != "dlg_test":
+		await _shot("%s_%s" % [dialogue, phase])
+		get_tree().quit()
+		return
 	await _shot("dialogue_%s_line" % phase)
 	DialogueManager.advance()
 	await _shot("dialogue_%s_choices" % phase)

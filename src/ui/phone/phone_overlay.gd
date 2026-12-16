@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Смартфон (docs/gameplay/devices.md, «Смартфон»): поверх сцены квартиры и рабочего стола.
 ## Свёрнутый лежит в правом нижнем углу и показывает строку состояния — самочувствие, деньги и
 ## непрочитанное видны всегда. `Q`, клик по строке — достать; `Q`, `Esc`, клик снова — убрать.
+## Кнопка «домой» на рамке под экраном: из приложения — на домашний экран, с домашнего — убрать.
 ## `J` — сразу на «Задачах» (планировщик); на них же `J` убирает телефон.
 ##
 ## Правил здесь нет: приложения те же, что на ПК (данные одни), и читают свои системы.
@@ -17,8 +18,8 @@ const LAYOUT_PATH: String = "res://assets/ui/phone/phone_screen.json"
 const MASK_PATH: String = "res://assets/ui/phone/phone_screen_mask.png"
 const BEZEL_PATH: String = "res://assets/ui/phone/phone_%s.png"
 ## Запасные размеры, если рендера нет: пропорции прежнего замера.
-const DEFAULT_LAYOUT: Dictionary = {"x": 82, "y": 82, "w": 669, "h": 1436, "image_w": 833, "image_h": 1600,
-	"safe_inset": 29}
+const DEFAULT_LAYOUT: Dictionary = {"x": 75, "y": 111, "w": 680, "h": 1457, "image_w": 830, "image_h": 1700,
+	"safe_inset": 30, "home_button": {"x": 361, "y": 1599, "w": 108, "h": 35}}
 ## Сколько свёрнутого телефона торчит над краем экрана: рамка, отступ и строка состояния.
 const PEEK_EXTRA: float = 18.0
 
@@ -49,7 +50,7 @@ var _status: PhoneStatus
 ## Уведомление о новом сообщении над свёрнутым телефоном (когда герой не за ПК).
 var _banner: PhoneBanner
 var _screen: MarginContainer
-var _nav: HBoxContainer
+var _home_button: PhoneHomeButton
 var _app: String = APP_HOME
 var _open: bool = false
 ## Чья сцена сейчас держит телефон (null — телефона нет на экране).
@@ -140,8 +141,8 @@ func close() -> void:
 	_apply()
 
 
-## «Назад»: из приложения на домашний экран, с домашнего экрана — свернуть телефон.
-func go_back() -> void:
+## Кнопка «домой» на рамке: из приложения на домашний экран, с домашнего экрана — свернуть телефон.
+func press_home() -> void:
 	if _open and _app != APP_HOME:
 		show_app(APP_HOME)
 	else:
@@ -234,7 +235,7 @@ func _apply() -> void:
 	if not shown:
 		_open = false
 	_screen.visible = _open
-	_nav.visible = _open
+	_home_button.visible = _open
 	_refresh_bezel()
 	# Телефон не выше экрана игры: в тесном окне весь корпус пересчитывается меньше (масштаб < 1).
 	var room: float = get_viewport().get_visible_rect().size.y - 2.0 * MARGIN - _bottom
@@ -383,27 +384,6 @@ func _build() -> void:
 	_screen.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_screen.clip_contents = true
 	column.add_child(_screen)
-	_nav = HBoxContainer.new()
-	_nav.name = "Nav"
-	_nav.alignment = BoxContainer.ALIGNMENT_CENTER
-	_nav.add_theme_constant_override("separation", 4)
-	column.add_child(_nav)
-	# Нижняя панель, как у старых смартфонов: назад, домой, свернуть (вместо обзора программ).
-	var back_button := PhoneNavButton.new(PhoneNavButton.Kind.BACK)
-	back_button.name = "Back"
-	back_button.tooltip_text = Loc.t("Назад")
-	back_button.pressed.connect(go_back)
-	_nav.add_child(back_button)
-	var home := PhoneNavButton.new(PhoneNavButton.Kind.HOME)
-	home.name = "Home"
-	home.tooltip_text = Loc.t("Домой")
-	home.pressed.connect(show_app.bind(APP_HOME))
-	_nav.add_child(home)
-	var hide_button := PhoneNavButton.new(PhoneNavButton.Kind.HIDE)
-	hide_button.name = "Hide"
-	hide_button.tooltip_text = Loc.t("Свернуть (Q)")
-	hide_button.pressed.connect(close)
-	_nav.add_child(hide_button)
 	_screen.add_child(_home())
 
 	# Рамка корпуса поверх интерфейса: экран в ней вырезан, мышь она не трогает.
@@ -414,6 +394,15 @@ func _build() -> void:
 	_bezel.stretch_mode = TextureRect.STRETCH_SCALE
 	_bezel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(_bezel)
+	# Кнопка «домой» нарисована на корпусе; поверх неё — узел, который ловит клик (над рамкой).
+	_home_button = PhoneHomeButton.new()
+	_home_button.name = "HomeButton"
+	_home_button.tooltip_text = Loc.t("Домой. На главном экране — убрать телефон (Q)")
+	_home_button.pressed.connect(press_home)
+	var home: Dictionary = _layout.get("home_button", DEFAULT_LAYOUT["home_button"]) as Dictionary
+	_home_button.place(Rect2(Vector2(float(home["x"]), float(home["y"])) * _k,
+		Vector2(float(home["w"]), float(home["h"])) * _k))
+	frame.add_child(_home_button)
 	frame.size = _image_size
 	_banner = PhoneBanner.new()
 	_banner.anchor_left = 1.0

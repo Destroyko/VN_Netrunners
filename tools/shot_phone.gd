@@ -1,6 +1,7 @@
 extends Node
 ## Снимок телефона в окне 1280×720 для проверки вёрстки:
 ##   godot --path . res://tools/shot_phone.tscn -- open|peek [приложение]
+## С открытым телефоном ещё два снимка: курсор над кнопкой «домой» (_home_hover) и она нажата (_home_pressed).
 ## SHOT_MAIL=<id письма> — доставить письмо; с приложением mail оно открывается (phone_open_mail_letter.png).
 ## Нужен обычный режим с окном (не --headless). Кладёт PNG в tools/out/.
 
@@ -34,5 +35,23 @@ func _ready() -> void:
 		for i: int in 4:
 			await get_tree().process_frame
 		root.get_texture().get_image().save_png("res://tools/out/phone_%s_letter.png" % suffix)
+	if mode == "open":
+		var home: Control = PhoneOverlay.find_child("HomeButton", true, false) as Control
+		var at: Vector2 = home.get_global_rect().get_center()
+		root.warp_mouse(at)
+		var move := InputEventMouseMotion.new()
+		move.position = at
+		root.push_input(move)
+		for i: int in 4:
+			await get_tree().process_frame
+		root.get_texture().get_image().save_png("res://tools/out/phone_%s_home_hover.png" % suffix)
+		var down := InputEventMouseButton.new()
+		down.position = at
+		down.button_index = MOUSE_BUTTON_LEFT
+		down.pressed = true
+		root.push_input(down)
+		for i: int in 4:
+			await get_tree().process_frame
+		root.get_texture().get_image().save_png("res://tools/out/phone_%s_home_pressed.png" % suffix)
 	print("saved ", suffix)
 	get_tree().quit()

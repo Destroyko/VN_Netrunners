@@ -33,7 +33,8 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, "assets", "_source", "blockout", "renders", "phone")
 BODY = "Body phone"
 SCREEN_MATERIAL = "pal_fabric_black"
-MARGIN = 0.05            # поля вокруг корпуса, доля высоты
+HOME_BUTTON = "phone_part_home_rim"     # кнопка «домой» с ободком (`phone_older.py`)
+MARGIN = 0.015           # поля вокруг корпуса, доля высоты (16.12.2026: было 0,05 — с толстой рамкой телефон в игре мельчал)
 
 # Свет по фазам. key — основной источник (цвет, мощность Вт); fill — холодная подсветка с другой стороны;
 # floor, tint, shadow — отклик материалов на свет (`cel_shader.set_light_response`), как у комнат
@@ -149,15 +150,20 @@ def lights(phase, mid, normal, up, right):
     C.set_light_response(ph["floor"], ph["tint"], ph["shadow"], (0.3, 0.45, 1.0), 0.0)
 
 
-def punch_screen(ob):
-    """Экран вырезается из кадра корпуса (прозрачный): материал слота экрана заменяется на holdout."""
-    mat = bpy.data.materials.new("pf_hole")
+def holdout_material(name):
+    mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
     hole = nt.nodes.new("ShaderNodeHoldout")
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(hole.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def punch_screen(ob):
+    """Экран вырезается из кадра корпуса (прозрачный): материал слота экрана заменяется на holdout."""
+    mat = holdout_material("pf_hole")
     for slot in ob.material_slots:
         if slot.material and slot.material.name == SCREEN_MATERIAL:
             slot.material = mat
@@ -170,38 +176,32 @@ def render(path):
 
 
 def screen_mask(ob, path):
-    """Экран белым, всё остальное вырезано: по маске игра обрезает интерфейс."""
+    """Экран белым, всё остальное вырезано: по маске игра обрезает интерфейс.
+
+    Материалы корпуса на время рендера подменяются: экран — белое свечение, остальные слоты и
+    детали лицевой стороны (дети корпуса, `phone_older.py`) — holdout. Прежде корпус гасили
+    копией-holdout поверх него же: на совпадающих гранях края корпуса просвечивали в маску."""
     sc = bpy.context.scene
-    vl = bpy.context.view_layer
-    mat = bpy.data.materials.new("pf_white")
-    mat.use_nodes = True
-    nt = mat.node_tree
+    white = bpy.data.materials.new("pf_white")
+    white.use_nodes = True
+    nt = white.node_tree
     nt.nodes.clear()
     em = nt.nodes.new("ShaderNodeEmission")
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(em.outputs[0], out.inputs["Surface"])
-    vl.material_override = mat
-    # корпус вокруг экрана — вырезан: рисуем только грани экрана, остальные гасим дубликатом объекта
-    hide = bpy.data.objects.new("pf_hold", ob.data.copy())
-    hide.matrix_world = ob.matrix_world
-    sc.collection.objects.link(hide)
-    index = [i for i, s in enumerate(ob.material_slots) if s.material and s.material.name == SCREEN_MATERIAL][0]
-    # у копии оставляем только грани корпуса (всё, кроме экрана) и делаем её holdout
-    import bmesh
-    bm = bmesh.new()
-    bm.from_mesh(hide.data)
-    for f in [f for f in bm.faces if f.material_index == index]:
-        bm.faces.remove(f)
-    bm.to_mesh(hide.data)
-    bm.free()
-    hide.is_holdout = True
-    ob_holdout = ob.is_holdout
-    ob.is_holdout = False
+    hole = holdout_material("pf_mask_hole")
+    slots = [(s, s.material) for s in ob.material_slots]
+    for s, mat in slots:
+        s.material = white if mat and mat.name == SCREEN_MATERIAL else hole
+    parts = [(c, c.is_holdout) for c in ob.children]
+    for c, _ in parts:
+        c.is_holdout = True
     sc.render.filter_size = 0.5
     render(path)
-    bpy.data.objects.remove(hide)
-    vl.material_override = None
-    ob.is_holdout = ob_holdout
+    for s, mat in slots:
+        s.material = mat
+    for c, was in parts:
+        c.is_holdout = was
 
 
 def measure(mask_path):
@@ -216,7 +216,7 @@ def measure(mask_path):
         hit = [x for x, a in enumerate(row) if a > 0.5]
         if hit:
             xs += [hit[0], hit[-1]]
-            ys.append(y)
+            ys.append(h - 1 - y)        # строки Blender снизу вверх, в json — сверху
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
 
     def at(x, y):          # y в Blender растёт вверх
@@ -230,6 +230,23 @@ def measure(mask_path):
     bpy.data.images.remove(img)
     return {"x": x0, "y": y0, "w": x1 - x0 + 1, "h": y1 - y0 + 1, "corner_radius": round(radius, 1),
             "image_w": w, "image_h": h}
+
+
+def part_rect(ob, name):
+    """Прямоугольник детали корпуса (ребёнка `name`) в пикселях кадра, от верхнего левого угла.
+
+    По нему игра кладёт на картинку корпуса кликабельную кнопку."""
+    from bpy_extras.object_utils import world_to_camera_view
+    part = next((c for c in ob.children if c.name == name), None)
+    if part is None:
+        return None
+    sc = bpy.context.scene
+    w, h = sc.render.resolution_x, sc.render.resolution_y
+    pts = [world_to_camera_view(sc, sc.camera, part.matrix_world @ v.co) for v in part.data.vertices]
+    xs = [p.x * w for p in pts]
+    ys = [(1.0 - p.y) * h for p in pts]
+    x0, y0 = int(math.floor(min(xs))), int(math.floor(min(ys)))
+    return {"x": x0, "y": y0, "w": int(math.ceil(max(xs))) - x0, "h": int(math.ceil(max(ys))) - y0}
 
 
 def main():
@@ -252,10 +269,16 @@ def main():
         lights(phase, mid, normal, up, right)
         render(os.path.join(OUT, "phone_%s.png" % phase))
     radius = info["corner_radius"]
-    info["safe_inset"] = int(math.ceil(radius * 0.45 + info["h"] * 0.004))
+    # отступ — от скругления углов, но не меньше 4,4 % ширины экрана: с почти прямыми углами
+    # (16.12.2026) формула дала бы несколько пикселей, а вёрстка приложений рассчитана на ~16 из 360
+    info["safe_inset"] = int(math.ceil(max(radius * 0.45 + info["h"] * 0.004, info["w"] * 0.044)))
     info["aspect"] = round(info["w"] / info["h"], 4)
+    home = part_rect(ob, HOME_BUTTON)
+    if home is not None:
+        info["home_button"] = home
     info["note"] = ("Интерфейс телефона кладётся в прямоугольник x, y, w, h и обрезается по phone_screen_mask.png; "
-                    "иконки и подписи не ближе safe_inset пикселей к краю.")
+                    "иконки и подписи не ближе safe_inset пикселей к краю. home_button — где на корпусе "
+                    "кнопка «домой» (с ободком), в пикселях кадра.")
     with open(os.path.join(OUT, "phone_screen.json"), "w", encoding="utf-8") as fh:
         json.dump(info, fh, ensure_ascii=False, indent=2)
     print("[phone] экран: %s" % info)

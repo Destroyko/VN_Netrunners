@@ -139,22 +139,20 @@ func test_phone_screen_is_rounded_and_padded() -> void:
 	assert_not_null(PhoneOverlay.frame.find_child("Bezel", true, false), "рамка корпуса поверх интерфейса")
 
 
-func test_nav_bar_back_home_hide() -> void:
+func test_home_button_on_bezel() -> void:
 	PhoneOverlay.open("mail")
-	var nav: Node = PhoneOverlay.frame.find_child("Nav", true, false)
-	for id: String in ["Back", "Home", "Hide"]:
-		assert_not_null(nav.get_node_or_null(id), "кнопка " + id)
-	PhoneOverlay.go_back()
-	assert_eq(PhoneOverlay.current_app(), PhoneOverlay.APP_HOME, "назад из приложения — домой")
+	assert_null(PhoneOverlay.frame.find_child("Nav", true, false), "экранной панели нет: кнопка на корпусе")
+	var home: PhoneHomeButton = PhoneOverlay.frame.find_child("HomeButton", true, false) as PhoneHomeButton
+	assert_not_null(home, "кнопка «домой» на рамке")
+	assert_true(home.visible, "у открытого телефона кнопка видна")
+	var clip: Control = PhoneOverlay.frame.find_child("ScreenClip", true, false) as Control
+	assert_gt(home.position.y, clip.position.y + clip.size.y, "кнопка — под экраном")
+	home.emit_signal("pressed")
+	assert_eq(PhoneOverlay.current_app(), PhoneOverlay.APP_HOME, "из приложения — на домашний экран")
 	assert_true(PhoneOverlay.is_open())
-	PhoneOverlay.go_back()
-	assert_false(PhoneOverlay.is_open(), "назад с домашнего экрана — свернуть")
-	PhoneOverlay.open("tasks")
-	(nav.get_node("Home") as Button).emit_signal("pressed")
-	assert_eq(PhoneOverlay.current_app(), PhoneOverlay.APP_HOME)
-	(nav.get_node("Hide") as Button).emit_signal("pressed")
-	assert_false(PhoneOverlay.is_open(), "крестик сворачивает")
-
+	home.emit_signal("pressed")
+	assert_false(PhoneOverlay.is_open(), "с домашнего экрана — убрать телефон")
+	assert_false(home.visible, "у свёрнутого кнопки нет")
 
 
 func test_banner_over_folded_phone_opens_chat() -> void:
