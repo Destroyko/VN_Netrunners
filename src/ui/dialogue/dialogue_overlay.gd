@@ -37,6 +37,8 @@ const FADE_SECONDS: float = 0.6
 var box: PanelContainer
 ## Размытый кадр под окном — когда у диалога нет своего фона.
 var _blur: ColorRect
+## Спрайт с плавными переходами; `_sprite` — тот, что сейчас на экране.
+var _swap: DialogueSpriteSwap
 var _sprite: TextureRect
 var _frame: DialogueFrame
 var _name_tab: PanelContainer
@@ -163,7 +165,7 @@ func _set_shown(on: bool) -> void:
 	if not on:
 		_backdrop.visible = false
 		_blur.visible = false
-		_sprite.visible = false
+		_swap.hide_sprite()
 		_plaque.visible = false
 		_phone.visible = false
 		_fade.visible = false
@@ -331,14 +333,13 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 		outfit = DialogueManager.current.preview_outfit
 	var path: String = DialogueSprite.path(str(character.get("portrait", "")), outfit, pose, emotion,
 		func(p: String) -> bool: return ResourceLoader.exists(p)) if shown else ""
-	_sprite.visible = not path.is_empty()
 	_plaque.visible = shown and path.is_empty()
-	if _sprite.visible:
-		if _sprite.texture == null or _sprite.texture.resource_path != path:
-			_sprite.texture = load(path) as Texture2D
-		_sprite.modulate = DialogueSprite.tone(Clock.time_of_day(), DataLoader.balance())
-		_place_sprite()
-	elif shown:
+	if not path.is_empty():
+		var texture: Texture2D = load(path) as Texture2D
+		_swap.change(who, texture, DialogueSprite.tone(Clock.time_of_day(), DataLoader.balance()), _sprite_rect(texture))
+		return
+	_swap.hide_sprite()
+	if shown:
 		_plaque_style.bg_color = _character_color(character, "panel_raised").darkened(0.4)
 		_plaque_label.text = "%s\n(%s, %s)" % [CharacterNames.display(who), pose, emotion]
 
@@ -346,14 +347,17 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 ## Спрайт справа от панели: высота от высоты экрана, ширина — по пропорциям картинки, центр картинки
 ## (талия) — на одном месте во всех позах.
 func _place_sprite() -> void:
-	if _sprite == null or _sprite.texture == null:
+	if _swap == null or not _sprite.visible or _sprite.texture == null:
 		return
+	_swap.place(_sprite_rect(_sprite.texture))
+
+
+func _sprite_rect(texture: Texture2D) -> Rect2:
 	var view: Vector2 = get_viewport().get_visible_rect().size
-	var tex: Vector2 = _sprite.texture.get_size()
+	var tex: Vector2 = texture.get_size()
 	var height: float = view.y * SPRITE_HEIGHT
 	var width: float = height * tex.x / tex.y
-	_sprite.size = Vector2(width, height)
-	_sprite.position = Vector2(view.x * SPRITE_CENTER - width * 0.5, view.y + height * SPRITE_DROP - height)
+	return Rect2(Vector2(view.x * SPRITE_CENTER - width * 0.5, view.y + height * SPRITE_DROP - height), Vector2(width, height))
 
 
 func _on_meta_hover(meta: Variant) -> void:
@@ -434,13 +438,9 @@ func _build() -> void:
 	_fade_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85))
 	_fade.add_child(_fade_label)
 	# Спрайт и плашка — над фоном и телефоном, под панелью: рука у края спрайта может зайти под панель.
-	_sprite = TextureRect.new()
-	_sprite.name = "Sprite"
-	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sprite.visible = false
-	add_child(_sprite)
+	_swap = DialogueSpriteSwap.new()
+	add_child(_swap)
+	_sprite = _swap.current
 	_plaque = Panel.new()
 	_plaque.name = "Plaque"
 	_plaque.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
