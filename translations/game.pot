@@ -1238,7 +1238,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:30
-#: res://src/ui/dialogue/dialogue_overlay.gd:498
+#: res://src/ui/dialogue/dialogue_overlay.gd:515
+#: res://src/ui/dialogue/dialogue_overlay.gd:571
 msgid "История"
 msgstr ""
 
@@ -2006,11 +2007,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:254
+#: res://src/ui/dialogue/dialogue_overlay.gd:265
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:291
+#: res://src/ui/dialogue/dialogue_overlay.gd:303
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2019,8 +2020,8 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:559
-msgid "Журнал реплик (H — закрыть)"
+#: res://src/ui/dialogue/dialogue_overlay.gd:579
+msgid "Закрыть (H)"
 msgstr ""
 
 #: res://src/ui/inventory/inventory_overlay.gd:256
@@ -5786,6 +5787,10 @@ msgstr ""
 
 #: res://data/terminal.json
 msgid "сетевой стек: изолирован, журналирование отключено"
+msgstr ""
+
+#: res://data/themes/dialogue/theme.json
+msgid "Окно диалога"
 msgstr ""
 
 #: res://data/themes/hacker/theme.json

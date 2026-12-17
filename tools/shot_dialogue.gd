@@ -57,7 +57,9 @@ func _ready() -> void:
 
 
 func _shot(file: String) -> void:
-	for i: int in 6:
+	# Дождаться выезда и смены спрайта (DialogueSpriteSwap), иначе снимок посреди перехода.
+	await get_tree().create_timer(DialogueSpriteSwap.SWAP_OTHER_SECONDS + 0.15).timeout
+	for i: int in 3:
 		await get_tree().process_frame
 	get_tree().root.get_texture().get_image().save_png("res://tools/out/%s.png" % file)
 	print("saved ", file)

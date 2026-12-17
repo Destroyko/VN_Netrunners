@@ -1,0 +1,146 @@
+class_name DialogueSkin
+extends RefCounted
+## Оформление окна диалога: тема `data/themes/dialogue` («тёплая ночь», docs/art/dialogue-ui-prompt.md).
+## Формы — срезанные углы, тонкая линия цвета акцента; цвета — роли темы. Здесь только стили, где что
+## стоит — решает окно (`dialogue_overlay.gd`).
+
+const THEME_ID: String = "dialogue"
+## Срез угла, px (StyleBoxFlat с одним шагом скругления рисует срез, а не дугу).
+const CUT: int = 14
+const CUT_SMALL: int = 6
+## Насколько линия панели ближе к акценту, чем к рамке: заметна, но не кричит.
+const LINE_ACCENT: float = 0.6
+
+static var _theme: Theme
+
+
+static func color(role: String) -> Color:
+	return GameTheme.color(role, THEME_ID)
+
+
+## Линия панели и ярлыка имени — одна на всё окно.
+static func line() -> Color:
+	return color("border").lerp(color("accent"), LINE_ACCENT)
+
+
+## Тема окна: общая сборка по цветам окна плюс свои кнопки вариантов, строки кнопок, поле ввода, прокрутка.
+static func theme() -> Theme:
+	if _theme != null:
+		return _theme
+	var built: Theme = GameTheme.build(THEME_ID).duplicate(true) as Theme
+	var panel: Color = color("panel")
+	var raised: Color = color("panel_raised")
+	var accent: Color = color("accent")
+	var border: Color = color("border")
+	var text: Color = color("text")
+	var dim: Color = color("text_dim")
+
+	built.set_type_variation("DialogueChoice", "Button")
+	var normal: StyleBoxFlat = _cut_box(Color(raised, 0.96), border, CUT_SMALL)
+	var hover: StyleBoxFlat = _cut_box(raised.lerp(accent, 0.08), accent, CUT_SMALL)
+	# Свечение под мышью — тень цвета акцента, без смещения.
+	hover.shadow_color = Color(accent, 0.35)
+	hover.shadow_size = 6
+	var pressed: StyleBoxFlat = _cut_box(accent, accent, CUT_SMALL)
+	var disabled: StyleBoxFlat = _cut_box(Color(panel, 0.9), border.lerp(panel, 0.5), CUT_SMALL)
+	for box: StyleBoxFlat in [normal, hover, pressed, disabled]:
+		box.content_margin_left = 18
+		box.content_margin_right = 40
+		box.content_margin_top = 9
+		box.content_margin_bottom = 9
+	built.set_stylebox("normal", "DialogueChoice", normal)
+	built.set_stylebox("hover", "DialogueChoice", hover)
+	built.set_stylebox("pressed", "DialogueChoice", pressed)
+	built.set_stylebox("hover_pressed", "DialogueChoice", pressed)
+	built.set_stylebox("disabled", "DialogueChoice", disabled)
+	built.set_stylebox("focus", "DialogueChoice", StyleBoxEmpty.new())
+	for role: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		built.set_color(role, "DialogueChoice", text)
+	built.set_color("font_pressed_color", "DialogueChoice", panel)
+	built.set_color("font_hover_pressed_color", "DialogueChoice", panel)
+	built.set_color("font_disabled_color", "DialogueChoice", dim.lerp(panel, 0.3))
+
+	# Строка кнопок внизу панели — текстом, без плашек: под мышью текст цвета акцента.
+	built.set_type_variation("DialogueQuick", "Button")
+	var bare := StyleBoxEmpty.new()
+	bare.set_content_margin_all(2)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		built.set_stylebox(state, "DialogueQuick", bare)
+	built.set_color("font_color", "DialogueQuick", dim)
+	built.set_color("font_focus_color", "DialogueQuick", dim)
+	for role: String in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		built.set_color(role, "DialogueQuick", accent)
+
+	# Кнопка «Готово» у поля ввода — акцентом, как главное действие.
+	built.set_stylebox("normal", "AccentButton", _cut_box(accent, accent, CUT_SMALL, 18))
+	built.set_stylebox("hover", "AccentButton", _cut_box(accent.lightened(0.1), accent.lightened(0.1), CUT_SMALL, 18))
+	built.set_stylebox("disabled", "AccentButton", _cut_box(Color(panel, 0.9), border, CUT_SMALL, 18))
+	built.set_color("font_disabled_color", "AccentButton", dim)
+	for state: String in ["normal", "focus"]:
+		var field: StyleBoxFlat = _cut_box(Color(panel, 0.96), accent if state == "focus" else border, CUT_SMALL, 12)
+		built.set_stylebox(state, "LineEdit", field)
+
+	# Полоса прокрутки истории — тонкая, ползунок цвета акцента.
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = Color(accent, 0.7)
+	grabber.content_margin_left = 2
+	grabber.content_margin_right = 2
+	built.set_stylebox("grabber", "VScrollBar", grabber)
+	var grabber_on: StyleBoxFlat = grabber.duplicate() as StyleBoxFlat
+	grabber_on.bg_color = accent
+	built.set_stylebox("grabber_highlight", "VScrollBar", grabber_on)
+	built.set_stylebox("grabber_pressed", "VScrollBar", grabber_on)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(border, 0.35)
+	track.content_margin_left = 2
+	track.content_margin_right = 2
+	built.set_stylebox("scroll", "VScrollBar", track)
+	_theme = built
+	return built
+
+
+## Панель реплики: прижата к левому и нижнему краю экрана — линия только сверху и справа, верхний
+## правый угол срезан.
+static func panel_box() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color("panel")
+	box.border_color = line()
+	box.border_width_top = 1
+	box.border_width_right = 1
+	box.corner_radius_top_right = CUT
+	box.corner_detail = 1
+	box.content_margin_left = 30
+	box.content_margin_right = 30
+	box.content_margin_top = 16
+	box.content_margin_bottom = 10
+	box.shadow_color = Color(0, 0, 0, 0.35)
+	box.shadow_size = 14
+	return box
+
+
+## Всплывающее (подсказка, история): плашка выше тоном, линия окна, срезанные углы, тень.
+static func floating_box(margin: float) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _cut_box(color("panel"), line(), CUT)
+	box.set_content_margin_all(margin)
+	box.shadow_color = Color(0, 0, 0, 0.45)
+	box.shadow_size = 10
+	box.shadow_offset = Vector2(0, 3)
+	return box
+
+
+static func _cut_box(fill: Color, border: Color, cut: int, horizontal: float = -1.0) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = border
+	box.set_border_width_all(1)
+	# Срезаны два угла по диагонали — верхний левый и нижний правый: форма своя, без «стандартной».
+	box.corner_radius_top_left = cut
+	box.corner_radius_bottom_right = cut
+	box.corner_detail = 1
+	box.anti_aliasing = true
+	if horizontal >= 0.0:
+		box.content_margin_left = horizontal
+		box.content_margin_right = horizontal
+		box.content_margin_top = 7
+		box.content_margin_bottom = 7
+	return box

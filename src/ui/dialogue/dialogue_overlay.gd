@@ -6,8 +6,9 @@ extends CanvasLayer
 ## вся строка сразу, после — следующая реплика. Термины `[[id]]` — ссылки, при наведении
 ## подсказка из глоссария.
 ##
-## Оформление — общая тема экранов (`GameTheme.current_id`): панель, рамка и цвета берутся по ролям.
-## Свой цвет у окна только один — цвет имени персонажа из `data/characters.json`.
+## Оформление — своя тема окна (`DialogueSkin`, `data/themes/dialogue`, «тёплая ночь»): панель прижата к
+## левому и нижнему краю экрана, ярлык имени — трапеция от её левого края. Имя — цветом персонажа из
+## `data/characters.json`, термины — ролью `term`, без подчёркивания (не похоже на ссылку в браузере).
 ##
 ## Раскладка — макет B (art/characters-in-scenes.md, «Вид кадра диалога»): панель реплики у левого
 ## края, справа от неё спрайт того, кто в кадре, почти во всю высоту; под ними — размытый кадр.
@@ -18,6 +19,8 @@ extends CanvasLayer
 const BOX_RIGHT: float = 0.58
 const BOX_HEIGHT: float = 190.0
 const BOX_MARGIN: float = 12.0
+## Варианты ответа — на столько выше панели (над ярлыком имени).
+const CHOICES_GAP: float = 56.0
 ## Спрайт: высота — доля высоты экрана, низ уходит за край на долю высоты спрайта. Талия персонажа —
 ## в центре картинки (sprite_scene.center_waist), центр ставится на долю ширины экрана: во всех позах
 ## персонаж стоит на одном месте (разработчик, 14.12.2026).
@@ -41,7 +44,7 @@ var _blur: ColorRect
 var _swap: DialogueSpriteSwap
 var _sprite: TextureRect
 var _frame: DialogueFrame
-var _name_tab: PanelContainer
+var _name_tab: DialogueNameTab
 ## Прозрачная подложка на весь экран: клик где угодно — дальше; сцена под диалогом не кликается.
 var _blocker: Control
 ## Свой фон диалога (узел `image`) — поверх сцены, под окном.
@@ -63,16 +66,15 @@ var _text: RichTextLabel
 var _choices: VBoxContainer
 ## Место вариантов ответа: столбик по центру над панелью, левее спрайта.
 var _choices_area: CenterContainer
-var _tooltip: PanelContainer
-var _tooltip_label: Label
+var _tooltip: DialogueHint
 var _journal: PanelContainer
 var _journal_list: RichTextLabel
 ## Панель режиссёра (`direct` в консоли F1) — только в его режиме.
 var _director: DirectorPanel
 var _chars_per_second: float = AppSettings.DEFAULT_TEXT_SPEED
 var _typing: float = 0.0
-## Тема, которой сейчас нарисовано окно ("" — ещё не применяли).
-var _theme_id: String = ""
+## Тема окна — всегда своя (`DialogueSkin.THEME_ID`).
+var _theme_id: String = DialogueSkin.THEME_ID
 
 
 func _ready() -> void:
@@ -151,6 +153,8 @@ func proceed() -> void:
 
 
 func _process(delta: float) -> void:
+	_frame.ready_mark = box.visible and not is_typing() and DialogueManager.current != null \
+		and not DialogueManager.current.has_choices() and not DialogueManager.current.has_input()
 	if not box.visible or not is_typing():
 		return
 	_typing += delta * _chars_per_second
@@ -247,12 +251,17 @@ func toggle_journal() -> void:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in DialogueRun.journal():
 		var speaker: String = str(entry.get("speaker", ""))
-		var name: String = ""
-		if not speaker.is_empty():
-			# Подпись — какой она была на момент реплики («???» до знакомства).
-			name = str(entry.get("name", CharacterNames.display(speaker)))
-		var prefix: String = "→ " if bool(entry.get("choice", false)) else ("%s: " % name if not name.is_empty() else "")
-		lines.append("%s%s" % [prefix, str(entry.get("text", ""))])
+		var text: String = _escape_bb(str(entry.get("text", "")))
+		if bool(entry.get("choice", false)):
+			lines.append("[color=%s]→ %s[/color]" % [_hex("text_dim"), text])
+			continue
+		if speaker.is_empty():
+			lines.append(text)
+			continue
+		# Подпись — какой она была на момент реплики («???» до знакомства); цвет — персонажа.
+		var name: String = str(entry.get("name", CharacterNames.display(speaker)))
+		var tint: Color = _character_color(DataLoader.characters().get(speaker, {}) as Dictionary, "text")
+		lines.append("[color=#%s][b]%s:[/b][/color] %s" % [tint.to_html(false), _escape_bb(name), text])
 	_journal_list.text = "\n".join(lines) if not lines.is_empty() else Loc.t("Пока пусто.")
 
 
@@ -265,13 +274,14 @@ func _fill_choices(run: DialogueRun) -> void:
 		return
 	var visible_choices: Array = run.choices() if run.has_choices() else []
 	for i: int in visible_choices.size():
-		var button := Button.new()
-		button.name = "Choice_%d" % i
-		button.text = DialogueText.plain(str((visible_choices[i] as Dictionary).get("text", "")))
 		# Во всю ширину столбца и текстом слева: варианты читаются списком, длинный — переносится.
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var button := DialogueChoiceButton.new()
+		button.name = "Choice_%d" % i
+		button.theme_type_variation = "DialogueChoice"
+		button.chevron_color = DialogueSkin.color("text_dim")
+		button.chevron_hover = DialogueSkin.color("accent")
+		button.chevron_pressed = DialogueSkin.color("panel")
+		button.text = DialogueText.plain(str((visible_choices[i] as Dictionary).get("text", "")))
 		button.pressed.connect(func() -> void: DialogueManager.choose(i))
 		_choices.add_child(button)
 	_choices.visible = not is_typing()
@@ -291,6 +301,7 @@ func _add_input(run: DialogueRun) -> void:
 	_input_done = Button.new()
 	_input_done.name = "InputDone"
 	_input_done.text = Loc.t("Готово")
+	_input_done.theme_type_variation = "AccentButton"
 	_input_done.disabled = true
 	row.add_child(_input_done)
 	_choices.add_child(row)
@@ -365,9 +376,8 @@ func _on_meta_hover(meta: Variant) -> void:
 	var hint: String = DialogueText.hint(id)
 	if hint.is_empty():
 		return
-	_tooltip_label.text = hint
-	_tooltip.visible = true
-	_tooltip.position = _text.get_global_mouse_position() + Vector2(12, -48)
+	# Кончик хвостика — чуть выше курсора: подсказка не закрывает само слово.
+	_tooltip.show_at(DialogueText.title(id), hint, _text.get_global_mouse_position() + Vector2(0, -14))
 
 
 ## Цвет персонажа из данных; не задан — роль темы `fallback_role`.
@@ -380,9 +390,14 @@ func _hex(role: String) -> String:
 	return "#" + GameTheme.color(role, _theme_id).to_html(false)
 
 
-## Термины в окне — цвет роли `accent_alt` темы.
+## Термины в окне — цвет роли `term` темы окна.
 func _themed_terms(text: String) -> String:
-	return DialogueText.to_bbcode(text, _hex("accent_alt"))
+	return DialogueText.to_bbcode(text, _hex("term"))
+
+
+## Квадратные скобки в тексте журнала — буквами, не разметкой.
+func _escape_bb(text: String) -> String:
+	return text.replace("[", "[lb]")
 
 
 func _typing_in_field() -> bool:
@@ -484,6 +499,8 @@ func _build() -> void:
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# PASS, а не IGNORE: наведение на термин должно работать, а клик — уйти дальше к панели.
 	_text.mouse_filter = Control.MOUSE_FILTER_PASS
+	# Термин — цветом, без подчёркивания: подчёркнутое читается как ссылка в браузере (разработчик).
+	_text.meta_underlined = false
 	_text.meta_hover_started.connect(_on_meta_hover)
 	_text.meta_hover_ended.connect(func(_meta: Variant) -> void: _tooltip.visible = false)
 	column.add_child(_text)
@@ -496,19 +513,18 @@ func _build() -> void:
 	var history := Button.new()
 	history.name = "History"
 	history.text = Loc.t("История")
-	history.flat = true
+	history.theme_type_variation = "DialogueQuick"
 	history.focus_mode = Control.FOCUS_NONE
 	history.pressed.connect(toggle_journal)
 	quick.add_child(history)
 
 	# Имя говорящего — ярлыком над левым краем панели.
-	_name_tab = PanelContainer.new()
-	_name_tab.name = "SpeakerTab"
-	_name_tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Ярлык — от левого края панели (и экрана), низом на её верхней линии.
+	_name_tab = DialogueNameTab.new()
 	_name_tab.anchor_top = 1.0
 	_name_tab.anchor_bottom = 1.0
-	_name_tab.offset_left = BOX_MARGIN * 3.0
-	_name_tab.offset_bottom = -BOX_HEIGHT - BOX_MARGIN
+	_name_tab.offset_left = 0.0
+	_name_tab.offset_bottom = -BOX_HEIGHT
 	_name_tab.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_name_tab.visible = false
 	add_child(_name_tab)
@@ -525,7 +541,7 @@ func _build() -> void:
 	_choices_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_choices_area.anchor_right = BOX_RIGHT
 	_choices_area.anchor_bottom = 1.0
-	_choices_area.offset_bottom = -BOX_HEIGHT - BOX_MARGIN * 4.0
+	_choices_area.offset_bottom = -BOX_HEIGHT - CHOICES_GAP
 	_choices_area.visible = false
 	add_child(_choices_area)
 	_choices = VBoxContainer.new()
@@ -535,15 +551,7 @@ func _build() -> void:
 	_choices.add_theme_constant_override("separation", 8)
 	_choices_area.add_child(_choices)
 
-	_tooltip = PanelContainer.new()
-	_tooltip.name = "TermHint"
-	_tooltip.visible = false
-	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip_label = Label.new()
-	_tooltip_label.custom_minimum_size = Vector2(260, 0)
-	_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tooltip.add_child(_tooltip_label)
+	_tooltip = DialogueHint.new()
 	add_child(_tooltip)
 
 	_journal = PanelContainer.new()
@@ -555,13 +563,34 @@ func _build() -> void:
 	var journal_box := VBoxContainer.new()
 	journal_box.add_theme_constant_override("separation", 8)
 	_journal.add_child(journal_box)
+	# Заголовок с крестиком: закрыть — крестик или снова H.
+	var header := HBoxContainer.new()
+	journal_box.add_child(header)
 	var title := Label.new()
-	title.text = Loc.t("Журнал реплик (H — закрыть)")
-	title.theme_type_variation = "HeaderLabel"
-	journal_box.add_child(title)
+	title.name = "Title"
+	title.text = Loc.t("История")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_override("font", GameTheme.font("heading"))
+	title.add_theme_font_size_override("font_size", 18)
+	header.add_child(title)
+	var close := Button.new()
+	close.name = "Close"
+	close.text = "✕"
+	close.tooltip_text = Loc.t("Закрыть (H)")
+	close.theme_type_variation = "DialogueQuick"
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(toggle_journal)
+	header.add_child(close)
 	journal_box.add_child(HSeparator.new())
 	_journal_list = RichTextLabel.new()
 	_journal_list.name = "Lines"
+	_journal_list.bbcode_enabled = true
+	_journal_list.add_theme_constant_override("line_separation", 8)
+	# Имена в истории — полужирным того же шрифта.
+	var bold := FontVariation.new()
+	bold.base_font = GameTheme.font("body")
+	bold.variation_embolden = 0.6
+	_journal_list.add_theme_font_override("bold_font", bold)
 	_journal_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_journal_list.scroll_following = true
 	_journal_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -573,73 +602,40 @@ func _build() -> void:
 	add_child(_director)
 
 
-## Панель и её рамка — у левого края внизу, правый край — доля ширины экрана.
+## Панель и её рамка — прижаты к левому и нижнему краю экрана, правый край — доля ширины экрана.
 func _anchor_box(control: Control) -> void:
 	control.anchor_left = 0.0
 	control.anchor_right = BOX_RIGHT
 	control.anchor_top = 1.0
 	control.anchor_bottom = 1.0
-	control.offset_left = BOX_MARGIN
+	control.offset_left = 0.0
 	control.offset_right = 0.0
-	control.offset_top = -BOX_HEIGHT - BOX_MARGIN
-	control.offset_bottom = -BOX_MARGIN
+	control.offset_top = -BOX_HEIGHT
+	control.offset_bottom = 0.0
 
 
-## Оформление по общей теме: кнопки, подписи и текст — из `GameTheme.build`, панели — свои
-## плашки по ролям (панель реплики прилегает к низу экрана, поэтому скруглена только сверху).
+## Оформление окна — его тема (`DialogueSkin`), собирается один раз.
 func _apply_theme() -> void:
-	if _theme_id == GameTheme.current_id:
+	if box.has_theme_stylebox_override("panel"):
 		return
-	_theme_id = GameTheme.current_id
-	var shape: Dictionary = GameTheme.load_theme(_theme_id).get("shape", {}) as Dictionary
-	var radius: int = int(shape.get("radius", 4))
-	var border_width: int = int(shape.get("border_width", 1))
-	var panel: Color = GameTheme.color("panel", _theme_id)
-	var border: Color = GameTheme.color("border", _theme_id)
-	var built: Theme = GameTheme.build(_theme_id)
+	var built: Theme = DialogueSkin.theme()
 	for control: Control in [box, _name_tab, _choices_area, _tooltip, _journal]:
 		control.theme = built
-
-	# Панель без прозрачности (разработчик, 14.12.2026): текст читается на любом фоне.
-	var solid: Color = Color(panel, 1.0)
-	var framed := StyleBoxFlat.new()
-	framed.bg_color = solid
-	framed.border_color = border
-	framed.set_border_width_all(border_width)
-	framed.set_corner_radius_all(radius)
-	framed.content_margin_left = 26
-	framed.content_margin_right = 26
-	framed.content_margin_top = 18
-	framed.content_margin_bottom = 8
-	framed.shadow_color = Color(0, 0, 0, 0.3)
-	framed.shadow_size = 10
-	box.add_theme_stylebox_override("panel", framed)
-	var tab: StyleBoxFlat = framed.duplicate() as StyleBoxFlat
-	tab.content_margin_left = 16
-	tab.content_margin_right = 16
-	tab.content_margin_top = 4
-	tab.content_margin_bottom = 4
-	tab.shadow_size = 0
-	_name_tab.add_theme_stylebox_override("panel", tab)
-	_frame.color = GameTheme.color("accent", _theme_id)
-
-	# Подсказка и журнал всплывают над сценой — с тенью, иначе сливаются с фоном.
-	for control: PanelContainer in [_tooltip, _journal]:
-		var floating := StyleBoxFlat.new()
-		floating.bg_color = GameTheme.color("panel_raised", _theme_id) if control == _tooltip else panel
-		floating.border_color = border
-		floating.set_border_width_all(border_width)
-		floating.set_corner_radius_all(radius + 1)
-		floating.set_content_margin_all(10.0 if control == _tooltip else 16.0)
-		floating.shadow_color = Color(0, 0, 0, 0.35)
-		floating.shadow_size = 8
-		floating.shadow_offset = Vector2(0, 3)
-		control.add_theme_stylebox_override("panel", floating)
-
-	_plaque_style.border_color = border
-	_plaque_style.set_border_width_all(border_width)
-	_plaque_style.set_corner_radius_all(radius + 1)
-	_plaque_label.add_theme_color_override("font_color", GameTheme.color("text", _theme_id))
+	box.add_theme_stylebox_override("panel", DialogueSkin.panel_box())
+	_name_tab.fill = DialogueSkin.color("panel")
+	_name_tab.line = DialogueSkin.line()
+	_frame.color = DialogueSkin.color("accent")
+	_tooltip.add_theme_stylebox_override("panel", DialogueSkin.floating_box(12.0))
+	_tooltip.fill = DialogueSkin.color("panel")
+	_tooltip.line = DialogueSkin.line()
+	_tooltip.title.add_theme_color_override("font_color", DialogueSkin.color("term"))
+	_tooltip.title.add_theme_font_override("font", GameTheme.font("heading"))
+	_journal.add_theme_stylebox_override("panel", DialogueSkin.floating_box(18.0))
+	(_journal.find_child("Title", true, false) as Label).add_theme_color_override("font_color", DialogueSkin.color("accent"))
+	_plaque_style.border_color = DialogueSkin.color("border")
+	_plaque_style.set_border_width_all(1)
+	_plaque_style.set_corner_radius_all(3)
+	_plaque_label.add_theme_color_override("font_color", DialogueSkin.color("text"))
 
 
 ## Для тестов: текст реплики и подписи как их видит игрок.

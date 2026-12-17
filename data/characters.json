@@ -8,7 +8,7 @@
   "roommate": {
     "name": "{name_roommate}",
     "portrait": "roommate",
-    "color": "#c98a6b",
+    "color": "#b58fe0",
     "_note_schedule": "Где персонаж сейчас (docs/gameplay/locations.md, «Персонажи в локациях: расписание»; распорядок — docs/characters/roommate.md). Первая подходящая строка сверху; сюжетные исключения — выше распорядка. rect — плашка-заглушка, пока нет кадра с персонажем.",
   "schedule": [
    {"when": [{"time_between": ["00:00", "06:00"]}], "at": "loc_roommate_room", "pose": "at_pc", "outfit": "home", "door": "locked"},
@@ -46,6 +46,6 @@
   "mother": {
     "name": "{name_mother}",
     "portrait": "mother",
-    "color": "#b59ac9"
+    "color": "#6fd1bb"
   }
 }

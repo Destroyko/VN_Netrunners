@@ -1,0 +1,67 @@
+extends GutTest
+## Оформление окна диалога (docs/art/dialogue-ui-prompt.md, 17.12.2026): панель прижата к краю, ярлык
+## имени — от её левого края, термины без подчёркивания, ромб «дальше» только когда можно кликать.
+
+var overlay: CanvasLayer = DialogueOverlay
+
+
+func before_each() -> void:
+	GameState.reset()
+	DialogueManager.clear()
+
+
+func after_each() -> void:
+	DialogueManager.clear()
+	overlay.call("set_speed", AppSettings.DEFAULT_TEXT_SPEED)
+
+
+func test_panel_touches_left_and_bottom_edges() -> void:
+	DialogueManager.request("dlg_test")
+	var box: Control = overlay.get("box") as Control
+	var view: Vector2 = box.get_viewport_rect().size
+	assert_eq(box.get_global_rect().position.x, 0.0, "прижата к левому краю")
+	assert_eq(box.get_global_rect().end.y, view.y, "прижата к низу")
+
+
+func test_name_tab_starts_at_panel_edge_and_sits_on_it() -> void:
+	DialogueManager.request("dlg_test")
+	var box: Control = overlay.get("box") as Control
+	var tab: Control = overlay.find_child("SpeakerTab", true, false) as Control
+	assert_true(tab.visible)
+	assert_eq(tab.get_global_rect().position.x, box.get_global_rect().position.x)
+	assert_eq(tab.get_global_rect().end.y, box.get_global_rect().position.y, "низом на верхней линии панели")
+	assert_gte(tab.size.x, DialogueNameTab.MIN_WIDTH, "не обрывок")
+
+
+func test_terms_are_coloured_without_underline() -> void:
+	DialogueManager.request("dlg_test")
+	DialogueManager.advance()
+	var text: RichTextLabel = overlay.find_child("Text", true, false) as RichTextLabel
+	assert_false(text.meta_underlined)
+	assert_string_contains(text.text, DialogueSkin.color("term").to_html(false))
+
+
+func test_choices_are_styled_buttons() -> void:
+	DialogueManager.request("dlg_test")
+	DialogueManager.advance()
+	var choice: Button = overlay.find_child("Choice_0", true, false) as Button
+	assert_true(choice is DialogueChoiceButton)
+	assert_eq(choice.theme_type_variation, &"DialogueChoice")
+
+
+func test_next_mark_only_when_click_goes_on() -> void:
+	DialogueManager.request("dlg_test")
+	# Скорость из настроек ставится при старте диалога — после него текст сразу целиком.
+	overlay.call("set_speed", 0.0)
+	overlay.call("show_node")
+	var frame: DialogueFrame = overlay.find_child("DialogueFrame", true, false) as DialogueFrame
+	await wait_process_frames(2)
+	assert_true(frame.ready_mark, "реплика дочитана, выборов нет")
+	DialogueManager.advance()
+	await wait_process_frames(2)
+	assert_false(frame.ready_mark, "есть выбор — ромба нет")
+	overlay.call("set_speed", 5.0)
+	DialogueManager.choose(1)
+	overlay.call("show_node")
+	await wait_process_frames(2)
+	assert_false(frame.ready_mark, "текст ещё набирается")
