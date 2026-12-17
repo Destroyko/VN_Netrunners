@@ -41,8 +41,8 @@ import room_frames as R  # noqa: E402
 # kitchen — стол, окно, гарнитур: холодильник, плита, кофеварка, мойка; у левого края край дивана;
 # sofa — диван вполоборота, сбоку от тумбы с телевизором (не напротив неё): здесь иногда сидит Джейн
 CAMERAS = {
-    "kitchen": {"loc": (3.35, 1.95, 1.5), "target": (1.1, -1.1, 0.95), "lens": 15.5, "ext_blur": 6.0},
-    "sofa": {"loc": (3.85, 2.0, 1.45), "target": (6.0, -0.35, 0.7), "lens": 18.0, "ext_blur": 6.0},
+    "kitchen": {"loc": (3.35, 1.95, 1.5), "target": (1.1, -1.1, 0.95), "lens": 15.5, "ext_blur": 2.5},
+    "sofa": {"loc": (3.85, 2.0, 1.45), "target": (6.0, -0.35, 0.7), "lens": 18.0, "ext_blur": 2.5},
 }
 WINDOWS = [
     {"name": "l2_window_0", "centre": (1.87, -2.0, 1.36), "size": (1.38, 1.2)},
@@ -88,8 +88,19 @@ BOUNCE_COLOR = (1.0, 0.92, 0.82)
 # грязь на обоях (кадр дивана). Тень на полу — своя плашка shadow_*, от ламп тень остаётся
 NO_WINDOW_SHADOW = ("Monstera plant",)
 BLOCK_COLL = "rf_living_window_block"
+# Конус торшера вверх: шторы тени не дают (клали на потолок косой клин), всё остальное — даёт. Без теней свет
+# проходил сквозь стеллаж у торшера и светил внутри верхней полки (разработчик 17.12.2026)
+LAMP_BLOCK_COLL = "rf_living_lamp_block"
 CURTAIN_COLL = "Кухня · шторы"         # карнизы над окнами: их тень от торшера ложилась на потолок косой полосой
 LAMP_CONE = 1.4                       # конусы торшера вверх и вниз: доля от lamp, остальное — сквозь абажур
+# Абажур — плотная зелёная ткань: сквозь неё проходит малая доля света лампы, окрашенная тканью; тёплый свет
+# лампочки уходит вверх и вниз, в открытые торцы (разработчик 17.12.2026: торшер светил белым шаром)
+LAMP_THROUGH = 0.04
+# Насколько ткань окрашивает свет: 1 — цветом ткани целиком (вышел кислотно-зелёный), 0 — без окраски
+LAMP_TINT = 0.5
+# Свет торшера в Cycles гаснет как 1/r, не 1/r²: у точечного света стена в 30 см выгорала в белое, а до дивана
+# в 2 м почти ничего не доходило. Узел Light Falloff; EEVEE его не читает
+LAMP_FALLOFF = "Linear"
 
 # Фазы: как в room_frames.PHASES. window — свет неба в каждом окне; lamp — Вт торшера; led — Вт ленты;
 # pendant и ceiling — Вт подвесной и потолочной ламп. День тёплый нейтральный: холодный северный свет
@@ -179,7 +190,7 @@ def _spot(name, pos, power, color, cone, tilt):
 
 def clear():
     R.clear()
-    for n in (LINK_COLL, BOUNCE_COLL, BLOCK_COLL):
+    for n in (LINK_COLL, BOUNCE_COLL, BLOCK_COLL, LAMP_BLOCK_COLL):
         c = bpy.data.collections.get(n)
         if c is not None:
             bpy.data.collections.remove(c)
@@ -196,6 +207,27 @@ def clear():
         lamp.data.energy = lamp["_lf_energy"]
         lamp.data.color = lamp["_lf_color"]
         del lamp["_lf_energy"], lamp["_lf_color"]
+    if lamp is not None:
+        _soft_falloff(lamp.data, off=True)
+
+
+def _soft_falloff(ld, off=False):
+    """Спад света по LAMP_FALLOFF через узел Light Falloff (Cycles); off — вернуть обычный."""
+    ld.use_nodes = True
+    nt = ld.node_tree
+    em = next((n for n in nt.nodes if n.type == "EMISSION"), None)
+    lf = nt.nodes.get("lf_falloff")
+    if off:
+        if lf is not None:
+            nt.nodes.remove(lf)
+        return
+    if em is None:
+        return
+    if lf is None:
+        lf = nt.nodes.new("ShaderNodeLightFalloff")
+        lf.name = "lf_falloff"
+        lf.inputs["Strength"].default_value = em.inputs["Strength"].default_value
+    nt.links.new(lf.outputs[LAMP_FALLOFF], em.inputs["Strength"])
 
 
 def build_light(phase):
@@ -257,8 +289,13 @@ def room_lights(phase, pc=True):
     if lamp is not None:
         lamp["_lf_energy"] = lamp.data.energy
         lamp["_lf_color"] = list(lamp.data.color)
-        lamp.data.energy = ph["lamp"]
-        lamp.data.color = LAMP_COLOR
+        shade = bpy.data.objects.get(LAMP_SHADE)
+        fab = shade.data.materials[0].diffuse_color[:3] if shade is not None and shade.data.materials else (1, 1, 1)
+        tint = [1 - LAMP_TINT + LAMP_TINT * c / max(max(fab), 1e-6) for c in fab]
+        through = tuple(c * t for c, t in zip(LAMP_COLOR, tint))       # свет лампы сквозь ткань абажура
+        lamp.data.energy = ph["lamp"] * LAMP_THROUGH
+        lamp.data.color = through
+        _soft_falloff(lamp.data)
         lamp.data.specular_factor = 0.0
         lamp.data.use_custom_distance = True
         lamp.data.cutoff_distance = 8.0      # радиус больше комнаты: иначе на стене резкий круг (room_frames)
@@ -268,13 +305,23 @@ def room_lights(phase, pc=True):
             pos = lamp.matrix_world.translation
             for name, tilt in (("rf_lamp_up", math.pi), ("rf_lamp_down", 0.0)):
                 sp = _spot(name, pos, ph["lamp"] * LAMP_CONE, LAMP_COLOR, 100.0, tilt)
-                # вверх — без тени: штора у торшера клала на потолок косой тёмный клин
-                sp.data.use_shadow = tilt == 0.0
-            for n, k in ((LAMP_SHADE, 0.6), (LAMP_BULB, 3.0)):
+                _soft_falloff(sp.data)
+                if tilt != 0.0:
+                    # вверх — тень от всего, кроме штор (связь теней): штора у торшера клала на потолок клин
+                    lb = bpy.data.collections.get(LAMP_BLOCK_COLL) or bpy.data.collections.new(LAMP_BLOCK_COLL)
+                    curt = bpy.data.collections.get(CURTAIN_COLL)
+                    for o in (curt.all_objects if curt else ()):
+                        if o.type == "MESH" and o.name not in lb.objects:
+                            lb.objects.link(o)
+                    for item in lb.collection_objects:
+                        item.light_linking.link_state = "EXCLUDE"
+                    sp.light_linking.blocker_collection = lb
+            # абажур светится сам слабо: настоящий абажур виден ровным пятном, но стену почти не освещает
+            for n, col, k in ((LAMP_SHADE, through, 0.2), (LAMP_BULB, LAMP_COLOR, 3.0)):
                 ob = bpy.data.objects.get(n)
                 if ob is not None:
                     for i in range(len(ob.material_slots)):
-                        J.swap_slot(ob, i, J.glow_material("rf_living_%s" % n, LAMP_COLOR, k))
+                        J.swap_slot(ob, i, J.glow_material("rf_living_%s" % n, col, k))
 
     if ph["led"] > 0.0:
         led_strip(ph["led"])

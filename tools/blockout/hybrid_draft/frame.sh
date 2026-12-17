@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Кадр гибридом целиком: линии, проходы цветов и масок, свет Cycles, сборка, линии поверх.
+#   bash tools/blockout/hybrid_draft/frame.sh КАМЕРА ФАЗА ПАПКА [ПОЗА]
+#   КАМЕРА — frame_living_kitchen | frame_living_sofa; ФАЗА — day | morning | evening | night;
+#   ПОЗА — tools/blockout/poses/<поза>.json (персонаж в кадре, вариант А).
+# env: RES (1920,1080), CS (выборки Cycles), GAIN (яркость сборки), ONLY=comp — только сборка по готовым проходам;
+#      ONLY=light — только свет Cycles и сборка (проходы цветов и линии уже в папке);
+#      ONLY=nolight — всё, кроме света Cycles (свет из папки — мелкая правка геометрии без часового пересчёта).
+# Рецепты фаз — скилл final-frame (.claude/skills/final-frame/SKILL.md), таблица «Рецепты фаз».
+set -u
+CAM=$1; PHASE=$2; OUT=$3; POSE=${4:-}
+cd "$(dirname "$0")/../../.."
+H=tools/blockout/hybrid_draft; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; F=assets/_source/blockout/apartment_lit.blend
+export RES=${RES:-1920,1080}
+RX=${RES%,*}; RY=${RES#*,}
+case $CAM in
+  frame_living_kitchen) LAROOM="room=living cam=kitchen";;
+  # торшер в кадре: абажур светится зелёным, как его ткань (GLOWCOL — для всех светящихся в кадре; на кухне ленту
+  # и подвес он перекрасил бы, поэтому только здесь). Разработчик 17.12.2026
+  frame_living_sofa) LAROOM="room=living cam=sofa"; GLOW_ENV="GLOWCOL=0.28,0.36,0.14 GLOWCORE=1 BLOOM=0.3";;
+  *) echo "нет настройки линий для $CAM"; exit 1;;
+esac
+# рецепты фаз: свет (SKY, SUN, PH) и сборка (GAIN, COOL, WINB, WB)
+SUNV=0.1,0.55,-0.83,0; SUNCOL=1.0,0.82,0.58; SUNANG=0.6; PH=""; WB=""
+case $PHASE in
+  day)     SKY=0.6,0.72,0.95,4;    G=16;  COOL=0.2; WINB=0.9;  WB=1.55,1.3,0.97;;
+  morning) SKY=0.55,0.7,1.0,3;     G=11;  COOL=0.3; WINB=1.15; SUNV=0.15,0.8,-0.5,14; SUNANG=3;;
+  evening) SKY=0.75,0.6,0.65,0.8;  G=2.5; COOL=0.3; WINB=1.0;  WB=1.12,1.0,0.86; PH=ceiling=0;;
+  night)   SKY=0.1,0.15,0.35,0.3;  G=1.2; COOL=0.3; WINB=0.7;  PH=pendant=0,ceiling=0;;
+  *) echo "фаза: day | morning | evening | night"; exit 1;;
+esac
+# торшер (вечер, ночь): спад 1/r и малое пропускание абажура — комната темнее прежнего рецепта, яркость ×1.44
+[ "$PHASE" = evening ] && [ "$CAM" = frame_living_sofa ] && G=3.6
+G=${GAIN:-$G}
+DN=$OUT/notulle; LA=$OUT/la; mkdir -p $OUT $DN $LA
+# кожа персонажа — смесь светлой и теневой текстуры по свету сцены, как во всех принятых кадрах: так персонаж
+# лучше вписан в комнату (разработчик 17.12.2026); JALB=1 даёт светлую кожу спрайта
+J=""; [ -n "$POSE" ] && J="JANE=$POSE ${JALB:+JALB=$JALB}"
+log() { echo "$(date +%T) $*"; }
+if [ "${ONLY:-}" != comp ]; then
+  if [ "${ONLY:-}" != light ]; then
+  log линии
+  PA=""; [ -n "$POSE" ] && PA="pose=$POSE"
+  "$B" -b $F --python tools/blockout/contour/la_apartment.py -- $LA frame lines $LAROOM res=$((RX*2)),$((RY*2)) phase=$PHASE $PA > $OUT/log_la.txt 2>&1
+  log "цвета без тюля"
+  env $J PH=$PH ALB_TULLE=0 WALL=A9BDD9 ALBEDO_ONLY=1 SUN=$SUNV SUNCOL=$SUNCOL "$B" -b $F --python $H/hybrid.py -- $CAM $PHASE $DN > $OUT/log_n.txt 2>&1
+  log "цвета, cel, маски"
+  env $J CEL=1 PH=$PH WALL=A9BDD9 MASK=1 ALBEDO_ONLY=1 SUN=$SUNV SUNCOL=$SUNCOL "$B" -b $F --python $H/hybrid.py -- $CAM $PHASE $OUT > $OUT/log_m.txt 2>&1
+  cp $OUT/winmask.exr $OUT/winmask_keep.exr
+  fi
+  if [ "${ONLY:-}" != nolight ]; then
+  log "свет Cycles"
+  env ${POSE:+JANE=$POSE} PH=$PH REAL=1 FABRIC=0.3 WALL=A9BDD9 NOWIN=1 SKY=$SKY CS=${CS:-1024} SUN=$SUNV SUNCOL=$SUNCOL SUNANG=$SUNANG TULLE=0.5 "$B" -b $F --python $H/hybrid.py -- $CAM $PHASE $OUT > $OUT/log_l.txt 2>&1
+  cp $OUT/winmask_keep.exr $OUT/winmask.exr
+  fi
+  grep -h -A6 Traceback $OUT/log_*.txt
+fi
+log сборка
+# JDIR — перепад света Cycles по фигуре персонажа (сторона к лампе светлее), сильно размытый
+env ${POSE:+JANEMODE=A JTINT=0.5 JEDGE=0 JSOFT=1 JDIR=2.5 JDIRR=120} ${GLOW_ENV:-} ${WB:+WB=$WB} BASE=1 FRAMEDIM=0.15 WINGRADE=1.1,1.0 "$B" -b --factory-startup --python $H/recomp.py -- $OUT $OUT $G $COOL $OUT/g.png $WINB r6 0 $DN 0.8 2>&1 | grep -A5 Traceback
+LN=$LA/la_frame.png
+if [ -n "$POSE" ]; then
+  "$B" -b --factory-startup --python $H/strip_char_lines.py -- $LN $OUT/janemask_h.exr $LA/la_nochar.png > /dev/null 2>&1; LN=$LA/la_nochar.png
+fi
+"$B" -b --factory-startup --python tools/blockout/contour/combine_la.py -- $OUT/g.png $LN $LA/geo_frame.exr $OUT/frame.png > /dev/null 2>&1
+log "готово: $OUT/frame.png"

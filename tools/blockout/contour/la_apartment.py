@@ -1,6 +1,6 @@
 """Линии Line Art для кадра квартиры (комната Джейн, героя или кухня-гостиная), вдвое крупнее кадра, плюс проход геометрии.
 Проба 05.12.2026; каждый кадр доводится своими параметрами.
-    blender -b assets/_source/blockout/apartment_lit.blend --python tools/blockout/contour/la_apartment.py -- папка тег lines room=jane|hero|living [cam=sofa|kitchen] [outfit=outdoor] [ключ=значение]
+    blender -b assets/_source/blockout/apartment_lit.blend --python tools/blockout/contour/la_apartment.py -- папка тег lines room=jane|hero|living [cam=sofa|kitchen] [outfit=outdoor] [pose=jane_kitchen_coffee] [ключ=значение]
 Дальше — combine_la.py."""
 import bpy, sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -8,13 +8,15 @@ sys.path.append(os.path.dirname(HERE))
 import character as CH, jane_frames as J, apartment_light as A, room_frames as R
 args = sys.argv[sys.argv.index("--")+1:]
 out, tag, mode = args[:3]
-P = dict(room="jane", cam="sofa", outfit="outdoor", bevel=1, sil="INDIVIDUAL", dbg=0, rad=0.0012, crad=0.6, inter=1, nudge="", only="", cthick=0.6, lsamples=16, small=0.5, sminlen=30, thick=1.6, crease=135, minlen=12, far=0.55, phase="day", res="1280,720", samples=32, char=1)
+P = dict(pose="", room="jane", cam="sofa", outfit="outdoor", bevel=1, sil="INDIVIDUAL", dbg=0, rad=0.0012, crad=0.6, inter=1, nudge="", only="", cthick=0.6, lsamples=16, small=0.5, sminlen=30, thick=1.6, crease=135, minlen=12, far=0.55, phase="day", res="1280,720", samples=32, char=1)
 for kv in args[3:]:
-    k, v = kv.split("="); P[k] = v if k in ("room", "cam", "outfit", "phase", "res", "only", "nudge", "sil") else float(v)
+    k, v = kv.split("="); P[k] = v if k in ("pose", "room", "cam", "outfit", "phase", "res", "only", "nudge", "sil") else float(v)
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in P["res"].split(","))
 objs = []   # room=hero — комната без персонажа
-if P["room"] == "jane":
+if P.get("pose"):
+    objs = CH.place_pose(P["pose"])   # персонаж в позе кадра (poses/<pose>.json)
+elif P["room"] == "jane":
     objs = CH.place(CH.model("jane", P["outfit"]), (4.75, 5.9),
                     look_at=J.CAMERAS["main"]["loc"][:2], name="ch_test")
 for o in objs:

@@ -1,0 +1,173 @@
+import bpy, sys, os, numpy as np
+a = sys.argv[sys.argv.index("--") + 1:]
+light_dir, albedo_dir, gain, cool, outp = a[0], a[1], float(a[2]), float(a[3]), a[4]
+winb = float(a[5]) if len(a) > 5 else 1.0
+def load(p):
+    im = bpy.data.images.load(p); w, h = im.size
+    return np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4), w, h
+al, w, h = load(albedo_dir + "/albedo.exr"); li, _, _ = load(light_dir + "/light.exr")
+import os as _o; light = li[..., :3] / float(_o.environ.get("BASE", "0.8"))
+import os
+if os.environ.get("WB"):
+    # баланс белого света: множители каналов, нормированные по яркости
+    wb = np.array([float(v) for v in os.environ["WB"].split(",")], np.float32)
+    light = light * (wb / (wb @ np.array([0.2126, 0.7152, 0.0722], np.float32)))
+mask = li[..., 3:4] > 0.5
+JM = os.environ.get("JANEMODE", "")
+if JM and not any(os.path.exists(albedo_dir + f) for f in ("/janemask_h.exr", "/janemask.exr")):
+    raise SystemExit("JANEMODE=" + JM + ": нет маски персонажа в " + albedo_dir)   # молча вышел бы вариант Б
+if JM:
+    # свет на персонаже: B — как есть (Cycles); A — форма из прохода cel, сила и цвет — средние Cycles по персонажу;
+    # V — свет Cycles, сведённый к тонам cel: цвет сглажен, яркость ступенями вокруг средней
+    if os.path.exists(albedo_dir + "/janemask_h.exr"):
+        # маска из рендера персонажа с вырезом вместо остального: учтены прозрачность его текстур и заслоняющее
+        jm = np.clip(load(albedo_dir + "/janemask_h.exr")[0][..., 3:4], 0, 1)
+    else:
+        jm = np.clip(load(albedo_dir + "/janemask.exr")[0][..., :1], 0, 1)
+    Y = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    def bx(x, r):
+        for _ in range(2):
+            for ax in (0, 1):
+                c = np.cumsum(np.pad(x, [(r + 1, r) if i == ax else (0, 0) for i in range(x.ndim)], mode="edge"), axis=ax)
+                x = (np.take(c, range(2 * r + 1, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - 2 * r - 1), axis=ax)) / (2 * r + 1)
+        return x
+    sw = jm.sum() + 1e-6
+    meanc = (light * jm).sum(axis=(0, 1)) / sw          # средний свет на персонаже, цвет и сила
+    lum = (light @ Y)[..., None]
+    meanl = float((lum * jm).sum() / sw)
+    if JM == "S":
+        # раздельно, как в аниме-играх: кожа — cel (А), одежда и волосы — объём Cycles со сжатым контрастом
+        cel, _, _ = load(albedo_dir + "/cel.exr")
+        ratio = (cel[..., :3] @ Y)[..., None] / np.maximum(al[..., :3] @ Y, 0.01)[..., None]
+        ratio = ratio / (float((ratio * jm).sum() / sw) + 1e-6)
+        tint_ = float(os.environ.get("JTINT", "1"))
+        chroma_ = meanc / (float(meanc @ Y) + 1e-6)
+        lA = (1 + (chroma_ - 1) * tint_) * meanl * ratio
+        lb = bx(lum * jm, 1) / np.maximum(bx(jm, 1), 1e-6)
+        lB = (1 + (chroma_ - 1) * tint_) * meanl * np.power(np.clip(lb / meanl, 1e-3, None), float(os.environ.get("JSOFT", "0.5")))
+        # кожа — по цвету прохода цветов (проба: тёплый светлый тон); в рабочем — маской материалов SKIN
+        c = al[..., :3]
+        sk = ((c[..., 0] > 0.45) & (c[..., 1] > 0.3) & (c[..., 0] > c[..., 1] * 1.1) & (c[..., 1] > c[..., 2] * 1.02))[..., None].astype(np.float32)
+        sk = bx(sk, 1) * jm
+        lj = lA * sk + lB * (1 - sk)
+    elif JM == "A":
+        cel, _, _ = load(albedo_dir + "/cel.exr")
+        alY = (al[..., :3] @ Y)[..., None]
+        ratio = (cel[..., :3] @ Y)[..., None] / np.maximum(alY, 0.01)
+        # на краю силуэта проходы cel и цветов сглажены по-разному, и деление давало светлую кромку:
+        # в полосе по краю — медианный свет, редкие выбросы внутри срезаются
+        med = float(np.median(ratio[jm[..., 0] > 0.9]))
+        core = (jm > 0.99).astype(np.float32)
+        er = int(os.environ.get("JEDGE", "2"))
+        for _ in range(er):
+            core = np.minimum(core, np.minimum(np.roll(core, 1, 0), np.roll(core, -1, 0)))
+            core = np.minimum(core, np.minimum(np.roll(core, 1, 1), np.roll(core, -1, 1)))
+        ratio = np.clip(ratio, 0.0, 3.0 * med) * core + med * (1 - core)
+        ratio = ratio / (float((ratio * jm).sum() / sw) + 1e-6)
+        # оттенок света комнаты на персонаже — долей JTINT от белого, как тон фазы на спрайте (1 — весь, 0 — нейтральный)
+        tint_ = float(os.environ.get("JTINT", "1"))
+        chroma_ = meanc / (float(meanc @ Y) + 1e-6)
+        lj = (1 + (chroma_ - 1) * tint_) * meanl * float(os.environ.get("JGAIN", "1")) * ratio
+        jdir = float(os.environ.get("JDIR", "0"))
+        if jdir > 0:
+            # крупный перепад света Cycles по фигуре: сторона к лампе светлее. Размыт сильно — мелкие тени
+            # (на лице, под прядями) не попадают, форма света по-прежнему из cel
+            rr = max(2, w // int(os.environ.get("JDIRR", "60")))
+            sm_ = bx(lum * core, rr) / np.maximum(bx(core, rr), 1e-6)
+            g_ = np.power(np.clip(sm_ / max(meanl, 1e-6), 0.3, 3.0), jdir)
+            lj = lj * g_ / (float((g_ * jm).sum() / sw) + 1e-6)
+    elif JM == "V":
+        k = float(os.environ.get("JK", "6"))
+        chroma = bx(light * jm, w // 60) / np.maximum(bx(lum * jm, w // 60), 1e-6)
+        t = bx(lum * jm, 1) / np.maximum(bx(jm, 1), 1e-6) / meanl
+        def ss(x, a0, a1):
+            u = np.clip((x - a0) / (a1 - a0), 0, 1); return u * u * (3 - 2 * u)
+        lo, hi = (float(v) for v in os.environ.get("JSTEP", "0.62,1.0").split(","))
+        tone = lo + (1 - lo) * ss(t, 0.55, 0.75) + (float(os.environ.get("JHI", "1.35")) - 1) * ss(t, 1.5, 1.9)
+        lj = chroma * meanl * tone
+    else:
+        lj = light
+    # свет персонажа — только внутри контура: в полосе обводки пиксель — смесь тёмной обводки и фона,
+    # и свет персонажа (ярче фона) давал вокруг силуэта светлый ореол
+    wj = jm
+    if "core" in dir() and os.environ.get("JSOFT", "0") != "1":
+        wj = core
+    # JSOFT=1 — край силуэта смешивается по доле покрытия (маска с вырезом сглажена так же, как цвета):
+    # жёсткая маска core давала лесенку по силуэту — край получал свет комнаты, середина — свет персонажа
+    light = light * (1 - wj) + lj * wj
+steps = int(a[7]) if len(a) > 7 else 0
+if steps > 0:
+    # свет ступенями, как у cel: яркость света в логарифме делится на полосы с мягким переходом
+    Lm = light.mean(axis=2, keepdims=True) * gain + 1e-6
+    t = np.log2(Lm) * steps / 4.0
+    f = np.floor(t); fr = t - f
+    soft = 0.25
+    sm = np.clip((fr - (1 - soft)) / soft, 0, 1); sm = sm * sm * (3 - 2 * sm)
+    Lq = 2 ** ((f + sm) * 4.0 / steps)
+    light = light * (Lq / Lm)
+res = al[..., :3] * light * gain
+ll = np.clip(light.mean(axis=2, keepdims=True) * gain, 0, 1)
+tint = np.array([0.82, 0.9, 1.08], np.float32)
+res = res * (1 + (tint - 1) * cool * (1 - ll) ** 2)
+# вид за окном и тюль в солнечный день — ярче и теплее, как пересвеченное окно
+alw = al[..., :3]
+if len(a) > 9:
+    # вид за окном: смесь прохода цветов с тюлем и без него — вуаль легче
+    al2, _, _ = load(a[8] + "/albedo.exr")
+    m = float(a[9]); alw = alw * (1 - m) + al2[..., :3] * m
+    # окно = где проходы с тюлем и без него различаются (тюль закрывает весь проём)
+import os
+if os.path.exists(albedo_dir + "/winmask.exr"):
+    wmk, _, _ = load(albedo_dir + "/winmask.exr")
+    mask = 1.0 - np.clip(wmk[..., :1], 0, 1)   # доля комнаты в пикселе: край окна смешивается плавно
+    glowm = wmk[..., 1:2]              # светящиеся абажуры и лента
+    framem = np.clip(wmk[..., 2:3], 0, 1)   # рама, подоконник, откос
+win = alw * winb * np.array([1.0, 0.97, 0.9], np.float32) if winb != 1.0 else alw
+if os.environ.get("WINGRADE"):
+    # улица днём: дымка снимается частично — контраст вокруг среднего тона и насыщенность
+    con, sat = (float(v) for v in os.environ["WINGRADE"].split(","))
+    mid = 0.35
+    win = mid * np.power(np.clip(win, 1e-4, None) / mid, con)
+    lw = win.mean(axis=2, keepdims=True)
+    win = lw + (win - lw) * sat
+res = res * mask + win * (1 - mask) if mask.dtype != bool else np.where(mask, res, win)
+tm = a[6] if len(a) > 6 else "soft"
+if tm.startswith("r"):
+    # HDR: расширенный Рейнхард по яркости, белая точка W — свет солнца не выгорает в плоское белое
+    W = float(tm[1:] or 8)
+    L = res.mean(axis=2, keepdims=True) + 1e-6
+    Ld = L * (1 + L / (W * W)) / (1 + L)
+    res = res * (Ld / L)
+else:
+    k = 0.8
+    res = np.where(res < k, res, k + (1 - k) * np.tanh((res - k) / (1 - k)))
+def box(x, rad):
+    # три прохода скользящего среднего ≈ гаусс
+    for _ in range(3):
+        for ax in (0, 1):
+            c = np.cumsum(np.pad(x, [(rad + 1, rad) if i == ax else (0, 0) for i in range(x.ndim)], mode="edge"), axis=ax)
+            hi = np.take(c, range(2 * rad + 1, c.shape[ax]), axis=ax); lo = np.take(c, range(0, c.shape[ax] - 2 * rad - 1), axis=ax)
+            x = (hi - lo) / (2 * rad + 1)
+    return x
+if "glowm" in globals() and glowm.max() > 0:
+    # лампа светится: сердцевина почти белая тёплая, вокруг мягкий ореол
+    warm = np.array([float(v) for v in os.environ.get("GLOWCOL", "1.0,0.84,0.6").split(",")], np.float32)
+    if os.environ.get("GLOWALB"):
+        # цвет свечения — из прохода цветов (абажур торшера светится зелёным сквозь ткань), × GLOWALB
+        warm = np.clip(al[..., :3] * float(os.environ["GLOWALB"]), 0, 1)
+    warm = np.broadcast_to(warm, res.shape)
+    core_ = float(os.environ.get("GLOWCORE", "0.85"))
+    res = res * (1 - core_ * glowm) + warm * core_ * glowm
+    bloom = float(os.environ.get("BLOOM", "0.5"))
+    halo = box(glowm * warm, max(2, w // 240)) * 0.6 + box(glowm * warm, max(4, w // 60)) * 0.4
+    res = res + halo * bloom
+if "framem" in globals():
+    # рама и подоконник у окна выгорают ярче комнаты — приглушаются отдельно (разработчик 16.12.2026)
+    res = res * (1 - float(os.environ.get("FRAMEDIM", "0.2")) * framem)
+res = np.clip(res, 0, 1)
+img = bpy.data.images.new("o", w, h, float_buffer=True)
+img.colorspace_settings.name = "Linear Rec.709"
+img.pixels[:] = np.concatenate([res, np.ones((h, w, 1), np.float32)], axis=2).ravel()
+sc = bpy.context.scene; sc.view_settings.view_transform = "Standard"
+sc.render.image_settings.file_format = "PNG"
+img.save_render(outp, scene=sc)

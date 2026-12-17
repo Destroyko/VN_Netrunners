@@ -1,0 +1,384 @@
+"""Гибрид: цвета материалов из EEVEE (cel без света) × настоящий свет из Cycles (всё серое).
+env: SUN "x,y,z,power", SUNCOL, CS (сэмплы Cycles), KEEPFILL=1 (оставить rf_fill/rf_bounce), RES, WIN (множитель окон)."""
+import bpy, sys, os, math
+import numpy as np
+sys.path.append("C:/PROJECTS/VN-netrunners/tools/blockout")
+import apartment_light as A, room_frames as R, living_frames as L, cel_shader as C
+cam, phase, out = sys.argv[sys.argv.index("--") + 1:][:3]
+E = os.environ.get
+os.makedirs(out, exist_ok=True)
+sc = bpy.context.scene
+w, h = (int(v) for v in E("RES", "960,540").split(","))
+sc.render.resolution_x, sc.render.resolution_y = w, h
+def close_cam():
+    """Пробная камера на персонажа: CLOSECAM="x,y,z,tx,ty,tz,lens"."""
+    import mathutils
+    v = [float(t) for t in E("CLOSECAM").split(",")]
+    cd = bpy.data.cameras.new("exp_close"); cd.lens = v[6]; cd.sensor_fit = "AUTO"
+    co = bpy.data.objects.new("exp_close", cd); sc.collection.objects.link(co)
+    co.location = v[:3]
+    d = mathutils.Vector(v[3:6]) - mathutils.Vector(v[:3])
+    co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return co
+sc.camera = close_cam() if cam == "close" else bpy.data.objects[cam]
+ph = L.PHASES["day"]
+ph["window"] = (ph["window"][0], ph["window"][1] * float(E("WIN", "1")))
+for kv in filter(None, E("PH", "").split(",")):
+    k, v = kv.split("="); L.PHASES[phase if phase != "morning" else "day"][k] = float(v)
+JOBJS = []
+if E("JANE"):
+    # персонаж в позе кадра (poses/<JANE>.json); пятна-тени под ним не нужны: тень настоящая, из Cycles
+    import character as CH, sprite_scene as SP
+    if E("POSEDIR"):
+        CH.POSES_DIR = E("POSEDIR")   # пробные позы вне репозитория
+    JOBJS = CH.place_pose(E("JANE"))
+    SP.smooth(list(JOBJS) + [o for o in bpy.data.objects if o.get("ch_outline_of") and o not in JOBJS])
+    for o in bpy.data.objects:
+        if o.name.startswith("jane_floor_shadow") or o.name.startswith("jane_contact"):
+            o.hide_render = True
+A.setup(phase, A.room_of(sc.camera), 32, True)
+x, y, z, p = (float(v) for v in E("SUN", "0.35,0.65,-0.65,4").split(","))
+R.sun_light((tuple(float(v) for v in E("SUNCOL", "1.0,0.82,0.58").split(",")), p, (x, y, z), float(E("SUNANG", "0.6"))))
+for n_ in filter(None, E("HIDE", "").split(",")):
+    bpy.data.objects[n_].hide_render = True       # отладка: убрать предмет или свет из кадра
+if E("WALL"):
+    hx = E("WALL").lstrip("#")
+    srgb = [int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in srgb]
+    src = bpy.data.materials["pal_wall_sand_mid"]
+    m2 = src.copy(); m2.name = "exp_wall"
+    ramp = next(n for n in m2.node_tree.nodes if n.type == "VALTORGB")
+    top = list(ramp.color_ramp.elements[-1].color)[:3]
+    for e in ramp.color_ramp.elements:
+        e.color = (*[e.color[i] / top[i] * lin[i] for i in range(3)], 1.0)
+    for n in ("l2_ext_e", "l2_ext_s", "l2_ext_w"):
+        for slot in bpy.data.objects[n].material_slots:
+            if slot.material == src:
+                slot.material = m2
+if E("ALB_TULLE"):
+    # тюль в кадре цветов: 0 — убран, иначе множитель альфы sheer-материала
+    v = float(E("ALB_TULLE"))
+    for n in L.TULLE:
+        ob = bpy.data.objects.get(n)
+        if ob is None:
+            continue
+        if v <= 0:
+            ob.hide_render = True
+fmt = sc.render.image_settings
+fmt.file_format = "OPEN_EXR"; fmt.color_depth = "32"; fmt.color_mode = "RGBA"
+# стекло не освещается светом окон: край конуса лампы в проёме ложился на стекло треугольником
+for o in bpy.data.objects:
+    if o.type == "LIGHT" and o.name.startswith("rf_window") and o.light_linking.receiver_collection:
+        rc = o.light_linking.receiver_collection
+        for wn in [w["name"] for w in L.WINDOWS]:
+            wo = bpy.data.objects.get(wn)
+            if wo is not None and wo.name not in rc.objects:
+                rc.objects.link(wo)
+        for item in rc.collection_objects:
+            item.light_linking.link_state = "EXCLUDE"
+# блики ламп в проходе цветов не нужны: на стекле они давали светлые треугольники
+for o in bpy.data.objects:
+    if o.type == "LIGHT":
+        o.data.specular_factor = 0.0
+# стекло в проходе цветов выключено: его глянец давал светлые треугольники, за окном и так экстерьер
+gl = bpy.data.materials.new("exp_glass_off"); gl.use_nodes = True
+gt = gl.node_tree; gt.nodes.clear()
+gt.links.new(gt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], gt.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+gl.surface_render_method = "BLENDED"
+for mm in [m for m in bpy.data.materials if m is not gl]:
+    nm = mm.name.lower()
+    if "glass_window" in nm or "стекл" in nm:
+        mm.user_remap(gl)
+if E("NOPOST"):
+    sc.render.use_compositing = False
+if E("CEL"):
+    # проход cel как в рабочих кадрах: форма света на персонаже двумя тонами (вариант А)
+    sc.render.filepath = out + "/cel.exr"
+    bpy.ops.render.render(write_still=True)
+# 1. цвета: отклик на свет плоский — тон материала как есть
+C.set_light_response(floor=1.0, tint=0.0, shadow=0.0, grad=0.0)
+if E("JALB"):
+    # персонаж в проходе цветов — светлая текстура (Lit), как на спрайте: узел ch_tone смешивает светлую и теневую
+    # текстуру по свету сцены, и в тусклой кухне кожа уходила в розовую тень. Смешивание фиксируется на светлой
+    for mm in [m for m in bpy.data.materials if m.name.startswith("ch_") and not m.name.startswith("ch_outline")]:
+        tn = mm.node_tree.nodes.get("ch_tone")
+        if tn is None:
+            continue
+        fac = tn.inputs[0]
+        for l in list(fac.links):
+            mm.node_tree.links.remove(l)
+        fac.default_value = float(E("JALB"))
+# проход света (REAL, BAKE) цвета не пишет: раньше он затирал albedo.exr прохода цветов, и настройки персонажа
+# из прохода цветов (JALB) в кадр не попадали (17.12.2026)
+if not (E("REAL") or E("BAKE")):
+    sc.render.filepath = out + "/albedo.exr"
+    bpy.ops.render.render(write_still=True)
+if E("MASK") and JOBJS:
+    # маска персонажа — его родными материалами, всё остальное вырезом (holdout): прозрачность кадра и есть то,
+    # что от персонажа видно, с учётом прозрачности его текстур и того, что его заслоняет
+    jn = {o.name for o in JOBJS}
+    held = []
+    for o in sc.objects:
+        if o.type in ("MESH", "CURVE", "CURVES") and not o.hide_render and o.name not in jn and o.get("ch_outline_of") not in jn:
+            o.is_holdout = True; held.append(o)
+    ft = sc.render.film_transparent; sc.render.film_transparent = True
+    pc = sc.render.use_compositing; sc.render.use_compositing = False
+    sc.render.filepath = out + "/janemask_h.exr"
+    bpy.ops.render.render(write_still=True)
+    for o in held:
+        o.is_holdout = False
+    sc.render.film_transparent = ft; sc.render.use_compositing = pc
+if E("MASK"):
+    # маска окна: стекло белое, всё остальное чёрное; тюль убран, шторы и рама закрывают стекло как в кадре
+    # красный канал — стекло окна, зелёный — светящиеся абажуры и лента. Запускать отдельно от Cycles:
+    # подмена материалов здесь не откатывается
+    def emis(name, c):
+        mm = bpy.data.materials.new(name); mm.use_nodes = True
+        t = mm.node_tree; t.nodes.clear()
+        em = t.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*c, 1.0)
+        mo2 = t.nodes.new("ShaderNodeOutputMaterial"); t.links.new(em.outputs[0], mo2.inputs["Surface"])
+        return mm
+    # окно — то, где сквозь стекло видна улица (материалы ext_* и небо мира); само стекло прозрачное,
+    # иначе в маску попадал бортик рамы за стеклом и выходил неосвещённой холодной полосой
+    mw_, mb_, mg_ = emis("mask_w", (1, 0, 0)), emis("mask_b", (0, 0, 0)), emis("mask_g", (0, 1, 0))
+    mt_ = bpy.data.materials.new("mask_t"); mt_.use_nodes = True
+    tt = mt_.node_tree; tt.nodes.clear()
+    tt.links.new(tt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], tt.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    mt_.surface_render_method = "BLENDED"
+    # синий канал — рама, подоконник и откос окна: в сборке их можно приглушить отдельно
+    mbl_ = emis("mask_bl", (0, 0, 1))
+    for o in bpy.data.objects:
+        if o.type != "MESH":
+            continue
+        if o.name.startswith(("l2_window_", "l2_sill_")) or o.name in ("l2_ext_s",):
+            for sl in o.material_slots:
+                nm0 = sl.material.name.lower() if sl.material else ""
+                if "glass" in nm0:
+                    continue
+                if o.name == "l2_ext_s" and "wall_cream" not in nm0:
+                    continue
+                sl.material = mbl_
+    for mm in [m for m in bpy.data.materials if m not in (mw_, mb_, mg_, mt_, mbl_)]:
+        nm = mm.name.lower()
+        if nm.startswith("rf_") and "glow" in nm or nm.startswith("rf_living_"):
+            mm.user_remap(mg_)
+        elif "glass_window" in nm or nm == "exp_glass_off":
+            mm.user_remap(mt_)
+        else:
+            mm.user_remap(mw_ if nm.startswith("ext_") else mb_)
+    wo = bpy.data.worlds.new("mask_world"); wo.use_nodes = True
+    wt = wo.node_tree; wt.nodes.clear()
+    bg = wt.nodes.new("ShaderNodeBackground"); bg.inputs["Color"].default_value = (1, 0, 0, 1)
+    wt.links.new(bg.outputs[0], wt.nodes.new("ShaderNodeOutputWorld").inputs["Surface"])
+    sc.world = wo
+    sc.render.film_transparent = False
+    hid = []
+    for n in L.TULLE:
+        ob = bpy.data.objects.get(n)
+        if ob is not None and not ob.hide_render:
+            ob.hide_render = True; hid.append(ob)
+    sc.render.filepath = out + "/winmask.exr"
+    bpy.ops.render.render(write_still=True)
+    for ob in hid:
+        ob.hide_render = False
+
+if E("ALBEDO_ONLY"):
+    sys.exit(0)
+# 2. свет: Cycles, все поверхности серые
+orig = {o.name: [m.name.lower() for m in o.data.materials if m] for o in bpy.data.objects if o.type == "MESH"}
+bpy.context.view_layer.update()
+for o in bpy.data.objects:
+    if o.type == "MESH":
+        mats = orig.get(o.name, [])
+        ymax = max((o.matrix_world @ __import__("mathutils").Vector(c)).y for c in o.bound_box)
+        if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or o.name.startswith("shadow_"):
+            o.hide_render = True
+if not E("KEEPFILL"):
+    for n in ("rf_fill", "rf_bounce"):
+        ob = bpy.data.objects.get(n)
+        if ob is not None:
+            ob.hide_render = True
+white = bpy.data.materials.new("exp_white")
+white.use_nodes = True
+bsdf = next(n for n in white.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+bsdf.inputs["Base Color"].default_value = (*[float(E("BASE", "0.8"))] * 3, 1.0)
+bsdf.inputs["Roughness"].default_value = 1.0
+bsdf.inputs["Specular IOR Level"].default_value = 0.0
+clear = bpy.data.materials.new("exp_clear")
+clear.use_nodes = True
+nt = clear.node_tree; nt.nodes.clear()
+tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mo = nt.nodes.new("ShaderNodeOutputMaterial")
+# стекло прозрачное и для камеры: бортик рамы за стеклом должен получить свет (окно берётся по маске)
+nt.links.new(tr.outputs[0], mo.inputs["Surface"])
+# стекло прозрачное, остальное серое: подмена самого материала (и в Geometry Nodes)
+# светящиеся абажуры и лента остаются светящимися: иначе лампа в кадре серая, хотя комнату освещает
+glow = bpy.data.materials.new("exp_glow"); glow.use_nodes = True
+gt2 = glow.node_tree; gt2.nodes.clear()
+ge = gt2.nodes.new("ShaderNodeEmission"); ge.inputs["Strength"].default_value = float(E("GLOW", "6"))
+gt2.links.new(ge.outputs[0], gt2.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+for mm in [m for m in bpy.data.materials if m.name not in ("exp_white", "exp_clear", "exp_glow") and not m.name.startswith("exp_real_")]:
+    nm = mm.name.lower()
+    if nm.startswith("rf_living_" + L.LAMP_SHADE):
+        # абажур торшера светится своим цветом (свет сквозь зелёную ткань), не белым
+        em0 = next(n for n in mm.node_tree.nodes if n.type == "EMISSION")
+        gs = bpy.data.materials.new("exp_glow_shade"); gs.use_nodes = True
+        gn = gs.node_tree; gn.nodes.clear(); ge2 = gn.nodes.new("ShaderNodeEmission")
+        ge2.inputs["Color"].default_value = em0.inputs["Color"].default_value[:]
+        ge2.inputs["Strength"].default_value = float(E("GLOW", "6")) * em0.inputs["Strength"].default_value
+        gn.links.new(ge2.outputs[0], gn.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+        mm.user_remap(gs)
+        continue
+    if nm.startswith("rf_") and "glow" in nm or nm.startswith("rf_living_"):
+        mm.user_remap(glow)
+        continue
+    if "glass_window" in nm or nm == "exp_glass_off":
+        mm.user_remap(clear)
+    elif "shadow" in nm and getattr(mm, "surface_render_method", "") == "BLENDED":
+        # нарисованная тень-подложка (картины): в цветах полупрозрачная, а здесь стала бы серой пластинкой в
+        # 3 мм от стены, и её край шёл по стене прямоугольником (разработчик 17.12.2026)
+        mm.user_remap(clear)
+    elif mm.name.startswith("ch_") and not mm.name.startswith("ch_outline"):
+        # материал персонажа: ровный серый, но с прозрачностью своей текстуры — иначе кончики прядей, ресницы
+        # и блики глаз стали бы непрозрачными пластинами и отбрасывали тень
+        src_ = next((n for n in mm.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and n.outputs["Alpha"].is_linked), None)
+        cm = bpy.data.materials.new("exp_real_" + mm.name); cm.use_nodes = True
+        ct = cm.node_tree; ct.nodes.clear()
+        db = ct.nodes.new("ShaderNodeBsdfDiffuse"); db.inputs["Color"].default_value = (*[float(E("BASE", "0.45"))] * 3, 1.0)
+        mo_ = ct.nodes.new("ShaderNodeOutputMaterial")
+        if src_ is not None:
+            tx = ct.nodes.new("ShaderNodeTexImage"); tx.image = src_.image; tx.interpolation = src_.interpolation
+            uvn = next((l.from_node for l in src_.inputs["Vector"].links), None) if src_.inputs["Vector"].is_linked else None
+            if uvn is not None and uvn.type == "UVMAP":
+                um = ct.nodes.new("ShaderNodeUVMap"); um.uv_map = uvn.uv_map; ct.links.new(um.outputs[0], tx.inputs["Vector"])
+            tr_ = ct.nodes.new("ShaderNodeBsdfTransparent"); mx_ = ct.nodes.new("ShaderNodeMixShader")
+            ct.links.new(tx.outputs["Alpha"], mx_.inputs[0]); ct.links.new(tr_.outputs[0], mx_.inputs[1]); ct.links.new(db.outputs[0], mx_.inputs[2])
+            ct.links.new(mx_.outputs[0], mo_.inputs["Surface"])
+        else:
+            ct.links.new(db.outputs[0], mo_.inputs["Surface"])
+        mm.user_remap(cm)
+    elif E("REAL"):
+        # настоящий цвет материала: отражённый свет нужной силы и цвета (шторы не светят на стену как белая стена)
+        col = tuple(mm.diffuse_color)[:3]
+        if all(abs(c - 0.8) < 1e-3 for c in col):
+            col = (float(E("BASE", "0.45")),) * 3
+        rm = bpy.data.materials.new("exp_real_" + mm.name); rm.use_nodes = True
+        rt = rm.node_tree; rt.nodes.clear()
+        # отражённые лучи видят настоящий цвет (у ткани — приглушённый: она почти впитывает свет,
+        # разработчик 16.12.2026); камера — ровный серый: деление на тёмный цвет вытаскивало пятна денойзера
+        k_ = float(E("FABRIC", "0.5")) if ("fabric" in nm or "ткан" in nm) else 1.0
+        # отсвет вдвое бледнее цвета поверхности: синие стены перекрашивали отражённым светом стену с окном,
+        # и она выходила насыщеннее боковой (разработчик 16.12.2026)
+        sat_ = float(E("BOUNCESAT", "0.5")); y_ = 0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]
+        col = tuple(y_ + (c - y_) * sat_ for c in col)
+        dk = rt.nodes.new("ShaderNodeBsdfDiffuse"); dk.inputs["Color"].default_value = (*[c * k_ for c in col], 1.0)
+        gr = rt.nodes.new("ShaderNodeBsdfDiffuse"); gr.inputs["Color"].default_value = (*[float(E("BASE", "0.45"))] * 3, 1.0)
+        lp_ = rt.nodes.new("ShaderNodeLightPath"); mx_ = rt.nodes.new("ShaderNodeMixShader")
+        mo_ = rt.nodes.new("ShaderNodeOutputMaterial")
+        rt.links.new(lp_.outputs["Is Camera Ray"], mx_.inputs[0])
+        rt.links.new(dk.outputs[0], mx_.inputs[1]); rt.links.new(gr.outputs[0], mx_.inputs[2])
+        rt.links.new(mx_.outputs[0], mo_.inputs["Surface"])
+        mm.user_remap(rm)
+    else:
+        mm.user_remap(white)
+# тюль рассеивает солнце: часть света проходит насквозь, часть — рассеянно
+if E("TULLE"):
+    tul = bpy.data.materials.new("exp_tulle"); tul.use_nodes = True
+    nt = tul.node_tree; nt.nodes.clear()
+    t1 = nt.nodes.new("ShaderNodeBsdfTransparent"); t2 = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    t2.inputs["Color"].default_value = (0.95, 0.95, 0.95, 1.0)
+    mx = nt.nodes.new("ShaderNodeMixShader"); mo = nt.nodes.new("ShaderNodeOutputMaterial")
+    mx.inputs[0].default_value = float(E("TULLE"))
+    nt.links.new(t1.outputs[0], mx.inputs[1]); nt.links.new(t2.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], mo.inputs["Surface"])
+    for n in L.TULLE:
+        ob = bpy.data.objects.get(n)
+        if ob is not None:
+            ob.visible_camera = False      # свет рассеивает, а в кадре окно берётся из прохода цветов
+            for slot in ob.material_slots:
+                slot.material = tul
+if E("NOWIN"):
+    for o in bpy.data.objects:
+        if o.type == "LIGHT" and o.name.startswith("rf_window"):
+            o.hide_render = True
+if E("SKY"):
+    r_, g_, b_, st = (float(v) for v in E("SKY").split(","))
+    bg = next(n for n in sc.world.node_tree.nodes if n.type == "BACKGROUND")
+    bg.inputs["Color"].default_value = (r_, g_, b_, 1.0)
+    bg.inputs["Strength"].default_value = st
+sc.render.engine = "CYCLES"
+# видеокарта: в файле сцены Cycles стоит на процессоре, и проход света шёл ~45 мин (17.12.2026)
+if E("CPU") != "1":
+    cp_ = bpy.context.preferences.addons["cycles"].preferences
+    for t_ in ("OPTIX", "CUDA"):
+        try:
+            cp_.compute_device_type = t_
+        except TypeError:
+            continue
+        cp_.get_devices()
+        gpus_ = [d for d in cp_.devices if d.type == t_]
+        if gpus_:
+            for d in cp_.devices:
+                d.use = d.type == t_
+            sc.cycles.device = "GPU"
+            print("[hybrid] Cycles: %s %s" % (t_, gpus_[0].name), flush=True)
+            break
+sc.cycles.samples = int(E("CS", "128"))
+sc.cycles.use_denoising = True
+if E("BORDER"):
+    # проба куска кадра: x0,x1,y0,y1 в долях (y снизу)
+    b_ = [float(v) for v in E("BORDER").split(",")]
+    sc.render.use_border = True; sc.render.use_crop_to_border = False
+    sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = b_
+sc.cycles.max_bounces = 6
+sc.render.film_transparent = True
+if E("BAKE"):
+    # проба запечённого света: те же материалы и свет, но вместо кадра камеры — атлас освещённости
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bake_light.py"), encoding="utf-8").read())
+    sys.exit(0)
+if E("REAL"):
+    # свет = (кадр − свечение) / цвет поверхности (DiffCol): кадр Cycles очищен денойзером, деление даёт чистый свет
+    vl = sc.view_layers[0]; vl.use_pass_diffuse_color = True; vl.use_pass_emit = True
+    f = sc.render.image_settings; f.media_type = "MULTI_LAYER_IMAGE"; f.file_format = "OPEN_EXR_MULTILAYER"; f.color_depth = "32"
+    sc.render.filepath = out + "/light_ml.exr"
+    bpy.ops.render.render(write_still=True)
+    import OpenImageIO as oiio
+    inp = oiio.ImageInput.open(out + "/light_ml.exr"); ch = {}; k = 0
+    while inp.seek_subimage(k, 0):
+        sp = inp.spec(); px = inp.read_image(oiio.FLOAT).reshape(sp.height, sp.width, -1)
+        for i, n in enumerate(sp.channelnames): ch[n.split(".", 1)[-1]] = px[..., i]
+        k += 1
+    inp.close()
+    get = lambda p: np.stack([ch[p + "." + c] for c in "RGB"], axis=2)
+    comb = get("Combined"); dc = get("Diffuse Color"); em = get("Emission"); al_ = ch["Combined.A"]
+    lit = np.where(dc > 0.02, (comb - em) / np.maximum(dc, 0.02), comb)
+    o = oiio.ImageOutput.create(out + "/light.exr")
+    o.open(out + "/light.exr", oiio.ImageSpec(lit.shape[1], lit.shape[0], 4, oiio.FLOAT))
+    o.write_image(np.concatenate([lit, al_[..., None]], axis=2).astype(np.float32)); o.close()
+    sys.exit(0)
+sc.render.filepath = out + "/light.exr"
+bpy.ops.render.render(write_still=True)
+# 3. сборка
+def load(p):
+    im = bpy.data.images.load(p)
+    a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    return a
+al = load(out + "/albedo.exr"); li = load(out + "/light.exr")
+light = li[..., :3] / 0.8
+lum = light.mean(axis=2)[li[..., 3] > 0.5]
+gain = float(E("GAIN", "0")) or 0.85 / np.percentile(lum, 75)
+print("GAIN", gain, "p50", np.percentile(lum, 50), "p95", np.percentile(lum, 95))
+res = al[..., :3] * light * gain
+# холодная тень: где света мало, цвет тянется к холодному
+cool = float(E("COOL", "0.2"))
+ll = np.clip(light.mean(axis=2, keepdims=True) * gain, 0, 1)
+tint = np.array([0.82, 0.9, 1.08], np.float32)
+res = res * (1 + (tint - 1) * cool * (1 - ll) ** 2 / max(cool, 1e-6) * cool) if cool > 0 else res
+mask = (li[..., 3:4] > 0.5)
+res = np.where(mask, res, al[..., :3])
+k = 0.8
+res = np.where(res < k, res, k + (1 - k) * np.tanh((res - k) / (1 - k)))
+img = bpy.data.images.new("hyb", w, h, float_buffer=True)
+img.colorspace_settings.name = "Linear Rec.709"
+img.pixels[:] = np.concatenate([res, np.ones((h, w, 1), np.float32)], axis=2).ravel()
+fmt.file_format = "PNG"; fmt.color_depth = "8"
+img.save_render(out + "/hybrid.png", scene=sc)

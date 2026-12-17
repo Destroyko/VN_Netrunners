@@ -188,6 +188,28 @@ class Mesh:
             v.co.z = c[2] + v.co.z * rz * j
         self._tag(r["verts"], tint)
 
+    def crown(self, c, rx, rz, tint, subdiv, lumps, lump_sd=1):
+        """Крона лиственного из комков (17.12.2026, разработчик: одна сфера читалась шариком): центральный
+        комок и `lumps` меньших вокруг, больше вверх и в стороны; у каждого плоское дно и свой оттенок — крона
+        получает неровный силуэт, просветы и пятна света и тени. Свой генератор от места, как у ели."""
+        lr = random.Random(int(c[0] * 1000.0) * 7919 + int(c[1] * 1000.0) + 17)
+        parts = [(0.0, 0.0, -0.1, 0.72, subdiv)]
+        for _ in range(lumps):
+            a = lr.uniform(0.0, math.tau)
+            e = lr.uniform(-0.15, 1.0)                       # угол над горизонтом: комки чаще сверху
+            d = lr.uniform(0.38, 0.62)
+            parts.append((math.cos(a) * math.cos(e) * d, math.sin(a) * math.cos(e) * d, math.sin(e) * d,
+                          lr.uniform(0.38, 0.58), lump_sd))
+        for px, py, pz, s, sd in parts:
+            r = bmesh.ops.create_icosphere(self.bm, subdivisions=sd, radius=1.0)
+            for v in r["verts"]:
+                j = 1.0 + lr.uniform(-0.1, 0.1)
+                z = max(v.co.z, -0.5) * s * j                # плоское дно: снизу крона ровнее
+                v.co.x = c[0] + (px + v.co.x * s * j) * rx
+                v.co.y = c[1] + (py + v.co.y * s * j) * rx
+                v.co.z = c[2] + (pz + z) * rz
+            self._tag(r["verts"], min(1.0, max(0.0, tint + lr.uniform(-0.18, 0.18))))
+
     def cone(self, c, r, h, tint, segs=8):
         """Ель: конус от основания c вверх на h."""
         res = bmesh.ops.create_cone(self.bm, cap_ends=True, segments=segs, radius1=r, radius2=0.0, depth=h)
@@ -196,6 +218,37 @@ class Mesh:
             v.co.y += c[1]
             v.co.z += c[2] + h / 2
         self._tag(res["verts"], tint)
+
+    def fir(self, c, r, h, tint, segs=8, tiers=3):
+        """Ель ярусами (16.12.2026, разработчик: один конус читался треугольником): конусы друг на друге,
+        нижний край каждого — зубцами и чуть провисает. Свой генератор от места, общий rng не сдвигается —
+        остальной вид остаётся прежним."""
+        lr = random.Random(int(c[0] * 1000.0) * 7919 + int(c[1] * 1000.0))
+        for t in range(tiers):
+            k = t / tiers
+            # ярусы короткие и широкие: низ следующего заметно выступает из-под предыдущего — силуэт ступенями
+            # ступени нужны и у макушки: из окна кухни часто видна только верхняя треть ели
+            z0 = c[2] + h * (0.8 * k)                        # низ яруса
+            th = h * (0.3 if t < tiers - 1 else 1.0 - 0.8 * k)     # высота яруса, верхний — до макушки
+            rr = r * (1.0 - 0.62 * k) * lr.uniform(0.92, 1.05)
+            res = bmesh.ops.create_cone(self.bm, cap_ends=True, segments=segs * 2, radius1=rr, radius2=0.0, depth=th)
+            ring = [v for v in res["verts"] if v.co.z < 0.0]
+            ring.sort(key=lambda v: math.atan2(v.co.y, v.co.x))
+            for i, v in enumerate(ring):
+                if i % 2:                                     # зубец внутрь и вверх
+                    v.co.x *= 0.6
+                    v.co.y *= 0.6
+                    v.co.z += th * 0.16
+                else:
+                    v.co.z -= th * lr.uniform(0.0, 0.06)
+            rot = lr.uniform(0.0, math.tau)
+            cs, sn = math.cos(rot), math.sin(rot)
+            for v in res["verts"]:
+                x, y = v.co.x, v.co.y
+                v.co.x = c[0] + x * cs - y * sn
+                v.co.y = c[1] + x * sn + y * cs
+                v.co.z += z0 + th / 2
+            self._tag(res["verts"], tint)
 
     def finish(self, mat, coll, smooth=False):
         mesh = bpy.data.meshes.new(self.name)
@@ -408,7 +461,8 @@ def build(seed=7):
 
     # --- холмы и горы
     ridge(coll, M["hills"], rng, "ext_n_hills", -1850.0, -2350.0, 50.0, 160.0, 220.0, rows=5, tinted=True)
-    ridge(coll, M["mount"], rng, "ext_n_mountains", -3150.0, -3750.0, 300.0, 820.0, 520.0, rows=7)
+    # горы убраны (16.12.2026, разработчик): в 3 км от окна они выходили нереально большими, а просветы
+    # неба между пиками сквозь тюль читались светлыми треугольниками
 
     # --- небо
     X._plane_y("ext_n_sky", -8000.0, 8000.0, G0 - 20.0, 1800.0, SKY_Y, M["sky"], coll)
@@ -423,7 +477,7 @@ def _tree(crowns, trunks, rng, x, y, near, scale=1.0, conifer=None):
     if conifer:
         h = rng.uniform(10, 17) * scale
         r = h * rng.uniform(0.22, 0.3)
-        crowns.cone((x, y, G0 + 1.5), r, h, rng.uniform(0.0, 0.18), 10 if near else 6)
+        crowns.fir((x, y, G0 + 1.5), r, h, rng.uniform(0.0, 0.18), 10 if near else 6, 6 if near else 4)
         if near:
             trunks.box(x - 0.2, x + 0.2, y - 0.2, y + 0.2, G0, G0 + 2.0)
         return
@@ -431,7 +485,12 @@ def _tree(crowns, trunks, rng, x, y, near, scale=1.0, conifer=None):
     rx = rng.uniform(2.8, 5.0) * scale
     rz = rx * rng.uniform(0.8, 1.1)
     zc = G0 + h - rz
-    crowns.blob((x, y, zc), rx, rz, rng.uniform(0.4, 1.0), sub, rng)
+    tint = rng.uniform(0.4, 1.0)
+    # прежняя сфера брала разброс каждой вершины из общего rng (42 или 162 вершины): шаги сохраняются,
+    # иначе сдвинулись бы все следующие деревья, дома и холмы
+    for _ in range(42 if sub == 1 else 162):
+        rng.random()
+    crowns.crown((x, y, zc), rx, rz, tint, sub, 6 if near else 3)
     if near:
         trunks.box(x - 0.22, x + 0.22, y - 0.22, y + 0.22, G0, zc - rz * 0.5)
 
