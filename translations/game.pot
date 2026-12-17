@@ -106,7 +106,15 @@ msgstr ""
 msgid "День %d, %02d:%02d"
 msgstr ""
 
-#: res://src/autoload/needs_manager.gd:37
+#: res://src/autoload/dialogue_manager.gd:81
+msgid "некого ставить в кадр"
+msgstr ""
+
+#: res://src/autoload/dialogue_manager.gd:84
+msgid "не нашёл файл диалога %s"
+msgstr ""
+
+#: res://src/autoload/needs_manager.gd:40
 msgid "вырубился"
 msgstr ""
 
@@ -155,6 +163,18 @@ msgstr ""
 
 #: res://src/systems/background/background_tasks.gd:115
 msgid "ошибка: файл не зашифрован"
+msgstr ""
+
+#: res://src/systems/dialogue/dialogue_director.gd:33
+msgid "поле %s не пишется режиссёром"
+msgstr ""
+
+#: res://src/systems/dialogue/dialogue_director.gd:37
+msgid "в %s нет узла %s"
+msgstr ""
+
+#: res://src/systems/dialogue/dialogue_director.gd:41
+msgid "не удалось записать %s (%d)"
 msgstr ""
 
 #: res://src/systems/dialogue/dialogue_input.gd:17
@@ -1218,6 +1238,7 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:30
+#: res://src/ui/dialogue/dialogue_overlay.gd:497
 msgid "История"
 msgstr ""
 
@@ -1286,33 +1307,33 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:22
 #: res://src/ui/desktop/desktop.gd:384
-#: res://src/ui/phone/phone_overlay.gd:29
+#: res://src/ui/phone/phone_overlay.gd:30
 msgid "Почта"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:23
-#: res://src/ui/phone/phone_overlay.gd:30
+#: res://src/ui/phone/phone_overlay.gd:31
 msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:25
 #: res://src/ui/desktop/desktop.gd:375
-#: res://src/ui/phone/phone_overlay.gd:31
+#: res://src/ui/phone/phone_overlay.gd:32
 msgid "Новости"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:27
-#: res://src/ui/phone/phone_overlay.gd:32
+#: res://src/ui/phone/phone_overlay.gd:33
 msgid "Магазин"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:29
-#: res://src/ui/phone/phone_overlay.gd:34
+#: res://src/ui/phone/phone_overlay.gd:35
 msgid "Задачи"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:30
-#: res://src/ui/phone/phone_overlay.gd:28
+#: res://src/ui/phone/phone_overlay.gd:29
 msgid "Сообщения"
 msgstr ""
 
@@ -1985,11 +2006,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:203
+#: res://src/ui/dialogue/dialogue_overlay.gd:253
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:240
+#: res://src/ui/dialogue/dialogue_overlay.gd:290
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -1998,7 +2019,7 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:435
+#: res://src/ui/dialogue/dialogue_overlay.gd:558
 msgid "Журнал реплик (H — закрыть)"
 msgstr ""
 
@@ -2218,28 +2239,20 @@ msgstr ""
 msgid "Вы: "
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:33
+#: res://src/ui/phone/phone_overlay.gd:34
 msgid "Будильник"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:35
+#: res://src/ui/phone/phone_overlay.gd:36
 msgid "Карта"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:378
+#: res://src/ui/phone/phone_overlay.gd:379
 msgid "Телефон (Q)"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:394
-msgid "Назад"
-msgstr ""
-
-#: res://src/ui/phone/phone_overlay.gd:399
-msgid "Домой"
-msgstr ""
-
-#: res://src/ui/phone/phone_overlay.gd:404
-msgid "Свернуть (Q)"
+#: res://src/ui/phone/phone_overlay.gd:400
+msgid "Домой. На главном экране — убрать телефон (Q)"
 msgstr ""
 
 #: res://src/ui/quests/planner_app.gd:44

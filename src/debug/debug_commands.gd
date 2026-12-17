@@ -16,6 +16,7 @@ const HELP: Dictionary = {
 	"heat": "heat <±сколько> | heat =<значение> — изменить или задать заметность",
 	"needs": "needs | needs <energy|satiety> <±сколько|=значение> — показать или изменить энергию и сытость",
 	"dialogue": "dialogue <id> — запустить диалог (например, dialogue dlg_test)",
+	"direct": "direct <id> — режиссёр диалога: позы и эмоции под реплики пишутся в файл диалога",
 	"go": "go | go <loc_id> — где герой и куда можно; перейти в локацию без дверей",
 	"bed": "bed <sleep|wait> <чч:мм> — лечь в кровать до будильника: спать или подождать (как кровать в комнате)",
 	"time": "time | time +<минут> | time <день> <чч:мм> — показать, продвинуть или перевести время",
@@ -60,6 +61,10 @@ static func run(line: String) -> String:
 			if args.is_empty():
 				return "dialogue: " + str(HELP["dialogue"])
 			return "диалог: %s" % args[0] if DialogueManager.request(args[0]) else "нет такого диалога: %s" % args[0]
+		"direct":
+			if args.is_empty():
+				return "direct: " + str(HELP["direct"])
+			return "режиссёр: %s" % args[0] if DialogueManager.direct(args[0]) else "нет такого диалога: %s" % args[0]
 		"go":
 			if args.is_empty():
 				return "герой: %s

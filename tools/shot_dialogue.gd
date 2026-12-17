@@ -1,7 +1,8 @@
 extends Node
 ## Снимки окна диалога 1280×720 для проверки вёрстки (макет B, art/characters-in-scenes.md):
 ##   godot --path . res://tools/shot_dialogue.tscn -- [day|evening|night] [id диалога]
-## Второй аргумент — другой диалог (например dlg_test_call — звонок): только первая реплика.
+## Второй аргумент — другой диалог (например dlg_test_call — звонок): только первая реплика;
+## `direct` — панель режиссёра диалогов.
 ## Под окном — кадр комнаты героя, диалог dlg_test: реплика, выборы, мысль героя (собеседник остаётся).
 ## Нужен обычный режим с окном (не --headless). Кладёт PNG в tools/out/.
 
@@ -22,6 +23,16 @@ func _ready() -> void:
 	add_child(back)
 	root.theme = GameTheme.build()
 	var dialogue: String = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "dlg_test"
+	# «direct» — снимок панели режиссёра на dlg_test (файл диалога не меняется: только смотрим).
+	if dialogue == "direct":
+		DialogueManager.direct("dlg_test")
+		DialogueOverlay.set_speed(0.0)
+		DialogueOverlay.show_node()
+		await _shot("director_%s" % phase)
+		DialogueManager.advance()
+		await _shot("director_%s_choices" % phase)
+		get_tree().quit()
+		return
 	DialogueManager.request(dialogue)
 	# Скорость из настроек ставится при старте диалога — для снимка текст сразу целиком.
 	DialogueOverlay.set_speed(0.0)

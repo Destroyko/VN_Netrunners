@@ -166,5 +166,10 @@ static func triggers() -> Dictionary:
 
 
 ## Сбросить кэш: после правки JSON в отладке и между тестами.
+## Забыть один прочитанный файл: его переписали (режиссёр диалогов), следующее чтение — с диска.
+static func forget(path: String) -> void:
+	_cache.erase(path)
+
+
 static func clear_cache() -> void:
 	_cache.clear()

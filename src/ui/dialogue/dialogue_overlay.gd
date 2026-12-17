@@ -65,6 +65,8 @@ var _tooltip: PanelContainer
 var _tooltip_label: Label
 var _journal: PanelContainer
 var _journal_list: RichTextLabel
+## Панель режиссёра (`direct` в консоли F1) — только в его режиме.
+var _director: DirectorPanel
 var _chars_per_second: float = AppSettings.DEFAULT_TEXT_SPEED
 var _typing: float = 0.0
 ## Тема, которой сейчас нарисовано окно ("" — ещё не применяли).
@@ -103,6 +105,8 @@ func show_node() -> void:
 		_set_shown(false)
 		return
 	var node: Dictionary = run.node()
+	_director.refresh()
+	_place_choices()
 	_show_backdrop(run.background)
 	_blur.visible = not _backdrop.visible
 	_phone.visible = run.is_call()
@@ -164,6 +168,16 @@ func _set_shown(on: bool) -> void:
 		_phone.visible = false
 		_fade.visible = false
 		_choices_area.visible = false
+		_director.visible = false
+
+
+## Варианты ответа — столбиком над панелью; при режиссёре — правее его панели, чтобы не перекрывались.
+func _place_choices() -> void:
+	var directing: bool = _director.visible
+	_director.reset_size()
+	_choices_area.offset_left = _director.size.x + BOX_MARGIN * 2.0 if directing else 0.0
+	var room: float = get_viewport().get_visible_rect().size.x * BOX_RIGHT - _choices_area.offset_left - BOX_MARGIN
+	_choices.custom_minimum_size.x = minf(CHOICES_WIDTH, room) if directing else CHOICES_WIDTH
 
 
 ## Панель реплики вместе с рамкой, ярлыком имени и вариантами ответа.
@@ -287,7 +301,11 @@ func _add_input(run: DialogueRun) -> void:
 	_input.text_submitted.connect(func(_text: String) -> void: submit_input())
 	_input_done.pressed.connect(submit_input)
 	_choices.visible = not is_typing()
-	_input.grab_focus.call_deferred()
+	# Отложенно и с проверкой: к следующему кадру поле могло уйти (диалог сброшен, загрузка).
+	var field: LineEdit = _input
+	(func() -> void:
+		if is_instance_valid(field) and field.is_inside_tree():
+			field.grab_focus()).call_deferred()
 
 
 ## Отправить набранное: отказ — причина под полем, принято — диалог идёт дальше.
@@ -307,6 +325,9 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 	var pose: String = str(look.get("pose", DialogueRun.DEFAULT_POSE))
 	var emotion: String = str(look.get("emotion", DialogueRun.DEFAULT_EMOTION))
 	var outfit: String = str(CharacterSchedule.entry(who).get("outfit", "")) if shown else ""
+	# Режиссёр смотрит спрайты в выбранном наряде, а не по расписанию.
+	if shown and DialogueManager.current != null and not DialogueManager.current.preview_outfit.is_empty():
+		outfit = DialogueManager.current.preview_outfit
 	var path: String = DialogueSprite.path(str(character.get("portrait", "")), outfit, pose, emotion,
 		func(p: String) -> bool: return ResourceLoader.exists(p)) if shown else ""
 	_sprite.visible = not path.is_empty()
@@ -545,6 +566,10 @@ func _build() -> void:
 	_journal_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	journal_box.add_child(_journal_list)
 	add_child(_journal)
+	_director = DirectorPanel.new()
+	_director.visible = false
+	_director.position = Vector2(BOX_MARGIN, BOX_MARGIN)
+	add_child(_director)
 
 
 ## Панель и её рамка — у левого края внизу, правый край — доля ширины экрана.

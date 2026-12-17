@@ -13,6 +13,9 @@ extends RefCounted
 ## пустая строка — снова сцена); `input` — поле ввода вместо выборов, значение — в переменную
 ## состояния; `fade` — затемнение с подписью, часы проматываются на `minutes`. Звонок — `call`
 ## у самого диалога: на месте собеседника телефон.
+##
+## Режиссёр (`directing`, tech/dialogue-format.md, «Режиссёр диалогов»): диалог идёт «вхолостую» —
+## эффекты, часы и журнал не трогаются, видны все выборы, ввод пропускается; реплики листаются назад.
 
 const VAR_JOURNAL: String = "dialogue.journal"
 const JOURNAL_LIMIT: int = 300
@@ -34,6 +37,12 @@ var background: String = ""
 var stage: String = ""
 ## Поза и эмоция каждого персонажа в этом диалоге — «липкие»: держатся до узла, где их сменили.
 var _looks: Dictionary = {}
+## Режиссёр: прогон без последствий, с шагом назад.
+var directing: bool = false
+## Режиссёр: наряд для предпросмотра ("" — по расписанию персонажа).
+var preview_outfit: String = ""
+## Режиссёр: состояние перед каждым узлом — для шага назад и «что держится с прошлых реплик».
+var _history: Array = []
 
 
 static func definition(dialogue_id: String) -> Dictionary:
@@ -45,14 +54,16 @@ static func exists(dialogue_id: String) -> bool:
 
 
 ## Начать диалог. Нет в данных — null.
-static func begin(dialogue_id: String) -> DialogueRun:
+static func begin(dialogue_id: String, direct: bool = false) -> DialogueRun:
 	var def: Dictionary = definition(dialogue_id)
 	if def.is_empty():
 		push_error("DialogueRun: нет диалога в data/dialogues: %s" % dialogue_id)
 		return null
 	var run := DialogueRun.new()
 	run.id = dialogue_id
-	run._def = def
+	# Режиссёр правит узлы — своя копия, кэш данных не трогается.
+	run._def = def.duplicate(true) if direct else def
+	run.directing = direct
 	run._enter(str(def.get("start", "")))
 	return run
 
@@ -68,6 +79,8 @@ func is_finished() -> bool:
 ## Выборы, которые игрок видит сейчас (с выполненными `requires`), в порядке данных.
 func choices() -> Array:
 	var list: Array = node().get("choices", []) as Array
+	if directing:
+		return list
 	return list.filter(func(c: Dictionary) -> bool: return Conditions.check_all(c.get("requires", []) as Array))
 
 
@@ -77,7 +90,7 @@ func has_choices() -> bool:
 
 ## Узел ждёт ввода текста (имя героя): дальше — только через `submit`.
 func has_input() -> bool:
-	return node().has("input")
+	return node().has("input") and not directing
 
 
 ## Звонок: весь диалог идёт по телефону — на месте собеседника телефон у уха.
@@ -122,8 +135,9 @@ func choose(index: int) -> bool:
 	if _finished or index < 0 or index >= visible.size():
 		return false
 	var choice: Dictionary = visible[index]
-	_journal("hero", str(choice.get("text", "")), true)
-	Effects.apply_all(choice.get("effects", []) as Array)
+	if not directing:
+		_journal("hero", str(choice.get("text", "")), true)
+		Effects.apply_all(choice.get("effects", []) as Array)
 	if choice.has("next"):
 		_enter(str(choice["next"]))
 	else:
@@ -132,6 +146,8 @@ func choose(index: int) -> bool:
 
 
 func _enter(target: String) -> void:
+	if directing and not node_id.is_empty():
+		_history.append({"node_id": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background})
 	var nodes: Dictionary = _def.get("nodes", {}) as Dictionary
 	var hops: int = 0
 	node_id = target
@@ -157,6 +173,8 @@ func _enter(target: String) -> void:
 	if shown.has("image"):
 		background = str(shown["image"])
 	_update_stage(shown)
+	if directing:
+		return
 	Effects.apply_all(shown.get("effects", []) as Array)
 	# Затемнение: время идёт сразу, окно только показывает подпись на чёрном.
 	if shown.has("fade"):
@@ -176,6 +194,47 @@ func _update_stage(shown: Dictionary) -> void:
 		if shown.has(field):
 			look[field] = str(shown[field])
 	_looks[stage] = look
+
+
+# --- Режиссёр ---------------------------------------------------------------------------
+
+func can_go_back() -> bool:
+	return directing and not _history.is_empty()
+
+
+## Шаг назад к предыдущей показанной реплике.
+func back() -> bool:
+	if not can_go_back():
+		return false
+	var state: Dictionary = _history.pop_back()
+	node_id = str(state["node_id"])
+	stage = str(state["stage"])
+	_looks = state["looks"] as Dictionary
+	background = str(state["background"])
+	_finished = false
+	return true
+
+
+## Поза и эмоция, которые держатся с прошлых реплик (без полей текущего узла).
+func inherited_look() -> Dictionary:
+	var before: Dictionary = (_history.back() as Dictionary).get("looks", {}) as Dictionary if not _history.is_empty() else {}
+	# Говорящий только что вошёл в кадр — у него ничего не держится: поза и эмоция по умолчанию.
+	var look: Dictionary = before.get(stage, {}) as Dictionary
+	return {"pose": str(look.get("pose", DEFAULT_POSE)), "emotion": str(look.get("emotion", DEFAULT_EMOTION))}
+
+
+## Режиссёр выбрал позу или эмоцию для текущего узла: узел в памяти меняется так же, как в файле
+## (совпало с тем, что держится, — поле убирается), спрайт пересчитывается.
+func set_look(field: String, value: String) -> void:
+	var nodes: Dictionary = _def.get("nodes", {}) as Dictionary
+	var inherited: String = str(inherited_look()[field])
+	nodes[node_id] = DialogueDirector.with_field(node(), field, "" if value == inherited else value)
+	var look: Dictionary = inherited_look()
+	for f: String in ["pose", "emotion"]:
+		if node().has(f):
+			look[f] = str(node()[f])
+	if not stage.is_empty():
+		_looks[stage] = look
 
 
 ## Поза и эмоция того, кто в кадре: {pose, emotion}; никого — пусто.

@@ -50,6 +50,48 @@ func choose(index: int) -> bool:
 	return ok
 
 
+# --- Режиссёр (инструмент разработчика, tech/dialogue-format.md) --------------------------
+
+## Открыть диалог в режиссёре: прогон без последствий, сбоку — позы и эмоции.
+func direct(dialogue_id: String) -> bool:
+	if not DialogueRun.exists(dialogue_id):
+		return false
+	clear()
+	current = DialogueRun.begin(dialogue_id, true)
+	if current == null:
+		return false
+	Clock.pause(PAUSE_REASON)
+	EventBus.dialogue_started.emit(dialogue_id)
+	_after_step()
+	return true
+
+
+func is_directing() -> bool:
+	return current != null and current.directing
+
+
+func back() -> void:
+	if current != null and current.back():
+		_after_step()
+
+
+## Поза и эмоция текущей реплики — в узел и в файл диалога. "" или причина отказа.
+func direct_look(pose: String, emotion: String) -> String:
+	if not is_directing() or current.stage.is_empty():
+		return "некого ставить в кадр"
+	var path: String = DialogueDirector.file_of(current.id)
+	if path.is_empty():
+		return "не нашёл файл диалога %s" % current.id
+	var inherited: Dictionary = current.inherited_look()
+	for pair: Array in [["pose", pose], ["emotion", emotion]]:
+		var error: String = DialogueDirector.write_field(path, current.node_id, str(pair[0]), str(pair[1]), str(inherited[pair[0]]))
+		if not error.is_empty():
+			return error
+		current.set_look(str(pair[0]), str(pair[1]))
+	EventBus.dialogue_node_changed.emit(current.id, current.node_id)
+	return ""
+
+
 ## Сбросить всё (новая игра, загрузка): окно закроется, время пойдёт.
 func clear() -> void:
 	_queue.clear()
