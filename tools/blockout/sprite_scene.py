@@ -229,6 +229,12 @@ def flat_view(objs, key):
         nt.links.new(em.outputs[0], view.inputs[0])
 
 
+def pose_data(name):
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "poses", name + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
 def look_camera(objs, side=0.0):
     """Взгляд на зрителя: глаза по правилам взгляда модели на точку далеко по оси камеры (камера спрайта
     ортогональная — лучи параллельны). Без этого глаза стоят как в позе и при повороте головы косят.
@@ -242,7 +248,7 @@ def look_camera(objs, side=0.0):
     fwd = cam.matrix_world.to_3x3() @ mathutils.Vector((0.0, 0.0, -1.0))
     to_viewer = mathutils.Matrix.Rotation(math.radians(-side), 3, "Z") @ -fwd
     head = arm.matrix_world @ arm.pose.bones[CH.HEAD_BONE].head
-    CH.look_at(arm, head + to_viewer * 20.0)
+    CH.look_at(arm, head + to_viewer * 20.0, vrm_curve=bool(side))
 
 
 def render(objs, path):
@@ -292,8 +298,16 @@ if __name__ == "__main__":
     objs = build(a.person, a.outfit or ("" if a.pose else "home"), a.pose)
     if a.emotion:
         import character as CH
+        # кости позы под эмоцию (emotion_bones): взгляд в сторону принят с прежней головой, до доворота к камере
+        arm_ = next((o for o in objs if o.type == "ARMATURE"), None)
+        for bone, t in (pose_data(a.pose).get("emotion_bones", {}).get(a.emotion, {}) if a.pose and arm_ else {}).items():
+            arm_.pose.bones[bone].rotation_quaternion = t["q"]
+        bpy.context.view_layer.update()
         CH.apply_emotion(objs, a.emotion)
-        look_camera(objs, CH.emotion_look(a.emotion))
+        side = CH.emotion_look(a.emotion)
+        # глаза, выставленные руками в позе (pose_capture.write(..., eyes=True)), не трогаются — кроме взгляда в сторону
+        if side or not (a.pose and pose_data(a.pose).get("eyes_by_hand")):
+            look_camera(objs, side)
     if a.render:
         render(objs, B.resolve(a.render))
     if a.save:

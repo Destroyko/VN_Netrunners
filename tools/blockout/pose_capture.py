@@ -36,7 +36,9 @@ def bones_of(arm):
     return out
 
 
-def write(pose_name, arm=None):
+def write(pose_name, arm=None, eyes=False):
+    """eyes — глаза выставлены руками: берутся из Blender, и поза помечается eyes_by_hand (сборка спрайта их не
+    поворачивает сама, кроме эмоций со взглядом в сторону)."""
     arm = arm or next(o for o in bpy.data.objects if o.type == "ARMATURE")
     path = os.path.join(POSES_DIR, pose_name + ".json")
     with open(path, encoding="utf-8", newline="") as f:
@@ -44,6 +46,8 @@ def write(pose_name, arm=None):
     old = json.loads(text)["bones"]
     new = bones_of(arm)
     for k in KEEP:
+        if eyes:
+            continue
         if k in old:
             new[k] = old[k]
         else:
@@ -53,6 +57,8 @@ def write(pose_name, arm=None):
     text = text.replace("\r\n", "\n")          # строки ищутся по \n: с CRLF замена шапки промахивалась
     i = text.index('"bones": {')
     head, moved = _header(text[:i], json.loads(text), arm)
+    if eyes and '"eyes_by_hand"' not in head:
+        head = head.replace('\n  "place": ', '\n  "eyes_by_hand": true,\n  "place": ', 1)
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(head + body)
     changed = sorted(n for n in set(old) | set(new) if old.get(n) != new.get(n))
