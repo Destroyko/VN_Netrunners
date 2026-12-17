@@ -228,8 +228,7 @@ static func last_preview(contact: String) -> String:
 
 
 static func name_of(contact: String) -> String:
-	var character: Dictionary = DataLoader.characters().get(contact, {}) as Dictionary
-	return DialogueText.with_names(str(character.get("name", contact)))
+	return CharacterNames.display(contact)
 
 
 func _clear(box: Node) -> void:

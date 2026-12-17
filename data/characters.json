@@ -31,7 +31,14 @@
       {"id": "run", "title": "О совместной пробежке", "dialogue": "dlg_test", "requires": [{"flag": "quest.example.ask_run"}], "once": true}
     ]
   },
-  "landlord": {
+  "_note_test_stranger": "Пробный персонаж со скрытым именем (docs/tech/dialogue-format.md, «Персонажи»): до эффекта reveal_name подпись — hidden_name. Диалог для проверки — dlg_test_stranger.",
+ "test_stranger": {
+  "name": "Сосед снизу",
+  "hidden_name": "???",
+  "portrait": "",
+  "color": "#9aa6b2"
+ },
+ "landlord": {
     "name": "{name_landlord}",
     "portrait": "landlord",
     "color": "#8a9bb0"

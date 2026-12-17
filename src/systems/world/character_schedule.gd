@@ -48,10 +48,9 @@ static func objects_in(location: String) -> Array:
 		if location_of(id) != location:
 			continue
 		var row: Dictionary = entry(id)
-		var def: Dictionary = DataLoader.characters()[id] as Dictionary
 		found.append({
 			"id": OBJECT_PREFIX + id, "kind": "character", "character": id,
-			"title": DialogueText.with_names(str(def.get("name", id))),
+			"title": CharacterNames.display(id),
 			"pose": str(row.get("pose", "")), "outfit": str(row.get("outfit", "")),
 			"rect": row.get("rect", DEFAULT_RECT),
 		})

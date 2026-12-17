@@ -249,8 +249,12 @@ static func journal() -> Array:
 
 func _journal(speaker: String, text: String, is_choice: bool) -> void:
 	var list: Array = journal().duplicate()
-	list.append({"day": GameState.day, "minute": GameState.minute, "speaker": speaker,
-		"text": DialogueText.plain(text), "choice": is_choice})
+	var entry: Dictionary = {"day": GameState.day, "minute": GameState.minute, "speaker": speaker,
+		"text": DialogueText.plain(text), "choice": is_choice}
+	# Подпись на момент реплики: узнали имя позже — в журнале остаётся «???».
+	if not speaker.is_empty():
+		entry["name"] = CharacterNames.display(speaker)
+	list.append(entry)
 	while list.size() > JOURNAL_LIMIT:
 		list.pop_front()
 	GameState.set_var(VAR_JOURNAL, list)

@@ -36,6 +36,7 @@ const KNOWN_TYPES: PackedStringArray = [
 	"start_dialogue",
 	"move_to",
 	"log_entry",
+	"reveal_name",
 ]
 
 ## Типы из документации, которым нужны системы следующих этапов.
@@ -212,6 +213,14 @@ static func _apply_one(type: String, value: Variant) -> bool:
 			var written: String = Logbook.for_node(node).append(str(entry.get("category", Logbook.CATEGORY_SESSION)),
 				DialogueText.with_names(str(entry.get("text", ""))), GameState.day, GameState.minute, true)
 			return not written.is_empty()
+		"reveal_name":
+			# Формат: {"reveal_name": "roommate"} — игрок узнал имя: вместо скрытой подписи («???»)
+			# везде настоящее имя (tech/dialogue-format.md, «Персонажи»).
+			if not (DataLoader.characters().get(str(value)) is Dictionary):
+				push_error("Effects: reveal_name — нет персонажа %s" % value)
+				return false
+			CharacterNames.reveal(str(value))
+			return true
 		"move_to":
 			# Формат: {"move_to": "loc_x"} — перевести героя в локацию (сцена, после диалога).
 			return Locations.enter(str(value))

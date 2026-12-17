@@ -134,7 +134,7 @@ msgstr ""
 msgid "Сразу"
 msgstr ""
 
-#: res://src/core/effects.gd:108
+#: res://src/core/effects.gd:109
 msgid "Перевод"
 msgstr ""
 
@@ -1238,7 +1238,7 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:30
-#: res://src/ui/dialogue/dialogue_overlay.gd:497
+#: res://src/ui/dialogue/dialogue_overlay.gd:498
 msgid "История"
 msgstr ""
 
@@ -2006,11 +2006,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:253
+#: res://src/ui/dialogue/dialogue_overlay.gd:254
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:290
+#: res://src/ui/dialogue/dialogue_overlay.gd:291
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2019,7 +2019,7 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:558
+#: res://src/ui/dialogue/dialogue_overlay.gd:559
 msgid "Журнал реплик (H — закрыть)"
 msgstr ""
 
@@ -2355,6 +2355,10 @@ msgstr ""
 msgid "О совместной пробежке"
 msgstr ""
 
+#: res://data/characters.json
+msgid "Сосед снизу"
+msgstr ""
+
 #: res://data/dialogues/dlg_test.json
 msgid "О, ты новый жилец? Я {name_roommate}."
 msgstr ""
@@ -2409,6 +2413,22 @@ msgstr ""
 
 #: res://data/dialogues/dlg_test_novel.json
 msgid "Ну вот я и дома."
+msgstr ""
+
+#: res://data/dialogues/dlg_test_stranger.json
+msgid "Это вы шумите по ночам?"
+msgstr ""
+
+#: res://data/dialogues/dlg_test_stranger.json
+msgid "Простите, а вы кто?"
+msgstr ""
+
+#: res://data/dialogues/dlg_test_stranger.json
+msgid "Сосед снизу. Будем знакомы."
+msgstr ""
+
+#: res://data/dialogues/dlg_test_stranger.json
+msgid "Так что потише, ладно?"
 msgstr ""
 
 #: res://data/glossary.json

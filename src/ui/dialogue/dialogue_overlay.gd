@@ -120,7 +120,7 @@ func show_node() -> void:
 	var character: Dictionary = DataLoader.characters().get(speaker, {}) as Dictionary
 	var thought: bool = bool(node.get("thought", false))
 	_name_tab.visible = not speaker.is_empty() and not thought
-	_name.text = DialogueText.with_names(str(character.get("name", speaker)))
+	_name.text = CharacterNames.display(speaker)
 	_name.add_theme_color_override("font_color", _character_color(character, "text"))
 	# Звонок: собеседника не видно — на его месте телефон у уха.
 	_show_sprite(run.stage, run.look(), not run.is_call())
@@ -247,7 +247,8 @@ func toggle_journal() -> void:
 		var speaker: String = str(entry.get("speaker", ""))
 		var name: String = ""
 		if not speaker.is_empty():
-			name = DialogueText.with_names(str((DataLoader.characters().get(speaker, {}) as Dictionary).get("name", speaker)))
+			# Подпись — какой она была на момент реплики («???» до знакомства).
+			name = str(entry.get("name", CharacterNames.display(speaker)))
 		var prefix: String = "→ " if bool(entry.get("choice", false)) else ("%s: " % name if not name.is_empty() else "")
 		lines.append("%s%s" % [prefix, str(entry.get("text", ""))])
 	_journal_list.text = "\n".join(lines) if not lines.is_empty() else Loc.t("Пока пусто.")
@@ -339,7 +340,7 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 		_place_sprite()
 	elif shown:
 		_plaque_style.bg_color = _character_color(character, "panel_raised").darkened(0.4)
-		_plaque_label.text = "%s\n(%s, %s)" % [DialogueText.with_names(str(character.get("name", who))), pose, emotion]
+		_plaque_label.text = "%s\n(%s, %s)" % [CharacterNames.display(who), pose, emotion]
 
 
 ## Спрайт справа от панели: высота от высоты экрана, ширина — по пропорциям картинки, центр картинки

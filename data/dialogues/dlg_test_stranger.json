@@ -1,0 +1,28 @@
+{
+  "_note": "Проверка скрытого имени (консоль F1: dialogue dlg_test_stranger). До реплики знакомства подпись — «???», после — имя; в журнале H старые строки остаются с «???». Тексты — заглушка.",
+  "id": "dlg_test_stranger",
+  "start": "knock",
+  "nodes": {
+    "knock": {
+      "speaker": "test_stranger",
+      "text": "Это вы шумите по ночам?",
+      "next": "hero"
+    },
+    "hero": {
+      "speaker": "hero",
+      "text": "Простите, а вы кто?",
+      "next": "intro"
+    },
+    "intro": {
+      "speaker": "test_stranger",
+      "text": "Сосед снизу. Будем знакомы.",
+      "effects": [{"reveal_name": "test_stranger"}],
+      "next": "after"
+    },
+    "after": {
+      "speaker": "test_stranger",
+      "text": "Так что потише, ладно?",
+      "end": true
+    }
+  }
+}

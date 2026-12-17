@@ -437,6 +437,8 @@ func _validate_effects(where: String, effects: Array, quests: Dictionary) -> voi
 				continue
 			if type == "reveal_node":
 				errors.append_array(NodeValidator.check_reveal(where, effect[type], _nodes))
+			if type == "reveal_name" and not (DataLoader.characters().get(str(effect[type])) is Dictionary):
+				errors.append("%s: reveal_name — нет персонажа '%s' в characters.json" % [where, effect[type]])
 			if type == "start_dialogue" and not _dialogues.is_empty() and not _dialogues.has(str(effect[type])):
 				errors.append("%s: start_dialogue ссылается на несуществующий диалог '%s'" % [where, effect[type]])
 			if type == "send_text" and not _messages.is_empty():
