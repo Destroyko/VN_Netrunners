@@ -19,8 +19,9 @@ extends CanvasLayer
 const BOX_RIGHT: float = 0.58
 const BOX_HEIGHT: float = 190.0
 const BOX_MARGIN: float = 12.0
-## Варианты ответа — на столько выше панели (над ярлыком имени).
-const CHOICES_GAP: float = 56.0
+## Варианты ответа — столбиком прямо над панелью у её правого края, снизу вверх (разработчик,
+## 17.12.2026): ближе к тексту реплики, ярлык имени слева не задевают. Зазор до панели, px.
+const CHOICES_GAP: float = 10.0
 ## Спрайт: высота — доля высоты экрана, низ уходит за край на долю высоты спрайта. Талия персонажа —
 ## в центре картинки (sprite_scene.center_waist), центр ставится на долю ширины экрана: во всех позах
 ## персонаж стоит на одном месте (разработчик, 14.12.2026).
@@ -64,8 +65,8 @@ var _plaque_label: Label
 var _name: Label
 var _text: RichTextLabel
 var _choices: VBoxContainer
-## Место вариантов ответа: столбик по центру над панелью, левее спрайта.
-var _choices_area: CenterContainer
+## Место вариантов ответа: столбик над правым краем панели, растёт вверх.
+var _choices_area: Control
 var _tooltip: DialogueHint
 var _journal: PanelContainer
 var _journal_list: RichTextLabel
@@ -182,8 +183,8 @@ func _place_choices() -> void:
 	var directing: bool = _director.visible
 	_director.reset_size()
 	_choices_area.offset_left = _director.size.x + BOX_MARGIN * 2.0 if directing else 0.0
-	var room: float = get_viewport().get_visible_rect().size.x * BOX_RIGHT - _choices_area.offset_left - BOX_MARGIN
-	_choices.custom_minimum_size.x = minf(CHOICES_WIDTH, room) if directing else CHOICES_WIDTH
+	var room: float = get_viewport().get_visible_rect().size.x * BOX_RIGHT - _choices_area.offset_left
+	_choices.offset_left = -minf(CHOICES_WIDTH, room)
 
 
 ## Панель реплики вместе с рамкой, ярлыком имени и вариантами ответа.
@@ -536,7 +537,7 @@ func _build() -> void:
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_name_tab.add_child(_name)
 
-	_choices_area = CenterContainer.new()
+	_choices_area = Control.new()
 	_choices_area.name = "ChoicesArea"
 	_choices_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_choices_area.anchor_right = BOX_RIGHT
@@ -547,8 +548,15 @@ func _build() -> void:
 	_choices = VBoxContainer.new()
 	_choices.name = "Choices"
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_choices.custom_minimum_size = Vector2(CHOICES_WIDTH, 0)
 	_choices.add_theme_constant_override("separation", 8)
+	# Низом к панели, правым краем — к её правому краю; новые варианты добавляются сверху.
+	_choices.anchor_left = 1.0
+	_choices.anchor_right = 1.0
+	_choices.anchor_top = 1.0
+	_choices.anchor_bottom = 1.0
+	_choices.offset_left = -CHOICES_WIDTH
+	_choices.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_choices.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_choices_area.add_child(_choices)
 
 	_tooltip = DialogueHint.new()

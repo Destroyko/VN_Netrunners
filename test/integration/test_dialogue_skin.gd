@@ -65,3 +65,18 @@ func test_next_mark_only_when_click_goes_on() -> void:
 	overlay.call("show_node")
 	await wait_process_frames(2)
 	assert_false(frame.ready_mark, "текст ещё набирается")
+
+
+func test_choices_sit_right_above_the_panel() -> void:
+	# Без экрана окно крошечное: столбик не помещается над панелью. Размер — как в игре.
+	var root: Window = get_tree().root
+	var was: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	DialogueManager.request("dlg_test")
+	DialogueManager.advance()
+	await wait_process_frames(2)
+	var box: Rect2 = (overlay.get("box") as Control).get_global_rect()
+	var column: Rect2 = (overlay.find_child("Choices", true, false) as Control).get_global_rect()
+	assert_almost_eq(column.end.x, box.end.x, 1.0, "правым краем — к правому краю панели")
+	assert_almost_eq(column.end.y, box.position.y - DialogueOverlay.CHOICES_GAP, 1.0, "прямо над панелью")
+	root.size = was

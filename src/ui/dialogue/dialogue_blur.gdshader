@@ -3,8 +3,10 @@
 shader_type canvas_item;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
-uniform float lod = 2.5;
-uniform float spread = 6.0;
+// Лёгкое размытие (разработчик, 17.12.2026: «на 5–15 %»): комната узнаётся, окно читается. При lod
+// выше ~1 на кадре видны квадраты уменьшенной копии.
+uniform float lod = 0.6;
+uniform float spread = 1.5;
 uniform float dim = 0.85;
 
 void fragment() {
