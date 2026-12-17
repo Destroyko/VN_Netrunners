@@ -2,11 +2,21 @@ extends Node
 ## Идущий диалог и очередь (docs/tech/dialogue-format.md). Запросы — эффектом `start_dialogue`,
 ## окно — `DialogueOverlay`: оно показывает `current` и зовёт `advance()` / `choose()`.
 ## Пока идёт диалог, время стоит (`Clock.pause("dialog")`, gameplay/time.md).
+##
+## Сейв посреди диалога (tech/dialogue-format.md): после каждого шага снимок — в переменную
+## `dialogue.current` состояния игры, сейв уносит его сам; после загрузки разговор открывается на том
+## же узле. Загрузка и выход в меню закрывают прежний разговор «молча»: `dialogue_ended` не
+## звучит — иначе засчиталась бы цель «поговорить» из разговора, который не закончен.
 
 const PAUSE_REASON: String = "dialog"
+const VAR_SAVED: String = "dialogue.current"
 
 var current: DialogueRun = null
 var _queue: PackedStringArray = []
+
+
+func _ready() -> void:
+	EventBus.game_loaded.connect(func(_slot: String) -> void: restore_saved())
 
 
 func is_active() -> bool:
@@ -99,7 +109,48 @@ func clear() -> void:
 		var finished_id: String = current.id
 		current = null
 		Clock.resume(PAUSE_REASON)
+		_remember()
 		EventBus.dialogue_ended.emit(finished_id)
+
+
+## Закрыть разговор без «закончился» (выход в меню, загрузка): окно прячется, цели не засчитываются.
+func drop() -> void:
+	_queue.clear()
+	if current == null:
+		return
+	var dropped_id: String = current.id
+	current = null
+	Clock.resume(PAUSE_REASON)
+	EventBus.dialogue_dropped.emit(dropped_id)
+
+
+## После загрузки: был разговор в сейве — открыть его там же. Диалога или узла больше нет — нет и
+## разговора (снимок стирается).
+func restore_saved() -> void:
+	var saved: Dictionary = GameState.get_var_or(VAR_SAVED, {}) as Dictionary
+	drop()
+	if saved.is_empty():
+		return
+	current = DialogueRun.resume(saved)
+	if current == null:
+		GameState.set_var(VAR_SAVED, {})
+		return
+	for queued: Variant in saved.get("queue", []) as Array:
+		_queue.append(str(queued))
+	Clock.pause(PAUSE_REASON)
+	EventBus.dialogue_started.emit(current.id)
+	EventBus.dialogue_node_changed.emit(current.id, current.node_id)
+
+
+## Снимок идущего разговора — в состояние игры (режиссёр не в счёт: он ничего не меняет).
+func _remember() -> void:
+	if current != null and current.directing:
+		return
+	var saved: Dictionary = {}
+	if current != null:
+		saved = current.snapshot()
+		saved["queue"] = Array(_queue)
+	GameState.set_var(VAR_SAVED, saved)
 
 
 func _start(dialogue_id: String) -> void:
@@ -115,11 +166,13 @@ func _after_step() -> void:
 	if current == null:
 		return
 	if not current.is_finished():
+		_remember()
 		EventBus.dialogue_node_changed.emit(current.id, current.node_id)
 		return
 	var finished_id: String = current.id
 	current = null
 	Clock.resume(PAUSE_REASON)
+	_remember()
 	EventBus.dialogue_ended.emit(finished_id)
 	if not _queue.is_empty():
 		var next_id: String = _queue[0]

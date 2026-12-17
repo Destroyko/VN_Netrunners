@@ -416,7 +416,8 @@ func _refresh_clock() -> void:
 
 ## Esc: сначала закрывает панель действий, потом — меню игры.
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel"):
+	# В разговоре Esc — окну диалога: меню игры откроется поверх него.
+	if not event.is_action_pressed("ui_cancel") or DialogueManager.is_active():
 		return
 	get_viewport().set_input_as_handled()
 	if _panel.visible:

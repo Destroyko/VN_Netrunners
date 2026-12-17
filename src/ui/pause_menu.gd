@@ -1,8 +1,10 @@
 class_name PauseMenu
 extends Control
-## Меню игры поверх комнаты (Esc или кнопка «Меню»): продолжить, сохранить, выйти в главное меню
-## (плейтест M2, 17.11.2026: сохранение не место в «Пуске» ПК). Пока меню открыто, время стоит.
-## Правил здесь нет: сохраняет `SaveSystem`.
+## Меню игры поверх комнаты (Esc или кнопка «Меню»): продолжить, сохранить, загрузить, выйти в главное
+## меню (плейтест M2, 17.11.2026: сохранение не место в «Пуске» ПК). То же меню — поверх окна диалога
+## (Esc в разговоре, tech/dialogue-format.md). Пока меню открыто, время стоит.
+## Правил здесь нет: сохраняет и загружает `SaveSystem`. «Загрузить» берёт самый свежий сейв, как
+## «Продолжить» в главном меню.
 
 const PAUSE_REASON: String = "menu"
 
@@ -31,6 +33,7 @@ func _init() -> void:
 	add_child(box)
 	_button(box, "Continue", Loc.t("Продолжить"), close)
 	_button(box, "Save", Loc.t("Сохранить игру"), save)
+	_button(box, "Load", Loc.t("Загрузить"), load_latest)
 	_button(box, "MainMenu", Loc.t("В главное меню"), func() -> void:
 		close()
 		main_menu_requested.emit())
@@ -42,6 +45,7 @@ func _init() -> void:
 
 func open() -> void:
 	_status.text = ""
+	(find_child("Load", true, false) as Button).disabled = SaveSystem.latest().is_empty()
 	show()
 	Clock.pause(PAUSE_REASON)
 	(find_child("Continue", true, false) as Button).grab_focus()
@@ -62,6 +66,21 @@ func toggle() -> void:
 func save() -> void:
 	var error: String = SaveSystem.save(SaveSystem.SLOT_MANUAL)
 	_status.text = SaveSystem.result_text(error)
+
+
+## Загрузить самый свежий сейв и вернуться в комнату: сцена соберётся заново (стол, диалог из сейва).
+func load_latest() -> void:
+	var slot: String = SaveSystem.latest()
+	if slot.is_empty():
+		return
+	Desktop.discard_kept()
+	var error: String = SaveSystem.load_slot(slot)
+	if not error.is_empty():
+		_status.text = error
+		return
+	hide()
+	Clock.start()
+	get_tree().change_scene_to_file(Screens.ROOM)
 
 
 func status_text() -> String:

@@ -16,6 +16,9 @@ extends RefCounted
 ##
 ## Режиссёр (`directing`, tech/dialogue-format.md, «Режиссёр диалогов»): диалог идёт «вхолостую» —
 ## эффекты, часы и журнал не трогаются, видны все выборы, ввод пропускается; реплики листаются назад.
+##
+## Сейв посреди диалога (tech/dialogue-format.md): `snapshot()` — где мы и как выглядит кадр,
+## `resume()` — вернуться туда же без повторных эффектов (они уже в сейве).
 
 const VAR_JOURNAL: String = "dialogue.journal"
 const JOURNAL_LIMIT: int = 300
@@ -65,6 +68,29 @@ static func begin(dialogue_id: String, direct: bool = false) -> DialogueRun:
 	run._def = def.duplicate(true) if direct else def
 	run.directing = direct
 	run._enter(str(def.get("start", "")))
+	return run
+
+
+## Где идёт диалог и что в кадре — для сейва.
+func snapshot() -> Dictionary:
+	return {"id": id, "node": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background}
+
+
+## Вернуться в диалог по снимку из сейва: тот же узел и кадр, эффекты узла, часы и журнал не
+## трогаются. Диалога или узла больше нет (данные поменялись) — null.
+static func resume(saved: Dictionary) -> DialogueRun:
+	var dialogue_id: String = str(saved.get("id", ""))
+	var def: Dictionary = definition(dialogue_id)
+	var at: String = str(saved.get("node", ""))
+	if def.is_empty() or not (def.get("nodes", {}) as Dictionary).has(at):
+		return null
+	var run := DialogueRun.new()
+	run.id = dialogue_id
+	run._def = def
+	run.node_id = at
+	run.stage = str(saved.get("stage", ""))
+	run._looks = (saved.get("looks", {}) as Dictionary).duplicate(true)
+	run.background = str(saved.get("background", ""))
 	return run
 
 

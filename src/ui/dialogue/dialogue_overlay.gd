@@ -72,6 +72,8 @@ var _journal: PanelContainer
 var _journal_list: RichTextLabel
 ## Панель режиссёра (`direct` в консоли F1) — только в его режиме.
 var _director: DirectorPanel
+## Меню игры поверх окна (Esc во время разговора): сохранить, загрузить, в главное меню.
+var _pause: PauseMenu
 var _chars_per_second: float = AppSettings.DEFAULT_TEXT_SPEED
 var _typing: float = 0.0
 ## Тема окна — всегда своя (`DialogueSkin.THEME_ID`).
@@ -87,11 +89,18 @@ func _ready() -> void:
 	_journal.visible = false
 	EventBus.dialogue_started.connect(func(_id: String) -> void: _on_started())
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: show_node())
-	EventBus.dialogue_ended.connect(func(_id: String) -> void:
-		_set_shown(false)
-		_tooltip.visible = false)
+	EventBus.dialogue_ended.connect(func(_id: String) -> void: _close())
+	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _close())
 	get_viewport().size_changed.connect(_place_phone)
 	get_viewport().size_changed.connect(_place_sprite)
+
+
+func _close() -> void:
+	_set_shown(false)
+	_tooltip.visible = false
+	_journal.visible = false
+	if _pause.visible:
+		_pause.close()
 
 
 func _on_started() -> void:
@@ -234,6 +243,20 @@ func _on_click(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Пока открыто меню игры, окно не реагирует: Esc закрывает меню, остальные клавиши — меню.
+	if _pause.visible:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_pause.close()
+		return
+	# Esc во время разговора — меню игры поверх окна (комната и стол Esc в разговоре пропускают).
+	if DialogueManager.is_active() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if _journal.visible:
+			toggle_journal()
+		else:
+			_pause.open()
+		return
 	if box.visible and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		proceed()
@@ -608,6 +631,13 @@ func _build() -> void:
 	_director.visible = false
 	_director.position = Vector2(BOX_MARGIN, BOX_MARGIN)
 	add_child(_director)
+	# Меню игры — последним, поверх всего окна.
+	_pause = PauseMenu.new()
+	_pause.theme = GameTheme.build()
+	_pause.main_menu_requested.connect(func() -> void:
+		DialogueManager.drop()
+		get_tree().change_scene_to_file(Screens.MAIN_MENU))
+	add_child(_pause)
 
 
 ## Панель и её рамка — прижаты к левому и нижнему краю экрана, правый край — доля ширины экрана.
@@ -685,6 +715,10 @@ func speaker_text() -> String:
 
 func journal_text() -> String:
 	return _journal_list.get_parsed_text()
+
+
+func pause_menu() -> PauseMenu:
+	return _pause
 
 
 func journal_visible() -> bool:

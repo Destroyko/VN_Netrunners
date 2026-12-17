@@ -588,7 +588,7 @@ func leave_pc() -> void:
 
 ## Esc — отойти от ПК, если клавишу не забрало окно (диалог, всплывающее меню).
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and is_visible_in_tree():
+	if event.is_action_pressed("ui_cancel") and is_visible_in_tree() and not DialogueManager.is_active():
 		get_viewport().set_input_as_handled()
 		leave_pc()
 

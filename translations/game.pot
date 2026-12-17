@@ -106,11 +106,11 @@ msgstr ""
 msgid "День %d, %02d:%02d"
 msgstr ""
 
-#: res://src/autoload/dialogue_manager.gd:81
+#: res://src/autoload/dialogue_manager.gd:91
 msgid "некого ставить в кадр"
 msgstr ""
 
-#: res://src/autoload/dialogue_manager.gd:84
+#: res://src/autoload/dialogue_manager.gd:94
 msgid "не нашёл файл диалога %s"
 msgstr ""
 
@@ -541,43 +541,43 @@ msgstr ""
 msgid "нет миграции с версии %d"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:35
+#: res://src/systems/save/save_system.gd:36
 msgid "идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:41
+#: res://src/systems/save/save_system.gd:42
 msgid "игра сохранена"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:43
+#: res://src/systems/save/save_system.gd:44
 msgid "сохранить нельзя: идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:44
+#: res://src/systems/save/save_system.gd:45
 msgid "ошибка сохранения: "
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:57
+#: res://src/systems/save/save_system.gd:58
 msgid "не удалось создать каталог сейвов (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:73
+#: res://src/systems/save/save_system.gd:74
 msgid "не удалось записать сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:80
+#: res://src/systems/save/save_system.gd:81
 msgid "не удалось сохранить сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:88
+#: res://src/systems/save/save_system.gd:89
 msgid "сейва нет"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:92
+#: res://src/systems/save/save_system.gd:93
 msgid "сейв повреждён"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:95
+#: res://src/systems/save/save_system.gd:96
 msgid "в сейве нет состояния игры"
 msgstr ""
 
@@ -1238,8 +1238,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:30
-#: res://src/ui/dialogue/dialogue_overlay.gd:515
-#: res://src/ui/dialogue/dialogue_overlay.gd:571
+#: res://src/ui/dialogue/dialogue_overlay.gd:539
+#: res://src/ui/dialogue/dialogue_overlay.gd:602
 msgid "История"
 msgstr ""
 
@@ -2007,11 +2007,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:265
+#: res://src/ui/dialogue/dialogue_overlay.gd:289
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:303
+#: res://src/ui/dialogue/dialogue_overlay.gd:327
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2020,7 +2020,7 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:579
+#: res://src/ui/dialogue/dialogue_overlay.gd:610
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2128,7 +2128,7 @@ msgstr ""
 msgid "Сейчас не о чем говорить"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:469
+#: res://src/ui/location/location_view.gd:470
 msgid "Меню (Esc)"
 msgstr ""
 
@@ -2188,15 +2188,19 @@ msgstr ""
 msgid "Каждый шаг надо продумывать заранее. Арест — конец игры."
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:32
+#: res://src/ui/pause_menu.gd:34
 msgid "Продолжить"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:33
+#: res://src/ui/pause_menu.gd:35
 msgid "Сохранить игру"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:34
+#: res://src/ui/pause_menu.gd:36
+msgid "Загрузить"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:37
 msgid "В главное меню"
 msgstr ""
 

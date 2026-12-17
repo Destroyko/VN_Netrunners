@@ -68,6 +68,8 @@ signal dialogue_started(dialogue_id: String)
 signal location_entered(location_id: String)
 signal dialogue_node_changed(dialogue_id: String, node_id: String)
 signal dialogue_ended(dialogue_id: String)
+## Разговор закрыт не дочитанным (загрузка, выход в меню): окно прячется, для сюжета он не кончился.
+signal dialogue_dropped(dialogue_id: String)
 ## Игра сохранена в слот / загружена из слота (SaveSystem).
 signal game_saved(slot: String)
 signal game_loaded(slot: String)
