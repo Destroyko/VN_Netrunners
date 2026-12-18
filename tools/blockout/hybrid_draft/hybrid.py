@@ -52,12 +52,17 @@ if "knees" in E("JANE", ""):
     import jane_frames as J_
     J_.SCREEN_MODE = "leisure"
 # мониторы Джейн горят только в кадре, где она за компьютером (characters-in-scenes.md)
-pc_on = not (A.room_of(sc.camera) == "jane" and E("JANE") and "_pc_" not in E("JANE", ""))
+# в комнате Джейн ПК горит, только когда она за ним (поза _pc_); пустая комната днём — экраны тёмные
+pc_on = not (A.room_of(sc.camera) == "jane" and "_pc_" not in E("JANE", ""))
 A.setup(phase, A.room_of(sc.camera), 32, pc_on)
 if E("JANE") and E("CELKEY"):
     # ключ света персонажа — замер в этом кадре, как у спрайтов (character.measure_key). Без замера ключ 1,0, в
     # тёмной комнате весь свет ниже порога, и персонаж целиком уходил в теневую текстуру — без аниме-теней (18.12)
     print("[jane] ключ света", CH.measure_key(list(JOBJS), out + "/_key.exr"), flush=True)
+# солнце — только из рецепта фазы (SUN): у комнаты Джейн своё дневное солнце (9) для старого рендера EEVEE, и
+# поверх рецепта оно давало пересвет «как без потолка» (разработчик 19.12.2026)
+for o_ in [o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN" and o.name.startswith("rf_sun")]:
+    bpy.data.objects.remove(o_)
 x, y, z, p = (float(v) for v in E("SUN", "0.35,0.65,-0.65,4").split(","))
 R.sun_light((tuple(float(v) for v in E("SUNCOL", "1.0,0.82,0.58").split(",")), p, (x, y, z), float(E("SUNANG", "0.6"))))
 for n_ in filter(None, E("HIDE", "").split(",")):
@@ -218,12 +223,15 @@ if E("ALBEDO_ONLY"):
 # 2. свет: Cycles, все поверхности серые
 orig = {o.name: [m.name.lower() for m in o.data.materials if m] for o in bpy.data.objects if o.type == "MESH"}
 bpy.context.view_layer.update()
+# южнее квартиры (дома напротив, земля) — в кадрах кухни-гостиной не видно, прячем; у Джейн окно на юг: без них
+# окно видело открытое небо целиком, и потолок разносил его по комнате — свет «сверху» (разработчик 19.12.2026)
+jane_room_ = A.room_of(sc.camera) == "jane"
 for o in bpy.data.objects:
     if o.type == "MESH":
         mats = orig.get(o.name, [])
         ys_ = [(o.matrix_world @ __import__("mathutils").Vector(c)).y for c in o.bound_box]
         ymax, ymin = max(ys_), min(ys_)
-        if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or ymin > 7.7 or o.name.startswith("shadow_"):
+        if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or (ymin > 7.7 and not jane_room_) or o.name.startswith("shadow_"):
             o.hide_render = True
 if not E("KEEPFILL"):
     # отражённый свет-подделка (заливка, отскок, коридор) — в Cycles отражения настоящие
