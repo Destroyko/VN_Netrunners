@@ -20,6 +20,9 @@ case $CAM in
   frame_living_sofa) LAROOM="room=living cam=sofa"; GLOW_ENV="GLOWCOL=0.28,0.36,0.14 GLOWCORE=1 BLOOM=0.3";;
   frame_corridor_entry) LAROOM="room=corridor cam=entry";;
   frame_corridor_room) LAROOM="room=corridor cam=room";;
+  # лента под столом фиолетовая: свечение берёт цвет из прохода цветов, а не тёплый общий
+  # рука Джейн в пятне настольной лампы: перепад света по фигуре мягче (JDIR 1), разработчик 18.12.2026
+  frame_jane) LAROOM="room=jane testchar=0"; GLOW_ENV="GLOWALB=1"; JDIR=${JDIR:-1.0};;
   *) echo "нет настройки линий для $CAM"; exit 1;;
 esac
 # рецепты фаз: свет (SKY, SUN, PH) и сборка (GAIN, COOL, WINB, WB)
@@ -40,6 +43,8 @@ G=${GAIN:-$G}
 case $CAM in frame_corridor_*) WB=1.12,1.0,0.86; COOL=0.3;; esac
 # коридор: лампы так, чтобы при яркости фазы он выглядел как принятый день (5 Вт при 16)
 export CORW=$(awk "BEGIN{print 5*16/$G}")
+# экраны мониторов в проходе света: после сборки — свой цвет (картинка консоли), без засвета
+export SCRGLOW=$(awk "BEGIN{print 1.8/$G}")
 # день коридора принят 18.12 в виде «лампы 5 Вт, яркость 7»: дневной свет из арки и так светлит коридор
 [ "$PHASE" = day ] && [ "${CAM#frame_corridor_}" != "$CAM" ] && [ -z "${GAIN:-}" ] && { G=7; export CORW=5; }
 # утро коридора принято 18.12 так же: лампы как при яркости 11 (7,27 Вт), сборка 8
@@ -69,7 +74,7 @@ if [ "${ONLY:-}" != comp ]; then
 fi
 log сборка
 # JDIR — перепад света Cycles по фигуре персонажа (сторона к лампе светлее), сильно размытый
-env ${POSE:+JANEMODE=A JTINT=0.5 JEDGE=0 JSOFT=1 JDIR=2.5 JDIRR=120} ${GLOW_ENV:-} ${WB:+WB=$WB} BASE=1 FRAMEDIM=0.15 WINGRADE=1.1,1.0 "$B" -b --factory-startup --python $H/recomp.py -- $OUT $OUT $G $COOL $OUT/g.png $WINB r6 0 $DN 0.8 2>&1 | grep -A5 Traceback
+env ${POSE:+JANEMODE=A JTINT=0.5 JEDGE=0 JSOFT=1 JDIR=${JDIR:-2.5} JDIRR=120} ${GLOW_ENV:-} ${WB:+WB=$WB} BASE=1 FRAMEDIM=0.15 WINGRADE=1.1,1.0 "$B" -b --factory-startup --python $H/recomp.py -- $OUT $OUT $G $COOL $OUT/g.png $WINB r6 0 $DN 0.8 2>&1 | grep -A5 Traceback
 LN=$LA/la_frame.png
 if [ -n "$POSE" ]; then
   "$B" -b --factory-startup --python $H/strip_char_lines.py -- $LN $OUT/janemask_h.exr $LA/la_nochar.png > /dev/null 2>&1; LN=$LA/la_nochar.png

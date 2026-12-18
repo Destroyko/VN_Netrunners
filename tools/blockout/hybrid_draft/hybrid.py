@@ -47,6 +47,10 @@ if A.room_of(sc.camera) == "corridor":
     for k_ in K.POWER:
         K.POWER[k_] = float(E("CORW", "5"))
     print("[corridor] lamps", K.POWER, flush=True)
+if "knees" in E("JANE", ""):
+    # Джейн за ПК на досуге: на экранах сайт и видео (characters-in-scenes.md)
+    import jane_frames as J_
+    J_.SCREEN_MODE = "leisure"
 A.setup(phase, A.room_of(sc.camera), 32, True)
 x, y, z, p = (float(v) for v in E("SUN", "0.35,0.65,-0.65,4").split(","))
 R.sun_light((tuple(float(v) for v in E("SUNCOL", "1.0,0.82,0.58").split(",")), p, (x, y, z), float(E("SUNANG", "0.6"))))
@@ -161,7 +165,7 @@ if E("MASK"):
     for o in bpy.data.objects:
         if o.type != "MESH":
             continue
-        if o.name.startswith(("l2_window_", "l2_sill_")) or o.name in ("l2_ext_s",):
+        if o.name.startswith(("l2_window_", "l2_sill_")) or o.name in ("l2_ext_s", "окно.001", "Подоконник_1.001"):
             for sl in o.material_slots:
                 nm0 = sl.material.name.lower() if sl.material else ""
                 if "glass" in nm0:
@@ -171,6 +175,7 @@ if E("MASK"):
                 sl.material = mbl_
     for mm in [m for m in bpy.data.materials if m not in (mw_, mb_, mg_, mt_, mbl_)]:
         nm = mm.name.lower()
+        # экраны мониторов в маску ламп не идут: сборка заливает лампы ровным свечением, и консоль пропала бы
         if nm.startswith("rf_") and "glow" in nm or nm.startswith("rf_living_"):
             mm.user_remap(mg_)
         elif "glass_window" in nm or nm == "exp_glass_off":
@@ -201,8 +206,9 @@ bpy.context.view_layer.update()
 for o in bpy.data.objects:
     if o.type == "MESH":
         mats = orig.get(o.name, [])
-        ymax = max((o.matrix_world @ __import__("mathutils").Vector(c)).y for c in o.bound_box)
-        if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or o.name.startswith("shadow_"):
+        ys_ = [(o.matrix_world @ __import__("mathutils").Vector(c)).y for c in o.bound_box]
+        ymax, ymin = max(ys_), min(ys_)
+        if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or ymin > 7.7 or o.name.startswith("shadow_"):
             o.hide_render = True
 if not E("KEEPFILL"):
     # отражённый свет-подделка (заливка, отскок, коридор) — в Cycles отражения настоящие
@@ -242,6 +248,15 @@ for mm in [m for m in bpy.data.materials if m.name not in ("exp_white", "exp_cle
         continue
     if nm.startswith("rf_") and "glow" in nm or nm.startswith("rf_living_"):
         mm.user_remap(glow)
+        continue
+    if nm.startswith("rf_jane_screen"):
+        # экран монитора: картинка светится сама, свет на неё не влияет — в проходе света ровное свечение
+        # силой 1/яркость сборки (SCRGLOW из frame.sh): после сборки экран своего цвета, а не белый
+        sg = bpy.data.materials.new("exp_glow_screen"); sg.use_nodes = True
+        sn = sg.node_tree; sn.nodes.clear(); se = sn.nodes.new("ShaderNodeEmission")
+        se.inputs["Strength"].default_value = float(E("SCRGLOW", "1"))
+        sn.links.new(se.outputs[0], sn.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+        mm.user_remap(sg)
         continue
     if "glass_window" in nm or nm == "exp_glass_off":
         mm.user_remap(clear)
@@ -310,7 +325,7 @@ if E("TULLE"):
                 slot.material = tul
 if E("NOWIN"):
     for o in bpy.data.objects:
-        if o.type == "LIGHT" and o.name.startswith("rf_window"):
+        if o.type == "LIGHT" and o.name.startswith(("rf_window", "rf_curtain_back")):
             o.hide_render = True
 if E("SKY"):
     r_, g_, b_, st = (float(v) for v in E("SKY").split(","))

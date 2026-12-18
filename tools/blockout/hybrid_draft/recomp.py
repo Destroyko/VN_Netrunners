@@ -7,6 +7,12 @@ def load(p):
     return np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4), w, h
 al, w, h = load(albedo_dir + "/albedo.exr"); li, _, _ = load(light_dir + "/light.exr")
 import os as _o; light = li[..., :3] / float(_o.environ.get("BASE", "0.8"))
+# на краю светящегося предмета (экран) деление (кадр − свечение) / цвет даёт отрицательный свет — чёрные
+# точки рамкой вокруг картинки: такой пиксель берёт наибольший свет соседей
+bad_ = light.mean(axis=2, keepdims=True) < 0
+if bad_.any():
+    nb_ = np.max([np.roll(np.roll(light, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
+    light = np.where(bad_, np.maximum(nb_, 0), light)
 import os
 if os.environ.get("WB"):
     # баланс белого света: множители каналов, нормированные по яркости
@@ -62,7 +68,9 @@ if JM:
         for _ in range(er):
             core = np.minimum(core, np.minimum(np.roll(core, 1, 0), np.roll(core, -1, 0)))
             core = np.minimum(core, np.minimum(np.roll(core, 1, 1), np.roll(core, -1, 1)))
-        ratio = np.clip(ratio, 0.0, 3.0 * med) * core + med * (1 - core)
+        # в полосе берётся меньшее из медианы и своего: у обводки (тёмной в cel, но не в проходе цветов) свой
+        # свет почти ноль, а медиана зажигала её светлой кромкой по силуэту (разработчик, 18.12.2026)
+        ratio = np.clip(ratio, 0.0, 3.0 * med) * core + np.minimum(ratio, med) * (1 - core)
         ratio = ratio / (float((ratio * jm).sum() / sw) + 1e-6)
         # оттенок света комнаты на персонаже — долей JTINT от белого, как тон фазы на спрайте (1 — весь, 0 — нейтральный)
         tint_ = float(os.environ.get("JTINT", "1"))

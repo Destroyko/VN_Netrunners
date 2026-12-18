@@ -16,7 +16,7 @@ sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in P["res"].split
 objs = []   # room=hero — комната без персонажа
 if P.get("pose"):
     objs = CH.place_pose(P["pose"])   # персонаж в позе кадра (poses/<pose>.json)
-elif P["room"] == "jane":
+elif P["room"] == "jane" and P.get("testchar", 1):
     objs = CH.place(CH.model("jane", P["outfit"]), (4.75, 5.9),
                     look_at=J.CAMERAS["main"]["loc"][:2], name="ch_test")
 for o in objs:
@@ -46,7 +46,9 @@ for o in sc.objects:
 # что не обводится: улица за окнами, пятна-тени, старая планировка, оболочки контура
 skip = bpy.data.collections.new("fs_skip"); sc.collection.children.link(skip)
 skip.hide_render = False
-for c in ("exterior", "exterior_north", "_ref_old_layout"):
+# наушники Джейн — одна плотная сетка (дужка поверх чашки): силуэт по частям давал штриховку на чашке и
+# контур провода, которого в цветах не видно (разработчик, 18.12.2026)
+for c in ("exterior", "exterior_north", "_ref_old_layout", "Headphones"):
     col = bpy.data.collections.get(c)
     if col:
         for o in col.all_objects:

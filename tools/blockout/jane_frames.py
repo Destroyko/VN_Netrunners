@@ -34,7 +34,7 @@ import room_frames as R  # noqa: E402
 # Комната Джейн: x 3,46…6,94, y 4,36…7,40; окно в северной стене x 4,57…5,95, низ 0,76, верх 1,96.
 # Камера из дверного проёма; подобранный руками ракурс (камера frame_jane в сцене) не сбивается
 CAMERAS = {
-    "main": {"loc": (4.75, 4.45, 1.55), "target": (5.2, 7.2, 0.8), "lens": 16.0, "ext_blur": 6.0},
+    "main": {"loc": (4.75, 4.45, 1.55), "target": (5.2, 7.2, 0.8), "lens": 19.0, "ext_blur": 6.0},   # 16 мм растягивал стол (18.12.2026)
 }
 WINDOW = {"centre": (5.26, 7.95, 1.36), "size": (1.4, 1.2)}
 CURTAIN = "Clamps"                    # ткань штор и зажимы — один объект
@@ -79,6 +79,13 @@ LED_COLOR = (0.58, 0.30, 1.0)
 # столом и узкий: поднятый на 1,1 м, он давал на стене видимую нижнюю границу света (разработчик)
 LED = {"centre": (3.535, 6.50, 0.80),   # стол опущен до 0,74 (12.12.2026)
        "size": (1.2, 0.08), "spread": 105.0, "aim": (-1.0, 0.0, 0.5)}
+# 18.12.2026 (разработчик): пятно на стене было непонятно откуда — лента теперь видна. Она на заднем крае
+# столешницы под ней (стол y 5,56…7,18, щель до стены 9 см), по всей длине стола, смотрит на стену: свет
+# расходится по стене вверх через щель и вниз под стол; сама полоска светится и видна в щели
+# Свет смотрит вверх вдоль стены (скользящий): у основания не выгорает пятном и поднимается до плакатов;
+# сама полоска светится слабее (разработчик, 18.12.2026)
+LED = {"centre": (3.520, 6.37, 0.73), "size": (1.56, 0.03), "spread": 150.0, "aim": (-0.35, 0.0, 1.0)}
+LED_STRIP = {"x": (3.536, 3.546), "y": (5.59, 7.15), "z": (0.703, 0.719)}
 
 # Фазы: как в room_frames.PHASES, плюс garland (Вт на лампочку) и bulb (свечение колбы), desk (Вт лампы),
 # monitor (Вт света перед экраном), screen (яркость картинки экрана). Солнце у Джейн фронтальнее, чем у героя:
@@ -94,7 +101,7 @@ PHASES = {
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
                 "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
-                "sheer": 0.2, "garland": 2.2, "bulb": 1.4, "desk": 15.0, "monitor": 0.2, "screen": 0.9, "led": 35.0, "fill": 0.0,
+                "sheer": 0.2, "garland": 2.2, "bulb": 1.4, "desk": 15.0, "monitor": 0.2, "screen": 0.9, "led": 45.0, "fill": 0.0,
                 "floor": 0.07, "tint": 0.85, "shadow": 0.6, "night": (0.22, 0.40, 1.0), "grad": 0.65,
                 "vignette": 0.3},
 }
@@ -425,10 +432,14 @@ def room_lights(phase, pc=True):
         lamp["_jf_light"] = json.dumps([L.energy, list(L.color), L.size, L.size_y, L.shape, L.spread,
                                         L.use_custom_distance, L.cutoff_distance])
         L.shape = "RECTANGLE"
-        L.size, L.size_y = 0.45, 0.04
+        # длинная сторона источника — вдоль головки (её ось — локальная y лампы); 0,45×0,04 светил поперёк,
+        # пятно уходило вдоль стола к камере (разработчик, 18.12.2026)
+        L.size, L.size_y = 0.04, 0.45
         L.energy = ph["desk"]
         L.color = LAMP_COLOR
-        L.spread = math.radians(30.0)          # узкий луч: пятно на столе и продолжение на полу за краем
+        # широкий рассеянный луч, как у настольной лампы: при 30° свет падал полосой, «как через щель»
+        # (разработчик, 18.12.2026)
+        L.spread = math.radians(110.0)
         L.use_custom_distance = True
         L.cutoff_distance = LAMP_REACH
         L.specular_factor = 0.0
@@ -443,6 +454,16 @@ def room_lights(phase, pc=True):
     if ph.get("led", 0.0) > 0.0:
         R.area("rf_led", LED["centre"], LED["size"], LED_COLOR, ph["led"], LED["aim"],
                      spread=LED["spread"], specular=0.0)
+        # сама лента — светящаяся полоска (rf_ убирает clear вместе с источниками)
+        (x0, x1), (y0, y1), (z0, z1) = LED_STRIP["x"], LED_STRIP["y"], LED_STRIP["z"]
+        me = bpy.data.meshes.new("rf_led_strip")
+        vs = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+        fs = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6)]
+        me.from_pydata(vs, [], fs)
+        me.materials.append(glow_material("rf_led_glow", LED_COLOR, 1.5))
+        st = bpy.data.objects.new("rf_led_strip", me)
+        sc.collection.objects.link(st)
+        st.visible_shadow = False
 
     # мониторы: свечение экрана без блика и рассеянный свет перед ним
     if pc and ph["monitor"] > 0.0:
