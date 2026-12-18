@@ -36,6 +36,17 @@ if E("JANE"):
     for o in bpy.data.objects:
         if o.name.startswith("jane_floor_shadow") or o.name.startswith("jane_contact"):
             o.hide_render = True
+# коридор: в Cycles свет гостиной идёт через арку сам (в EEVEE его отключали ради буфера теней)
+A.VISIBLE["corridor"] = ("corridor", "living")
+# коридор без окон: днём свет из арки доходит только до середины, у входа темно — лампы горят и днём
+# (разработчик 18.12.2026). Только в кадрах коридора: принятые кадры кухни видят его через арку без них.
+# Коридор во всех фазах выглядит одинаково, меняется только свет из арки: мощность ламп задаёт frame.sh
+# (CORW = 5 Вт × 16 / яркость сборки фазы)
+if A.room_of(sc.camera) == "corridor":
+    import corridor_frames as K
+    for k_ in K.POWER:
+        K.POWER[k_] = float(E("CORW", "5"))
+    print("[corridor] lamps", K.POWER, flush=True)
 A.setup(phase, A.room_of(sc.camera), 32, True)
 x, y, z, p = (float(v) for v in E("SUN", "0.35,0.65,-0.65,4").split(","))
 R.sun_light((tuple(float(v) for v in E("SUNCOL", "1.0,0.82,0.58").split(",")), p, (x, y, z), float(E("SUNANG", "0.6"))))
@@ -194,7 +205,8 @@ for o in bpy.data.objects:
         if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or o.name.startswith("shadow_"):
             o.hide_render = True
 if not E("KEEPFILL"):
-    for n in ("rf_fill", "rf_bounce"):
+    # отражённый свет-подделка (заливка, отскок, коридор) — в Cycles отражения настоящие
+    for n in ("rf_fill", "rf_bounce", "rf_corridor_bounce_0", "rf_corridor_bounce_1"):
         ob = bpy.data.objects.get(n)
         if ob is not None:
             ob.hide_render = True
@@ -334,6 +346,12 @@ sc.render.film_transparent = True
 if E("BAKE"):
     # проба запечённого света: те же материалы и свет, но вместо кадра камеры — атлас освещённости
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bake_light.py"), encoding="utf-8").read())
+    sys.exit(0)
+if E("LIGHTDBG"):
+    for o_ in bpy.data.objects:
+        if o_.type == "LIGHT" and not o_.hide_render:
+            ld_ = o_.data
+            print("[light]", o_.name, ld_.type, round(ld_.energy, 3), [round(c, 2) for c in ld_.color], "nodes" if ld_.use_nodes else "", round(math.degrees(ld_.spot_size), 1) if ld_.type == "SPOT" else "", flush=True)
     sys.exit(0)
 if E("REAL"):
     # свет = (кадр − свечение) / цвет поверхности (DiffCol): кадр Cycles очищен денойзером, деление даёт чистый свет

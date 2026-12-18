@@ -27,6 +27,9 @@ if P["room"] == "jane":
 elif P["room"] == "living":
     import living_frames as LF
     sc.camera = LF.ensure_camera(P["cam"]); LF.post(P["phase"], P["cam"])
+elif P["room"] == "corridor":
+    import corridor_frames as K
+    sc.camera = K.ensure_camera(P["cam"]); A.post(P["phase"], sc.camera)
 else:
     sc.camera = R.make_camera("main"); R.post(R.PHASES[P["phase"]].get("vignette", 0.0), "main")
 # в кадре только то, что рендерится: объекты исключённых и выключенных коллекций (старая планировка) при переносе
