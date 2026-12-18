@@ -52,7 +52,9 @@ export SCRGLOW=$(awk "BEGIN{print 1.8/$G}")
 DN=$OUT/notulle; LA=$OUT/la; mkdir -p $OUT $DN $LA
 # кожа персонажа — смесь светлой и теневой текстуры по свету сцены, как во всех принятых кадрах: так персонаж
 # лучше вписан в комнату (разработчик 17.12.2026); JALB=1 даёт светлую кожу спрайта
-J=""; [ -n "$POSE" ] && J="JANE=$POSE ${JALB:+JALB=$JALB}"
+# ключ света персонажа замеряется в кадре (CELKEY), основа кожи — теневая текстура (JALB=0), тени cel вдвое
+# контрастнее (JCEL=2 в сборке) — вариант 3, разработчик 18.12.2026
+J=""; [ -n "$POSE" ] && J="JANE=$POSE CELKEY=1 JALB=${JALB:-0}"
 log() { echo "$(date +%T) $*"; }
 if [ "${ONLY:-}" != comp ]; then
   if [ "${ONLY:-}" != light ]; then
@@ -74,7 +76,7 @@ if [ "${ONLY:-}" != comp ]; then
 fi
 log сборка
 # JDIR — перепад света Cycles по фигуре персонажа (сторона к лампе светлее), сильно размытый
-env ${POSE:+JANEMODE=A JTINT=0.5 JEDGE=0 JSOFT=1 JDIR=${JDIR:-2.5} JDIRR=120} ${GLOW_ENV:-} ${WB:+WB=$WB} BASE=1 FRAMEDIM=0.15 WINGRADE=1.1,1.0 "$B" -b --factory-startup --python $H/recomp.py -- $OUT $OUT $G $COOL $OUT/g.png $WINB r6 0 $DN 0.8 2>&1 | grep -A5 Traceback
+env ${POSE:+JANEMODE=A JCEL=${JCEL:-2} JTINT=0.5 JEDGE=0 JSOFT=1 JDIR=${JDIR:-2.5} JDIRR=120} ${GLOW_ENV:-} ${WB:+WB=$WB} BASE=1 FRAMEDIM=0.15 WINGRADE=1.1,1.0 "$B" -b --factory-startup --python $H/recomp.py -- $OUT $OUT $G $COOL $OUT/g.png $WINB r6 0 $DN 0.8 2>&1 | grep -A5 Traceback
 LN=$LA/la_frame.png
 if [ -n "$POSE" ]; then
   "$B" -b --factory-startup --python $H/strip_char_lines.py -- $LN $OUT/janemask_h.exr $LA/la_nochar.png > /dev/null 2>&1; LN=$LA/la_nochar.png

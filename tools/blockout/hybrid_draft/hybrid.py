@@ -51,7 +51,13 @@ if "knees" in E("JANE", ""):
     # Джейн за ПК на досуге: на экранах сайт и видео (characters-in-scenes.md)
     import jane_frames as J_
     J_.SCREEN_MODE = "leisure"
-A.setup(phase, A.room_of(sc.camera), 32, True)
+# мониторы Джейн горят только в кадре, где она за компьютером (characters-in-scenes.md)
+pc_on = not (A.room_of(sc.camera) == "jane" and E("JANE") and "_pc_" not in E("JANE", ""))
+A.setup(phase, A.room_of(sc.camera), 32, pc_on)
+if E("JANE") and E("CELKEY"):
+    # ключ света персонажа — замер в этом кадре, как у спрайтов (character.measure_key). Без замера ключ 1,0, в
+    # тёмной комнате весь свет ниже порога, и персонаж целиком уходил в теневую текстуру — без аниме-теней (18.12)
+    print("[jane] ключ света", CH.measure_key(list(JOBJS), out + "/_key.exr"), flush=True)
 x, y, z, p = (float(v) for v in E("SUN", "0.35,0.65,-0.65,4").split(","))
 R.sun_light((tuple(float(v) for v in E("SUNCOL", "1.0,0.82,0.58").split(",")), p, (x, y, z), float(E("SUNANG", "0.6"))))
 for n_ in filter(None, E("HIDE", "").split(",")):
@@ -109,7 +115,16 @@ if E("NOPOST"):
 if E("CEL"):
     # проход cel как в рабочих кадрах: форма света на персонаже двумя тонами (вариант А)
     sc.render.filepath = out + "/cel.exr"
+    keep_ = []
+    if E("CELFILL"):
+        # проба: в проходе cel ключевой свет — гирлянда, остальные источники слабее (доля CELFILL):
+        # при свете со всех сторон cel почти везде давал светлый тон, и аниме-теней на персонаже не было
+        for o_ in sc.objects:
+            if o_.type == "LIGHT" and not o_.name.startswith("rf_bulb"):
+                keep_.append((o_, o_.data.energy)); o_.data.energy *= float(E("CELFILL"))
     bpy.ops.render.render(write_still=True)
+    for o_, e_ in keep_:
+        o_.data.energy = e_
 # 1. цвета: отклик на свет плоский — тон материала как есть
 C.set_light_response(floor=1.0, tint=0.0, shadow=0.0, grad=0.0)
 if E("JALB"):

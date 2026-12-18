@@ -71,6 +71,9 @@ if JM:
         # в полосе берётся меньшее из медианы и своего: у обводки (тёмной в cel, но не в проходе цветов) свой
         # свет почти ноль, а медиана зажигала её светлой кромкой по силуэту (разработчик, 18.12.2026)
         ratio = np.clip(ratio, 0.0, 3.0 * med) * core + np.minimum(ratio, med) * (1 - core)
+        if os.environ.get("JCEL"):
+            # проба: контраст теней из прохода cel (степень от средней), 1 — как есть
+            ratio = np.power(np.clip(ratio / med, 1e-3, None), float(os.environ["JCEL"])) * med
         ratio = ratio / (float((ratio * jm).sum() / sw) + 1e-6)
         # оттенок света комнаты на персонаже — долей JTINT от белого, как тон фазы на спрайте (1 — весь, 0 — нейтральный)
         tint_ = float(os.environ.get("JTINT", "1"))

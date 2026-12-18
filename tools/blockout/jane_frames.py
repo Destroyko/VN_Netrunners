@@ -96,8 +96,9 @@ PHASES = {
                 "sheer": 1.6, "garland": 0.0, "bulb": 0.0, "desk": 0.0, "monitor": 0.15, "screen": 1.2, "led": 0.0, "fill": 2.0,
                 "floor": 0.35, "tint": 0.0, "shadow": 0.2, "night": (0.5, 0.6, 1.0), "grad": 0.55,
                 "vignette": 0.2, "sun": ((1.0, 0.94, 0.82), 9.0, (-0.15, -0.85, -0.5), 0.6)},
+    # вечером гирлянда горит: Джейн читает на кровати, свет у изголовья (разработчик, 18.12.2026)
     "evening": {"sky": ((0.80, 0.45, 0.35), 0.15), "window": ((1.00, 0.55, 0.30), 380.0),
-                "sheer": 0.6, "garland": 0.0, "bulb": 0.0, "desk": 15.0, "monitor": 0.2, "screen": 1.0, "led": 14.0, "fill": 6.0,
+                "sheer": 0.6, "garland": 2.2, "bulb": 1.4, "desk": 15.0, "monitor": 0.2, "screen": 1.0, "led": 14.0, "fill": 6.0,
                 "floor": 0.55, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.6,
                 "vignette": 0.28},
     "night":   {"sky": ((0.05, 0.08, 0.20), 0.02), "window": ((0.25, 0.40, 1.00), 5.0),
@@ -465,6 +466,14 @@ def room_lights(phase, pc=True):
         sc.collection.objects.link(st)
         st.visible_shadow = False
 
+    # выключенные мониторы — тёмный экран: в слоте экрана у ассета белый пластик, и выключенный экран
+    # выглядел светлой панелью (кадр на кровати, 18.12.2026)
+    if not pc:
+        black = bpy.data.materials.get("pal_plastic_black")
+        for n in MONITORS:
+            ob = bpy.data.objects.get(n)
+            if ob is not None and black is not None:
+                swap_slot(ob, SCREEN_SLOT, black)
     # мониторы: свечение экрана без блика и рассеянный свет перед ним
     if pc and ph["monitor"] > 0.0:
         for n, kind in zip(MONITORS, SCREENS[SCREEN_MODE]):
