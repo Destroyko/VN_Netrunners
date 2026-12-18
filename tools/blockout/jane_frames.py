@@ -428,7 +428,8 @@ def room_lights(phase, pc=True):
 
     # настольная лампа: светодиодная полоса вдоль головки, луч вниз на стол
     lamp = bpy.data.objects.get(DESK_LAMP)
-    if lamp is not None and ph["desk"] > 0.0:
+    # лампа горит, только когда Джейн за столом: на кровати с книгой ей светит гирлянда (разработчик, 18.12.2026)
+    if lamp is not None and ph["desk"] > 0.0 and pc:
         L = lamp.data
         lamp["_jf_light"] = json.dumps([L.energy, list(L.color), L.size, L.size_y, L.shape, L.spread,
                                         L.use_custom_distance, L.cutoff_distance])
