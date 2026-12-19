@@ -1,0 +1,196 @@
+<!doctype html>
+<!--
+Концепт VulpeOS: свой рабочий стол и сетевая работа. Файлы, почта, задачник и состояние
+сеанса живут в памяти страницы. Все узлы, пользователи и документы вымышлены. Нет
+сетевых запросов, обработки настоящих учётных данных и операций с файлами компьютера.
+
+Проверить: открыть отчёт внутри Cirrus, скопировать на свой стол, увидеть то же действие
+и результат в консоли, приложить отчёт к демонстрационному ответу. Сверить отдельный
+путь проводника и терминала. Переключить сценарии входа, доступа на запись и обрыва.
+Сравнить карту и экран цели, сворачивание и разворот, два слота программ и заметки.
+
+Уже в игре: рабочий стол как папка, терминал и карта сети, трансляция Cirrus для ПК,
+единое состояние входа и закрытия, отдельный путь проводника, перенос файлов мышью.
+См. desktop-layout.md, remote_session.gd, remote_windows.gd, file_browser.gd.
+М4: правая панель с двумя слотами программ, трейсом, задачей и стикерами, программы
+и начальные заказы. Наблюдение и таблица недели — network.md; справочник героя отдельно
+от временных заметок — notebook.md. Оформление экранов игровых программ не обсуждаем здесь.
+Предложения: закреплённый терминал слева с регулируемой шириной, свой рабочий стол
+между двумя колонками, окно «Сеанс» поверх стола с вкладками карты и подключения.
+Проверить, что меню и окна на своём столе не прерывают удалённое подключение.
+Кнопка подтверждения входа и переключатель состояний — управление макетом. Терминал
+принимает только несколько действий интерфейса и отображает результаты на данных демо.
+-->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VulpeOS · Стол и сеанс</title>
+  <link rel="stylesheet" href="vulpeos.css">
+  <link rel="stylesheet" href="vulpeos-workspace.css">
+  <script src="vulpeos-map.js" defer></script>
+  <script src="vulpeos-workspace.js" defer></script>
+</head>
+<body class="extended">
+  <main id="desktop">
+    <header class="system-header">
+      <div class="brand"><img src="../../assets/ui/icons/hacker/vulpeos_logo.png" alt=""><span>Vulpe<span>OS</span></span><small>4.08</small></div>
+      <nav class="workspace-tabs" aria-label="Рабочая область">
+        <button type="button" data-workspace="desktop" aria-controls="local-desktop">Рабочий стол</button>
+        <button type="button" data-workspace="session" aria-controls="viewer-window">Сеанс</button>
+      </nav>
+      <div class="scenario">
+        <label for="scenario">Стенд</label>
+        <select id="scenario">
+          <option value="guest" selected>Гостевой доступ</option>
+          <option value="locked">Экран входа</option>
+          <option value="write">Доступ на запись</option>
+          <option value="critical">Критический трейс</option>
+          <option value="offline">Связь потеряна</option>
+        </select>
+      </div>
+    </header>
+    <div class="desktop-body">
+      <div class="work-area">
+        <div class="session-strip">
+          <span class="session-indicator" aria-hidden="true"></span>
+          <strong id="session-peer">Мастерская</strong>
+          <span id="session-address">mst-03</span>
+          <span class="session-spacer"></span>
+          <span id="session-status"></span>
+          <button type="button" id="session-toggle"></button>
+        </div>
+        <div id="workspace" class="workspace">
+          <article class="window terminal-window" id="terminal-window" aria-labelledby="terminal-title">
+            <header class="titlebar">
+              <img src="../../assets/ui/icons/hacker/glyph/terminal.svg" alt=""><h1 id="terminal-title">Терминал</h1>
+              <div class="window-actions"><button type="button" data-pane="terminal" data-action="min" aria-label="Скрыть терминал" title="Скрыть">−</button><button type="button" id="terminal-width-toggle" aria-label="Расширить терминал" title="Расширить терминал">⇥</button></div>
+            </header>
+            <div id="console" class="console">
+              <div id="output" role="log" aria-live="polite"></div>
+              <form id="terminal-form" autocomplete="off">
+                <label for="terminal-input" id="terminal-prompt"></label>
+                <input id="terminal-input" type="text" spellcheck="false" aria-label="Команда. Введите help для справки">
+              </form>
+            </div>
+            <div class="console-footer"><span id="console-origin">Локальный ввод</span><span id="console-scope">/home</span></div>
+          </article>
+          <div id="terminal-divider" role="separator" tabindex="0" aria-orientation="vertical"
+               aria-label="Ширина терминала" aria-controls="terminal-window"></div>
+          <section id="local-desktop" class="local-desktop" aria-label="Рабочий стол VulpeOS">
+            <canvas id="local-wallpaper" aria-hidden="true"></canvas>
+            <div id="desktop-icons" class="desktop-icons" aria-label="Ярлыки и файлы"></div>
+            <button type="button" class="desktop-paste" id="desktop-paste" disabled>Вставить из сеанса</button>
+            <section id="local-app" class="window active local-app" hidden>
+              <header class="titlebar"><img id="local-app-icon" src="../../assets/ui/icons/hacker/glyph/files.svg" alt=""><h1 id="local-app-title"></h1><div class="window-actions"><button type="button" id="local-min" aria-label="Свернуть приложение" title="Свернуть">−</button><button type="button" id="local-expand" aria-label="Развернуть приложение" title="Развернуть">□</button><button type="button" id="local-close" aria-label="Закрыть приложение" title="Закрыть">×</button></div></header>
+              <div class="local-app-body" id="local-app-body"></div>
+            </section>
+            <article class="window viewer-window active" id="viewer-window">
+            <header class="titlebar">
+              <img src="../../assets/ui/icons/hacker/glyph/node_pc.svg" alt=""><h1>Сеанс</h1>
+              <div class="window-actions"><button type="button" data-pane="viewer" data-action="min" aria-label="Свернуть окно сеанса" title="Свернуть">−</button><button type="button" data-pane="viewer" data-action="max" aria-label="Развернуть окно сеанса" title="Развернуть">□</button><button type="button" id="viewer-close" aria-label="Закрыть удалённый сеанс" title="Закрыть сеанс">×</button></div>
+            </header>
+            <nav class="viewer-tabs" aria-label="Представление сеанса">
+              <button type="button" data-viewer="map">Карта сети</button>
+              <button type="button" data-viewer="screen">Текущее подключение</button>
+              <small id="viewer-caption">Рабочая станция</small>
+            </nav>
+            <section id="remote-screen" class="remote-screen" aria-label="Экран удалённой Cirrus">
+              <div id="remote-wallpaper" class="remote-wallpaper"></div>
+              <div id="remote-lock" class="remote-message" hidden>
+                <span class="lock-icon" aria-hidden="true">М</span>
+                <h2>Мастерская</h2><p>Вход на рабочую станцию</p>
+                <button type="button" id="remote-signin">Подтвердить вход в демо</button>
+              </div>
+              <div id="remote-offline" class="remote-message" hidden>
+                <h2 id="remote-offline-title"></h2><p>Терминал, карта и свой рабочий стол доступны.</p>
+                <button type="button" id="remote-reopen">Открыть тестовый сеанс</button>
+              </div>
+              <div id="remote-desktop" class="remote-desktop">
+                <button type="button" id="remote-shortcut"><img src="../../assets/ui/icons/standard/glyph/files.svg" alt="">Проводник</button>
+                <section id="remote-explorer" class="cirrus-window" aria-label="Проводник на ПК мастерской">
+                  <header><img src="../../assets/ui/icons/standard/glyph/files.svg" alt=""><strong>Проводник</strong><button type="button" id="remote-explorer-close" title="Закрыть проводник" aria-label="Закрыть проводник">×</button></header>
+                  <div class="cirrus-tools"><button type="button" id="up-folder" title="На уровень выше" aria-label="На уровень выше">↑</button><span id="remote-path"></span></div>
+                  <div id="remote-list" class="cirrus-list" aria-label="Файлы удалённой папки"></div>
+                  <div class="cirrus-actions"><span id="remote-result" role="status">Выбран отчёт</span><button type="button" id="remote-copy" title="Копировать выбранный файл на свой VulpeOS">К себе <span aria-hidden="true">↙</span></button></div>
+                </section>
+                <section id="remote-editor" class="cirrus-window remote-editor" aria-label="Блокнот на ПК мастерской" hidden>
+                  <header><img src="../../assets/ui/icons/standard/glyph/file.svg" alt=""><strong id="remote-doc-title"></strong><button type="button" id="remote-editor-close" aria-label="Закрыть блокнот">×</button></header>
+                  <pre id="remote-doc-text"></pre>
+                </section>
+                <footer class="cirrus-taskbar"><img src="../../assets/ui/icons/standard/glyph/start.svg" alt=""><span>Cirrus 11.4</span><span>мастерская@mst-03</span></footer>
+              </div>
+            </section>
+            <article class="window map-window" id="map-window" aria-label="Карта сети" hidden>
+          <div class="map-toolbar">
+            <div id="map-levels" class="segments" role="group" aria-label="Масштаб карты">
+              <button type="button" data-level="overview">Обзор</button>
+              <button type="button" data-level="nodes">Узлы</button>
+              <button type="button" data-level="detail">Детали</button>
+            </div>
+            <button type="button" id="reset-map" title="Сбросить раскладку карты"><span aria-hidden="true">↺</span> <span>Сбросить</span></button>
+          </div>
+          <div id="graph">
+            <canvas id="network" tabindex="0" aria-label="Карта известных узлов" aria-describedby="map-shortcuts"></canvas>
+            <span id="current-pulse" aria-hidden="true" hidden></span>
+            <span class="visually-hidden" id="map-shortcuts">Стрелки влево и вправо выбирают узел. Enter приближает к выбранному узлу. Плюс и минус меняют масштаб.</span>
+            <div id="node-tooltip" hidden></div>
+            <div class="map-zoom" role="group" aria-label="Изменить масштаб">
+              <button type="button" id="zoom-out" title="Отдалить" aria-label="Отдалить">−</button>
+              <output id="zoom-value" aria-label="Текущий масштаб">100%</output>
+              <button type="button" id="zoom-in" title="Приблизить" aria-label="Приблизить">+</button>
+            </div>
+          </div>
+          <div class="map-legend">
+            <span><i class="key current"></i>Вы здесь</span>
+            <span><i class="key access"></i>Доступ есть</span>
+            <span><i class="key offline"></i>Не в сети</span>
+            <span id="known-count"></span>
+          </div>
+          <section id="inspector" class="inspector" aria-label="Сведения о выбранном узле" aria-live="polite"></section>
+        </article>
+            </article>
+          </section>
+        </div>
+      </div>
+      <aside class="widgets" aria-label="Панель виджетов">
+        <div class="widget-heading"><h2>Виджеты</h2><button type="button" id="choose-widget" title="Добавить виджет программы" aria-label="Добавить виджет программы">+</button></div>
+        <article class="card trace-card" id="trace-card">
+          <header><span class="trace-signal" aria-hidden="true">◈</span><h3>Трейс</h3></header>
+          <div class="card-content"><div class="trace-meter" role="meter" aria-label="Остаток трейса" aria-valuemin="0" aria-valuemax="100"><span></span></div><p id="trace-caption"></p></div>
+        </article>
+        <article class="card task-card">
+          <header><img src="../../assets/ui/icons/hacker/glyph/tasks.svg" alt=""><h3>Текущее задание</h3><button type="button" id="open-tasks" title="Открыть задачник" aria-label="Открыть задачник">↗</button></header>
+          <div class="card-content"><strong>Сверка архива</strong><p id="task-current"></p><div class="task-steps" id="task-steps" aria-label="Ход задания"></div></div>
+        </article>
+        <div id="program-widgets" class="program-widgets" aria-label="Карточки программ"></div>
+        <article class="card note-card">
+          <header><span aria-hidden="true">▤</span><h3>Стикер</h3><button type="button" id="focus-sticker" title="Редактировать стикер" aria-label="Редактировать стикер">+</button></header>
+          <div class="card-content"><textarea id="sticker" aria-label="Временная заметка" maxlength="96" spellcheck="false">Скопировать только отчёт. Черновики не нужны.</textarea></div>
+        </article>
+      </aside>
+    </div>
+    <footer class="taskbar">
+      <button type="button" id="home-task" title="Свои приложения" aria-label="Открыть свой рабочий стол"><img src="../../assets/ui/icons/hacker/glyph/start.svg" alt=""></button>
+      <div class="risk" aria-label="Риск раскрытия: два деления из десяти" title="Риск раскрытия"><img src="../../assets/ui/icons/hacker/glyph/heat.svg" alt=""><span aria-hidden="true"></span></div>
+      <div class="task-list" aria-label="Окна">
+        <button type="button" data-task="terminal"><img src="../../assets/ui/icons/hacker/glyph/terminal.svg" alt="">Терминал</button>
+        <button type="button" data-task="screen"><img src="../../assets/ui/icons/hacker/glyph/node_pc.svg" alt="">Сеанс</button>
+        <button type="button" data-task="local" hidden><img id="task-local-icon" alt=""><span id="task-local-title"></span></button>
+      </div>
+      <div class="system-tray"><span>1 240 ₽</span><time datetime="2026-04-10T22:48"><strong>22:48</strong><small>пт, 10 апреля</small></time></div>
+    </footer>
+    <div class="trace-alert" hidden><span>Критический трейс</span></div>
+  </main>
+  <div class="context-menu" id="file-menu" hidden></div>
+  <div class="system-notice" id="notice" role="status" hidden></div>
+  <dialog id="widget-picker">
+    <form method="dialog"><header><h2>Виджеты программ</h2><button value="cancel" aria-label="Закрыть список">×</button></header></form>
+    <div id="widget-options"></div>
+  </dialog>
+  <dialog id="program-preview">
+    <form method="dialog"><header><h2>Passhound</h2><button value="cancel" aria-label="Закрыть окно Passhound">×</button></header></form>
+    <p>Окно существующей игровой головоломки. В этом стенде показано, откуда она открывается.</p>
+  </dialog>
+</body>
+</html>

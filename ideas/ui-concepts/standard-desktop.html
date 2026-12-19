@@ -1,0 +1,71 @@
+<!doctype html>
+<!--
+Проверить на 1280×720 и 1024×768: письмо → сохранить каждое вложение → открыть /home/mail.
+Затем переместить, свернуть и снова открыть окно, отойти (Esc) и вернуться к тому же столу.
+
+В игре: Cirrus 11.4, Пуск, 48 px панели задач, трекер поверх окон, ярлыки в /home/desktop,
+сохранение вложений в /home/mail, отдельные состояния «отойти» и «выключить».
+Сверка: desktop.gd, taskbar.gd, mailbox.gd, data/mail/mail_job_1.json.
+Здесь повторён одиночный клик по ярлыку приложения из актуального desktop.gd.
+Старые пункты desktop-layout.md о двойном клике и сером мессенджере расходятся с кодом.
+
+Запланировано: поиск работы. В демо взят срез с доступными почтой, задачами и сообщениями,
+закрытыми воротами новостей и магазина и недоступным сайтом группы.
+Предложение: обои, компоновка почты с просмотром рядом со списком, быстрые папки в «Файлах»,
+состояние каждого вложения с переходом в папку и подсветка файла.
+Демо сразу открывает письмо и папку, чтобы их можно было сравнить на одном экране.
+Шесть схем прежнего демо остаются в /home/themes; двойной клик готовит тему, перезагрузка
+применяет её. Это сокращённая имитация подмены /sys/theme.sys, схемы в MVP не утверждены.
+Сравнить на одном наборе окон рамки, кнопки, иконки, фактуры и состояния фокуса.
+Pixel Cat: кот сидит на рамке активного окна, не принимает ввод; проверить смену фокуса и
+настройку уменьшения движения. Движение линии Aurora тоже учитывает эту настройку.
+Тексты, суммы и дата демонстрационные. Терминал, карта, комната и загрузка показаны как
+макеты; сетевые действия, игровой ход времени и сохранения на диск не моделируются.
+-->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cirrus 11.4 · Рабочий стол</title>
+  <link rel="stylesheet" href="standard-desktop.css">
+  <script src="standard-desktop.js" defer></script>
+</head>
+<body>
+  <main id="desktop" aria-label="Рабочий стол Cirrus">
+    <div id="workspace">
+      <canvas id="wallpaper" aria-hidden="true"></canvas>
+      <div id="shortcuts" aria-label="Ярлыки рабочего стола"></div>
+      <div id="windows"></div>
+      <button id="tracker" type="button"></button>
+    </div>
+    <footer id="taskbar" aria-label="Панель задач">
+      <button id="start" type="button" aria-controls="start-menu" aria-expanded="false"></button>
+      <div id="heat" title="Риск раскрытия" aria-label="Риск раскрытия: низкий"></div>
+      <div id="tasks" aria-label="Открытые окна"></div>
+      <div id="tray">
+        <div id="needs"></div>
+        <strong id="money"></strong>
+        <time datetime="2026-04-07T10:24"><strong>10:24</strong><small>вт, 7 апреля</small></time>
+        <button id="leave" type="button" title="Отойти от ПК (Esc)" aria-label="Отойти от ПК"></button>
+      </div>
+    </footer>
+    <div id="start-menu" hidden></div>
+    <div id="notice" role="status" hidden></div>
+  </main>
+  <main id="room" aria-label="Комната" hidden>
+    <button id="return" type="button"></button>
+  </main>
+  <template id="window-template">
+    <article class="window">
+      <header class="titlebar">
+        <div class="window-name"></div>
+        <button type="button" data-window-action="minimize" title="Свернуть" aria-label="Свернуть">−</button>
+        <button type="button" data-window-action="maximize" title="Развернуть или восстановить" aria-label="Развернуть или восстановить">□</button>
+        <button type="button" data-window-action="close" title="Закрыть" aria-label="Закрыть">×</button>
+      </header>
+      <section class="app"></section>
+      <span class="resize-handle" aria-hidden="true"></span>
+    </article>
+  </template>
+</body>
+</html>

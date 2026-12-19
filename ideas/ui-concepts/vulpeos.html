@@ -1,0 +1,166 @@
+<!doctype html>
+<!--
+VulpeOS · отдельный HTML-набросок UI-kit. Открыть локально, без сервера.
+Проверить на 1280×720 и 1024×768: читать терминал в паре с картой; приблизить карту
+под курсором; перетащить узел и группу; вернуть автоматическую раскладку.
+Свернуть окно, восстановить его кнопкой на панели задач, развернуть до колонки карточек.
+В переключателе «Сценарий» посмотреть спокойный сеанс, трейс и критическое состояние.
+
+В игре уже есть отдельные окна карты и терминала, история и подсветка консоли,
+автораскладка, карточки известных узлов, статусы узлов и подсветка текущего.
+M4: отдельная правая колонка, трейс над заданием, два места под карточки программ,
+заметки. Карта остаётся окном. Сейчас в Godot «Защита узла» открывается окном.
+Новые предложения: графический язык VulpeOS, стартовая раскладка встык, три уровня
+детализации карты, закреплённая карточка выбора, перетаскивание узлов и групп.
+Группы, адреса, задание и состояния здесь вымышлены. Терминал демонстрирует
+ввод и историю локальных команд интерфейса. Сетевых действий и симуляции взлома нет.
+
+Для будущей итерации Cirrus: Standard — короткое затухание и сдвиг к панели задач;
+Glass — блик по рамке при восстановлении; Pixel Cat — переход ступенями и кот
+появляется после восстановления фокуса; Carbon — короткое механическое защёлкивание;
+Aurora — пробег оттенка по рамке; Retro — ступенчатый переход и утопленная кнопка.
+Проверить общий ритм и уменьшение движения. Эти шесть эффектов пока идеи для переноса.
+-->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VulpeOS · Рабочая область</title>
+  <link rel="stylesheet" href="vulpeos.css">
+  <script src="vulpeos-map.js" defer></script>
+  <script src="vulpeos.js" defer></script>
+</head>
+<body>
+  <main id="desktop">
+    <header class="system-header">
+      <div class="brand">
+        <img src="../../assets/ui/icons/hacker/vulpeos_logo.png" alt="">
+        <span>Vulpe<span>OS</span></span>
+        <small>4.08</small>
+      </div>
+      <div class="scenario">
+        <label for="scenario">Сценарий</label>
+        <select id="scenario">
+          <option value="quiet">Спокойный сеанс</option>
+          <option value="trace" selected>Активный трейс</option>
+          <option value="critical">Критический трейс</option>
+        </select>
+      </div>
+    </header>
+    <div class="desktop-body">
+      <div id="workspace" class="workspace" data-layout="split">
+        <article class="window terminal-window" id="terminal-window" aria-labelledby="terminal-title">
+          <header class="titlebar">
+            <img src="../../assets/ui/icons/hacker/glyph/terminal.svg" alt="">
+            <h1 id="terminal-title">Терминал</h1>
+            <div class="window-actions">
+              <button type="button" data-action="minimize" aria-label="Свернуть терминал" title="Свернуть">−</button>
+              <button type="button" data-action="maximize" aria-label="Развернуть терминал" title="Развернуть">□</button>
+              <button type="button" data-action="close" aria-label="Закрыть терминал" title="Закрыть">×</button>
+            </div>
+          </header>
+          <div id="console" class="console">
+            <div id="output" role="log" aria-live="polite"></div>
+            <form id="terminal-form" autocomplete="off">
+              <label for="terminal-input"><b>home</b>:<span>/home</span>$</label>
+              <input id="terminal-input" type="text" spellcheck="false" aria-label="Введите help для справки">
+            </form>
+          </div>
+        </article>
+        <article class="window map-window" id="map-window" aria-labelledby="map-title">
+          <header class="titlebar">
+            <img src="../../assets/ui/icons/hacker/glyph/netmap.svg" alt="">
+            <h1 id="map-title">Карта сети</h1>
+            <div class="window-actions">
+              <button type="button" data-action="minimize" aria-label="Свернуть карту" title="Свернуть">−</button>
+              <button type="button" data-action="maximize" aria-label="Развернуть карту" title="Развернуть">□</button>
+              <button type="button" data-action="close" aria-label="Закрыть карту" title="Закрыть">×</button>
+            </div>
+          </header>
+          <div class="map-toolbar">
+            <div id="map-levels" class="segments" role="group" aria-label="Масштаб карты">
+              <button type="button" data-level="overview">Обзор</button>
+              <button type="button" data-level="nodes">Узлы</button>
+              <button type="button" data-level="detail">Детали</button>
+            </div>
+            <button type="button" id="reset-map" title="Сбросить раскладку карты"><span aria-hidden="true">↺</span> <span>Сбросить</span></button>
+          </div>
+          <div id="graph">
+            <canvas id="network" tabindex="0" aria-label="Карта известных узлов" aria-describedby="map-shortcuts"></canvas>
+            <span id="current-pulse" aria-hidden="true" hidden></span>
+            <span class="visually-hidden" id="map-shortcuts">Стрелки влево и вправо выбирают узел. Enter приближает к выбранному узлу. Плюс и минус меняют масштаб.</span>
+            <div id="node-tooltip" hidden></div>
+            <div class="map-zoom" role="group" aria-label="Изменить масштаб">
+              <button type="button" id="zoom-out" title="Отдалить" aria-label="Отдалить">−</button>
+              <output id="zoom-value" aria-label="Текущий масштаб">100%</output>
+              <button type="button" id="zoom-in" title="Приблизить" aria-label="Приблизить">+</button>
+            </div>
+          </div>
+          <div class="map-legend">
+            <span><i class="key current"></i>Вы здесь</span>
+            <span><i class="key access"></i>Доступ есть</span>
+            <span><i class="key offline"></i>Не в сети</span>
+            <span id="known-count"></span>
+          </div>
+          <section id="inspector" class="inspector" aria-label="Сведения о выбранном узле" aria-live="polite"></section>
+        </article>
+        <button type="button" id="restore-pair" class="restore-pair" hidden>Открыть терминал и карту</button>
+      </div>
+      <aside class="widgets" aria-label="Панель виджетов">
+        <div class="widget-heading">
+          <h2>Виджеты</h2>
+          <button type="button" id="reset-widgets" title="Вернуть исходный вид панели" aria-label="Вернуть исходный вид панели">↺</button>
+        </div>
+        <article class="card trace-card" id="trace-card">
+          <header><span class="trace-signal" aria-hidden="true">◈</span><h3>Трейс</h3><button type="button" data-card="collapse" aria-label="Свернуть карточку трейса" title="Свернуть">−</button></header>
+          <div class="card-content">
+            <div class="trace-meter" role="meter" aria-label="Остаток трейса" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            <p id="trace-caption"></p>
+          </div>
+        </article>
+        <article class="card task-card">
+          <header><img src="../../assets/ui/icons/hacker/glyph/tasks.svg" alt=""><h3>Текущее задание</h3><button type="button" data-card="collapse" aria-label="Свернуть задание" title="Свернуть">−</button></header>
+          <div class="card-content"><strong>Сверить архив</strong><p>Найти хранилище мастерской.</p><button type="button" id="find-archive" class="text-button">Показать на карте <span aria-hidden="true">↗</span></button></div>
+        </article>
+        <div id="program-widgets" class="program-widgets" aria-label="Карточки программ">
+          <article class="card program-card" id="defense-card">
+            <header>
+              <button type="button" class="grip" draggable="true" title="Перетащить карточку. Клик меняет порядок." aria-label="Переместить карточку защиты">⠿</button>
+              <h3>Защита узла</h3>
+              <button type="button" data-card="collapse" aria-label="Свернуть карточку защиты" title="Свернуть">−</button>
+              <button type="button" data-card="close" aria-label="Закрыть карточку защиты" title="Закрыть">×</button>
+            </header>
+            <div class="card-content"><p>Хранилище · Мастерская</p><div class="defense-state"><i></i> Состояние неизвестно</div></div>
+          </article>
+          <article class="card program-card" id="transfer-card">
+            <header>
+              <button type="button" class="grip" draggable="true" title="Перетащить карточку. Клик меняет порядок." aria-label="Переместить карточку передачи">⠿</button>
+              <h3>Передача файлов</h3>
+              <button type="button" data-card="collapse" aria-label="Свернуть карточку передачи" title="Свернуть">−</button>
+              <button type="button" data-card="close" aria-label="Закрыть карточку передачи" title="Закрыть">×</button>
+            </header>
+            <div class="card-content"><p>Нет активных передач</p></div>
+          </article>
+        </div>
+        <article class="card note-card">
+          <header><span aria-hidden="true">▤</span><h3>Заметка</h3><button type="button" data-card="collapse" aria-label="Свернуть заметку" title="Свернуть">−</button></header>
+          <div class="card-content"><textarea aria-label="Текст заметки" maxlength="96" spellcheck="false">Уточнить у Джейн, какой архив ей нужен.</textarea></div>
+        </article>
+      </aside>
+    </div>
+    <footer class="taskbar">
+      <button type="button" id="home-task" title="Восстановить рабочую раскладку" aria-label="Восстановить рабочую раскладку"><img src="../../assets/ui/icons/hacker/glyph/start.svg" alt=""></button>
+      <div class="risk" aria-label="Риск раскрытия: два деления из десяти" title="Риск раскрытия">
+        <img src="../../assets/ui/icons/hacker/glyph/heat.svg" alt="">
+        <span aria-hidden="true"></span>
+      </div>
+      <div class="task-list" aria-label="Окна">
+        <button type="button" data-window="terminal" aria-controls="terminal-window"><img src="../../assets/ui/icons/hacker/glyph/terminal.svg" alt="">Терминал</button>
+        <button type="button" data-window="map" aria-controls="map-window"><img src="../../assets/ui/icons/hacker/glyph/netmap.svg" alt="">Карта сети</button>
+      </div>
+      <div class="system-tray"><span>1 240 ₽</span><time datetime="2026-04-10T22:48"><strong>22:48</strong><small>пт, 10 апреля</small></time></div>
+    </footer>
+    <div class="trace-alert" hidden><span>Критический трейс</span></div>
+  </main>
+</body>
+</html>
