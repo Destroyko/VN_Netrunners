@@ -1,0 +1,32 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Джейн · Мимика</title>
+<style>
+body{margin:3vw auto;width:94%;max-width:1440px;background:#19181f;color:#f6f1f1;font:16px system-ui}
+nav{display:flex;gap:8px;flex-wrap:wrap}button{cursor:pointer;background:#37353e;border:none;border-radius:8px;padding:10px 15px;color:inherit;font:inherit}button[aria-pressed=true]{background:#f8c0a3;color:#211820}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3vw}figure{margin:0}figcaption{margin:16px 0 9px}div{overflow:hidden;border-radius:10px;background:#737482}img{width:100%;display:block}.zoom .body img{transform:scale(2.85);transform-origin:54% 4.5%}.zoom .body{aspect-ratio:.915}#toggle{margin-left:auto}small{color:#bbb}
+@media(max-width:750px){main{grid-template-columns:1fr 1fr}#toggle{margin:0}}
+</style>
+<h2>Джейн · Скрещённые руки</h2>
+<nav><button onclick="choose(0)">06 · Удивление</button><button onclick="choose(1)">Игровые выражения</button><button onclick="choose(2)">Весь набор</button><button id="toggle" onclick="closeUp=!closeUp;draw()"></button></nav>
+<p id="info"></p><main></main>
+<script>
+const game='../../../portraits/chr_roommate_home_cross_';
+const base=[['Нейтральное','review-neutral'],['06 · До','review-strong'],['06 · Чуть больше румянца','review-blush']];
+const set=[['Нейтральное','review-neutral'],['02 · Улыбка','new','approved'],['03 · Усмешка','smirk_soft'],['04 · Недоверие','doubt'],['05 · Беспокойство','away-soft'],['06 · Удивление','review-blush']];
+let page=0,closeUp=true;
+function choose(n){page=n;draw()}
+function draw(){
+document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===page));
+document.querySelector('#toggle').textContent=closeUp?'Весь спрайт':'Лица';
+document.querySelector('#info').textContent=['У двух вариантов удивления одинаковая мимика. Отличается только цвет щёк.','Для каждого выражения слева игровой PNG, в центре те же настройки на новом лице, справа соседняя эмоция для сравнения.','Пробные рендеры на общей форме лица.'][page];
+const main=document.querySelector('main');main.innerHTML='';main.className=closeUp?'zoom':'';
+function card(label,url,body){main.insertAdjacentHTML('beforeend','<figure><figcaption>'+label+'</figcaption><div class="'+(body?'body':'')+'"><img src="'+url+'.png"></div></figure>')}
+if(page===1){
+for(let [key,label,next,title] of [['neutral','Покой','approved','Улыбка № 2'],['smile','Улыбка','smirk_soft','Усмешка № 3'],['serious','Серьёзность','doubt','Недоверие № 4'],['look_away','Взгляд в сторону','away-soft','Беспокойство № 5']]){
+card(label+' · игра',game+key,true);card(label+' · новое лицо','full-review-'+key,true);card(title,'full-'+next,true)}
+}else for(let [label,key,full] of page===0?base:set)card(label,closeUp?'sprite-'+key:'full-'+(full||key),!closeUp)
+}
+draw()
+</script></html>
+
+
+
