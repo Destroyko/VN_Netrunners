@@ -162,6 +162,35 @@ if tm.startswith("r"):
 else:
     k = 0.8
     res = np.where(res < k, res, k + (1 - k) * np.tanh((res - k) / (1 - k)))
+if os.path.exists(albedo_dir + "/scrmask.exr"):
+    # край экрана монитора: пиксель — смесь экрана и рамки, и деление света там давало цветные точки. Полоса у края
+    # собирается заново: рамка — средний цвет соседей снаружи полосы, экран — средний цвет его середины (21.12.2026)
+    sm_ = np.clip(load(albedo_dir + "/scrmask.exr")[0][..., :1], 0, 1)
+    if sm_.max() > 0.5:
+        def grow_(m, r):
+            o_ = m.copy()
+            for dy in range(-r, r + 1):
+                for dx in range(-r, r + 1):
+                    o_ |= np.roll(np.roll(m, dy, 0), dx, 1)
+            return o_
+        core_ = sm_[..., 0] > 0.98
+        core_ &= ~grow_(~core_, 1)                    # середина экрана, без крайнего пикселя
+        near_ = grow_(sm_[..., 0] > 0.02, 2)
+        band_ = near_ & ~core_
+        out_ = (~near_).astype(np.float32)[..., None]
+        acc_, cnt_ = res * out_, out_.copy()
+        fill_, n_ = np.zeros_like(res), np.zeros_like(out_)
+        for _ in range(4):                            # среднее соседей снаружи полосы, радиус растёт за проход
+            a2_, c2_ = acc_.copy(), cnt_.copy()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    a2_ += np.roll(np.roll(acc_, dy, 0), dx, 1); c2_ += np.roll(np.roll(cnt_, dy, 0), dx, 1)
+            acc_, cnt_ = a2_, c2_
+        frame_ = acc_ / np.maximum(cnt_, 1e-6)
+        scol_ = np.median(res[core_], axis=0) if core_.any() else np.zeros(3, np.float32)
+        s_ = sm_ if True else None
+        fix_ = frame_ * (1 - s_) + scol_ * s_
+        res = np.where(band_[..., None], fix_, res)
 def box(x, rad):
     # три прохода скользящего среднего ≈ гаусс
     for _ in range(3):

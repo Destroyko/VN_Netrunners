@@ -199,6 +199,9 @@ if E("MASK"):
     # окно — то, где сквозь стекло видна улица (материалы ext_* и небо мира); само стекло прозрачное,
     # иначе в маску попадал бортик рамы за стеклом и выходил неосвещённой холодной полосой
     mw_, mb_, mg_ = emis("mask_w", (1, 0, 0)), emis("mask_b", (0, 0, 0)), emis("mask_g", (0, 1, 0))
+    # слоты экранов мониторов — для отдельной маски экрана (scrmask.exr) после маски окна
+    scr_slots_ = [(o, i) for o in bpy.data.objects if o.type == "MESH" for i, sl in enumerate(o.material_slots)
+                  if sl.material and (sl.material.name.startswith("rf_jane_screen") or sl.material.name == R.SCREEN)]
     mt_ = bpy.data.materials.new("mask_t"); mt_.use_nodes = True
     tt = mt_.node_tree; tt.nodes.clear()
     tt.links.new(tt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], tt.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
@@ -240,6 +243,17 @@ if E("MASK"):
     bpy.ops.render.render(write_still=True)
     for ob in hid:
         ob.hide_render = False
+    if scr_slots_:
+        # маска экрана: на стыке светящегося экрана и тёмной рамки деление света давало цветные точки — сборка
+        # чинит эту полосу по маске (разработчик, 21.12.2026)
+        ms_ = emis("mask_s", (1, 1, 1))
+        for o, i in scr_slots_:
+            o.material_slots[i].material = ms_
+        for mm in (mw_, mg_, mbl_):
+            mm.user_remap(mb_)
+        bg.inputs["Color"].default_value = (0, 0, 0, 1)
+        sc.render.filepath = out + "/scrmask.exr"
+        bpy.ops.render.render(write_still=True)
 
 if E("ALBEDO_ONLY"):
     sys.exit(0)
