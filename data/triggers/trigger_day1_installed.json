@@ -1,0 +1,19 @@
+{
+  "_note": "День 1: обычная ОС установлена с флешки.",
+  "id": "trigger_day1_installed",
+  "on": "system_restored",
+  "match": {
+    "os_changed": "true"
+  },
+  "once": true,
+  "requires": [
+    {
+      "flag": "quest.main_settling.roommate_home"
+    }
+  ],
+  "effects": [
+    {
+      "start_dialogue": "dlg_day1_installed"
+    }
+  ]
+}

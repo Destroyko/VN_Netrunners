@@ -233,10 +233,17 @@ func test_attempt_with_effects_runs_instead_of_action() -> void:
 	assert_eq((found["effects"] as Array).size(), 1)
 
 
+func test_attempt_matches_details() -> void:
+	var list: Dictionary = {"trigger_door": {"id": "trigger_door", "on": "attempt.enter_location",
+		"match": {"location": "loc_kitchen"}, "block": "Закрыто."}}
+	assert_false(bool(Triggers.check_attempt("attempt.enter_location", list, {"location": "loc_kitchen"})["ok"]))
+	assert_true(bool(Triggers.check_attempt("attempt.enter_location", list, {"location": "loc_room"})["ok"]), "другая дверь")
+
+
 func test_attempt_effects_apply_once() -> void:
 	var list: Dictionary = {"trigger_test_open_pc": {"id": "trigger_test_open_pc", "on": "attempt.open_pc",
 		"block": "", "once": true, "effects": [{"set_flag": "world.test_talked"}]}}
 	Triggers.apply_attempt(Triggers.check_attempt("attempt.open_pc", list))
 	assert_true(GameState.has_flag("world.test_talked"), "эффекты перехвата применены")
 	assert_true(bool(Triggers.check_attempt("attempt.open_pc", list)["ok"]), "одноразовый — второй раз стол открывается")
-	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "в данных перехвата стола пока нет")
+	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "правила из данных закрывают стол только на своём этапе")

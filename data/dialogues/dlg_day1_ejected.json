@@ -1,0 +1,16 @@
+{
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 1: флешка вынута.",
+  "id": "dlg_day1_ejected",
+  "sources": [
+    "act1-day1-jane-usb.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Пойду верну Джейн, пока не забыл.",
+      "end": true
+    }
+  }
+}

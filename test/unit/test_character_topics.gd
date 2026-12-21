@@ -5,6 +5,7 @@ extends GutTest
 func before_each() -> void:
 	GameState.reset()
 	DialogueManager.clear()
+	GameState.set_flag("world.test_topics")
 
 
 func _ids() -> Array:

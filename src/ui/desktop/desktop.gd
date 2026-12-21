@@ -827,6 +827,7 @@ func apply_mode() -> void:
 	if broken and _emergency == null:
 		_emergency = _make_emergency(report["lines"] as PackedStringArray)
 		add_child(_emergency)
+		EventBus.emergency_console_shown.emit()
 	elif not broken and _emergency != null:
 		_emergency.queue_free()
 		_emergency = null

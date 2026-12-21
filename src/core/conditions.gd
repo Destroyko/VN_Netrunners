@@ -25,6 +25,8 @@ const KNOWN_TYPES: PackedStringArray = [
 	"weekday",
 	"time_between",
 	"var_at_least",
+	"item_in",
+	"item_not_in",
 ]
 
 ## Типы из документации, которым нужны системы следующих этапов.
@@ -100,6 +102,13 @@ static func _check_one(type: String, value: Variant) -> bool:
 			return int(GameState.get_var_or(VAR_SKILL_PREFIX + str(pair[0]), 0)) >= int(pair[1])
 		"has_item":
 			return Inventory.has(str(value))
+		"item_in", "item_not_in":
+			# Формат: {"item_not_in": ["pc_usb", "item_flash_backup"]} — предмета нет в этом контейнере.
+			var place: Array = value as Array
+			if place == null or place.size() != 2:
+				push_error("Conditions: %s ожидает [контейнер, предмет], получено: %s" % [type, value])
+				return false
+			return (Inventory.count(str(place[1]), str(place[0])) > 0) == (type == "item_in")
 		"has_file":
 			# По file_id, где бы файл ни лежал на ПК героя (quest-format.md).
 			return Filesystem.for_node(Network.HOME_ID).has_file_id(str(value))

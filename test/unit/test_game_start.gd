@@ -4,14 +4,17 @@ extends GutTest
 
 
 func after_each() -> void:
+	DialogueManager.clear()
+	GameState.reset()
 	Clock.stop()
 
 
-func test_new_game_gives_start_money_and_starts_first_job() -> void:
+func test_new_game_gives_start_money_and_starts_the_prologue() -> void:
 	GameStart.begin()
 	assert_eq(GameState.money, 150, "стартовые деньги")
 	assert_true(Clock.running, "время пошло")
-	assert_true(Filesystem.for_node(Network.HOME_ID).has_file("/home/dnevnik/01_nachalo.txt"),
-		"game_started: дневник на месте")
-	assert_true(Quests.is_active("side_first_job"), "неделя подработки началась")
-	assert_eq(GameState.get_quest_stage("side_first_job"), "start", "первый заказ ждёт 9:00")
+	assert_true(DialogueManager.is_active(), "game_started: пролог")
+	assert_eq(DialogueManager.current.id, "dlg_intro")
+	assert_false(PcPower.is_on(), "старый ПК выключен")
+	assert_eq(Room.os_level(), Terminal.OS_OLD)
+	assert_false(Quests.is_active("side_first_job"), "подработку начнёт сюжет, не новая игра")

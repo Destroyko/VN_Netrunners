@@ -4,8 +4,10 @@ extends RefCounted
 ## в существующие узлы, все узлы достижимы, говорящие и эмоции известны, термины есть в
 ## глоссарии. Условия и эффекты проверяет общий `Validator`.
 
-## Эмоции и позы спрайтов на MVP (art/characters-in-scenes.md, «Спрайты для диалога»).
-const EMOTIONS: PackedStringArray = ["neutral", "smile", "serious", "look_away"]
+## Эмоции и позы спрайтов на MVP (art/characters-in-scenes.md, «Спрайты для диалога»). Последние пять
+## нарисованы только у соседки; у другого персонажа вместо них встанет нейтральная (`DialogueSprite`).
+const EMOTIONS: PackedStringArray = ["neutral", "smile", "serious", "look_away",
+	"soft", "smirk", "doubt", "worried", "surprise"]
 const POSES: PackedStringArray = ["calm", "cross", "hold"]
 const ENDINGS: PackedStringArray = ["next", "choices", "branch", "end"]
 ## Переменные, куда узел `input` может писать (имена, которые вводит игрок).

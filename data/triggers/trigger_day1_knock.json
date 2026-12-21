@@ -1,0 +1,20 @@
+{
+  "_note": "День 1: перед комнатой соседки герой стучит.",
+  "id": "trigger_day1_knock",
+  "on": "attempt.enter_location",
+  "match": {
+    "location": "loc_roommate_room"
+  },
+  "once": true,
+  "requires": [
+    {
+      "flag": "quest.main_settling.knock"
+    }
+  ],
+  "block": "",
+  "effects": [
+    {
+      "start_dialogue": "dlg_day1_knock"
+    }
+  ]
+}

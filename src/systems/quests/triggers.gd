@@ -67,8 +67,9 @@ static func _matches(wanted: Dictionary, args: Dictionary) -> bool:
 
 
 ## Можно ли действие `action` («attempt.pc_power_on»): первый подходящий триггер с `block` —
-## {ok: false, text}; иначе {ok: true}.
-static func check_attempt(action: String, list: Dictionary = {}) -> Dictionary:
+## {ok: false, text}; иначе {ok: true}. `args` — подробности действия, их сверяет `match` триггера
+## (`{"location": "loc_x"}` у `attempt.enter_location`).
+static func check_attempt(action: String, list: Dictionary = {}, args: Dictionary = {}) -> Dictionary:
 	if list.is_empty():
 		list = all()
 	var ids: Array = list.keys()
@@ -76,6 +77,8 @@ static func check_attempt(action: String, list: Dictionary = {}) -> Dictionary:
 	for id: String in ids:
 		var t: Dictionary = list[id]
 		if str(t.get("on", "")) != action or not t.has("block"):
+			continue
+		if not _matches(t.get("match", {}) as Dictionary, args):
 			continue
 		if bool(t.get("once", false)) and has_fired(id):
 			continue

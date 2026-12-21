@@ -1,0 +1,18 @@
+{
+  "_note": "День 1: герой лёг спать (или вырубился) — конец заселения.",
+  "id": "trigger_day1_slept",
+  "on": "rested",
+  "match": {
+    "mode": "sleep"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_settling.bedtime"
+    }
+  ],
+  "effects": [
+    {
+      "set_flag": "quest.main_settling.slept"
+    }
+  ]
+}

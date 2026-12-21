@@ -1,0 +1,16 @@
+{
+  "_note": "День 1: «Входи» — герой в комнате соседки, разговор о ПК.",
+  "id": "trigger_day1_enter_roommate",
+  "on": "dialogue_ended",
+  "match": {
+    "dialogue": "dlg_day1_knock"
+  },
+  "effects": [
+    {
+      "move_to": "loc_roommate_room"
+    },
+    {
+      "start_dialogue": "dlg_day1_usb"
+    }
+  ]
+}

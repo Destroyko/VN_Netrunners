@@ -1,0 +1,172 @@
+{
+  "_note": "Заселение, день 1 (docs/story/main-arc.md, «Пролог и заселение»; тексты — docs/story/script/act1-jane-introduction.md, act1-day1-jane-usb.md). Начинается последней репликой пролога dlg_intro. Флаги квеста: roommate_home — соседка дома весь первый день, no_sleep — спать рано, knock — в её дверь надо постучать, return_usb — открыта тема «Вернуть флешку», bedtime — ПК больше не открыть.",
+  "id": "main_settling",
+  "title": "Заселение",
+  "type": "main",
+  "abandon": false,
+  "stages": [
+    {
+      "id": "meet",
+      "effects": [
+        {
+          "set_flag": "quest.main_settling.roommate_home"
+        },
+        {
+          "set_flag": "quest.main_settling.no_sleep"
+        },
+        {
+          "start_dialogue": "dlg_day1_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day1_meet",
+          "title": "Познакомиться с соседкой"
+        }
+      ]
+    },
+    {
+      "id": "to_room",
+      "objectives": [
+        {
+          "type": "visit_location",
+          "location": "loc_room",
+          "title": "Пройти в свою комнату"
+        }
+      ]
+    },
+    {
+      "id": "unpack",
+      "effects": [
+        {
+          "start_dialogue": "dlg_day1_room"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day1_room",
+          "title": "Разобрать вещи"
+        }
+      ]
+    },
+    {
+      "id": "pc",
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day1_pc_error",
+          "title": "Включить ПК"
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "effects": [
+        {
+          "set_flag": "quest.main_settling.knock"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day1_usb",
+          "title": "Спросить Джейн про ПК"
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day1_installed",
+          "title": "Установить систему с флешки"
+        }
+      ]
+    },
+    {
+      "id": "eject",
+      "objectives": [
+        {
+          "type": "wait_until",
+          "until": [
+            {
+              "item_not_in": [
+                "pc_usb",
+                "item_flash_backup"
+              ]
+            }
+          ],
+          "title": "Вынуть флешку"
+        }
+      ]
+    },
+    {
+      "id": "return_usb",
+      "effects": [
+        {
+          "set_flag": "quest.main_settling.return_usb"
+        },
+        {
+          "start_dialogue": "dlg_day1_ejected"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day1_usb_return",
+          "title": "Вернуть флешку Джейн"
+        }
+      ]
+    },
+    {
+      "id": "go_back",
+      "objectives": [
+        {
+          "type": "visit_location",
+          "location": "loc_room",
+          "title": "Вернуться в свою комнату"
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "effects": [
+        {
+          "clear_flag": "quest.main_settling.roommate_home"
+        },
+        {
+          "clear_flag": "quest.main_settling.no_sleep"
+        },
+        {
+          "set_flag": "quest.main_settling.bedtime"
+        },
+        {
+          "start_dialogue": "dlg_day1_bedtime"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait_until",
+          "until": [
+            {
+              "flag": "quest.main_settling.slept"
+            }
+          ],
+          "title": "Лечь спать"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "done": {
+      "effects": [
+        {
+          "clear_flag": "quest.main_settling.bedtime"
+        }
+      ]
+    }
+  }
+}

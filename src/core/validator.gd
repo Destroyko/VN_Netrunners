@@ -304,7 +304,8 @@ static func _placeholders(text: String) -> PackedStringArray:
 
 ## Действия, которые код спрашивает у двигателя сюжета перед выполнением (`StoryEngine.check`).
 ## Новое — вместе с местом в коде, которое спрашивает (docs/tech/quest-format.md).
-const ATTEMPTS: PackedStringArray = ["attempt.pc_power_on", "attempt.open_pc"]
+const ATTEMPTS: PackedStringArray = ["attempt.pc_power_on", "attempt.open_pc", "attempt.sleep",
+	"attempt.enter_location"]
 
 
 func _validate_trigger(

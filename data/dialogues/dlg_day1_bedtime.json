@@ -1,0 +1,28 @@
+{
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 1: перед сном.",
+  "id": "dlg_day1_bedtime",
+  "sources": [
+    "act1-day1-jane-usb.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Блин, что-то я сегодня совсем вымотался.",
+      "next": "l02"
+    },
+    "l02": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Ладно, сериал и завтра никуда не денется.",
+      "next": "l03"
+    },
+    "l03": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Пойду спать.",
+      "end": true
+    }
+  }
+}

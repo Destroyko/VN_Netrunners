@@ -1,0 +1,190 @@
+extends GutTest
+## Пролог и первый день целиком, на настоящих данных: авария → палата → приезд → знакомство →
+## комната → ПК с ошибкой → флешка → установка → возврат → сон (docs/story/script/act0-intro.md,
+## act1-jane-introduction.md, act1-day1-jane-usb.md). Комната — настоящая сцена, стол — заменён событием.
+
+const FLASH: String = "item_flash_backup"
+const QUEST: String = "main_settling"
+
+var room: Node
+
+
+func before_each() -> void:
+	DialogueManager.clear()
+	Clock.reset_pauses()
+	GameStart.begin()
+	Clock.stop()
+
+
+func after_each() -> void:
+	DialogueManager.clear()
+	GameState.reset()
+	Clock.reset_pauses()
+
+
+func _stage() -> String:
+	return GameState.get_quest_stage(QUEST)
+
+
+func _playing() -> String:
+	return DialogueManager.current.id if DialogueManager.is_active() else ""
+
+
+## Дочитать идущий диалог до конца; следующий, если он начался сам, не трогает.
+func _read(id: String) -> void:
+	assert_eq(_playing(), id)
+	for i: int in 200:
+		if _playing() != id:
+			return
+		if DialogueManager.current.node().has("input"):
+			DialogueManager.submit("Макс")
+		else:
+			DialogueManager.advance()
+	fail_test("диалог %s не кончается" % id)
+
+
+func _open_room() -> void:
+	room = (load(Screens.ROOM) as PackedScene).instantiate()
+	add_child_autofree(room)
+
+
+## Клик по двери, ведущей в `to`.
+func _go(to: String) -> void:
+	for object: Dictionary in Locations.objects(Locations.current()):
+		if str(object.get("to", "")) == to:
+			room.call("click", str(object["id"]))
+			return
+	fail_test("из %s нет двери в %s" % [Locations.current(), to])
+
+
+func _until_pc_error() -> void:
+	_read("dlg_intro")
+	_open_room()
+	_read("dlg_day1_meet")
+	_go("loc_room")
+	_read("dlg_day1_room")
+	PcPower.power_on()
+	EventBus.emergency_console_shown.emit()
+	_read("dlg_day1_pc_error")
+
+
+func test_prologue_and_first_day() -> void:
+	_read("dlg_intro")
+	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
+	assert_eq(Locations.current(), "loc_corridor")
+	assert_eq([GameState.day, GameState.minute], [1, 14 * 60], "приехал в два часа дня")
+	_open_room()
+	assert_eq(CharacterNames.display("roommate"), "???", "ещё не знакомы")
+	_read("dlg_day1_meet")
+	assert_true(CharacterNames.is_known("roommate"))
+	assert_eq(_stage(), "to_room")
+
+	_go("loc_room")
+	_read("dlg_day1_room")
+	assert_eq(GameState.minute, 19 * 60, "разобрал вещи к вечеру")
+	assert_true(GameState.has_flag("gate.room_settled"))
+	assert_false(bool(StoryEngine.attempt("attempt.sleep")["ok"]), "рано спать")
+	assert_eq(_stage(), "pc")
+
+	PcPower.power_on()
+	EventBus.emergency_console_shown.emit()
+	_read("dlg_day1_pc_error")
+	assert_eq(_stage(), "ask")
+
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	assert_eq(Locations.current(), "loc_corridor", "сначала стук")
+	_read("dlg_day1_knock")
+	assert_eq(Locations.current(), "loc_roommate_room", "«Входи»")
+	_read("dlg_day1_usb")
+	assert_true(Inventory.has(FLASH))
+	assert_eq(_stage(), "install")
+
+	_go("loc_corridor")
+	_go("loc_room")
+	Room.insert(Inventory.first_uid(FLASH), Filesystem.for_node(Network.HOME_ID))
+	PcPower.reboot()
+	_read("dlg_day1_installed")
+	assert_eq(Room.os_level(), Terminal.OS_NORMAL)
+	assert_eq(_stage(), "eject")
+	Room.eject()
+	_read("dlg_day1_ejected")
+	assert_eq(_stage(), "return_usb")
+
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	assert_eq(Locations.current(), "loc_roommate_room", "второй раз без стука")
+	assert_true(CharacterTopics.choose("roommate", "return_usb"))
+	_read("dlg_day1_usb_return")
+	assert_true(Inventory.has(FLASH), "флешка осталась у героя")
+	_go("loc_corridor")
+	_go("loc_room")
+	_read("dlg_day1_bedtime")
+	assert_eq(_stage(), "sleep")
+	assert_string_contains(str(StoryEngine.attempt("attempt.open_pc")["text"]), "на сегодня хватит")
+	assert_true(bool(StoryEngine.attempt("attempt.sleep")["ok"]))
+	Rest.sleep_until(8 * 60)
+	assert_true(GameState.is_quest_completed(QUEST))
+	assert_eq(GameState.day, 2)
+	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "утром стол открыт")
+
+
+func test_nurse_is_heard_but_not_shown() -> void:
+	var heard: int = 0
+	for i: int in 200:
+		if _playing() != "dlg_intro":
+			break
+		if str(DialogueManager.current.node().get("speaker", "")) == "nurse":
+			heard += 1
+			assert_eq(DialogueManager.current.stage, "", "спрайта медсестры пока нет")
+			assert_false(bool(DialogueOverlay.portrait_shown()), "и плашки вместо него тоже")
+		if DialogueManager.current.node().has("input"):
+			DialogueManager.submit("Макс")
+		else:
+			DialogueManager.advance()
+	assert_gt(heard, 5)
+
+
+func test_voice_from_behind_the_door_has_no_sprite() -> void:
+	_until_pc_error()
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	DialogueManager.advance()
+	assert_eq(str(DialogueManager.current.node().get("speaker", "")), "roommate")
+	assert_eq(DialogueManager.current.stage, "")
+
+
+func test_window_stays_when_one_dialogue_starts_the_next() -> void:
+	_until_pc_error()
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	_read("dlg_day1_knock")
+	assert_eq(_playing(), "dlg_day1_usb")
+	assert_true(DialogueOverlay.box.visible, "новый разговор виден")
+
+
+func test_flash_left_in_the_pc_keeps_the_stage() -> void:
+	_until_pc_error()
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	_read("dlg_day1_knock")
+	_read("dlg_day1_usb")
+	Room.insert(Inventory.first_uid(FLASH), Filesystem.for_node(Network.HOME_ID))
+	assert_eq(_stage(), "install", "вставил — ещё не установил")
+	PcPower.reboot()
+	_read("dlg_day1_installed")
+	Clock.advance(10)
+	assert_eq(_stage(), "eject")
+	assert_true(Conditions.check_all([{"item_in": ["pc_usb", FLASH]}]))
+
+
+func test_sleep_button_says_why_not() -> void:
+	_until_pc_error()
+	var app := AlarmApp.new()
+	add_child_autofree(app)
+	app.set_modes(PackedStringArray([Rest.MODE_SLEEP]))
+	var before: int = Clock.total_minutes()
+	(app.get_node("Sleep") as Button).pressed.emit()
+	assert_eq(Clock.total_minutes(), before, "не лёг")
+	assert_true((app.get_node("Hint") as Label).visible)
+	assert_string_contains((app.get_node("Hint") as Label).text, "Рано")

@@ -7,10 +7,12 @@
   },
   "roommate": {
     "name": "{name_roommate}",
+    "hidden_name": "???",
     "portrait": "roommate",
     "color": "#b58fe0",
     "_note_schedule": "Где персонаж сейчас (docs/gameplay/locations.md, «Персонажи в локациях: расписание»; распорядок — docs/characters/roommate.md). Первая подходящая строка сверху; сюжетные исключения — выше распорядка. rect — плашка-заглушка, пока нет кадра с персонажем.",
   "schedule": [
+   {"when": [{"flag": "quest.main_settling.roommate_home"}], "at": "loc_roommate_room", "pose": "sitting", "outfit": "home"},
    {"when": [{"time_between": ["00:00", "06:00"]}], "at": "loc_roommate_room", "pose": "at_pc", "outfit": "home", "door": "locked"},
    {"when": [{"time_between": ["22:00", "07:00"]}], "at": "loc_roommate_room", "pose": "sleeping", "outfit": "home", "door": "locked"},
    {"when": [{"weekday": ["пн", "вт", "ср", "чт", "пт"]}, {"time_between": ["07:00", "10:00"]}], "at": "loc_kitchen", "pose": "sitting", "outfit": "outdoor", "rect": [0.24, 0.24, 0.12, 0.4]},
@@ -20,14 +22,15 @@
    {"when": [{"weekday": ["сб", "вс"]}, {"time_between": ["07:00", "11:00"]}], "at": "loc_kitchen", "pose": "sitting", "outfit": "home", "rect": [0.24, 0.24, 0.12, 0.4]},
    {"when": [{"weekday": ["сб", "вс"]}, {"time_between": ["11:00", "18:00"]}], "at": "loc_roommate_room", "pose": "sitting", "outfit": "outdoor"}
   ],
-  "_note_topics": "Заготовка тем разговора (docs/tech/dialogue-format.md, «Взаимодействие с персонажами»): настоящие темы — вместе с диалогами.",
+  "_note_topics": "Заготовка тем разговора (docs/tech/dialogue-format.md, «Взаимодействие с персонажами»): smalltalk и run — пробные, на тестовом диалоге; smalltalk за флагом world.test_topics.",
     "_note_chat_topics": "Что герой пишет первым (docs/gameplay/messages.md, «Герой пишет первым»). test_ping — пробная тема за флагом world.test_chat.",
     "chat_topics": [
       {"id": "test_ping", "text": "Ты дома?", "requires": [{"flag": "world.test_chat"}], "once": true,
        "effects": [{"send_text": {"id": "msg_test_after", "after_minutes": 3}}]}
     ],
     "topics": [
-      {"id": "smalltalk", "title": "Поболтать", "dialogue": "dlg_test"},
+      {"id": "smalltalk", "title": "Поболтать", "dialogue": "dlg_test", "requires": [{"flag": "world.test_topics"}]},
+      {"id": "return_usb", "title": "Вернуть флешку", "dialogue": "dlg_day1_usb_return", "requires": [{"flag": "quest.main_settling.return_usb"}], "once": true},
       {"id": "run", "title": "О совместной пробежке", "dialogue": "dlg_test", "requires": [{"flag": "quest.example.ask_run"}], "once": true}
     ]
   },
@@ -42,6 +45,13 @@
     "name": "{name_landlord}",
     "portrait": "landlord",
     "color": "#8a9bb0"
+  },
+  "_note_nurse": "voice_only — только голос: подпись и реплика без спрайта и плашки (docs/story/script/act0-intro.md).",
+  "nurse": {
+    "name": "Медсестра",
+    "portrait": "",
+    "voice_only": true,
+    "color": "#9cc7c2"
   },
   "mother": {
     "name": "{name_mother}",

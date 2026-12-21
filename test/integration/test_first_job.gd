@@ -4,10 +4,10 @@ extends "res://test/unit/terminal_fixture.gd"
 
 
 func _start_job_chain() -> void:
-	# День 1, 08:00 — как при «Новой игре»; триггер старта шлёт дневник и начинает неделю
+	# День 1, 08:00 — сюжет дал подработку; триггер старта шлёт дневник и начинает неделю
 	# подработки (side_first_job): первый заказ — в 09:00.
 	Clock.set_time(1, 8 * 60)
-	EventBus.game_started.emit()
+	GameState.set_flag("story.first_job_started")
 	Clock.advance(60)  # 09:00 — приходит первый заказ
 	_read_all_mail()
 
@@ -43,7 +43,7 @@ func test_job_order_two_three_one_four() -> void:
 
 func test_order_waits_for_mail_to_be_read() -> void:
 	Clock.set_time(1, 8 * 60)
-	EventBus.game_started.emit()
+	GameState.set_flag("story.first_job_started")
 	Clock.advance(60)
 	assert_eq(GameState.get_quest_stage("side_job_2"), "mail", "сначала — проверить почту")
 	_read_all_mail()

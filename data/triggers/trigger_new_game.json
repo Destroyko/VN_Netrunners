@@ -1,0 +1,23 @@
+{
+  "_note": "Новая игра: старый ПК выключен и не грузит систему, идёт пролог (docs/story/main-arc.md, «Пролог и заселение»).",
+  "id": "trigger_new_game",
+  "on": "game_started",
+  "once": true,
+  "effects": [
+    {
+      "set_var": [
+        "pc.os",
+        "old"
+      ]
+    },
+    {
+      "set_var": [
+        "pc.power",
+        "off"
+      ]
+    },
+    {
+      "start_dialogue": "dlg_intro"
+    }
+  ]
+}

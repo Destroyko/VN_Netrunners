@@ -29,7 +29,8 @@ static func run(days: int, seed_value: int = 1) -> Dictionary:
 	NeedsManager.always_on = true
 	Economy.start_new_game()
 	Clock.set_time(1, 0)
-	EventBus.game_started.emit()
+	# Подработку начинает сюжет; боту она нужна с первого дня.
+	GameState.set_flag("story.first_job_started")
 
 	var rows: Array = []
 	for day: int in range(1, days + 1):

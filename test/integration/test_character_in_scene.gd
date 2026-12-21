@@ -24,6 +24,7 @@ func test_character_appears_and_leaves_with_the_clock() -> void:
 
 func test_click_on_character_shows_topics() -> void:
 	Clock.set_time(1, 8 * 60)
+	GameState.set_flag("world.test_topics")
 	var room: Node = _room("loc_kitchen")
 	room.call("click", "chr_roommate")
 	assert_true(bool(room.call("actions_shown")), "панель тем")

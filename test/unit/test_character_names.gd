@@ -22,8 +22,8 @@ func test_hidden_until_revealed() -> void:
 
 
 func test_character_without_hidden_name_is_known() -> void:
-	assert_true(CharacterNames.is_known("roommate"))
-	assert_false(CharacterNames.display("roommate").contains("{"), "подстановка имени")
+	assert_true(CharacterNames.is_known("landlord"))
+	assert_false(CharacterNames.display("landlord").contains("{"), "подстановка имени")
 
 
 func test_dialogue_reveals_name_and_journal_keeps_old_caption() -> void:

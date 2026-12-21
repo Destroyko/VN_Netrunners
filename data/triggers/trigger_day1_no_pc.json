@@ -1,0 +1,14 @@
+{
+  "_note": "День 1: перед сном за ПК уже не сесть.",
+  "id": "trigger_day1_no_pc",
+  "sources": [
+    "act1-day1-jane-usb.md"
+  ],
+  "on": "attempt.open_pc",
+  "requires": [
+    {
+      "flag": "quest.main_settling.bedtime"
+    }
+  ],
+  "block": "Не, на сегодня хватит. Глаза уже слипаются."
+}

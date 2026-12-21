@@ -94,7 +94,10 @@ func _ready() -> void:
 	_journal.visible = false
 	EventBus.dialogue_started.connect(func(_id: String) -> void: _on_started())
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: show_node())
-	EventBus.dialogue_ended.connect(func(_id: String) -> void: _close())
+	# Двигатель сюжета слышит конец разговора раньше окна и мог уже начать следующий — его не прячем.
+	EventBus.dialogue_ended.connect(func(_id: String) -> void:
+		if not DialogueManager.is_active():
+			_close())
 	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _close())
 	get_viewport().size_changed.connect(_place_phone)
 	get_viewport().size_changed.connect(_place_sprite)
@@ -113,6 +116,8 @@ func _on_started() -> void:
 	settings.load_from()
 	_chars_per_second = settings.text_speed
 	_apply_theme()
+	# Консоль под окном держит фокус — пробел уходил бы в неё, а не в разговор.
+	get_viewport().gui_release_focus()
 	_set_shown(true)
 	show_node()
 

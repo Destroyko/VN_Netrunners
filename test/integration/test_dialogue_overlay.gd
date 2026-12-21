@@ -20,6 +20,7 @@ func after_each() -> void:
 
 
 func test_text_types_and_click_shows_whole_line() -> void:
+	CharacterNames.reveal("roommate")
 	DialogueManager.request("dlg_test")
 	overlay.call("set_speed", 10.0)
 	overlay.call("show_node")

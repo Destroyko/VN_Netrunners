@@ -1,0 +1,19 @@
+{
+  "_note": "День 1: сел за включённый ПК, а там ошибка вместо стола.",
+  "id": "trigger_day1_pc_error",
+  "on": "emergency_console_shown",
+  "once": true,
+  "requires": [
+    {
+      "flag": "quest.main_settling.roommate_home"
+    },
+    {
+      "flag": "gate.room_settled"
+    }
+  ],
+  "effects": [
+    {
+      "start_dialogue": "dlg_day1_pc_error"
+    }
+  ]
+}

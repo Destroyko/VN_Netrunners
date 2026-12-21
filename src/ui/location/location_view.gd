@@ -253,6 +253,12 @@ func click(object_id: String) -> void:
 			else:
 				_output.text = Loc.t("Экран чёрный: компьютер выключен.")
 		"door", "turn", "back":
+			# Сценарная реакция: на этапе сюжета за дверью — разговор (стук), а не сразу комната.
+			var entering: Dictionary = StoryEngine.attempt("attempt.enter_location", {"location": str(object.get("to", ""))})
+			if not bool(entering["ok"]):
+				if not str(entering["text"]).is_empty():
+					_output.text = str(entering["text"])
+				return
 			var result: Dictionary = Locations.use_door(object_id)
 			if not bool(result["ok"]):
 				_output.text = str(result["text"])

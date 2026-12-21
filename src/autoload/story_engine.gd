@@ -7,7 +7,7 @@ extends Node
 const QUEST_EVENTS: PackedStringArray = [
 	"node_connected", "node_disconnected", "file_read", "file_copied", "file_downloaded", "file_uploaded", "file_deleted", "file_edited",
 	"file_moved", "attachment_saved", "mail_sent", "mail_read", "dialogue_ended", "quest_completed",
-	"location_entered",
+	"location_entered", "inventory_changed",
 ]
 ## Имена аргументов сигналов, которые цели квестов читают короче.
 const ARG_ALIASES: Dictionary = {"node_id": "node", "location_id": "location", "dialogue_id": "dialogue"}
@@ -88,8 +88,8 @@ func check(action: String) -> Dictionary:
 
 ## Попытка действия: правило запретило — его эффекты применяются (диалог вместо действия), ответ
 ## тот же, что у `check`. Код, который выполняет действие, зовёт это, а не `check`.
-func attempt(action: String) -> Dictionary:
-	var found: Dictionary = Triggers.check_attempt(action)
+func attempt(action: String, args: Dictionary = {}) -> Dictionary:
+	var found: Dictionary = Triggers.check_attempt(action, {}, args)
 	if not bool(found["ok"]):
 		StoryQueue.hold()
 		Triggers.apply_attempt(found)

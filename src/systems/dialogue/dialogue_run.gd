@@ -9,6 +9,9 @@ extends RefCounted
 ## Спрайт: `pose` и `emotion` узла относятся к тому, кто в кадре (`stage`), — так и на реплике героя
 ## можно показать реакцию собеседника.
 ##
+## Голос без спрайта: `voice` у узла (реплика из-за двери) или `voice_only` у персонажа — подпись и
+## текст есть, в кадр говорящий не встаёт.
+##
 ## Узлы новеллы (решено 12.12.2026): `image` — свой фон диалога (держится до следующего `image`,
 ## пустая строка — снова сцена); `input` — поле ввода вместо выборов, значение — в переменную
 ## состояния; `fade` — затемнение с подписью, часы проматываются на `minutes`. Звонок — `call`
@@ -211,7 +214,7 @@ func _enter(target: String) -> void:
 
 func _update_stage(shown: Dictionary) -> void:
 	var speaker: String = str(shown.get("speaker", ""))
-	if not speaker.is_empty() and speaker != HERO and not bool(shown.get("thought", false)):
+	if not speaker.is_empty() and speaker != HERO and not bool(shown.get("thought", false)) and not _voice_only(speaker, shown):
 		stage = speaker
 	if stage.is_empty():
 		return
@@ -220,6 +223,11 @@ func _update_stage(shown: Dictionary) -> void:
 		if shown.has(field):
 			look[field] = str(shown[field])
 	_looks[stage] = look
+
+
+static func _voice_only(speaker: String, shown: Dictionary) -> bool:
+	var def: Variant = DataLoader.characters().get(speaker, {})
+	return bool(shown.get("voice", false)) or (def is Dictionary and bool((def as Dictionary).get("voice_only", false)))
 
 
 # --- Режиссёр ---------------------------------------------------------------------------

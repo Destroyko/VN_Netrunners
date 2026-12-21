@@ -174,7 +174,8 @@ func _after_step() -> void:
 	Clock.resume(PAUSE_REASON)
 	_remember()
 	EventBus.dialogue_ended.emit(finished_id)
-	if not _queue.is_empty():
+	# Конец разговора мог сам начать следующий (этап квеста) — тогда очередь ждёт его конца.
+	if current == null and not _queue.is_empty():
 		var next_id: String = _queue[0]
 		_queue.remove_at(0)
 		_start(next_id)

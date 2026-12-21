@@ -76,6 +76,13 @@ func set_alarm(hour: int, minute: int) -> void:
 
 
 func _rest(mode: String) -> void:
+	# Сценарная реакция (docs/tech/story-engine.md): сюжет может попросить пока не ложиться.
+	if mode == Rest.MODE_SLEEP:
+		var allowed: Dictionary = StoryEngine.attempt("attempt.sleep")
+		if not bool(allowed["ok"]):
+			_hint.text = str(allowed["text"])
+			_hint.visible = not _hint.text.is_empty()
+			return
 	var alarm: int = int(_hour.value) * 60 + int(_minute.value)
 	Rest.pass_time(Rest.minutes_until(alarm), mode)
 	rested.emit(mode)

@@ -106,7 +106,7 @@ data/
   9:00. `days: 0` — сегодня (уже прошло — сразу). Можно вместе с `until`.
 - В трекере — название родителя, под ним идущий мини-квест и его шаги (`gameplay/planner.md`).
 
-Условия (`requires`): `flag`, `not_flag`, `rank_at_least`, `episode_at_least`, `skill_at_least` (`["hacking", 4]`), `has_file` (по `file_id`, где бы он ни лежал на ПК героя), `time_of_day`, `money_at_least`, `heat_at_most`, `day_at_least`, `has_item` (id предмета из `data/items.json`).
+Условия (`requires`): `flag`, `not_flag`, `rank_at_least`, `episode_at_least`, `skill_at_least` (`["hacking", 4]`), `has_file` (по `file_id`, где бы он ни лежал на ПК героя), `time_of_day`, `money_at_least`, `heat_at_most`, `day_at_least`, `has_item` (id предмета из `data/items.json`), `item_in` / `item_not_in` (`["pc_usb", "item_flash_backup"]` — предмет в этом контейнере или не в нём).
 
 Эффекты (`effects`): `money`, `rep` (персонаж / фракция), `heat`, `set_flag`, `set_var`, `clear_flag`, `unlock_quest`, `add_file`, `schedule_news`, `send_message`, `add_note` (запись в блокнот, → [notebook.md](../gameplay/notebook.md)), `reveal_node` (точка входа в сеть, ниже), `give_item` / `take_item` (предмет инвентаря, `data/items.json`), `send_text` (сообщение в мессенджер, → [messages.md](../gameplay/messages.md)), `reveal_name` (игрок узнал имя персонажа: вместо скрытой подписи «???» — имя, → [dialogue-format.md](dialogue-format.md)), `move_to` (перевести героя в локацию, → [locations.md](../gameplay/locations.md); герой за ПК — сначала уходит от ПК, ISS-005), `log_entry` (запись в журнал узла от имени сюжета: `{"node", "category", "text"}`, по умолчанию ПК героя; в заметность не идёт), `send_text` с `after_minutes` и `schedule` с `delay_minutes` (задержка в игровых минутах), `energy` / `satiety` (прибавить или убавить) и `set_energy` / `set_satiety` (задать) — шкалы героя по ходу сцены (`gameplay/needs.md`). Поле `"admin": true` — логин администратора: на узле сразу с правами (`gameplay/hacking.md`, «Права»).
 
@@ -361,7 +361,8 @@ data/
 
 Пока `requires` выполнены, действие не выполняется, текст — мысль героя. Действия, которые код
 спрашивает (`StoryEngine.check`), — список `ATTEMPTS` в валидаторе: сейчас `attempt.pc_power_on`
-(кнопка питания в окне «Системный блок»). Новое действие добавляется вместе с местом в коде.
+(кнопка питания в окне «Системный блок»), `attempt.open_pc` (клик по монитору), `attempt.sleep`
+(«Спать» у кровати) и `attempt.enter_location` (дверь; какая — `"match": {"location": "loc_…"}`). Новое действие добавляется вместе с местом в коде.
 
 ## Письма (`data/mail/`)
 

@@ -1,0 +1,21 @@
+{
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 1: стук в дверь соседки; дальше комнату открывает trigger_day1_enter_roommate.",
+  "id": "dlg_day1_knock",
+  "sources": [
+    "act1-day1-jane-usb.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "text": "[ стук в дверь ]",
+      "_note": "Заглушка: звука в игре ещё нет (roadmap.md, шаг 17).",
+      "next": "l02"
+    },
+    "l02": {
+      "speaker": "roommate",
+      "voice": true,
+      "text": "Входи.",
+      "end": true
+    }
+  }
+}

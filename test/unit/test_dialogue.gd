@@ -127,7 +127,7 @@ func test_validator_catches_broken_dialogues() -> void:
 	var v := DialogueValidator.new()
 	v.validate({
 		"dlg_bad": {"id": "dlg_bad", "start": "a", "nodes": {
-			"a": {"speaker": "ghost", "emotion": "smirk", "text": "[[nope]]", "next": "zzz"},
+			"a": {"speaker": "ghost", "emotion": "rage", "text": "[[nope]]", "next": "zzz"},
 			"b": {"text": "два выхода", "next": "a", "end": true},
 		}},
 		"talk_x": {"id": "talk_x", "start": "q", "nodes": {}},

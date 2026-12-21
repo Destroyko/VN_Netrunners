@@ -1,0 +1,11 @@
+{
+  "_note": "День 1: до конца дня спать нельзя. Реплика временная — в сценарии её нет (act1-day1-jane-usb.md, «Заметки к вычитке»).",
+  "id": "trigger_day1_no_sleep",
+  "on": "attempt.sleep",
+  "requires": [
+    {
+      "flag": "quest.main_settling.no_sleep"
+    }
+  ],
+  "block": "Рано ещё спать."
+}
