@@ -294,7 +294,9 @@ def _ink_group():
 def _book_material(src, ng):
     name = PREFIX + src.name
     old = bpy.data.materials.get(name)
+    src.use_fake_user = True                        # иначе исходный цвет пропадёт из файла при сохранении
     m = src.copy()
+    m.use_fake_user = False
     if old is not None:
         old.user_remap(m)
         bpy.data.materials.remove(old)
@@ -321,6 +323,13 @@ def clear():
         if src is not None:
             m.user_remap(src)
             bpy.data.materials.remove(m)
+        else:                                       # палитровый без пользователей Blender при сохранении выбросил
+            nt = m.node_tree
+            ink = next(n for n in nt.nodes if n.type == "GROUP" and n.node_tree and n.node_tree.name == GROUP)
+            nt.links.new(ink.inputs[0].links[0].from_socket, ink.outputs[0].links[0].to_socket)
+            nt.nodes.remove(ink)
+            m.name = m["book_src"]
+            del m["book_src"]
     for me in bpy.data.meshes:
         if UV in me.uv_layers:
             me.uv_layers.remove(me.uv_layers[UV])
