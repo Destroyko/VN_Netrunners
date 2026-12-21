@@ -686,6 +686,9 @@ def place_pose(pose_name, name=None, collection=None, shading="cel", outfit=None
     if p.get("contact"):
         arm = next(o for o in objs if o.type == "ARMATURE")
         objs += contact_shadow(arm, name or person, objs, p["contact"])
+    if p.get("emotion"):
+        # без эмоции лицо стоит в покое модели: рот задран (разработчик, 22.12.2026). Спрайтам эмоцию ставит sprite_scene
+        apply_emotion(objs, p["emotion"])
     wear(next(o for o in objs if o.type == "ARMATURE"), p.get("wear", {}))
     return objs
 

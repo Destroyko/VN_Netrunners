@@ -37,6 +37,8 @@ if E("JANE"):
         CH.POSES_DIR = E("POSEDIR")   # пробные позы вне репозитория
     JOBJS = CH.place_pose(E("JANE"))
     SP.smooth(list(JOBJS) + [o for o in bpy.data.objects if o.get("ch_outline_of") and o not in JOBJS])
+    import scene_cloth
+    scene_cloth.apply(JOBJS, E("JANE"))      # складки одежды под позу кадра (SCENE_CLOTH=0 — без них)
     for o in bpy.data.objects:
         if o.name.startswith("jane_floor_shadow") or o.name.startswith("jane_contact"):
             o.hide_render = True

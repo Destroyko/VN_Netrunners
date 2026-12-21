@@ -7,6 +7,7 @@
     "det_door_kitchen": {"location": [5.0448, 4.721, 0.0], "rotation_euler": [0.0, -0.0, -1.22173]}
   },
   "expressions": {},
+  "emotion": "neutral",
   "bones": {
     "J_Bip_C_Neck": {"q": [0.99606, -0.00771, 0.08779, -0.00958]},
     "J_Bip_C_Head": {"q": [0.98935, -0.01955, 0.13094, -0.06051]},
