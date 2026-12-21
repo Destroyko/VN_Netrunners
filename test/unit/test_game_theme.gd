@@ -46,3 +46,16 @@ func test_themes_differ_and_have_icons() -> void:
 		assert_not_null(GameTheme.icon("terminal", theme_id), "значок терминала в теме " + theme_id)
 	assert_not_null(GameTheme.icon("mail", "phone"), "у телефона значки на плашках")
 
+
+func test_standard_theme_has_wallpaper_and_desk_icons() -> void:
+	assert_true(GameTheme.has_role("chrome", "standard"))
+	assert_not_null(GameTheme.desk_icon("mail", "standard"))
+	assert_not_null(GameTheme.wallpaper("standard"), "обои темы на месте")
+
+
+func test_optional_roles_fall_back_in_old_themes() -> void:
+	for theme_id: String in ["hacker", "phone"]:
+		assert_false(GameTheme.has_role("chrome", theme_id), theme_id)
+		assert_eq(GameTheme.color_or("chrome", "panel", theme_id), GameTheme.color("panel", theme_id), theme_id)
+		assert_null(GameTheme.wallpaper(theme_id), theme_id)
+		assert_eq(GameTheme.desk_icon("mail", theme_id), GameTheme.icon("mail", theme_id), theme_id)

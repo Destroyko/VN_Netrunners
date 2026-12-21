@@ -11,6 +11,7 @@ var _history: ItemList
 func _init() -> void:
 	name = "BankApp"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override("separation", 8)
 	# Баланс — карточка вверху: подпись мелко, сумма крупно, как в банковских приложениях.
 	var card := PanelContainer.new()
 	card.theme_type_variation = "CardPanel"
@@ -64,15 +65,20 @@ func refresh() -> void:
 			int(h["amount"]), str(h["label"])])
 
 
-func _bill_row(b: Dictionary) -> HBoxContainer:
+## Счёт — карточка: что и до какого числа, справа «Оплатить».
+func _bill_row(b: Dictionary) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = "Bill_" + str(b["id"])
+	card.theme_type_variation = "TaskCard"
 	var row := HBoxContainer.new()
-	row.name = "Bill_" + str(b["id"])
+	card.add_child(row)
 	var text := Label.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var line: String = Loc.t("%s — %d ₽, до %s") % [str(b["title"]), Economy.total_of(b), Clock.format_date(int(b["due_day"]))]
 	if Economy.is_overdue(b):
 		line += Loc.t(" — просрочено, пеня %d ₽") % int(b["penalty"])
 	text.text = line
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(text)
 	var pay := Button.new()
 	pay.name = "Pay"
@@ -80,8 +86,9 @@ func _bill_row(b: Dictionary) -> HBoxContainer:
 	pay.theme_type_variation = "AccentButton"
 	pay.disabled = not GameState.can_afford(Economy.total_of(b))
 	pay.pressed.connect(func() -> void: Economy.pay(str(b["id"])))
+	pay.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(pay)
-	return row
+	return card
 
 
 ## Подпись раздела («Счета», «История»): цвет акцента, как заголовки разделов в «Задачах».

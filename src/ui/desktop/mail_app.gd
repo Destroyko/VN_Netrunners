@@ -16,6 +16,9 @@ var _folder: String = FOLDER_INBOX
 var _theme_id: String = ""
 var _narrow: bool = false
 
+var _side_panel: PanelContainer
+var _side_head: MarginContainer
+var _main_panel: PanelContainer
 var _side: VBoxContainer
 var _rows: VBoxContainer
 var _empty: Label
@@ -45,6 +48,11 @@ func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 12)
 	_build_side()
+	# Письмо и форма нового письма — на одном листе: виден всегда только один из них.
+	_main_panel = PanelContainer.new()
+	_main_panel.theme_type_variation = "ReaderPanel"
+	_main_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_main_panel)
 	_build_reader()
 	_compose = MailCompose.new()
 	_compose.visible = false
@@ -52,7 +60,7 @@ func _init() -> void:
 	_compose.closed.connect(func() -> void:
 		_compose.visible = false
 		_layout())
-	add_child(_compose)
+	_main_panel.add_child(_compose)
 	resized.connect(_layout)
 
 
@@ -61,7 +69,15 @@ func _build_side() -> void:
 	_side.name = "Side"
 	_side.custom_minimum_size = Vector2(LIST_WIDTH, 0)
 	_side.add_theme_constant_override("separation", 8)
-	add_child(_side)
+	_side_panel = PanelContainer.new()
+	_side_panel.theme_type_variation = "SidePanel"
+	add_child(_side_panel)
+	_side_panel.add_child(_side)
+	_side_head = MarginContainer.new()
+	_side.add_child(_side_head)
+	var head := VBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	_side_head.add_child(head)
 	var write := Button.new()
 	write.name = "Write"
 	write.text = Loc.t("Написать")
@@ -69,12 +85,12 @@ func _build_side() -> void:
 	# Компактная кнопка в углу панели, а не полоса во всю колонку.
 	write.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	write.pressed.connect(show_compose)
-	_side.add_child(write)
+	head.add_child(write)
 
 	# Папки — две кнопки-вкладки, выбранная подсвечена.
 	var folders := HBoxContainer.new()
 	folders.add_theme_constant_override("separation", 4)
-	_side.add_child(folders)
+	head.add_child(folders)
 	var group := ButtonGroup.new()
 	for folder: String in [FOLDER_INBOX, FOLDER_SENT]:
 		var tab := Button.new()
@@ -118,7 +134,7 @@ func _build_reader() -> void:
 	_reader.name = "Reader"
 	_reader.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_reader.add_theme_constant_override("separation", 8)
-	add_child(_reader)
+	_main_panel.add_child(_reader)
 	_placeholder = Label.new()
 	_placeholder.name = "Placeholder"
 	_placeholder.theme_type_variation = "DimLabel"
@@ -208,6 +224,12 @@ func _build_reader() -> void:
 
 func _ready() -> void:
 	_theme_id = _host_theme()
+	if GameTheme.has_role("chrome", _theme_id):
+		_side_head.add_theme_constant_override("margin_left", 10)
+		_side_head.add_theme_constant_override("margin_right", 10)
+		_side_head.add_theme_constant_override("margin_top", 10)
+		add_theme_constant_override("separation", 0)
+		_rows.add_theme_constant_override("separation", 0)
 	for folder: String in _folder_buttons.keys():
 		(_folder_buttons[folder] as Button).icon = GameTheme.glyph("inbox" if folder == FOLDER_INBOX else "mail_sent", _theme_id)
 	_delete.icon = GameTheme.glyph("trash", _theme_id)
@@ -222,12 +244,8 @@ func _ready() -> void:
 
 ## Тема того, кто показывает почту: окно стола (своё или чужого узла) или общая (телефон).
 func _host_theme() -> String:
-	var node: Node = get_parent()
-	while node != null:
-		if node is DesktopWindow:
-			return (node as DesktopWindow).theme_id
-		node = node.get_parent()
-	return GameTheme.current_id
+	var hosted: String = DesktopWindow.theme_of(self)
+	return hosted if not hosted.is_empty() else GameTheme.current_id
 
 
 # --- Список ---------------------------------------------------------------------------
@@ -276,11 +294,13 @@ func refresh() -> void:
 
 ## Строка письма: значок состояния, отправитель и время, ниже тема. Непрочитанное — ярче.
 func _letter_row(uid: String, icon_id: String, who: String, subject: String, day: int, minute: int, fresh: bool) -> Button:
+	# Открытое письмо — обычным цветом: серое на подсвеченной строке читается как недоступное.
+	var bright: bool = fresh or (uid == _open_uid and GameTheme.has_role("chrome", _theme_id))
 	var row := Button.new()
 	row.name = "Letter_" + uid.replace(":", "_").replace("#", "_").replace("@", "_")
 	row.toggle_mode = true
 	row.button_group = _row_group
-	row.theme_type_variation = "FlatButton"
+	row.theme_type_variation = "RowButton"
 	row.focus_mode = Control.FOCUS_NONE
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	row.tooltip_text = "%s\n%s" % [subject, who]
@@ -292,7 +312,7 @@ func _letter_row(uid: String, icon_id: String, who: String, subject: String, day
 			open(uid))
 	var line := HBoxContainer.new()
 	line.set_anchors_preset(Control.PRESET_FULL_RECT)
-	line.offset_left = 8
+	line.offset_left = 12 if GameTheme.has_role("chrome", _theme_id) else 8
 	line.offset_right = -8
 	line.add_theme_constant_override("separation", 10)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -314,7 +334,7 @@ func _letter_row(uid: String, icon_id: String, who: String, subject: String, day
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_child(top)
-	var sender := _row_label(who, "" if fresh else "DimLabel")
+	var sender := _row_label(who, "" if bright else "DimLabel")
 	sender.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sender)
 	var time: Label = _row_label(_when(day, minute), "SmallLabel")
@@ -322,7 +342,7 @@ func _letter_row(uid: String, icon_id: String, who: String, subject: String, day
 	time.clip_text = false
 	time.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	top.add_child(time)
-	text.add_child(_row_label(subject, "" if fresh else "DimLabel"))
+	text.add_child(_row_label(subject, "" if bright else "DimLabel"))
 	return row
 
 
@@ -362,17 +382,7 @@ func open(uid: String) -> void:
 	_clear(_attachments)
 	var files: Array = def.get("attachments", []) as Array
 	for i: int in files.size():
-		var button := Button.new()
-		button.name = "Save_%d" % i
-		button.text = Loc.t("Сохранить к себе: %s") % str((files[i] as Dictionary).get("name", ""))
-		button.icon = GameTheme.glyph("attach", _theme_id)
-		button.add_theme_constant_override("icon_max_width", 16)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		button.pressed.connect(func() -> void:
-			var path: String = Mailbox.save_attachment(uid, i)
-			_status.text = Loc.t("сохранено: ") + path if not path.is_empty() else "")
-		_attachments.add_child(button)
+		_attachments.add_child(_attachment_card(uid, i, files[i] as Dictionary))
 	_clear(_replies)
 	if not str(e["reply"]).is_empty():
 		_status.text = Loc.t("Отвечено")
@@ -386,6 +396,39 @@ func open(uid: String) -> void:
 		_replies.add_child(reply)
 	refresh()
 	_refresh_actions()
+
+
+## Вложение карточкой: значок, имя, размер (если известен) и «Сохранить» — кладёт файл к себе.
+func _attachment_card(uid: String, index: int, file: Dictionary) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.theme_type_variation = "CardPanel"
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 10)
+	card.add_child(line)
+	var mark := TextureRect.new()
+	mark.texture = GameTheme.glyph("attach", _theme_id)
+	mark.custom_minimum_size = Vector2(20, 20)
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	line.add_child(mark)
+	var about := VBoxContainer.new()
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	about.alignment = BoxContainer.ALIGNMENT_CENTER
+	about.add_theme_constant_override("separation", 0)
+	line.add_child(about)
+	about.add_child(_row_label(str(file.get("name", "")), ""))
+	if file.has("size_kb"):
+		about.add_child(_row_label(Loc.t("%d КБ") % int(file["size_kb"]), "SmallLabel"))
+	var save := Button.new()
+	save.name = "Save_%d" % index
+	save.text = Loc.t("Сохранить")
+	save.tooltip_text = Loc.t("Сохранить к себе: %s") % str(file.get("name", ""))
+	save.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	save.pressed.connect(func() -> void:
+		var path: String = Mailbox.save_attachment(uid, index)
+		_status.text = Loc.t("сохранено: ") + path if not path.is_empty() else "")
+	line.add_child(save)
+	return card
 
 
 ## Открыть отправленное письмо по номеру в `Mailbox.sent()`.
@@ -461,8 +504,10 @@ func _layout() -> void:
 	var reading: bool = not _open_uid.is_empty()
 	var composing: bool = _compose.visible
 	_side.visible = not _narrow or (not reading and not composing)
-	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _narrow else Control.SIZE_FILL
+	_side_panel.visible = _side.visible
+	_side_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _narrow else Control.SIZE_FILL
 	_reader.visible = not composing and (not _narrow or reading)
+	_main_panel.visible = _reader.visible or composing
 	_placeholder.visible = not reading
 	_letter.visible = reading
 	_back.visible = _narrow

@@ -47,6 +47,8 @@ func _draw() -> void:
 	var empty: Color = GameTheme.color("background", theme_id) if not theme_id.is_empty() else Color(0.2, 0.22, 0.27)
 	if not theme_id.is_empty():
 		empty = empty.lerp(GameTheme.color("border", theme_id), 0.45)
+		if GameTheme.has_role("track", theme_id):
+			empty = GameTheme.color("track", theme_id)
 	var cell_width: float = (size.x - GAP * float(Heat.BAR_CELLS - 1)) / float(Heat.BAR_CELLS)
 	for index: int in Heat.BAR_CELLS:
 		var rect := Rect2(float(index) * (cell_width + GAP), 0.0, cell_width, size.y)

@@ -600,6 +600,7 @@ msgid "  ИМЯ"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:48
+#: res://src/ui/desktop/mail_app.gd:421
 msgid "%d КБ"
 msgstr ""
 
@@ -1229,33 +1230,33 @@ msgstr ""
 msgid "Загрузка…"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:21
+#: res://src/ui/desktop/bank_app.gd:22
 msgid "Баланс"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:26
+#: res://src/ui/desktop/bank_app.gd:27
 msgid "Счета"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:30
-#: res://src/ui/dialogue/dialogue_overlay.gd:539
-#: res://src/ui/dialogue/dialogue_overlay.gd:602
+#: res://src/ui/desktop/bank_app.gd:31
+#: res://src/ui/dialogue/dialogue_overlay.gd:571
+#: res://src/ui/dialogue/dialogue_overlay.gd:634
 msgid "История"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:53
+#: res://src/ui/desktop/bank_app.gd:54
 msgid "Неоплаченных счетов нет"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:72
+#: res://src/ui/desktop/bank_app.gd:77
 msgid "%s — %d ₽, до %s"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:74
+#: res://src/ui/desktop/bank_app.gd:79
 msgid " — просрочено, пеня %d ₽"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:79
+#: res://src/ui/desktop/bank_app.gd:85
 msgid "Оплатить"
 msgstr ""
 
@@ -1292,82 +1293,82 @@ msgstr ""
 msgid "есть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:19
+#: res://src/ui/desktop/desktop.gd:21
 #: res://src/ui/desktop/taskbar.gd:15
 msgid "Терминал"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:20
+#: res://src/ui/desktop/desktop.gd:22
 msgid "Карта сети"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:21
+#: res://src/ui/desktop/desktop.gd:23
 #: res://src/ui/desktop/taskbar.gd:15
 msgid "Файлы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:22
-#: res://src/ui/desktop/desktop.gd:384
+#: res://src/ui/desktop/desktop.gd:24
+#: res://src/ui/desktop/desktop.gd:417
 #: res://src/ui/phone/phone_overlay.gd:30
 msgid "Почта"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:23
+#: res://src/ui/desktop/desktop.gd:25
 #: res://src/ui/phone/phone_overlay.gd:31
 msgid "Банк"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:25
-#: res://src/ui/desktop/desktop.gd:375
+#: res://src/ui/desktop/desktop.gd:27
+#: res://src/ui/desktop/desktop.gd:408
 #: res://src/ui/phone/phone_overlay.gd:32
 msgid "Новости"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:27
+#: res://src/ui/desktop/desktop.gd:29
 #: res://src/ui/phone/phone_overlay.gd:33
 msgid "Магазин"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:29
+#: res://src/ui/desktop/desktop.gd:31
 #: res://src/ui/phone/phone_overlay.gd:35
 msgid "Задачи"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:30
+#: res://src/ui/desktop/desktop.gd:32
 #: res://src/ui/phone/phone_overlay.gd:29
 msgid "Сообщения"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:32
+#: res://src/ui/desktop/desktop.gd:34
 msgid "Работа"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:33
+#: res://src/ui/desktop/desktop.gd:35
 msgid "Сайт группы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:228
+#: res://src/ui/desktop/desktop.gd:242
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:341
-#: res://src/ui/desktop/remote_session.gd:180
+#: res://src/ui/desktop/desktop.gd:374
+#: res://src/ui/desktop/remote_session.gd:190
 msgid "Блокнот — %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:375
+#: res://src/ui/desktop/desktop.gd:408
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:384
+#: res://src/ui/desktop/desktop.gd:417
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:498
+#: res://src/ui/desktop/desktop.gd:533
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:840
+#: res://src/ui/desktop/desktop.gd:875
 msgid "Отойти от компьютера"
 msgstr ""
 
@@ -1383,20 +1384,20 @@ msgstr ""
 msgid "Взлом"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:130
+#: res://src/ui/desktop/desktop_window.gd:131
 msgid "Свернуть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:131
-#: res://src/ui/desktop/desktop_window.gd:343
+#: res://src/ui/desktop/desktop_window.gd:132
+#: res://src/ui/desktop/desktop_window.gd:371
 msgid "Развернуть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:133
+#: res://src/ui/desktop/desktop_window.gd:134
 msgid "Закрыть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:343
+#: res://src/ui/desktop/desktop_window.gd:371
 msgid "Восстановить"
 msgstr ""
 
@@ -1427,49 +1428,49 @@ msgstr ""
 msgid "Хэш собран. Пароль: %s"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:74
+#: res://src/ui/desktop/file_browser.gd:78
 msgid "Открыть"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:76
+#: res://src/ui/desktop/file_browser.gd:80
 msgid "Копировать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:77
+#: res://src/ui/desktop/file_browser.gd:81
 msgid "Вырезать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:78
+#: res://src/ui/desktop/file_browser.gd:82
 #: res://src/ui/desktop/remote_windows.gd:89
 #: res://src/ui/inventory/inventory_overlay.gd:291
 #: res://src/ui/inventory/inventory_overlay.gd:448
 msgid "Вставить"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:80
-#: res://src/ui/desktop/file_browser.gd:86
+#: res://src/ui/desktop/file_browser.gd:84
+#: res://src/ui/desktop/file_browser.gd:90
 #: res://src/ui/inventory/inventory_overlay.gd:293
 msgid "Переименовать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:81
-#: res://src/ui/desktop/mail_app.gd:160
+#: res://src/ui/desktop/file_browser.gd:85
+#: res://src/ui/desktop/mail_app.gd:176
 msgid "Удалить"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:104
+#: res://src/ui/desktop/file_browser.gd:118
 msgid "  [закрыт]"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:135
+#: res://src/ui/desktop/file_browser.gd:151
 msgid "вырезано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:135
+#: res://src/ui/desktop/file_browser.gd:151
 msgid "скопировано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:162
+#: res://src/ui/desktop/file_browser.gd:178
 msgid "недостаточно"
 msgstr ""
 
@@ -1480,6 +1481,7 @@ msgid "Отмена"
 msgstr ""
 
 #: res://src/ui/desktop/file_editor.gd:42
+#: res://src/ui/desktop/mail_app.gd:424
 #: res://src/ui/desktop/pc_login.gd:59
 #: res://src/ui/inventory/inventory_overlay.gd:337
 msgid "Сохранить"
@@ -1534,59 +1536,59 @@ msgstr ""
 msgid "Войти"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:67
+#: res://src/ui/desktop/mail_app.gd:83
 msgid "Написать"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:142
+#: res://src/ui/desktop/mail_app.gd:158
 msgid "← Назад"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:153
+#: res://src/ui/desktop/mail_app.gd:169
 msgid "Ответить"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:250
+#: res://src/ui/desktop/mail_app.gd:268
 msgid "Входящие"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:251
+#: res://src/ui/desktop/mail_app.gd:269
 msgid "Отправленные"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:265
+#: res://src/ui/desktop/mail_app.gd:283
 msgid "Кому: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:271
+#: res://src/ui/desktop/mail_app.gd:289
 msgid "Выберите письмо слева"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:367
-msgid "Сохранить к себе: %s"
-msgstr ""
-
-#: res://src/ui/desktop/mail_app.gd:374
-msgid "сохранено: "
-msgstr ""
-
-#: res://src/ui/desktop/mail_app.gd:378
+#: res://src/ui/desktop/mail_app.gd:388
 msgid "Отвечено"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:396
+#: res://src/ui/desktop/mail_app.gd:425
+msgid "Сохранить к себе: %s"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:429
+msgid "сохранено: "
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:439
 msgid "Кому: %s  ·  %s"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:403
+#: res://src/ui/desktop/mail_app.gd:446
 msgid "Вложение: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:419
+#: res://src/ui/desktop/mail_app.gd:462
 msgid "Удалить письмо"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:419
+#: res://src/ui/desktop/mail_app.gd:462
 msgid "Нельзя удалить: "
 msgstr ""
 
@@ -1791,7 +1793,7 @@ msgstr ""
 msgid "Блокнот"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:182
+#: res://src/ui/desktop/remote_session.gd:192
 msgid "(двоичный файл)"
 msgstr ""
 
@@ -2007,11 +2009,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:289
+#: res://src/ui/dialogue/dialogue_overlay.gd:302
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:327
+#: res://src/ui/dialogue/dialogue_overlay.gd:340
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2020,7 +2022,7 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:610
+#: res://src/ui/dialogue/dialogue_overlay.gd:642
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2224,23 +2226,23 @@ msgstr ""
 msgid "Будильник включается перед сном."
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:48
+#: res://src/ui/phone/messages_app.gd:64
 msgid "Выберите чат"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:60
+#: res://src/ui/phone/messages_app.gd:76
 msgid "‹ Чаты"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:146
+#: res://src/ui/phone/messages_app.gd:170
 msgid "Сообщений нет."
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:181
+#: res://src/ui/phone/messages_app.gd:217
 msgid "печатает…"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:226
+#: res://src/ui/phone/messages_app.gd:276
 msgid "Вы: "
 msgstr ""
 
@@ -2268,15 +2270,15 @@ msgstr ""
 msgid "Неделя"
 msgstr ""
 
-#: res://src/ui/quests/planner_app.gd:84
+#: res://src/ui/quests/planner_app.gd:89
 msgid "В трекере"
 msgstr ""
 
-#: res://src/ui/quests/planner_app.gd:84
+#: res://src/ui/quests/planner_app.gd:89
 msgid "Следить"
 msgstr ""
 
-#: res://src/ui/quests/planner_app.gd:98
+#: res://src/ui/quests/planner_app.gd:103
 msgid " (необязательно)"
 msgstr ""
 

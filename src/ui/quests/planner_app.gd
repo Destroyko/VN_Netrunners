@@ -63,6 +63,8 @@ func _week() -> void:
 			text += "\n      " + str(item["text"])
 		var line: Label = _text(text)
 		line.name = "Day_%d" % day
+		if day == GameState.day:
+			line.theme_type_variation = "TodayLabel"
 		if day < GameState.day:
 			line.theme_type_variation = "DimLabel"
 
@@ -70,7 +72,10 @@ func _week() -> void:
 func _task(id: String) -> void:
 	var box := VBoxContainer.new()
 	box.name = "Task_" + id
-	_rows.add_child(box)
+	var card := PanelContainer.new()
+	card.theme_type_variation = "TaskCard"
+	card.add_child(box)
+	_rows.add_child(card)
 	var head := HBoxContainer.new()
 	box.add_child(head)
 	var title := Label.new()
@@ -126,4 +131,4 @@ func text() -> String:
 
 
 func track_button(id: String) -> Button:
-	return _rows.get_node_or_null("Task_%s" % id).find_child("Track", true, false) as Button
+	return _rows.find_child("Task_%s" % id, true, false).find_child("Track", true, false) as Button

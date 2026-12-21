@@ -58,6 +58,7 @@ var _handle: Control
 var _grip_color: Color = Color.WHITE
 ## Содержимое во всё окно, без полей (терминал: у консоли свой край).
 var _flush: bool = false
+var _square_bottom: bool = false
 var _saved_rect: Rect2 = Rect2()
 var _tween: Tween
 var _dragging: bool = false
@@ -185,9 +186,12 @@ func _apply_margins() -> void:
 
 
 ## Содержимое во всё окно без полей: у терминала свой край и свой фон.
-func set_flush(flush: bool) -> void:
+## `square_bottom` — содержимое закрашивает низ окна, скруглять его нечем.
+func set_flush(flush: bool, square_bottom: bool = false) -> void:
 	_flush = flush
+	_square_bottom = square_bottom
 	_apply_margins()
+	_apply_theme()
 
 
 ## Тон шапки и рамки по теме и по фокусу: активное окно заметнее неактивного.
@@ -204,16 +208,28 @@ func _apply_theme() -> void:
 
 	theme = GameTheme.build(theme_id)
 	# Развёрнутое окно прилегает к краям: без скруглений и тени.
-	var corner: int = 0 if is_maximized else radius + 1
+	var corner: int = 0 if is_maximized else GameTheme.window_radius(theme_id)
+	var framed: bool = GameTheme.has_role("chrome", theme_id)
 	_frame.bg_color = panel
 	_frame.border_color = accent if is_focused else border
+	if framed:
+		_frame.border_color = GameTheme.color_or("window_border_active" if is_focused else "window_border", "border", theme_id)
 	_frame.set_border_width_all(1)
 	_frame.set_corner_radius_all(corner)
+	# Консоль и карта закрашивают окно до самого низа: скруглённый низ рамки торчал бы из-под них.
+	if framed and _square_bottom:
+		_frame.corner_radius_bottom_left = 0
+		_frame.corner_radius_bottom_right = 0
 	# На светлой теме тень мягче: тёмный ореол на светлом фоне читается грязным пятном.
 	var shadow: float = (0.35 if is_focused else 0.2) * (1.0 if dark else 0.5)
 	_frame.shadow_color = Color(0, 0, 0, shadow)
 	_frame.shadow_size = 0 if is_maximized else (12 if is_focused else 6)
 	_frame.shadow_offset = Vector2(0, 3)
+	# Над обоями окно держит глубина, а не яркая рамка: тень шире и ниже.
+	if framed and not is_maximized:
+		_frame.shadow_color = Color(GameTheme.color_or("desk_shadow", "text", theme_id), 0.3 if is_focused else 0.2)
+		_frame.shadow_size = 22 if is_focused else 12
+		_frame.shadow_offset = Vector2(0, 8 if is_focused else 4)
 	_panel.add_theme_stylebox_override("panel", _frame)
 
 	var bar: Color
@@ -221,6 +237,8 @@ func _apply_theme() -> void:
 		bar = background.lerp(accent, 0.3) if is_focused else background.lerp(panel, 0.3)
 	else:
 		bar = raised if is_focused else panel.darkened(0.06)
+	if framed:
+		bar = GameTheme.color("chrome", theme_id) if is_focused else GameTheme.color_or("titlebar", "background", theme_id)
 	_title_style.bg_color = bar
 	_title_style.corner_radius_top_left = maxi(corner - 1, 0)
 	_title_style.corner_radius_top_right = maxi(corner - 1, 0)
@@ -253,6 +271,16 @@ func _apply_theme() -> void:
 	_grip_color = dim
 	_handle.queue_redraw()
 	_refresh_icon()
+
+
+## Тема окна, в котором лежит узел; вне окна (телефон) — "".
+static func theme_of(node: Node) -> String:
+	var parent: Node = node.get_parent()
+	while parent != null:
+		if parent is DesktopWindow:
+			return (parent as DesktopWindow).theme_id
+		parent = parent.get_parent()
+	return ""
 
 
 func _refresh_icon() -> void:

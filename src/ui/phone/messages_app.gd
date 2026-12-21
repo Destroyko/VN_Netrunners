@@ -10,6 +10,14 @@ extends VBoxContainer
 const CHATS_WIDTH: float = 200.0
 const PREVIEW_CHARS: int = 28
 
+## Доля ширины переписки под одну реплику и поля пузыря.
+const BUBBLE_SHARE: float = 0.78
+const BUBBLE_PAD: float = 24.0
+
+## Переписка пузырями: окно ПК в теме с боковыми панелями (`chrome`).
+var _bubbles: bool = false
+var _side_panel: PanelContainer
+var _main_panel: PanelContainer
 var _chats: VBoxContainer
 var _body: HBoxContainer
 var _back: Button
@@ -37,12 +45,20 @@ func _init() -> void:
 	_chats = VBoxContainer.new()
 	_chats.name = "Chats"
 	_chats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_child(_chats)
+	_side_panel = PanelContainer.new()
+	_side_panel.theme_type_variation = "SidePanel"
+	_side_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_side_panel.add_child(_chats)
+	_body.add_child(_side_panel)
+	_main_panel = PanelContainer.new()
+	_main_panel.theme_type_variation = "ReaderPanel"
+	_main_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(_main_panel)
 	_thread_view = VBoxContainer.new()
 	_thread_view.name = "Thread"
 	_thread_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_thread_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_child(_thread_view)
+	_main_panel.add_child(_thread_view)
 	_placeholder = Label.new()
 	_placeholder.name = "Placeholder"
 	_placeholder.text = Loc.t("Выберите чат")
@@ -52,7 +68,7 @@ func _init() -> void:
 	_placeholder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_placeholder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_placeholder.visible = false
-	_body.add_child(_placeholder)
+	_main_panel.add_child(_placeholder)
 	var head := HBoxContainer.new()
 	_thread_view.add_child(head)
 	_back = Button.new()
@@ -80,6 +96,12 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var theme_id: String = DesktopWindow.theme_of(self)
+	_bubbles = not theme_id.is_empty() and GameTheme.has_role("chrome", theme_id)
+	if _bubbles:
+		_body.add_theme_constant_override("separation", 0)
+		_chats.add_theme_constant_override("separation", 0)
+		_thread_scroll.resized.connect(_fit_bubbles)
 	EventBus.message_received.connect(func(_uid: String, _id: String) -> void: _refresh())
 	EventBus.message_typing.connect(func(_contact: String) -> void: _refresh())
 	_refresh()
@@ -88,7 +110,7 @@ func _ready() -> void:
 ## Вид для ПК: два столбца, чаты всегда видны слева.
 func set_wide(on: bool) -> void:
 	_wide = on
-	_chats.size_flags_horizontal = Control.SIZE_FILL if on else Control.SIZE_EXPAND_FILL
+	_side_panel.size_flags_horizontal = Control.SIZE_FILL if on else Control.SIZE_EXPAND_FILL
 	_chats.custom_minimum_size = Vector2(CHATS_WIDTH if on else 0.0, 0)
 	_back.visible = not on
 	if is_inside_tree():
@@ -118,7 +140,8 @@ func open_chat(contact: String) -> void:
 func _refresh() -> void:
 	if _wide:
 		# Два столбца: чаты всегда, справа — открытый чат или подсказка.
-		_chats.visible = true
+		_side_panel.visible = true
+		_main_panel.visible = true
 		_thread_view.visible = not _contact.is_empty()
 		_placeholder.visible = _contact.is_empty()
 		if not _contact.is_empty():
@@ -127,7 +150,8 @@ func _refresh() -> void:
 		_fill_chats()
 		return
 	_placeholder.visible = false
-	_chats.visible = _contact.is_empty()
+	_side_panel.visible = _contact.is_empty()
+	_main_panel.visible = not _contact.is_empty()
 	_thread_view.visible = not _contact.is_empty()
 	if _contact.is_empty():
 		_fill_chats()
@@ -144,11 +168,18 @@ func _fill_chats() -> void:
 		var empty := Label.new()
 		empty.name = "Empty"
 		empty.text = Loc.t("Сообщений нет.")
+		if _bubbles:
+			empty.theme_type_variation = "DimLabel"
+			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			empty.custom_minimum_size = Vector2(0, 48)
+			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_chats.add_child(empty)
 		return
 	for contact: String in contacts:
 		var button := Button.new()
 		button.name = "Chat_" + contact
+		if _bubbles:
+			button.theme_type_variation = "RowButton"
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var unread: int = Messenger.unread_count(contact)
 		button.text = name_of(contact) + ("  (%d)" % unread if unread > 0 else "")
@@ -174,7 +205,12 @@ func _fill_thread() -> void:
 		line.text = "%s\n%02d:%02d" % [Messenger.text_of(entry), int(entry.get("minute", 0)) / 60, int(entry.get("minute", 0)) % 60]
 		if mine:
 			line.theme_type_variation = "MineLabel"
+		if _bubbles:
+			line.theme_type_variation = "MyBubbleLabel" if mine else "BubbleLabel"
+			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			line.size_flags_horizontal = Control.SIZE_SHRINK_END if mine else Control.SIZE_SHRINK_BEGIN
 		_thread_lines.add_child(line)
+	_fit_bubbles()
 	if Messenger.is_typing(_contact):
 		var typing := Label.new()
 		typing.name = "Typing"
@@ -208,6 +244,20 @@ func _fill_thread() -> void:
 			_replies.add_child(button)
 	# Новые сообщения — внизу: прокрутить к концу, когда список пересоберётся.
 	_scroll_to_end.call_deferred()
+
+
+## Пузырь — по ширине текста, но не шире доли окна: у подписи с переносом своей ширины нет.
+func _fit_bubbles() -> void:
+	if not _bubbles:
+		return
+	var limit: float = maxf(_thread_scroll.size.x * BUBBLE_SHARE, 120.0)
+	for child: Node in _thread_lines.get_children():
+		var line: Label = child as Label
+		if line.name == "Typing":
+			continue
+		var wanted: float = line.get_theme_font("font").get_multiline_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			line.get_theme_font_size("font_size")).x + BUBBLE_PAD
+		line.custom_minimum_size.x = minf(wanted, limit)
 
 
 func _scroll_to_end() -> void:

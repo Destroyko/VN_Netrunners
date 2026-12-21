@@ -38,9 +38,11 @@ var cat_on_open: bool = true
 ## там спрашивает консоль чужого узла).
 var confirm_delete: Callable
 
-var _path_label: Label
+var _crumbs: FileCrumbs
 var _list: FileList
 var _status: Label
+## Значки строк по «папка ли это»; пусто — тема показывает список без значков.
+var _row_icons: Dictionary = {}
 var _menu: PopupMenu
 var _menu_index: int = -1
 var _rename: ConfirmationDialog
@@ -51,9 +53,11 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 	terminal = shared_terminal
 	node_id = node
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_path_label = Label.new()
-	_path_label.add_theme_font_override("font", PasswordPanel._mono())
-	add_child(_path_label)
+	_crumbs = FileCrumbs.new()
+	_crumbs.chosen.connect(func(target: String) -> void:
+		path = target
+		refresh())
+	add_child(_crumbs)
 	_list = FileList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_list.add_theme_font_override("font", PasswordPanel._mono())
@@ -91,9 +95,19 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 	refresh()
 
 
+func _ready() -> void:
+	# Тема окна известна только в дереве: у файлов и папок появляются значки.
+	var theme_id: String = DesktopWindow.theme_of(self)
+	if theme_id.is_empty() or not GameTheme.has_role("chrome", theme_id):
+		return
+	_row_icons = {true: GameTheme.glyph("files", theme_id), false: GameTheme.glyph("file", theme_id)}
+	_list.fixed_icon_size = Vector2i(18, 18)
+	refresh()
+
+
 ## Перечитать каталог: после команд в консоли файлы могли появиться или исчезнуть.
 func refresh() -> void:
-	_path_label.text = path
+	_crumbs.show_path(path)
 	_list.clear()
 	if path != FsPath.ROOT:
 		_list.add_item("..")
@@ -104,6 +118,8 @@ func refresh() -> void:
 			name += Loc.t("  [закрыт]")
 		var index: int = _list.add_item(name)
 		_list.set_item_metadata(index, entry)
+		if not _row_icons.is_empty():
+			_list.set_item_icon(index, _row_icons[bool(entry["is_dir"])] as Texture2D)
 
 
 ## Открыть строку `index`: папку — войти в неё, файл — показать (и `cat` в консоли).
@@ -184,6 +200,10 @@ func drag_data(index: int) -> Variant:
 	if entry.is_empty() or not run_command.is_valid():
 		return null
 	return {"remote_file": str(entry["path"]), "node": node_id}
+
+
+func crumbs() -> FileCrumbs:
+	return _crumbs
 
 
 func item_names() -> PackedStringArray:

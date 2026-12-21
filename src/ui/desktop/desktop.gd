@@ -11,6 +11,8 @@ const DEBUG_CONSOLE: String = "res://src/debug/debug_console.tscn"
 const PUZZLE_APP: String = DesktopPuzzles.APP_ID
 const REMOTE_APP: String = RemoteWindows.APP_ID
 const ICON_SIZE: Vector2 = Vector2(96, 84)
+## Приложения со списком слева: в теме с боковыми панелями (`chrome`) занимают окно до рамки.
+const SPLIT_APPS: PackedStringArray = ["mail", "messenger"]
 
 ## Приложения: порядок = порядок иконок. `requires` — условие доступности на общем языке;
 ## пока оно не выполнено, иконка серая (игрок видит, что мир больше, чем открыто).
@@ -19,7 +21,7 @@ const APPS: Array[Dictionary] = [
 	{"id": "terminal", "title": "Терминал", "color": Color(0.2, 0.55, 0.35), "size": Vector2(860, 520), "min": Vector2(520, 320)},
 	{"id": "map", "title": "Карта сети", "color": Color(0.25, 0.4, 0.55), "size": Vector2(560, 380), "min": Vector2(320, 220)},
 	{"id": "files", "title": "Файлы", "color": Color(0.3, 0.45, 0.7), "size": Vector2(520, 380), "min": Vector2(320, 220)},
-	{"id": "mail", "title": "Почта", "color": Color(0.6, 0.45, 0.25), "size": Vector2(640, 420), "min": Vector2(320, 220)},
+	{"id": "mail", "title": "Почта", "color": Color(0.6, 0.45, 0.25), "size": Vector2(780, 480), "min": Vector2(320, 220)},
 	{"id": "bank", "title": "Банк", "color": Color(0.5, 0.5, 0.25), "size": Vector2(520, 380), "min": Vector2(320, 220)},
 	# `gate` — значок скрыт, пока ворота закрыты (docs/tech/gates.md); `requires` — значок виден, но серый.
 	{"id": "news", "title": "Новости", "color": Color(0.55, 0.3, 0.3), "size": Vector2(520, 380), "min": Vector2(320, 220),
@@ -136,6 +138,16 @@ func _build() -> void:
 	wallpaper.remote_file_dropped.connect(func(data: Dictionary) -> void: _remote.drop_file(data))
 	wallpaper.menu_requested.connect(func(at: Vector2) -> void: _remote.show_paste_menu(at))
 	_area.add_child(wallpaper)
+	var picture: Texture2D = GameTheme.wallpaper(theme_id)
+	if picture != null:
+		var image := TextureRect.new()
+		image.name = "Picture"
+		image.texture = picture
+		image.set_anchors_preset(Control.PRESET_FULL_RECT)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wallpaper.add_child(image)
 
 	# Значки идут столбцом сверху вниз и переносятся в следующий столбец, когда не помещаются по высоте.
 	_icons = VFlowContainer.new()
@@ -208,8 +220,9 @@ func _make_icon(app: Dictionary) -> Button:
 	# Значок стола без подложки: фон проступает только под мышью, как в настоящей ОС.
 	button.theme_type_variation = "FlatButton"
 	button.focus_mode = Control.FOCUS_NONE
+	_style_desk_text(button)
 	# Значок темы над подписью; серое приложение показывается блёклым.
-	var icon: Texture2D = GameTheme.icon(str(APP_ICONS.get(str(app["id"]), "")), theme_id)
+	var icon: Texture2D = GameTheme.desk_icon(str(APP_ICONS.get(str(app["id"]), "")), theme_id)
 	if icon != null:
 		button.icon = icon
 		button.expand_icon = true
@@ -223,11 +236,30 @@ func _make_icon(app: Dictionary) -> Button:
 		button.add_theme_stylebox_override("normal", swatch)
 		button.flat = false
 	if not is_available(app):
-		button.modulate = Color(1, 1, 1, 0.45)
+		# На обоях блёклый значок теряется сильнее, чем на ровном фоне.
+		button.modulate = Color(1, 1, 1, 0.65 if GameTheme.has_role("desk_text", theme_id) else 0.45)
 	button.disabled = not is_available(app)
 	button.tooltip_text = "" if is_available(app) else Loc.t("Пока недоступно")
 	button.pressed.connect(open_app.bind(str(app["id"])))
 	return button
+
+
+## Подпись значка поверх обоев: светлая с тёмным контуром, иначе теряется на картинке.
+func _style_desk_text(button: Button) -> void:
+	if not GameTheme.has_role("desk_text", theme_id):
+		return
+	for role: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
+		button.add_theme_color_override(role, GameTheme.color("desk_text", theme_id))
+	button.add_theme_color_override("font_outline_color", Color(GameTheme.color_or("desk_shadow", "text", theme_id), 0.7))
+	button.add_theme_constant_override("outline_size", 4)
+	button.add_theme_font_size_override("font_size", 14)
+	# Подложка под мышью — светлая дымка: тон панели закрыл бы светлую подпись.
+	var haze := StyleBoxFlat.new()
+	haze.bg_color = Color(1, 1, 1, 0.16)
+	haze.set_corner_radius_all(5)
+	haze.set_content_margin_all(6)
+	for state: String in ["hover", "pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, haze)
 
 
 ## Значки приложений; скрытые закрытыми воротами не рисуются.
@@ -289,7 +321,8 @@ func _make_file_icon(entry: Dictionary) -> Button:
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.theme_type_variation = "FlatButton"
 	button.focus_mode = Control.FOCUS_NONE
-	var icon: Texture2D = GameTheme.icon("files" if bool(entry["is_dir"]) else "file", theme_id)
+	_style_desk_text(button)
+	var icon: Texture2D = GameTheme.desk_icon("files" if bool(entry["is_dir"]) else "file", theme_id)
 	if icon != null:
 		button.icon = icon
 		button.expand_icon = true
@@ -437,7 +470,9 @@ func open_app(app_id: String) -> DesktopWindow:
 	window.set_minimum(app["min"] as Vector2)
 	window.body.add_child(_make_content(app_id))
 	# Консоль — свой экран во всё окно, как у настоящего эмулятора терминала.
-	window.set_flush(app_id == "terminal" or app_id == "map")
+	# Приложения с боковой панелью — тоже: панель доходит до рамки.
+	var fills: bool = app_id == "terminal" or app_id == "map"
+	window.set_flush(fills or (SPLIT_APPS.has(app_id) and GameTheme.has_role("chrome", window.theme_id)), fills)
 	attach_window(window, app["size"] as Vector2)
 	# Приложение помнит, где его закрыли: открываем там же (в пределах сессии).
 	var remembered: Rect2 = _remembered.get(app_id, Rect2()) as Rect2

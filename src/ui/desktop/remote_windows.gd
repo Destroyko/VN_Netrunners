@@ -46,7 +46,7 @@ func open(request: Dictionary, view: TerminalView) -> void:
 			view.submit("dc"))
 	var session := RemoteSession.new()
 	# Трансляция — чужой экран во всё окно, без полей вокруг.
-	window.set_flush(true)
+	window.set_flush(true, true)
 	window.body.add_child(session)
 	_view = view
 	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(text: String) -> String:

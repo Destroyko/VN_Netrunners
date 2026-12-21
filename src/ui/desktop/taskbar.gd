@@ -230,7 +230,7 @@ func _bar_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	var panel: Color = GameTheme.color("panel", theme_id)
 	var background: Color = GameTheme.color("background", theme_id)
-	style.bg_color = background.lerp(panel, 0.5) if panel.get_luminance() < 0.4 else panel
+	style.bg_color = background.lerp(panel, 0.5) if panel.get_luminance() < 0.4 else GameTheme.color_or("chrome", "panel", theme_id)
 	style.border_color = GameTheme.color("border", theme_id)
 	style.border_width_top = 1
 	# Без полей: кнопки «Пуск», окон и «Отойти» во всю высоту панели и вплотную к краям экрана.
@@ -248,7 +248,7 @@ func _style_button(button: Button, framed: bool) -> void:
 	var text: Color = GameTheme.color("text", theme_id)
 	var bar: Color = _bar_style().bg_color
 	var states: Dictionary = {
-		"normal": bar.lerp(raised, 0.6) if framed else Color(0, 0, 0, 0),
+		"normal": bar.lerp(raised, 0.6) if framed and not GameTheme.has_role("chrome", theme_id) else Color(0, 0, 0, 0),
 		"hover": raised,
 		"pressed": raised,
 		"hover_pressed": raised,
@@ -284,6 +284,8 @@ func _need_bar(bar_name: String, title: String, fill: Color) -> ProgressBar:
 	# Свой тонкий фон: у фона шкалы из темы поля по 8 px, и шкала раздувается в высоту.
 	var back := StyleBoxFlat.new()
 	back.bg_color = GameTheme.color("background", theme_id).lerp(GameTheme.color("border", theme_id), 0.35)
+	if GameTheme.has_role("track", theme_id):
+		back.bg_color = GameTheme.color("track", theme_id)
 	back.set_corner_radius_all(3)
 	bar.add_theme_stylebox_override("background", back)
 	return bar

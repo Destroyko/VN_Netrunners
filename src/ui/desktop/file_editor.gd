@@ -40,6 +40,7 @@ func setup(request: Dictionary) -> void:
 	var save := Button.new()
 	save.name = "Save"
 	save.text = Loc.t("Сохранить")
+	save.theme_type_variation = "AccentButton"
 	save.pressed.connect(func() -> void: saved.emit(_text.text))
 	row.add_child(save)
 

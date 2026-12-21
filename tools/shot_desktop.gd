@@ -19,6 +19,11 @@ func _ready() -> void:
 	DesktopWindow.animate = false
 	GameStart.begin()
 	GameState.set_var("pc.os", os_name)
+	# Иначе хакерскую ОС закроет экран «Задайте пароль».
+	if PcPassword.needs_setup():
+		PcPassword.save("shot1234", "shot1234")
+	# SHOT_THEME=<id> — тема ПК вместо темы ОС, как подмена файлом темы.
+	GameState.set_var(GameTheme.VAR_PC_THEME, OS.get_environment("SHOT_THEME"))
 	if hours > 0:
 		Clock.advance(hours * 60)
 	# SHOT_REVEAL="node_a,node_b" — открыть узлы как выданные заказом (с названием), SHOT_HACKED — взломанные.
@@ -30,12 +35,26 @@ func _ready() -> void:
 	# SHOT_OPEN); SHOT_FOLDER=sent — показать «Отправленные».
 	for letter: String in OS.get_environment("SHOT_MAIL").split(",", false):
 		Mailbox.deliver(letter)
+	# SHOT_LOGIN=<id узла> — вход по выданному логину (для `connect` в SHOT_TERM): виден чужой стол.
+	var entry_node: String = OS.get_environment("SHOT_LOGIN")
+	if not entry_node.is_empty():
+		Effects.apply({"reveal_node": {"node": entry_node, "open": ["svc_login"]}})
+	# SHOT_MSG="id,id" — доставить сообщения, SHOT_CHAT=<собеседник> — открыть чат.
+	for message: String in OS.get_environment("SHOT_MSG").split(",", false):
+		Messenger.deliver(message)
+	# SHOT_FLAGS="gate.news,gate.shop" — открыть ворота.
+	for flag: String in OS.get_environment("SHOT_FLAGS").split(",", false):
+		GameState.set_flag(flag)
 	var desktop: Control = (load(Screens.DESKTOP) as PackedScene).instantiate() as Control
 	add_child(desktop)
 	await get_tree().process_frame
 	if not each:
 		for app: String in apps:
 			_open(desktop, app)
+		await get_tree().process_frame
+		var remote: DesktopWindow = (desktop as Desktop).window_of("remote")
+		if remote != null:
+			(remote.body.get_child(0) as RemoteSession).open_app("files")
 		await _shoot(root, "desktop_%s.png" % os_name)
 		get_tree().quit()
 		return
@@ -65,6 +84,8 @@ func _open(desktop: Control, app: String) -> Control:
 			view.submit(line)
 		view.entry().text = OS.get_environment("SHOT_TYPE")
 		view.entry().caret_column = view.entry().text.length()
+	if app == "messenger" and window != null and not OS.get_environment("SHOT_CHAT").is_empty():
+		((window as DesktopWindow).body.get_child(0) as MessagesApp).open_chat(OS.get_environment("SHOT_CHAT"))
 	# SHOT_HOVER=<id узла> — карточка узла на карте, как при наведении мыши.
 	if app == "map" and window != null and not OS.get_environment("SHOT_HOVER").is_empty():
 		var map: MapView = (window as DesktopWindow).body.get_child(0) as MapView

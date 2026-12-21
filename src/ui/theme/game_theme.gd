@@ -27,6 +27,7 @@ static var current_id: String = DEFAULT_ID
 ## а файл темы во время игры не меняется.
 static var _loaded: Dictionary = {}
 static var _built: Dictionary = {}
+static var _desk_icons: Dictionary = {}
 
 
 ## Цвет роли в теме `theme_id` (по умолчанию — общая). Нет роли — белый, чтобы ошибка была видна.
@@ -35,6 +36,28 @@ static func color(role: String, theme_id: String = "") -> Color:
 	if colors.has(role):
 		return Color(str(colors[role]))
 	return Color.WHITE
+
+
+## Есть ли в теме необязательная роль. Роль `chrome` (тон панелей отдельно от листа окна) включает
+## оформление с боковыми панелями; темы без неё выглядят как прежде.
+static func has_role(role: String, theme_id: String) -> bool:
+	return (load_theme(theme_id).get("colors", {}) as Dictionary).has(role)
+
+
+## Цвет необязательной роли, а если темы она не задана — роли `fallback`.
+static func color_or(role: String, fallback: String, theme_id: String) -> Color:
+	return color(role if has_role(role, theme_id) else fallback, theme_id)
+
+
+static func window_radius(theme_id: String) -> int:
+	var shape: Dictionary = load_theme(theme_id).get("shape", {}) as Dictionary
+	return int(shape.get("window_radius", int(shape.get("radius", 4)) + 1))
+
+
+## Картинка фона рабочего стола; у темы её нет — null, стол заливается цветом `background`.
+static func wallpaper(theme_id: String) -> Texture2D:
+	var path: String = str(load_theme(theme_id).get("wallpaper", ""))
+	return load(path) as Texture2D if not path.is_empty() and ResourceLoader.exists(path) else null
 
 
 ## Id темы ПК героя: подмена игрока, иначе по ОС (`pc.os`).
@@ -62,6 +85,27 @@ static func glyph(icon_id: String, theme_id: String = "") -> Texture2D:
 	var id: String = theme_id if not theme_id.is_empty() else current_id
 	var path: String = ICONS_DIR.path_join(id).path_join("glyph").path_join(icon_id + ".svg")
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## Значок рабочего стола. С ролью `desk_tile` — на светлой плашке: тёмный значок не читается на обоях.
+static func desk_icon(icon_id: String, theme_id: String) -> Texture2D:
+	var plain: Texture2D = icon(icon_id, theme_id)
+	if plain == null or not has_role("desk_tile", theme_id):
+		return plain
+	var key: String = theme_id + "/" + icon_id
+	if _desk_icons.has(key):
+		return _desk_icons[key] as Texture2D
+	var mark: Image = plain.get_image()
+	if mark == null:
+		return plain
+	var tile: Image = _svg_icon('<rect x="1" y="1" width="94" height="94" rx="23" fill="%s"/>' % _hex(color("desk_tile", theme_id)), 96).get_image()
+	mark.convert(Image.FORMAT_RGBA8)
+	tile.convert(Image.FORMAT_RGBA8)
+	mark.resize(68, 68, Image.INTERPOLATE_LANCZOS)
+	tile.blend_rect(mark, Rect2i(0, 0, 68, 68), Vector2i(14, 14))
+	var result: Texture2D = ImageTexture.create_from_image(tile)
+	_desk_icons[key] = result
+	return result
 
 
 const FONT_FILES: Dictionary = {
@@ -164,6 +208,8 @@ static func _make(id: String) -> Theme:
 	theme.set_stylebox("pressed", "FlatButton", _control_box(raised, raised, id, 6))
 	theme.set_stylebox("hover_pressed", "FlatButton", _control_box(raised, raised, id, 6))
 
+	_add_panes(theme, id)
+
 	# Флажки — свои значки по цветам темы, без стандартных из Godot.
 	for kind: String in ["CheckBox", "CheckButton"]:
 		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
@@ -249,7 +295,7 @@ static func _make(id: String) -> Theme:
 	theme.set_stylebox("panel", "CardPanel", card)
 	theme.set_color("font_color", "Tree", text)
 	theme.set_stylebox("read_only", "TextEdit", inset)
-	theme.set_stylebox("focus", "TextEdit", _box(background, accent, id))
+	theme.set_stylebox("focus", "TextEdit", _box(field, accent, id))
 	theme.set_color("font_color", "TextEdit", text)
 	theme.set_color("font_readonly_color", "TextEdit", text)
 	theme.set_color("caret_color", "TextEdit", accent)
@@ -285,6 +331,72 @@ static func _make(id: String) -> Theme:
 	theme.set_stylebox("panel", "TooltipPanel", tip)
 	theme.set_color("font_color", "TooltipLabel", text if dark else background)
 	return theme
+
+
+## Части окна с боковой панелью: `SidePanel` — список, `ReaderPanel` — лист справа, `RowButton` — строка
+## списка, `TaskCard` — карточка задачи, `BubbleLabel` и `MyBubbleLabel` — реплики переписки. В теме без роли `chrome` они невидимы и ведут себя как прежние отступы и `FlatButton`.
+static func _add_panes(theme: Theme, id: String) -> void:
+	theme.set_type_variation("SidePanel", "PanelContainer")
+	theme.set_type_variation("ReaderPanel", "PanelContainer")
+	theme.set_type_variation("RowButton", "FlatButton")
+	theme.set_type_variation("TaskCard", "PanelContainer")
+	theme.set_type_variation("TodayLabel", "Label")
+	theme.set_type_variation("BubbleLabel", "Label")
+	theme.set_type_variation("MyBubbleLabel", "MineLabel")
+	if not has_role("chrome", id):
+		theme.set_stylebox("panel", "SidePanel", StyleBoxEmpty.new())
+		theme.set_stylebox("panel", "ReaderPanel", StyleBoxEmpty.new())
+		theme.set_stylebox("panel", "TaskCard", StyleBoxEmpty.new())
+		return
+	var border: Color = color("border", id)
+	var accent: Color = color("accent", id)
+	var wash: Color = color("panel_raised", id)
+	var side := StyleBoxFlat.new()
+	side.bg_color = color("chrome", id)
+	side.border_color = border
+	side.border_width_right = 1
+	side.corner_radius_bottom_left = window_radius(id) - 1
+	theme.set_stylebox("panel", "SidePanel", side)
+	var reader := StyleBoxEmpty.new()
+	reader.set_content_margin_all(16)
+	reader.content_margin_top = 12
+	theme.set_stylebox("panel", "ReaderPanel", reader)
+	var row := StyleBoxFlat.new()
+	row.bg_color = Color(wash, 0.0)
+	row.border_color = border
+	row.border_width_bottom = 1
+	row.content_margin_left = 12
+	row.content_margin_right = 12
+	row.content_margin_top = 8
+	row.content_margin_bottom = 8
+	var row_hover := row.duplicate() as StyleBoxFlat
+	row_hover.bg_color = Color(wash, 0.55)
+	var row_on := StyleBoxFlat.new()
+	row_on.bg_color = wash
+	row_on.border_color = accent
+	row_on.border_width_left = 3
+	row_on.content_margin_left = 12
+	row_on.content_margin_right = 12
+	row_on.content_margin_top = 8
+	row_on.content_margin_bottom = 8
+	theme.set_stylebox("normal", "RowButton", row)
+	theme.set_stylebox("hover", "RowButton", row_hover)
+	theme.set_stylebox("pressed", "RowButton", row_on)
+	theme.set_stylebox("hover_pressed", "RowButton", row_on)
+	for role: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		theme.set_color(role, "FlatButton", accent)
+	theme.set_font_size("font_size", "HeaderLabel", 22)
+	var card: StyleBoxFlat = _box(color("chrome", id), border, id)
+	card.set_content_margin_all(12)
+	theme.set_stylebox("panel", "TaskCard", card)
+	var today: StyleBoxFlat = _control_box(wash, wash, id, 8)
+	today.content_margin_top = 2
+	today.content_margin_bottom = 2
+	theme.set_stylebox("normal", "TodayLabel", today)
+	theme.set_color("font_color", "TodayLabel", accent)
+	theme.set_stylebox("normal", "BubbleLabel", _control_box(color("chrome", id), border, id, 10))
+	theme.set_stylebox("normal", "MyBubbleLabel", _control_box(wash, wash, id, 10))
+	theme.set_color("font_color", "MyBubbleLabel", color("text", id))
 
 
 ## Прямоугольник с рамкой по форме темы.

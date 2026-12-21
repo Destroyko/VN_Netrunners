@@ -1,19 +1,28 @@
 {
-  "_note": "Стандартная тема обычного ПК (схема 1): мягкая светло-серая основа (молоко с лёгким какао) и оранжевый акцент, как папки в привычных ОС. Офисные ПК по умолчанию (docs/art/themes.md). Цвета — из общей палитры.",
+  "_note": "Обычная ОС (Cirrus): кремовая основа и терракотовый акцент, по макету ideas/ui-concepts/standard-desktop.html (вариант Standard, принят 22.12.2026). Роли chrome, track, desk_text и другие необязательные описаны в docs/art/themes.md.",
   "title": "Стандартная",
   "colors": {
-    "background":   "#EDE3D2",
-    "panel":        "#F2EDE4",
-    "panel_raised": "#D6C3A5",
-    "border":       "#C9A98A",
-    "text":         "#1C1E23",
-    "text_dim":     "#8D929B",
-    "accent":       "#D4824A",
-    "accent_alt":   "#5E7C9E",
-    "ok":           "#6E9E6A",
-    "warn":         "#B8913F",
-    "danger":       "#C25B52"
+    "background":     "#EDE7DC",
+    "panel":          "#FFFDF8",
+    "panel_raised":   "#F7E6D9",
+    "border":         "#E0D8CD",
+    "text":           "#282B28",
+    "text_dim":       "#666D68",
+    "accent":         "#A64725",
+    "accent_alt":     "#5E7C9E",
+    "ok":             "#678B68",
+    "warn":           "#B28F4E",
+    "danger":         "#A43C32",
+    "chrome":         "#F5F1E9",
+    "titlebar":       "#EDE7DC",
+    "window_border":  "#A99F8E",
+    "window_border_active": "#C4A895",
+    "track":          "#CFC8BB",
+    "desk_text":      "#FFFAF0",
+    "desk_shadow":    "#172E29",
+    "desk_tile":      "#F7F2E8"
   },
-  "shape": {"radius": 4, "border_width": 1, "padding": 8},
-  "icons": {"fg": "#4B4F58", "accent": "#D4824A", "tiles": false}
+  "shape": {"radius": 5, "window_radius": 10, "border_width": 1, "padding": 8},
+  "icons": {"fg": "#4B4F58", "accent": "#D4824A", "tiles": false},
+  "wallpaper": "res://assets/ui/wallpapers/cirrus.png"
 }

@@ -436,6 +436,20 @@ func test_files_window_acts_on_own_pc() -> void:
 	assert_false(desktop.terminal.home_fs().has_file(Terminal.DESKTOP_DIR + "/lishnee.txt"))
 
 
+func test_file_crumbs_open_the_clicked_folder() -> void:
+	assert_eq(FileCrumbs.steps_of("/home/desktop"), ["/", "/home", "/home/desktop"] as Array[String])
+	assert_eq(FileCrumbs.steps_of("/"), ["/"] as Array[String])
+	var files: HomeFiles = desktop.open_app("files").body.get_child(0) as HomeFiles
+	var cwd: String = desktop.terminal.cwd()
+	assert_eq(files.browser.crumbs().part_button(2).text, "desktop")
+	files.browser.crumbs().part_button(1).pressed.emit()
+	assert_eq(files.browser.path, "/home")
+	assert_true(files.browser.item_names().has("desktop/"), "список показывает выбранную папку")
+	assert_eq(desktop.terminal.cwd(), cwd, "каталог консоли не меняется")
+	files.browser.crumbs().part_button(0).pressed.emit()
+	assert_eq(files.browser.path, "/")
+
+
 func test_leave_button_is_on_the_taskbar() -> void:
 	var leave: Button = desktop.find_child("Leave", true, false) as Button
 	assert_not_null(leave, "заметная кнопка «Отойти от ПК» справа")

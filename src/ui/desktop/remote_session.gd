@@ -9,7 +9,7 @@ extends Control
 ## (фаервол, права, трейс) решают системы — одинаково для мыши и для консоли.
 
 const TASKBAR_HEIGHT: float = 26.0
-const ICON_SIZE: Vector2 = Vector2(84, 60)
+const ICON_SIZE: Vector2 = Vector2(84, 68)
 const APP_TITLES: Dictionary = {"files": "Проводник", "viewer": "Блокнот"}
 ## У цели обычная ОС: окна и панель трансляции — в стандартной теме (docs/art/themes.md).
 const TARGET_THEME: String = "standard"
@@ -98,6 +98,16 @@ func unlock() -> void:
 		icon.text = Loc.t(str(APP_TITLES.get(str(app), app)))
 		icon.custom_minimum_size = ICON_SIZE
 		icon.focus_mode = Control.FOCUS_NONE
+		icon.theme = GameTheme.build(TARGET_THEME)
+		icon.theme_type_variation = "FlatButton"
+		icon.icon = GameTheme.desk_icon("files" if str(app) == "files" else "file", TARGET_THEME)
+		icon.expand_icon = true
+		icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon.add_theme_constant_override("icon_max_width", 34)
+		icon.add_theme_font_size_override("font_size", 13)
+		for role: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			icon.add_theme_color_override(role, GameTheme.color("desk_text", TARGET_THEME))
 		icon.pressed.connect(open_app.bind(str(app)))
 		icons.add_child(icon)
 
