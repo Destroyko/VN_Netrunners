@@ -746,11 +746,28 @@ def look_at(arm, target, vrm_curve=False):
         bpy.context.view_layer.update()
 
 
+def emotion(name):
+    """Эмоция из emotions.json. like — взять другую эмоцию за основу (голова, взгляд, ключи) и поверх неё свои
+    ключи: так беспокойство повторяет взгляд в сторону."""
+    with open(EMOTIONS, encoding="utf-8") as f:
+        data = json.load(f)
+    e = dict(data[name])
+    if "like" in e:
+        base = dict(data[e["like"]])
+        base["keys"] = {**base.get("keys", {}), **e.get("keys", {})}
+        e = {**base, **{k: v for k, v in e.items() if k != "keys"}, "keys": base["keys"]}
+    return e
+
+
+def emotion_pose_key(name):
+    """Под каким именем искать кости эмоции в файле позы (emotion_bones): у эмоции с like — имя основы."""
+    return emotion(name).get("like", name)
+
+
 def emotion_look(name):
     """Куда смотрит эмоция: угол (°) от направления на зрителя вокруг вертикали, на той же высоте — как вторая
     камера сбоку; плюс — к левому краю кадра. 0 — на зрителя."""
-    with open(EMOTIONS, encoding="utf-8") as f:
-        return float(json.load(f)[name].get("look", 0.0))
+    return float(emotion(name).get("look", 0.0))
 
 
 def apply_emotion(objs, name):
@@ -758,13 +775,19 @@ def apply_emotion(objs, name):
     эмоция задаёт лицо целиком. Глаза поворачиваются в осях скелета вокруг своей головки; знаки сверены рендером
     спрайта: yaw минус — зрачки к правому краю кадра (прочь от собеседника в центре), pitch плюс — вниз.
     Голова и глаза, выставленные руками, хранятся в bones: поворот и сдвиг кости относительно позы."""
-    with open(EMOTIONS, encoding="utf-8") as f:
-        e = json.load(f)[name]
+    e = emotion(name)
     for ob in objs:
         if ob.type == "MESH" and ob.data.shape_keys:
             for kb in ob.data.shape_keys.key_blocks:
                 if kb.name.startswith("Fcl_"):
                     kb.value = e["keys"].get(kb.name, 0.0)
+    import jane_face
+    face = jane_face.face_of(objs)
+    if face is not None and face.data.get(jane_face.REFINED):
+        # мимика Джейн сверх VRoid (act): прежняя сбрасывается всегда, новая строится по только что выставленным Fcl_*
+        jane_face.expression(face, e.get("act", ""))
+    elif e.get("act"):
+        raise ValueError(f"Эмоция {name} есть только у лица Джейн v2 (jane_face.py)")
     eyes = e.get("eyes")
     arm = next((o for o in objs if o.type == "ARMATURE"), None)
     # голова и глаза, выставленные руками в sprites.blend: поворот (и сдвиг) кости поверх позы, в осях самой кости
@@ -874,4 +897,8 @@ def place(path, xy, look_at=None, name="character", collection=None, shading="ce
         # после постановки: центр головы для света лица берётся в мировых координатах
         sources = cel(objs, face_centre(arm, name))
         objs += add_outline(objs, sources)
+        if person == "jane":
+            # лицо Джейн v2 (jane_face.py, 21.12.2026): ключи формы и цвет поверх cel-материалов, общие с контуром
+            import jane_face
+            jane_face.apply(objs)
     return objs

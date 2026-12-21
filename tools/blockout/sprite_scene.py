@@ -293,14 +293,14 @@ if __name__ == "__main__":
     p.add_argument("--pose", default="", help="поза спрайта из poses/ (например jane_sprite_cross)")
     p.add_argument("--save", nargs="?", const=BLEND, default=None, help="сохранить сцену (по умолчанию sprites.blend)")
     p.add_argument("--render", default="", help="пробный рендер в этот PNG")
-    p.add_argument("--emotion", default="", help="эмоция из emotions.json (neutral, smile, serious, look_away)")
+    p.add_argument("--emotion", default="", help="эмоция из emotions.json (neutral, smile, serious, look_away; у Джейн ещё smile_soft, smirk, doubt, worried, surprised)")
     a = p.parse_args(argv)
     objs = build(a.person, a.outfit or ("" if a.pose else "home"), a.pose)
     if a.emotion:
         import character as CH
         # кости позы под эмоцию (emotion_bones): взгляд в сторону принят с прежней головой, до доворота к камере
         arm_ = next((o for o in objs if o.type == "ARMATURE"), None)
-        for bone, t in (pose_data(a.pose).get("emotion_bones", {}).get(a.emotion, {}) if a.pose and arm_ else {}).items():
+        for bone, t in (pose_data(a.pose).get("emotion_bones", {}).get(CH.emotion_pose_key(a.emotion), {}) if a.pose and arm_ else {}).items():
             arm_.pose.bones[bone].rotation_quaternion = t["q"]
         bpy.context.view_layer.update()
         CH.apply_emotion(objs, a.emotion)

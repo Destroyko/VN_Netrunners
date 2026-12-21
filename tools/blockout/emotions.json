@@ -3,5 +3,11 @@
   "neutral": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}},
   "smile": {"keys": {"Fcl_ALL_Fun": 0.5}},
   "serious": {"keys": {"Fcl_BRW_Angry": 0.6, "Fcl_EYE_Angry": 0.4, "Fcl_MTH_Down": 0.35, "Fcl_MTH_Close": 1.0}},
-  "look_away": {"keys": {"Fcl_BRW_Sorrow": 0.35, "Fcl_EYE_Sorrow": 0.15, "Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "bones": {"J_Bip_C_Neck": {"q": [0.90294, -0.01258, -0.42865, 0.02816]}, "J_Bip_C_Head": {"q": [0.96735, 0.05045, 0.24611, -0.03344]}}, "look": 50}
+  "look_away": {"keys": {"Fcl_BRW_Sorrow": 0.35, "Fcl_EYE_Sorrow": 0.15, "Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "bones": {"J_Bip_C_Neck": {"q": [0.90294, -0.01258, -0.42865, 0.02816]}, "J_Bip_C_Head": {"q": [0.96735, 0.05045, 0.24611, -0.03344]}}, "look": 50},
+  "about_jane": "Мимика только у лица Джейн v2 (jane_face.py, проба Codex принята 21.12.2026): act — дополнительный ключ «Act • …» поверх Fcl_* (smile_soft, smirk, doubt строятся от нейтрали), like — взять эмоцию за основу (голова, взгляд, ключи) и поверх неё свои ключи.",
+  "smile_soft": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "smile_soft"},
+  "smirk": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "smirk"},
+  "doubt": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "doubt"},
+  "worried": {"like": "look_away", "keys": {"Fcl_BRW_Sorrow": 0.14, "Fcl_EYE_Sorrow": 0.04, "Fcl_EYE_Surprised": 0.13}, "act": "worried"},
+  "surprised": {"keys": {"Fcl_BRW_Surprised": 0.82, "Fcl_EYE_Surprised": 0.65, "Fcl_MTH_O": 0.44, "Fcl_MTH_Surprised": 0.14}, "act": "blush"}
 }
