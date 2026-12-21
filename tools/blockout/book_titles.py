@@ -1,4 +1,4 @@
-"""«Надписи» на корешках и обложках книг: псевдотекст текстурой, без настоящих слов.
+"""«Надписи» на корешках и обложках книг: псевдотекст текстурой, на ближних книгах героя — выдуманные названия.
 
 Разработчик (18.12.2026, ideas/inbox.md «Надписи на книгах»): книги в квартире — одноцветные бруски. Читать их с
 ракурсов не нужно, но пустота заметна.
@@ -11,17 +11,22 @@
 `book_pal_paper_X`), сам палитровый не тронут: им покрашены и другие вещи.
 
 Схема, размеры и краска — от имени сетки (зерно постоянное: повторный запуск даёт те же книги). Копии книг
-гостиной на стеллаже и полке героя делят с ней сетку и получают те же надписи сами.
+гостиной на стеллаже и полке героя делят с ней сетку и получают те же надписи сами. Книги из `REAL` подписаны
+настоящими словами; `build(real=False)` — псевдотекст везде.
 
 В открытом Blender: `import book_titles as T; T.build()`, вернуть одноцветные — `T.clear()`.
 Файл сцены скрипт не сохраняет. По умолчанию — книги гостиной, полка Джейн и журналы; другие:
 `T.build(T.living_books() + T.other_books() + [ещё объекты])`. У каких корешок определить не удалось — в `skipped`.
 """
 
+import os
 import random
+import tempfile
 import zlib
 
+import blf
 import bpy
+import imbuf
 import numpy as np
 from mathutils import Vector
 
@@ -34,6 +39,21 @@ SPINE_PX = 2800                 # пикселей на метр: корешок
 COVER_PX = 1000
 JANE_SHELF, MAGAZINES = "Hanging shelf", "Stacked Magazine Set"
 STRENGTH = 0.8                  # общая сила краски
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "fonts", "IBMPlexMono-SemiBold.ttf")
+# Настоящие названия — только там, где в кадре комнаты героя буквы можно разобрать (разработчик, 22.12.2026):
+# вблизи псевдобуквы похожи на незнакомый алфавит. Сетка → строки названия, автор или том; всё выдумано, английский
+REAL = {
+    "Cube.157": (("NETWORKS", "WITHOUT", "PANIC"), "VOL. 1"),
+    "Cube.177": (("GHOST", "ROUTES"), "I. HALVERN"),
+    "Cube.174": (("LAST", "NIGHT", "TRAM"), "O. BRASK"),
+    "Cube.176": (("PACKETS", "& LANTERNS"), "R. QUILL"),
+    "Cube.156": (("SLOW", "SIGNAL", "CITY"), "M. TARN"),
+    "Cube.178": (("COLD", "START", "MANUAL"), "VOL. 2"),
+    "Cube.186": (("RAIN ON", "COPPER"), "E. VOSK"),
+    "Cube.180": (("PORT", "OF QUIET"), "L. ARDEN"),
+    "Cube.209": (("SPARE", "KEYS"), "N. OLLER"),
+    "Cube.211": (("BLUE", "HOUR", "SHIFT"), "J. MERROW"),
+}
 BLANK = 0.15                    # доля книг без надписей
 
 
@@ -142,12 +162,47 @@ GLYPHS = ((_L, _R, _T), (_L, _R, _M), (_L, _R, _B), (_L, _T), (_L, _T, _B), (_L,
           ((.35, 0, .65, 1), _T), ((.35, 0, .65, 1),), (_R, _T, _M), (_L, _M, (.7, 0, 1, .5)))
 
 
+def _raster(text):
+    """Строка шрифтом игры → доли краски, обрезано по буквам; строки сверху вниз."""
+    i = blf.load(FONT)
+    blf.size(i, 160)
+    w, h = blf.dimensions(i, text)
+    im = imbuf.new((int(w) + 80, 320))
+    with blf.bind_imbuf(i, im, display_name="sRGB"):
+        blf.position(i, 40, 90, 0)
+        blf.color(i, 1, 1, 1, 1)
+        blf.draw_buffer(i, text)
+    path = os.path.join(tempfile.gettempdir(), "book_title_line_%d.png" % os.getpid())
+    imbuf.write(im, filepath=path)
+    img = bpy.data.images.load(path, check_existing=False)
+    a = np.array(img.pixels[:], np.float32).reshape(img.size[1], img.size[0], 4)[::-1, :, 0]
+    bpy.data.images.remove(img)
+    os.remove(path)
+    ys, xs = np.where(a > 0.5)
+    return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def _resize(a, h, w):
+    """Уменьшение усреднением: буквы без лесенки."""
+    c = np.pad(a, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    y, x = np.linspace(0, a.shape[0], h + 1), np.linspace(0, a.shape[1], w + 1)
+    def at(yy, xx):
+        y0, x0 = np.minimum(yy.astype(int), a.shape[0] - 1), np.minimum(xx.astype(int), a.shape[1] - 1)
+        fy, fx = (yy - y0)[:, None], (xx - x0)[None]
+        g = lambda i, j: c[np.ix_(i, j)]
+        return (g(y0, x0) * (1 - fy) * (1 - fx) + g(y0 + 1, x0) * fy * (1 - fx)
+                + g(y0, x0 + 1) * (1 - fy) * fx + g(y0 + 1, x0 + 1) * fy * fx)
+    q = at(y, x)
+    return (q[1:, 1:] - q[:-1, 1:] - q[1:, :-1] + q[:-1, :-1]) / ((a.shape[0] / h) * (a.shape[1] / w))
+
+
 class Cell:
     """Клетка атласа: оси x — поперёк, y — снизу вверх, в долях клетки. a — доля краски."""
 
     def __init__(self, w, h):
         self.w, self.h = w, h
         self.a = np.zeros((h, w), np.float32)
+        self.real = None                            # очередь настоящих строк вместо псевдотекста
 
     def rect(self, x0, y0, x1, y1, v=1.0):
         i0, i1 = int(round(y0 * self.h)), int(round(y1 * self.h))
@@ -163,6 +218,10 @@ class Cell:
     def words(self, rnd, x0, x1, y0, y1, v=1.0, along=True):
         """Строка псевдотекста в прямоугольнике: слова из штрихов-«букв» разной высоты.
         along — строка идёт вдоль корешка (сверху вниз), иначе поперёк, слева направо."""
+        if self.real is not None:
+            if self.real:
+                self.text(self.real.pop(0), x0, x1, y0, y1, v, along)
+            return
         cross = (x1 - x0) * self.w if along else (y1 - y0) * self.h      # высота строки в пикселях
         length = (y1 - y0) * self.h if along else (x1 - x0) * self.w
         step = max(cross * 0.62, 3.0)                                    # шаг букв
@@ -187,8 +246,30 @@ class Cell:
             left -= 1
 
 
-def draw_spine(rnd, w, h, thick):
+def _text(self, line, x0, x1, y0, y1, v, along):
+    a = _raster(line)
+    bw, bh = (x1 - x0) * self.w, (y1 - y0) * self.h
+    cross, length = (bw, bh) if along else (bh, bw)
+    k = min(cross / a.shape[0], length / a.shape[1])           # целиком внутри своего прямоугольника
+    a = _resize(a, max(int(a.shape[0] * k), 1), max(int(a.shape[1] * k), 1))
+    if along:
+        a = np.rot90(a, -1)                                    # сверху вниз, верх букв вправо
+        j = int(x0 * self.w + (bw - a.shape[1]) / 2)
+    else:
+        j = int(x0 * self.w)
+    i = int(y1 * self.h) - a.shape[0]                          # строка начинается у верхнего края
+    a = a[::-1]
+    old = self.a[i:i + a.shape[0], j:j + a.shape[1]]
+    self.a[i:i + a.shape[0], j:j + a.shape[1]] = old * (1 - a) + v * a
+
+
+Cell.text = _text
+
+
+def draw_spine(rnd, w, h, thick, real=None):
     c = Cell(w, h)
+    if real:
+        c.real = [" ".join(real[0]), real[1]]
     scheme = rnd.choice(("line", "bands", "plaque", "block", "stack" if thick > 0.032 else "line"))
     a, b = (0.27, 0.73) if thick > 0.02 else (0.2, 0.8)
     if scheme == "line":
@@ -215,20 +296,24 @@ def draw_spine(rnd, w, h, thick):
         c.words(rnd, a, b, rnd.uniform(0.16, 0.3), y0 - 0.05)
     else:                                                       # толстая: короткие строки поперёк
         y, line = 0.88, 0.17 * w / h
-        for _ in range(rnd.randint(2, 4)):
-            c.words(rnd, 0.14, rnd.uniform(0.7, 0.86), y - line, y, along=False)
+        if real:
+            c.real = [real[1], " ".join(real[0])]              # автор мелко сверху, название крупно вдоль
+        for _ in range(1 if real else rnd.randint(2, 4)):
+            c.words(rnd, 0.14, 0.86 if real else rnd.uniform(0.7, 0.86), y - line, y, along=False)
             y -= line * 1.6
         c.rect(0.14, y - 0.01, 0.86, y)
-        c.words(rnd, 0.34, 0.66, 0.2, y - 0.08, 0.8)
+        c.words(rnd, *((0.27, 0.73) if real else (0.34, 0.66)), 0.2, y - 0.06 if real else y - 0.08, 0.8)
         c.dot(0.5, 0.09, 0.2, 0.9)
     return c.a, scheme
 
 
-def draw_cover(rnd, w, h):
+def draw_cover(rnd, w, h, real=None):
     c = Cell(w, h)
+    if real:
+        c.real = list(real[0]) + [real[1]]
     y, line = rnd.uniform(0.78, 0.88), 0.075
-    for _ in range(rnd.randint(1, 3)):
-        c.words(rnd, 0.12, rnd.uniform(0.6, 0.88), y - line, y, along=False)
+    for _ in range(len(real[0]) if real else rnd.randint(1, 3)):
+        c.words(rnd, 0.12, 0.88 if real else rnd.uniform(0.6, 0.88), y - line, y, along=False)
         y -= line * 1.45
     c.words(rnd, 0.12, 0.5, y - 0.04, y - 0.005, 0.7, along=False)
     if rnd.random() < 0.6:
@@ -338,7 +423,7 @@ def clear():
             coll.remove(coll[name])
 
 
-def build(objects=None):
+def build(objects=None, real=True):
     clear()
     objects = living_books() + other_books() if objects is None else objects
     books, skipped, seen = [], [], set()
@@ -377,12 +462,13 @@ def build(objects=None):
         r, g, b = cov.diffuse_color[:3]
         ch = 0 if 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.24 else 1       # тёмной книге светлая краска и наоборот
         k = STRENGTH * rnd.uniform(0.7, 1.0)
+        words = REAL.get(ob.data.name) if real else None
         if rnd.random() < BLANK and not magazine:
             sp = np.zeros((max(int(h * SPINE_PX), 8), max(int(t * SPINE_PX), 8)), np.float32)
             cv, name = np.zeros((8, 8), np.float32), "blank"
         else:
-            sp, name = draw_spine(rnd, max(int(t * SPINE_PX), 8), int(h * SPINE_PX), t)
-            cv = (draw_magazine if magazine else draw_cover)(rnd, int(w * COVER_PX), int(h * COVER_PX))
+            sp, name = draw_spine(rnd, max(int(t * SPINE_PX), 8), int(h * SPINE_PX), t, words)
+            cv = draw_magazine(rnd, int(w * COVER_PX), int(h * COVER_PX)) if magazine else draw_cover(rnd, int(w * COVER_PX), int(h * COVER_PX), words)
         schemes[name] = schemes.get(name, 0) + 1
         plan.append((ob, fr, sp * k, cv * k, ch))
     cells = [None] * len(plan)
