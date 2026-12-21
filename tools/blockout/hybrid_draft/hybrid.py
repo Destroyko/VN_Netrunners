@@ -25,6 +25,10 @@ ph = L.PHASES["day"]
 ph["window"] = (ph["window"][0], ph["window"][1] * float(E("WIN", "1")))
 for kv in filter(None, E("PH", "").split(",")):
     k, v = kv.split("="); L.PHASES[phase if phase != "morning" else "day"][k] = float(v)
+# числа фазы комнаты Джейн (monitor, screen, garland, …): JPH="monitor=0.6,screen=1.2" — для проб
+import jane_frames as JF_
+for kv in filter(None, E("JPH", "").split(",")):
+    k, v = kv.split("="); JF_.PHASES[phase if phase != "morning" else "day"][k] = float(v)
 JOBJS = []
 if E("JANE"):
     # персонаж в позе кадра (poses/<JANE>.json); пятна-тени под ним не нужны: тень настоящая, из Cycles

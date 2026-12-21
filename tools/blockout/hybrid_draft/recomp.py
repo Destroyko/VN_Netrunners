@@ -74,6 +74,11 @@ if JM:
         if os.environ.get("JCEL"):
             # проба: контраст теней из прохода cel (степень от средней), 1 — как есть
             ratio = np.power(np.clip(ratio / med, 1e-3, None), float(os.environ["JCEL"])) * med
+        if os.environ.get("JHAIRF"):
+            # тёмные материалы персонажа (волосы) в тени cel уходили почти в ноль, а с JCEL — в квадрат: волосы
+            # чёрные как смоль (разработчик, 21.12.2026). Им тень не глубже доли JHAIRF от средней
+            dark_ = (alY < float(os.environ.get("JHAIRY", "0.08"))) & (jm > 0.5)
+            ratio = np.where(dark_, np.maximum(ratio, float(os.environ["JHAIRF"]) * med), ratio)
         ratio = ratio / (float((ratio * jm).sum() / sw) + 1e-6)
         # оттенок света комнаты на персонаже — долей JTINT от белого, как тон фазы на спрайте (1 — весь, 0 — нейтральный)
         tint_ = float(os.environ.get("JTINT", "1"))
@@ -116,6 +121,10 @@ if steps > 0:
     sm = np.clip((fr - (1 - soft)) / soft, 0, 1); sm = sm * sm * (3 - 2 * sm)
     Lq = 2 ** ((f + sm) * 4.0 / steps)
     light = light * (Lq / Lm)
+if os.environ.get("ROOMLIFT"):
+    # самые тёмные места комнаты (под столом, ящики) — не в чёрное: к свету прибавляется слабый ровный
+    # «отсвет», заметный только там, где своего света почти нет (разработчик, 21.12.2026)
+    light = light + float(os.environ["ROOMLIFT"]) / gain
 res = al[..., :3] * light * gain
 ll = np.clip(light.mean(axis=2, keepdims=True) * gain, 0, 1)
 tint = np.array([0.82, 0.9, 1.08], np.float32)

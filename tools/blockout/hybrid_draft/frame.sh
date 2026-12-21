@@ -10,7 +10,7 @@
 set -u
 CAM=$1; PHASE=$2; OUT=$3; POSE=${4:-}
 cd "$(dirname "$0")/../../.."
-H=tools/blockout/hybrid_draft; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; F=assets/_source/blockout/apartment_lit.blend
+H=tools/blockout/hybrid_draft; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; F=${BLEND:-assets/_source/blockout/apartment_lit.blend}
 export RES=${RES:-1920,1080}
 RX=${RES%,*}; RY=${RES#*,}
 case $CAM in
@@ -22,7 +22,10 @@ case $CAM in
   frame_corridor_room) LAROOM="room=corridor cam=room";;
   # лента под столом фиолетовая: свечение берёт цвет из прохода цветов, а не тёплый общий
   # рука Джейн в пятне настольной лампы: перепад света по фигуре мягче (JDIR 1), разработчик 18.12.2026
-  frame_jane) LAROOM="room=jane testchar=0"; GLOW_ENV="GLOWALB=1"; JDIR=${JDIR:-1.0};;
+  # ночь (21.12.2026): перепад ещё мягче — бедро под столом уходило в чёрное; самое тёмное чуть приподнято;
+  # картинка экранов ×2
+  frame_jane) LAROOM="room=jane testchar=0"; GLOW_ENV="GLOWALB=1"; JDIR=${JDIR:-1.0}
+    [ "$PHASE" = night ] && { JDIR=0.5; export ROOMLIFT=${ROOMLIFT:-0.05}; SCRK=${SCRK:-2}; };;
   *) echo "нет настройки линий для $CAM"; exit 1;;
 esac
 # рецепты фаз: свет (SKY, SUN, PH) и сборка (GAIN, COOL, WINB, WB)
@@ -44,7 +47,8 @@ case $CAM in frame_corridor_*) WB=1.12,1.0,0.86; COOL=0.3;; esac
 # коридор: лампы так, чтобы при яркости фазы он выглядел как принятый день (5 Вт при 16)
 export CORW=$(awk "BEGIN{print 5*16/$G}")
 # экраны мониторов в проходе света: после сборки — свой цвет (картинка консоли), без засвета
-export SCRGLOW=$(awk "BEGIN{print 1.8/$G}")
+# SCRK — множитель яркости картинки экрана (проба: Джейн ночью освещена мониторами ярче)
+export SCRGLOW=$(awk "BEGIN{print 1.8*${SCRK:-1}/$G}")
 # день коридора принят 18.12 в виде «лампы 5 Вт, яркость 7»: дневной свет из арки и так светлит коридор
 [ "$PHASE" = day ] && [ "${CAM#frame_corridor_}" != "$CAM" ] && [ -z "${GAIN:-}" ] && { G=7; export CORW=5; }
 # утро коридора принято 18.12 так же: лампы как при яркости 11 (7,27 Вт), сборка 8
@@ -75,8 +79,9 @@ if [ "${ONLY:-}" != comp ]; then
   grep -h -A6 Traceback $OUT/log_*.txt
 fi
 log сборка
-# JDIR — перепад света Cycles по фигуре персонажа (сторона к лампе светлее), сильно размытый
-env ${POSE:+JANEMODE=A JCEL=${JCEL:-2} JTINT=0.5 JEDGE=0 JSOFT=1 JDIR=${JDIR:-2.5} JDIRR=120} ${GLOW_ENV:-} ${WB:+WB=$WB} BASE=1 FRAMEDIM=0.15 WINGRADE=1.1,1.0 "$B" -b --factory-startup --python $H/recomp.py -- $OUT $OUT $G $COOL $OUT/g.png $WINB r6 0 $DN 0.8 2>&1 | grep -A5 Traceback
+# JDIR — перепад света Cycles по фигуре персонажа (сторона к лампе светлее), сильно размытый;
+# JHAIRF — тень тёмных материалов персонажа (волосы) не глубже средней: иначе волосы чёрные как смоль (21.12.2026)
+env ${POSE:+JANEMODE=A JHAIRF=${JHAIRF:-1.0} JCEL=${JCEL:-2} JTINT=0.5 JEDGE=0 JSOFT=1 JDIR=${JDIR:-2.5} JDIRR=120} ${GLOW_ENV:-} ${WB:+WB=$WB} BASE=1 FRAMEDIM=0.15 WINGRADE=1.1,1.0 "$B" -b --factory-startup --python $H/recomp.py -- $OUT $OUT $G $COOL $OUT/g.png $WINB r6 0 $DN 0.8 2>&1 | grep -A5 Traceback
 LN=$LA/la_frame.png
 if [ -n "$POSE" ]; then
   "$B" -b --factory-startup --python $H/strip_char_lines.py -- $LN $OUT/janemask_h.exr $LA/la_nochar.png > /dev/null 2>&1; LN=$LA/la_nochar.png
