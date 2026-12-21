@@ -35,10 +35,12 @@ case $CAM in
   # комната героя (21.12.2026): окно на юг, как у Джейн — днём солнца нет; все выборки в каждый пиксель
   # день без солнца (окно на ту же сторону, что у Джейн) — яркость 32 (разработчик)
   # торшер: абажур светится цветом своей ткани (из прохода цветов), как в гостиной
-  frame_main|frame_pc) LAROOM="room=hero cam=${CAM#frame_}"; export NOADAPT=${NOADAPT:-1}
+  frame_main|frame_pc) LAROOM="room=hero cam=${CAM#frame_}"; export NOADAPT=${NOADAPT:-1} CASEK=${CASEK:-0.35} SCRLIGHT=${SCRLIGHT:-3}
     GLOW_ENV="GLOWALB=1 GLOWCORE=1 BLOOM=0.3"
     case $PHASE in day|morning) CS=${CS:-2048};; esac
-    [ "$PHASE" = day ] && [ -z "${GAIN:-}" ] && GAIN=32;;
+    [ "$PHASE" = day ] && [ -z "${GAIN:-}" ] && GAIN=32
+    # утро: цвет света по рецепту, как у Джейн тем же утром (разработчик, 21.12.2026), темнее дня
+    [ "$PHASE" = morning ] && [ -z "${GAIN:-}" ] && GAIN=16;;
   *) echo "нет настройки линий для $CAM"; exit 1;;
 esac
 # рецепты фаз: свет (SKY, SUN, PH) и сборка (GAIN, COOL, WINB, WB)
@@ -54,6 +56,8 @@ esac
 [ "$PHASE" = evening ] && [ "$CAM" = frame_living_sofa ] && G=3.6
 [ "$PHASE" = night ] && [ "$CAM" = frame_living_sofa ] && G=1.7
 G=${GAIN:-$G}
+# WBX — баланс белого сборки вместо рецепта фазы (подбор на глаз, ONLY=comp)
+[ -n "${WBX:-}" ] && WB=$WBX
 # коридор без окон: его лампы светят одинаково в любой фазе — баланс белого и холод сборки как у принятого
 # вечера; от фазы меняется только свет из арки (разработчик 18.12.2026)
 case $CAM in frame_corridor_*) WB=1.12,1.0,0.86; COOL=0.3;; esac

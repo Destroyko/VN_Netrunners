@@ -59,6 +59,10 @@ if "knees" in E("JANE", ""):
 # в комнате Джейн ПК горит, только когда она за ним (поза _pc_); пустая комната днём — экраны тёмные
 pc_on = not (A.room_of(sc.camera) == "jane" and "_pc_" not in E("JANE", "")) and not E("PCOFF")   # PCOFF=1 — кадр «ПК выключен»
 A.setup(phase, A.room_of(sc.camera), 32, pc_on)
+if E("CASEK") and bpy.data.objects.get("rf_case_light"):
+    # свет кулеров сквозь сетку корпуса: мощность подобрана под EEVEE, в Cycles пятно на столе ярче самой
+    # сетки (разработчик, 21.12.2026) — множитель CASEK
+    bpy.data.objects["rf_case_light"].data.energy *= float(E("CASEK"))
 if A.room_of(sc.camera) == "hero" and R.PHASES.get(phase, {}).get("lamp", 0.0) > 0.0:
     # торшер героя — как в гостиной: сквозь плотный абажур малая доля света цвета ткани, свет лампочки уходит
     # конусами вверх и вниз, спад 1/r; абажур светится слабо своим цветом (разработчик, 21.12.2026: светил шаром)
@@ -321,7 +325,20 @@ for mm in [m for m in bpy.data.materials if m.name not in ("exp_white", "exp_cle
             wb_ = [float(v) for v in E("SCRWB").split(",")]
             y_ = 0.2126 * wb_[0] + 0.7152 * wb_[1] + 0.0722 * wb_[2]
             se.inputs["Color"].default_value = (*[y_ / c for c in wb_], 1.0)
-        sn.links.new(se.outputs[0], sn.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+        so_ = sn.nodes.new("ShaderNodeOutputMaterial")
+        if float(E("SCRLIGHT", "1")) != 1.0:
+            # свет экрана на комнату (стол, клавиатура) сильнее, чем видит камера: свечение для камеры подобрано
+            # под цвет экрана после сборки и как источник света слабое (разработчик, 21.12.2026: в старых кадрах
+            # стол от монитора был светлее). Камера — se, остальные лучи — se2 в SCRLIGHT раз сильнее
+            se2 = sn.nodes.new("ShaderNodeEmission")
+            se2.inputs["Color"].default_value = se.inputs["Color"].default_value[:]
+            se2.inputs["Strength"].default_value = se.inputs["Strength"].default_value * float(E("SCRLIGHT"))
+            lps_ = sn.nodes.new("ShaderNodeLightPath"); mxs_ = sn.nodes.new("ShaderNodeMixShader")
+            sn.links.new(lps_.outputs["Is Camera Ray"], mxs_.inputs[0])
+            sn.links.new(se2.outputs[0], mxs_.inputs[1]); sn.links.new(se.outputs[0], mxs_.inputs[2])
+            sn.links.new(mxs_.outputs[0], so_.inputs["Surface"])
+        else:
+            sn.links.new(se.outputs[0], so_.inputs["Surface"])
         mm.user_remap(sg)
         continue
     if "glass_window" in nm or nm == "exp_glass_off":
