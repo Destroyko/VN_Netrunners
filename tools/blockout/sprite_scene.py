@@ -156,6 +156,10 @@ def build(person="jane", outfit="home", pose=""):
     objs = put_character(person, outfit, pose) if person or pose else []
     center_waist(objs)
     smooth(objs)
+    if pose:
+        # складки одежды под позу спрайта (sprite_cloth, 21.12.2026): по готовой сглаженной сетке, до эмоции
+        import sprite_cloth
+        sprite_cloth.apply(objs, pose)
     return objs
 
 
@@ -251,6 +255,23 @@ def look_camera(objs, side=0.0):
     CH.look_at(arm, head + to_viewer * 20.0, vrm_curve=bool(side))
 
 
+def set_emotion(objs, pose, emotion, talk=False):
+    """Эмоция на поставленного персонажа: кости позы под эмоцию, лицо, взгляд. Кости — поверх текущих: для
+    следующей эмоции в той же сцене сначала вернуть позу (portraits.py)."""
+    import character as CH
+    # кости позы под эмоцию (emotion_bones): взгляд в сторону принят с прежней головой, до доворота к камере
+    arm_ = next((o for o in objs if o.type == "ARMATURE"), None)
+    for bone, t in (pose_data(pose).get("emotion_bones", {}).get(CH.emotion_pose_key(emotion), {})
+                    if pose and arm_ else {}).items():
+        arm_.pose.bones[bone].rotation_quaternion = t["q"]
+    bpy.context.view_layer.update()
+    CH.apply_emotion(objs, emotion, talk=talk)
+    side = CH.emotion_look(emotion)
+    # глаза, выставленные руками в позе (pose_capture.write(..., eyes=True)), не трогаются — кроме взгляда в сторону
+    if side or not (pose and pose_data(pose).get("eyes_by_hand")):
+        look_camera(objs, side)
+
+
 def render(objs, path):
     """Рендер спрайта: ключ света и толщина контура — под камеру спрайта, как у кадров с персонажем."""
     import character as CH
@@ -298,17 +319,7 @@ if __name__ == "__main__":
     a = p.parse_args(argv)
     objs = build(a.person, a.outfit or ("" if a.pose else "home"), a.pose)
     if a.emotion:
-        import character as CH
-        # кости позы под эмоцию (emotion_bones): взгляд в сторону принят с прежней головой, до доворота к камере
-        arm_ = next((o for o in objs if o.type == "ARMATURE"), None)
-        for bone, t in (pose_data(a.pose).get("emotion_bones", {}).get(CH.emotion_pose_key(a.emotion), {}) if a.pose and arm_ else {}).items():
-            arm_.pose.bones[bone].rotation_quaternion = t["q"]
-        bpy.context.view_layer.update()
-        CH.apply_emotion(objs, a.emotion, talk=a.talk)
-        side = CH.emotion_look(a.emotion)
-        # глаза, выставленные руками в позе (pose_capture.write(..., eyes=True)), не трогаются — кроме взгляда в сторону
-        if side or not (a.pose and pose_data(a.pose).get("eyes_by_hand")):
-            look_camera(objs, side)
+        set_emotion(objs, a.pose, a.emotion, a.talk)
     if a.render:
         render(objs, B.resolve(a.render))
     if a.save:
