@@ -277,12 +277,17 @@ for mm in [m for m in bpy.data.materials if m.name not in ("exp_white", "exp_cle
     if nm.startswith("rf_") and "glow" in nm or nm.startswith("rf_living_"):
         mm.user_remap(glow)
         continue
-    if nm.startswith("rf_jane_screen"):
+    if nm.startswith("rf_jane_screen") or nm == R.SCREEN.lower():   # экран Джейн и монитор героя
         # экран монитора: картинка светится сама, свет на неё не влияет — в проходе света ровное свечение
         # силой 1/яркость сборки (SCRGLOW из frame.sh): после сборки экран своего цвета, а не белый
         sg = bpy.data.materials.new("exp_glow_screen"); sg.use_nodes = True
         sn = sg.node_tree; sn.nodes.clear(); se = sn.nodes.new("ShaderNodeEmission")
         se.inputs["Strength"].default_value = float(E("SCRGLOW", "1"))
+        if E("SCRWB"):
+            # баланс белого сборки тонирует и экран (днём — в бежевый): свечение экрана заранее в обратный цвет
+            wb_ = [float(v) for v in E("SCRWB").split(",")]
+            y_ = 0.2126 * wb_[0] + 0.7152 * wb_[1] + 0.0722 * wb_[2]
+            se.inputs["Color"].default_value = (*[y_ / c for c in wb_], 1.0)
         sn.links.new(se.outputs[0], sn.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
         mm.user_remap(sg)
         continue
