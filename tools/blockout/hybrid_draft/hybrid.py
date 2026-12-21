@@ -269,7 +269,7 @@ for o in bpy.data.objects:
         mats = orig.get(o.name, [])
         ys_ = [(o.matrix_world @ __import__("mathutils").Vector(c)).y for c in o.bound_box]
         ymax, ymin = max(ys_), min(ys_)
-        if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or (ymin > 7.7 and not jane_room_) or o.name.startswith("shadow_"):
+        if o.name.endswith("_outline") or (o.name in L.TULLE and not E("TULLE")) or ymax < -2.1 or (ymin > 7.7 and not jane_room_) or o.name.startswith(("shadow_", "decal_")):
             o.hide_render = True
 if not E("KEEPFILL"):
     # отражённый свет-подделка (заливка, отскок, коридор) — в Cycles отражения настоящие

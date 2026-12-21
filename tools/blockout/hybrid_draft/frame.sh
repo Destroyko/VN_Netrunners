@@ -5,7 +5,8 @@
 #   ПОЗА — tools/blockout/poses/<поза>.json (персонаж в кадре, вариант А).
 # env: RES (1920,1080), CS (выборки Cycles), GAIN (яркость сборки), ONLY=comp — только сборка по готовым проходам;
 #      ONLY=light — только свет Cycles и сборка (проходы цветов и линии уже в папке);
-#      ONLY=nolight — всё, кроме света Cycles (свет из папки — мелкая правка геометрии без часового пересчёта).
+#      ONLY=nolight — всё, кроме света Cycles (свет из папки — мелкая правка геометрии без часового пересчёта);
+#      NOLA=1 — без линий (они уже в папке).
 # Рецепты фаз — скилл final-frame (.claude/skills/final-frame/SKILL.md), таблица «Рецепты фаз».
 set -u
 CAM=$1; PHASE=$2; OUT=$3; POSE=${4:-}
@@ -74,9 +75,10 @@ J=""; [ -n "$POSE" ] && J="JANE=$POSE CELKEY=1 JALB=${JALB:-0}"
 log() { echo "$(date +%T) $*"; }
 if [ "${ONLY:-}" != comp ]; then
   if [ "${ONLY:-}" != light ]; then
-  log линии
+  # NOLA=1 — линии уже в папке (правка цвета материала: геометрия та же)
+  [ -z "${NOLA:-}" ] && log линии
   PA=""; [ -n "$POSE" ] && PA="pose=$POSE"
-  "$B" -b $F --python tools/blockout/contour/la_apartment.py -- $LA frame lines $LAROOM res=$((RX*2)),$((RY*2)) phase=$PHASE $PA > $OUT/log_la.txt 2>&1
+  [ -z "${NOLA:-}" ] && "$B" -b $F --python tools/blockout/contour/la_apartment.py -- $LA frame lines $LAROOM res=$((RX*2)),$((RY*2)) phase=$PHASE $PA > $OUT/log_la.txt 2>&1
   log "цвета без тюля"
   env $J PH=$PH ALB_TULLE=0 WALL=A9BDD9 ALBEDO_ONLY=1 SUN=$SUNV SUNCOL=$SUNCOL "$B" -b $F --python $H/hybrid.py -- $CAM $PHASE $DN > $OUT/log_n.txt 2>&1
   log "цвета, cel, маски"

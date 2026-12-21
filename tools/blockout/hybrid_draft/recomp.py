@@ -178,18 +178,20 @@ if os.path.exists(albedo_dir + "/scrmask.exr"):
         near_ = grow_(sm_[..., 0] > 0.02, 2)
         band_ = near_ & ~core_
         out_ = (~near_).astype(np.float32)[..., None]
-        acc_, cnt_ = res * out_, out_.copy()
-        fill_, n_ = np.zeros_like(res), np.zeros_like(out_)
+        # переносится только яркость света соседей (серая), цвет — свой (альбедо): на общем плане рамка монитора
+        # 1–2 px, и цвет соседей (стена, жалюзи) делал её «прозрачной» (21.12.2026)
+        alm_ = al[..., :3].mean(axis=2, keepdims=True)
+        rat_ = res.mean(axis=2, keepdims=True) / np.maximum(alm_, 0.02)
+        acc_, cnt_ = rat_ * out_, out_.copy()
         for _ in range(4):                            # среднее соседей снаружи полосы, радиус растёт за проход
             a2_, c2_ = acc_.copy(), cnt_.copy()
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
                     a2_ += np.roll(np.roll(acc_, dy, 0), dx, 1); c2_ += np.roll(np.roll(cnt_, dy, 0), dx, 1)
             acc_, cnt_ = a2_, c2_
-        frame_ = acc_ / np.maximum(cnt_, 1e-6)
+        frame_ = al[..., :3] * (acc_ / np.maximum(cnt_, 1e-6))
         scol_ = np.median(res[core_], axis=0) if core_.any() else np.zeros(3, np.float32)
-        s_ = sm_ if True else None
-        fix_ = frame_ * (1 - s_) + scol_ * s_
+        fix_ = frame_ * (1 - sm_) + scol_ * sm_
         res = np.where(band_[..., None], fix_, res)
 def box(x, rad):
     # три прохода скользящего среднего ≈ гаусс
