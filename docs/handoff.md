@@ -298,7 +298,7 @@
   `C:/Users/mrdes/.codex/visualizations/2026/12/19/01a28eab-6b0e-7820-9223-29ef429e1770/Jane-Sprites`
   (`jane_batch.py`, просмотр `jane-review/index.html`, рядом `speech-emotions.html`). 3) складки одежды —
   приняты 21.12 во всех пяти позах, `tools/blockout/sprite_cloth/`; все портреты одной командой —
-  `tools/blockout/portraits.py --out <папка>` (5 поз × 9 эмоций + пары `_talk`). Новые эмоции в диалогах пока
+  `tools/blockout/portraits.py --out <папка>` (5 поз × 9 эмоций + пары `_talk`); 85 новых портретов в игре с 21.12. Новые эмоции в диалогах пока
   недоступны: `src/core/dialogue_validator.gd` знает четыре. Осталось разобрать: 4) складки и вмятины кровати и одеял, 5) обои комнаты Джейн
   (графитовый серый вместо болотного), 6) HTML-прототипы двух ОС (`ideas/ui-concepts`). В кадрах гибрида новое лицо
   ещё не смотрели.
