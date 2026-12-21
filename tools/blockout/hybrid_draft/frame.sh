@@ -29,8 +29,8 @@ case $CAM in
     # день (21.12.2026): комната тёмная (графит, потолок) — яркость 24; шторы пропускают 10 % света неба;
     # все выборки Cycles в каждый пиксель — иначе в тёмных углах чёрные пятна денойзера
     [ "$PHASE" = day ] && [ -z "${GAIN:-}" ] && GAIN=24
-    export CURTSHEER=${CURTSHEER:-$([ "$PHASE" = day ] && echo 0.1)} NOADAPT=${NOADAPT:-1}
-    [ "$PHASE" = day ] && CS=${CS:-2048};;
+    export CURTSHEER=${CURTSHEER:-$(case $PHASE in day|morning) echo 0.1;; esac)} NOADAPT=${NOADAPT:-1}
+    case $PHASE in day|morning) CS=${CS:-2048};; esac;;
   *) echo "нет настройки линий для $CAM"; exit 1;;
 esac
 # рецепты фаз: свет (SKY, SUN, PH) и сборка (GAIN, COOL, WINB, WB)
