@@ -770,11 +770,12 @@ def emotion_look(name):
     return float(emotion(name).get("look", 0.0))
 
 
-def apply_emotion(objs, name):
+def apply_emotion(objs, name, talk=False):
     """Эмоция из emotions.json поверх позы: ключи формы лица и поворот глаз. Ключи Fcl_* сначала сбрасываются —
     эмоция задаёт лицо целиком. Глаза поворачиваются в осях скелета вокруг своей головки; знаки сверены рендером
     спрайта: yaw минус — зрачки к правому краю кадра (прочь от собеседника в центре), pitch плюс — вниз.
-    Голова и глаза, выставленные руками, хранятся в bones: поворот и сдвиг кости относительно позы."""
+    Голова и глаза, выставленные руками, хранятся в bones: поворот и сдвиг кости относительно позы.
+    talk — вариант «говорит»: рот приоткрыт ключами talk поверх эмоции (у эмоции без talk — как есть)."""
     e = emotion(name)
     for ob in objs:
         if ob.type == "MESH" and ob.data.shape_keys:
@@ -786,8 +787,16 @@ def apply_emotion(objs, name):
     if face is not None and face.data.get(jane_face.REFINED):
         # мимика Джейн сверх VRoid (act): прежняя сбрасывается всегда, новая строится по только что выставленным Fcl_*
         jane_face.expression(face, e.get("act", ""))
-    elif e.get("act"):
+    elif e.get("act") and e["act"] not in jane_face.FIXES:
         raise ValueError(f"Эмоция {name} есть только у лица Джейн v2 (jane_face.py)")
+    if talk and e.get("talk"):
+        # после мимики Act: её ключи строятся от сомкнутого рта
+        for ob in objs:
+            if ob.type == "MESH" and ob.data.shape_keys:
+                kb = ob.data.shape_keys.key_blocks
+                for k, v in {"Fcl_MTH_Close": 0.0, **e["talk"]}.items():
+                    if k in kb:
+                        kb[k].value = v
     eyes = e.get("eyes")
     arm = next((o for o in objs if o.type == "ARMATURE"), None)
     # голова и глаза, выставленные руками в sprites.blend: поворот (и сдвиг) кости поверх позы, в осях самой кости

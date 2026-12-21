@@ -152,3 +152,30 @@ func test_call_shows_phone_instead_of_portrait() -> void:
 	assert_false(bool(overlay.call("portrait_shown")), "собеседника не видно")
 	DialogueManager.clear()
 	assert_false(bool(overlay.call("phone_visible")), "диалог кончился — телефон убран")
+
+
+## Пара «говорит» подставляется руками: файлов `_talk` в игре ещё нет. Рот открыт, пока печатается её
+## реплика; клик «вся строка» и конец набора закрывают; на реплике героя — обычный кадр.
+func test_mouth_opens_only_while_her_line_types() -> void:
+	DialogueManager.request("dlg_test")
+	overlay.call("set_speed", 10.0)
+	overlay.call("show_node")
+	var rest: Texture2D = overlay.get("_rest_texture") as Texture2D
+	assert_not_null(rest, "у Джейн есть спрайт")
+	var talk := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
+	overlay.set("_talk_texture", talk)
+	overlay.call("_update_mouth")
+	assert_true(bool(overlay.call("mouth_open")), "её реплика печатается — рот открыт")
+	overlay.call("proceed")
+	assert_false(bool(overlay.call("mouth_open")), "клик — вся строка, рот закрыт")
+	overlay.call("proceed")
+	overlay.set("_talk_texture", talk)
+	overlay.call("_update_mouth")
+	assert_true(bool(overlay.call("mouth_open")), "следующая её реплика — снова открыт")
+	overlay.call("_process", 100.0)
+	assert_false(bool(overlay.call("mouth_open")), "набор кончился — закрыт")
+	DialogueManager.choose(1)
+	overlay.set("_talk_texture", talk)
+	overlay.call("_update_mouth")
+	assert_eq(str(DialogueManager.current.node().get("speaker", "")), "hero")
+	assert_false(bool(overlay.call("mouth_open")), "говорит герой — Джейн молчит")

@@ -1,13 +1,14 @@
 {
   "about": "Эмоции спрайтов: смесь ключей формы лица VRoid (Fcl_*, одни у всех моделей VRoid) и поворот глаз в градусах поверх позы. Поза задаёт отношение к разговору, лицо — эмоцию (docs/art/characters-in-scenes.md). Ключи ставятся на все сетки персонажа, где они есть (лицо и его контур). Рот модели в покое чуть улыбается, поэтому у лиц без улыбки уголки опущены (Fcl_MTH_Down) и губы сомкнуты (Fcl_MTH_Close): Fcl_MTH_Sorrow их размыкает. Взгляд в сторону: голову выставил разработчик (bones — поворот относительно позы), глаза ставит сборка спрайта по правилам взгляда модели — look: угол (°) от направления на зрителя вокруг вертикали, плюс — к левому краю кадра; без look глаза смотрят на зрителя.",
-  "neutral": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}},
-  "smile": {"keys": {"Fcl_ALL_Fun": 0.5}},
-  "serious": {"keys": {"Fcl_BRW_Angry": 0.6, "Fcl_EYE_Angry": 0.4, "Fcl_MTH_Down": 0.35, "Fcl_MTH_Close": 1.0}},
-  "look_away": {"keys": {"Fcl_BRW_Sorrow": 0.35, "Fcl_EYE_Sorrow": 0.15, "Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "bones": {"J_Bip_C_Neck": {"q": [0.90294, -0.01258, -0.42865, 0.02816]}, "J_Bip_C_Head": {"q": [0.96735, 0.05045, 0.24611, -0.03344]}}, "look": 50},
-  "about_jane": "Мимика только у лица Джейн v2 (jane_face.py, проба Codex принята 21.12.2026): act — дополнительный ключ «Act • …» поверх Fcl_* (smile_soft, smirk, doubt строятся от нейтрали), like — взять эмоцию за основу (голова, взгляд, ключи) и поверх неё свои ключи.",
-  "smile_soft": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "smile_soft"},
-  "smirk": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "smirk"},
-  "doubt": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "doubt"},
-  "worried": {"like": "look_away", "keys": {"Fcl_BRW_Sorrow": 0.14, "Fcl_EYE_Sorrow": 0.04, "Fcl_EYE_Surprised": 0.13}, "act": "worried"},
-  "surprised": {"keys": {"Fcl_BRW_Surprised": 0.82, "Fcl_EYE_Surprised": 0.65, "Fcl_MTH_O": 0.44, "Fcl_MTH_Surprised": 0.14}, "act": "blush"}
+  "neutral": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "talk": {"Fcl_MTH_A": 0.235, "Fcl_MTH_O": 0.038}},
+  "smile": {"keys": {"Fcl_ALL_Fun": 0.5}, "act": "smile_fix", "talk": {"Fcl_MTH_A": 0.21, "Fcl_MTH_O": 0.02}},
+  "serious": {"keys": {"Fcl_BRW_Angry": 0.6, "Fcl_EYE_Angry": 0.4, "Fcl_MTH_Down": 0.35, "Fcl_MTH_Close": 1.0}, "talk": {"Fcl_MTH_A": 0.222, "Fcl_MTH_O": 0.038}},
+  "look_away": {"keys": {"Fcl_BRW_Sorrow": 0.35, "Fcl_EYE_Sorrow": 0.15, "Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "bones": {"J_Bip_C_Neck": {"q": [0.90294, -0.01258, -0.42865, 0.02816]}, "J_Bip_C_Head": {"q": [0.96735, 0.05045, 0.24611, -0.03344]}}, "look": 50, "talk": {"Fcl_MTH_A": 0.22, "Fcl_MTH_O": 0.04}},
+  "about_jane": "Мимика только у лица Джейн v2 (jane_face.py, проба Codex принята 21.12.2026): act — дополнительный ключ «Act • …» поверх Fcl_* (soft, smirk, doubt строятся от нейтрали; smile_fix опускает рот игровой улыбки на лице v2), like — взять эмоцию за основу (голова, взгляд, ключи) и поверх неё свои ключи.",
+  "about_talk": "talk — рот приоткрыт, пока печатается реплика (вариант спрайта …_talk.png): ключи поверх эмоции, Fcl_MTH_Close снимается. Значения подобраны Codex под каждую эмоцию, чтобы настроение сохранялось (20.12.2026). У surprise речи нет: это короткая реакция, один кадр.",
+  "soft": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "soft", "talk": {"Fcl_MTH_A": 0.22, "Fcl_MTH_O": 0.022}},
+  "smirk": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "smirk", "talk": {"Fcl_MTH_A": 0.193, "Fcl_MTH_O": 0.033}},
+  "doubt": {"keys": {"Fcl_MTH_Down": 0.25, "Fcl_MTH_Close": 1.0}, "act": "doubt", "talk": {"Fcl_MTH_A": 0.216, "Fcl_MTH_O": 0.04}},
+  "worried": {"like": "look_away", "keys": {"Fcl_BRW_Sorrow": 0.14, "Fcl_EYE_Sorrow": 0.04, "Fcl_EYE_Surprised": 0.13}, "act": "worried", "talk": {"Fcl_MTH_A": 0.2, "Fcl_MTH_O": 0.052}},
+  "surprise": {"keys": {"Fcl_BRW_Surprised": 0.82, "Fcl_EYE_Surprised": 0.65, "Fcl_MTH_O": 0.44, "Fcl_MTH_Surprised": 0.14}, "act": "blush"}
 }

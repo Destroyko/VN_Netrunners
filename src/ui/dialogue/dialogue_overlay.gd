@@ -74,6 +74,11 @@ var _journal_list: RichTextLabel
 var _director: DirectorPanel
 ## Меню игры поверх окна (Esc во время разговора): сохранить, загрузить, в главное меню.
 var _pause: PauseMenu
+## Рот: обычный кадр и пара «говорит» (`…_talk.png`, может не быть); `_speaking` — реплика того, кто в
+## кадре. Рот открыт, пока реплика печатается (разработчик, 21.12.2026).
+var _rest_texture: Texture2D
+var _talk_texture: Texture2D
+var _speaking: bool = false
 var _chars_per_second: float = AppSettings.DEFAULT_TEXT_SPEED
 var _typing: float = 0.0
 ## Тема окна — всегда своя (`DialogueSkin.THEME_ID`).
@@ -136,14 +141,20 @@ func show_node() -> void:
 	_name_tab.visible = not speaker.is_empty() and not thought
 	_name.text = CharacterNames.display(speaker)
 	_name.add_theme_color_override("font_color", _character_color(character, "text"))
+	# Прежняя реплика могла оборваться с открытым ртом: перед сменой кадра — обычный, иначе одинаковый
+	# спрайт засчитался бы новым и растворился бы сам в себя.
+	_speaking = false
+	_update_mouth()
 	# Звонок: собеседника не видно — на его месте телефон у уха.
 	_show_sprite(run.stage, run.look(), not run.is_call())
+	_speaking = DialogueSprite.speaks(run.stage, node, run.is_call())
 	var bb: String = _themed_terms(str(node.get("text", "")))
 	# Мысль героя — курсивом и приглушённо: так её не спутать со сказанным вслух.
 	_text.text = "[i][color=%s]%s[/color][/i]" % [_hex("text_dim"), bb] if thought else bb
 	_text.visible_characters = 0 if _chars_per_second > 0.0 else -1
 	_typing = 0.0
 	_fill_choices(run)
+	_update_mouth()
 
 
 func is_typing() -> bool:
@@ -157,6 +168,7 @@ func proceed() -> void:
 	if is_typing():
 		_text.visible_characters = -1
 		_choices.visible = true
+		_update_mouth()
 		return
 	if not DialogueManager.current.has_choices() and not DialogueManager.current.has_input():
 		DialogueManager.advance()
@@ -171,6 +183,7 @@ func _process(delta: float) -> void:
 	_text.visible_characters = int(_typing)
 	if not is_typing():
 		_choices.visible = true
+		_update_mouth()
 
 
 func _set_shown(on: bool) -> void:
@@ -369,14 +382,33 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 	var path: String = DialogueSprite.path(str(character.get("portrait", "")), outfit, pose, emotion,
 		func(p: String) -> bool: return ResourceLoader.exists(p)) if shown else ""
 	_plaque.visible = shown and path.is_empty()
+	_rest_texture = null
+	_talk_texture = null
 	if not path.is_empty():
 		var texture: Texture2D = load(path) as Texture2D
+		_rest_texture = texture
+		var talk: String = DialogueSprite.talk_path(path, func(p: String) -> bool: return ResourceLoader.exists(p))
+		_talk_texture = load(talk) as Texture2D if not talk.is_empty() else null
 		_swap.change(who, texture, DialogueSprite.tone(Clock.time_of_day(), DataLoader.balance()), _sprite_rect(texture))
 		return
 	_swap.hide_sprite()
 	if shown:
 		_plaque_style.bg_color = _character_color(character, "panel_raised").darkened(0.4)
 		_plaque_label.text = "%s\n(%s, %s)" % [CharacterNames.display(who), pose, emotion]
+
+
+## Рот открыт, только пока печатается реплика того, кто в кадре: конец набора, клик «вся строка», чужая
+## реплика, мысль, выбор — обычный кадр. Пары нет — всегда обычный.
+func _update_mouth() -> void:
+	if _rest_texture == null:
+		return
+	var open: bool = _speaking and _talk_texture != null and box.visible and is_typing()
+	_swap.set_face(_talk_texture if open else _rest_texture)
+
+
+## Рот сейчас открыт (для тестов).
+func mouth_open() -> bool:
+	return _talk_texture != null and _sprite.texture == _talk_texture
 
 
 ## Спрайт справа от панели: высота от высоты экрана, ширина — по пропорциям картинки, центр картинки

@@ -293,7 +293,8 @@ if __name__ == "__main__":
     p.add_argument("--pose", default="", help="поза спрайта из poses/ (например jane_sprite_cross)")
     p.add_argument("--save", nargs="?", const=BLEND, default=None, help="сохранить сцену (по умолчанию sprites.blend)")
     p.add_argument("--render", default="", help="пробный рендер в этот PNG")
-    p.add_argument("--emotion", default="", help="эмоция из emotions.json (neutral, smile, serious, look_away; у Джейн ещё smile_soft, smirk, doubt, worried, surprised)")
+    p.add_argument("--emotion", default="", help="эмоция из emotions.json (neutral, smile, serious, look_away; у Джейн ещё soft, smirk, doubt, worried, surprise)")
+    p.add_argument("--talk", action="store_true", help="вариант «говорит»: рот приоткрыт (поле talk эмоции)")
     a = p.parse_args(argv)
     objs = build(a.person, a.outfit or ("" if a.pose else "home"), a.pose)
     if a.emotion:
@@ -303,7 +304,7 @@ if __name__ == "__main__":
         for bone, t in (pose_data(a.pose).get("emotion_bones", {}).get(CH.emotion_pose_key(a.emotion), {}) if a.pose and arm_ else {}).items():
             arm_.pose.bones[bone].rotation_quaternion = t["q"]
         bpy.context.view_layer.update()
-        CH.apply_emotion(objs, a.emotion)
+        CH.apply_emotion(objs, a.emotion, talk=a.talk)
         side = CH.emotion_look(a.emotion)
         # глаза, выставленные руками в позе (pose_capture.write(..., eyes=True)), не трогаются — кроме взгляда в сторону
         if side or not (a.pose and pose_data(a.pose).get("eyes_by_hand")):

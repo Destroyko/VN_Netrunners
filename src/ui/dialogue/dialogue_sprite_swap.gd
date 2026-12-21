@@ -116,6 +116,13 @@ func finish() -> void:
 		current.position = _target.position
 
 
+## Сменить картинку без перехода и без сдвига — рот «говорит / молчит» в том же кадре. Идущий переход
+## продолжается с новой картинкой.
+func set_face(texture: Texture2D) -> void:
+	if current.visible and texture != null:
+		current.texture = texture
+
+
 func hide_sprite() -> void:
 	finish()
 	current.visible = false

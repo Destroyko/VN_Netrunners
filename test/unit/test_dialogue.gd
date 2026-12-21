@@ -236,6 +236,24 @@ func test_sprite_path_falls_back_to_calm_and_neutral() -> void:
 	assert_eq(DialogueSprite.path("", "home", "calm", "smile", exists), "")
 
 
+func test_talk_sprite_is_pair_of_found_one() -> void:
+	var have: Array = ["res://assets/portraits/chr_x_home_calm_smile_talk.png"]
+	var exists := func(p: String) -> bool: return have.has(p)
+	assert_eq(DialogueSprite.talk_path("res://assets/portraits/chr_x_home_calm_smile.png", exists), have[0])
+	assert_eq(DialogueSprite.talk_path("res://assets/portraits/chr_x_home_calm_surprise.png", exists), "",
+		"пары нет (удивление) — обычный кадр")
+	assert_eq(DialogueSprite.talk_path("", exists), "")
+
+
+func test_only_stage_character_speaking_aloud_opens_mouth() -> void:
+	assert_true(DialogueSprite.speaks("roommate", {"speaker": "roommate"}, false))
+	assert_false(DialogueSprite.speaks("roommate", {"speaker": "hero"}, false), "говорит герой — молчит")
+	assert_false(DialogueSprite.speaks("roommate", {"speaker": "roommate", "thought": true}, false), "мысль")
+	assert_false(DialogueSprite.speaks("roommate", {"speaker": "roommate"}, true), "звонок — её не видно")
+	assert_false(DialogueSprite.speaks("roommate", {}, false), "авторский текст")
+	assert_false(DialogueSprite.speaks("", {"speaker": ""}, false))
+
+
 func test_sprite_tone_is_half_strength() -> void:
 	var balance: Dictionary = {"dialogue_sprite_tone": {"strength": 0.5, "night": [0.7, 0.72, 0.84]}}
 	assert_eq(DialogueSprite.tone("day", balance), Color.WHITE, "днём без тона")

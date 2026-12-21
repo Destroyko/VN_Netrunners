@@ -5,10 +5,12 @@ extends RefCounted
 ##
 ## Имя — `chr_<портрет>_<наряд>_<поза>_<эмоция>.png`. Не у каждого наряда есть все позы (в уличном
 ## не скрестить руки), поэтому поиск отступает: своя поза → спокойная поза; своя эмоция → нейтральная.
-## Ничего не нашлось — "" (окно покажет плашку).
+## Ничего не нашлось — "" (окно покажет плашку). У спрайта может быть пара `…_talk.png` — тот же кадр
+## с приоткрытым ртом, пока персонаж говорит (`talk_path`).
 
 const DIR: String = "res://assets/portraits"
 const DEFAULT_OUTFIT: String = "home"
+const TALK_SUFFIX: String = "_talk"
 
 
 static func path(portrait: String, outfit: String, pose: String, emotion: String, exists: Callable) -> String:
@@ -21,6 +23,22 @@ static func path(portrait: String, outfit: String, pose: String, emotion: String
 			if bool(exists.call(candidate)):
 				return candidate
 	return ""
+
+
+## Вариант «говорит» к найденному спрайту: тот же файл с `_talk` (рот приоткрыт). Пары нет — "" (у
+## удивления пары нет намеренно: короткая реакция, один кадр).
+static func talk_path(rest: String, exists: Callable) -> String:
+	if rest.is_empty():
+		return ""
+	var candidate: String = rest.get_basename() + TALK_SUFFIX + "." + rest.get_extension()
+	return candidate if bool(exists.call(candidate)) else ""
+
+
+## Говорит ли вслух тот, кто в кадре (разработчик, 21.12.2026): реплика его, не мысль, не звонок.
+## Рот открыт, только пока реплика ещё печатается — это проверяет окно.
+static func speaks(stage: String, node: Dictionary, is_call: bool) -> bool:
+	return not stage.is_empty() and not is_call and str(node.get("speaker", "")) == stage \
+		and not bool(node.get("thought", false))
 
 
 ## Тон времени суток на спрайте — вполсилы (art/characters-in-scenes.md): цвет фазы, смешанный
