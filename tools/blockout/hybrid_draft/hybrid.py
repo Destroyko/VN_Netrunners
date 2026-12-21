@@ -40,6 +40,21 @@ if E("JANE"):
     for o in bpy.data.objects:
         if o.name.startswith("jane_floor_shadow") or o.name.startswith("jane_contact"):
             o.hide_render = True
+if E("CURTOPEN"):
+    # шторы Джейн чуть раздвинуты (кадр коридора днём, разработчик 21.12.2026): каждая половина ткани сжимается
+    # к своему краю, посередине щель CURTOPEN м — в проём её двери идёт дневной свет окна
+    import jane_frames as JC0_
+    co_ = bpy.data.objects.get(JC0_.CURTAIN)
+    if co_ is not None:
+        vs_ = co_.data.vertices
+        xs_ = [v.co.x for v in vs_]; x0_, x1_ = min(xs_), max(xs_); xc_ = (x0_ + x1_) / 2
+        g_ = float(E("CURTOPEN")) / 2 / (co_.matrix_world.to_scale().x or 1.0)
+        for v in vs_:
+            if v.co.x < xc_:
+                v.co.x = x0_ + (v.co.x - x0_) * (1 - g_ / (xc_ - x0_))
+            else:
+                v.co.x = x1_ - (x1_ - v.co.x) * (1 - g_ / (x1_ - xc_))
+        co_.data.update()
 # коридор: в Cycles свет гостиной идёт через арку сам (в EEVEE его отключали ради буфера теней)
 A.VISIBLE["corridor"] = ("corridor", "living")
 # коридор без окон: днём свет из арки доходит только до середины, у входа темно — лампы горят и днём

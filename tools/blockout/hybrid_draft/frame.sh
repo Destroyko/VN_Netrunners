@@ -19,7 +19,11 @@ case $CAM in
   # торшер в кадре: абажур светится зелёным, как его ткань (GLOWCOL — для всех светящихся в кадре; на кухне ленту
   # и подвес он перекрасил бы, поэтому только здесь). Разработчик 17.12.2026
   frame_living_sofa) LAROOM="room=living cam=sofa"; GLOW_ENV="GLOWCOL=0.28,0.36,0.14 GLOWCORE=1 BLOOM=0.3";;
-  frame_corridor_entry) LAROOM="room=corridor cam=entry";;
+  # дверь Джейн открыта: днём и утром её шторы просвечивают, как в её кадрах (иначе за Джейн чёрная комната)
+  frame_corridor_entry) LAROOM="room=corridor cam=entry"
+    export CURTSHEER=${CURTSHEER:-$(case $PHASE in day|morning) echo 0.1;; esac)}
+    # днём и утром шторы Джейн чуть раздвинуты: из проёма её двери идёт дневной свет (разработчик, 21.12.2026)
+    export CURTOPEN=${CURTOPEN:-$(case $PHASE in day|morning) echo 0.5;; esac)};;
   frame_corridor_room) LAROOM="room=corridor cam=room";;
   # лента под столом фиолетовая: свечение берёт цвет из прохода цветов, а не тёплый общий
   # рука Джейн в пятне настольной лампы: перепад света по фигуре мягче (JDIR 1), разработчик 18.12.2026
