@@ -401,11 +401,16 @@ def room_lights(phase, pc=True):
         z0, z1 = min(c.z for c in cs), max(c.z for c in cs)
         R.area("rf_curtain_back", ((x0 + x1) / 2, max(c.y for c in cs) + 0.015, (z0 + z1) / 2),
                       (x1 - x0, z1 - z0), wcol, wpow * CURTAIN_BACK, (0.0, -1.0, 0.0), specular=0.0)
+        # обе половины штор — один материал в двух слотах: копия делается один раз на материал. Иначе вторая
+        # копия удаляла первую, и одна штора оставалась без материала — плотной (разработчик, 21.12.2026)
+        made_ = {}
         for i, sl in enumerate(cur.material_slots):
             if sl.material and sl.material.name.startswith("pal_fabric"):
-                m = sheer(sl.material.name, ph["sheer"])
-                if m is not None:
-                    swap_slot(cur, i, m)
+                nm_ = sl.material.name
+                if nm_ not in made_:
+                    made_[nm_] = sheer(nm_, ph["sheer"])
+                if made_[nm_] is not None:
+                    swap_slot(cur, i, made_[nm_])
     R.area("rf_fill", (5.2, 5.9, 2.55), (2.4, 2.4), (1.0, 0.95, 0.9), ph["fill"], (0.0, 0.0, -1.0))
     # гирлянда
     if ph["garland"] > 0.0:

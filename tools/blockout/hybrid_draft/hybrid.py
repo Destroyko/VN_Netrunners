@@ -334,6 +334,27 @@ for mm in [m for m in bpy.data.materials if m.name not in ("exp_white", "exp_cle
         mm.user_remap(rm)
     else:
         mm.user_remap(white)
+# шторы комнаты Джейн днём просвечивают: доля CURTSHEER света проходит сквозь ткань рассеянно, с её цветом.
+# Без этого непрозрачные шторы оставляли комнате только щель между ними (разработчик, 21.12.2026)
+if E("CURTSHEER") and E("REAL"):
+    import jane_frames as JC_
+    cur_ = bpy.data.objects.get(JC_.CURTAIN)
+    for sl_ in (cur_.material_slots if cur_ is not None else []):
+        m0_ = sl_.material
+        if m0_ is None or "fabric" not in m0_.name:
+            continue
+        m1_ = m0_.copy(); m1_.name = "exp_sheer_" + m0_.name; nt_ = m1_.node_tree
+        out_ = next(n for n in nt_.nodes if n.type == "OUTPUT_MATERIAL")
+        src_ = out_.inputs["Surface"].links[0].from_socket
+        tl_ = nt_.nodes.new("ShaderNodeBsdfTranslucent")
+        c_ = tuple(m0_.diffuse_color)[:3] if not m0_.name.startswith("exp_real_") else None
+        base_ = bpy.data.materials.get(m0_.name.replace("exp_real_", "", 1))
+        c_ = tuple(base_.diffuse_color)[:3] if base_ is not None else (0.9, 0.6, 0.55)
+        tl_.inputs["Color"].default_value = (*c_, 1.0)
+        mxs_ = nt_.nodes.new("ShaderNodeMixShader"); mxs_.inputs[0].default_value = float(E("CURTSHEER"))
+        nt_.links.new(src_, mxs_.inputs[1]); nt_.links.new(tl_.outputs[0], mxs_.inputs[2])
+        nt_.links.new(mxs_.outputs[0], out_.inputs["Surface"])
+        sl_.material = m1_
 # тюль рассеивает солнце: часть света проходит насквозь, часть — рассеянно
 if E("TULLE"):
     tul = bpy.data.materials.new("exp_tulle"); tul.use_nodes = True
@@ -378,6 +399,10 @@ if E("CPU") != "1":
             break
 sc.cycles.samples = int(E("CS", "128"))
 sc.cycles.use_denoising = True
+if E("NOADAPT"):
+    # адаптивные выборки останавливались в тёмных углах раньше времени: денойзер оставлял чёрные пятна
+    # (под креслом днём в комнате Джейн, 21.12.2026) — все выборки в каждый пиксель
+    sc.cycles.use_adaptive_sampling = False
 if E("BORDER"):
     # проба куска кадра: x0,x1,y0,y1 в долях (y снизу)
     b_ = [float(v) for v in E("BORDER").split(",")]

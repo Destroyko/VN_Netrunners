@@ -25,7 +25,12 @@ case $CAM in
   # ночь (21.12.2026): перепад ещё мягче — бедро под столом уходило в чёрное; самое тёмное чуть приподнято;
   # картинка экранов ×2
   frame_jane) LAROOM="room=jane testchar=0"; GLOW_ENV="GLOWALB=1"; JDIR=${JDIR:-1.0}
-    [ "$PHASE" = night ] && { JDIR=0.5; export ROOMLIFT=${ROOMLIFT:-0.05}; SCRK=${SCRK:-2}; };;
+    [ "$PHASE" = night ] && { JDIR=0.5; export ROOMLIFT=${ROOMLIFT:-0.05}; SCRK=${SCRK:-2}; }
+    # день (21.12.2026): комната тёмная (графит, потолок) — яркость 24; шторы пропускают 10 % света неба;
+    # все выборки Cycles в каждый пиксель — иначе в тёмных углах чёрные пятна денойзера
+    [ "$PHASE" = day ] && [ -z "${GAIN:-}" ] && GAIN=24
+    export CURTSHEER=${CURTSHEER:-$([ "$PHASE" = day ] && echo 0.1)} NOADAPT=${NOADAPT:-1}
+    [ "$PHASE" = day ] && CS=${CS:-2048};;
   *) echo "нет настройки линий для $CAM"; exit 1;;
 esac
 # рецепты фаз: свет (SKY, SUN, PH) и сборка (GAIN, COOL, WINB, WB)
