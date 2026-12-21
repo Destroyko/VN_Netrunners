@@ -9,7 +9,8 @@ al, w, h = load(albedo_dir + "/albedo.exr"); li, _, _ = load(light_dir + "/light
 import os as _o; light = li[..., :3] / float(_o.environ.get("BASE", "0.8"))
 # на краю светящегося предмета (экран) деление (кадр − свечение) / цвет даёт отрицательный свет — чёрные
 # точки рамкой вокруг картинки: такой пиксель берёт наибольший свет соседей
-bad_ = light.mean(axis=2, keepdims=True) < 0
+# отрицательным бывает и один канал при положительных остальных — цветные точки по краю экрана (21.12.2026)
+bad_ = light.min(axis=2, keepdims=True) < 0
 if bad_.any():
     nb_ = np.max([np.roll(np.roll(light, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
     light = np.where(bad_, np.maximum(nb_, 0), light)

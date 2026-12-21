@@ -57,8 +57,27 @@ if "knees" in E("JANE", ""):
     J_.SCREEN_MODE = "leisure"
 # мониторы Джейн горят только в кадре, где она за компьютером (characters-in-scenes.md)
 # в комнате Джейн ПК горит, только когда она за ним (поза _pc_); пустая комната днём — экраны тёмные
-pc_on = not (A.room_of(sc.camera) == "jane" and "_pc_" not in E("JANE", ""))
+pc_on = not (A.room_of(sc.camera) == "jane" and "_pc_" not in E("JANE", "")) and not E("PCOFF")   # PCOFF=1 — кадр «ПК выключен»
 A.setup(phase, A.room_of(sc.camera), 32, pc_on)
+if A.room_of(sc.camera) == "hero" and R.PHASES.get(phase, {}).get("lamp", 0.0) > 0.0:
+    # торшер героя — как в гостиной: сквозь плотный абажур малая доля света цвета ткани, свет лампочки уходит
+    # конусами вверх и вниз, спад 1/r; абажур светится слабо своим цветом (разработчик, 21.12.2026: светил шаром)
+    lp_ = R.PHASES[phase]["lamp"]
+    lamp_ = bpy.data.objects.get("FloorLamp_Light"); cov_ = bpy.data.objects.get("FloorLamp_Cover")
+    fab_ = bpy.data.materials[cov_["_shade_off"]].diffuse_color[:3]
+    tint_ = [1 - L.LAMP_TINT + L.LAMP_TINT * c / max(max(fab_), 1e-6) for c in fab_]
+    thr_ = tuple(c * t for c, t in zip(L.LAMP_COLOR, tint_))
+    # абажур героя тоньше гостиного: пропускает больше (HEROTHR, доля), и светится тёплым оранжевым (21.12.2026)
+    lamp_.data.energy = lp_ * float(E("HEROTHR", "0.12")); lamp_.data.color = thr_; L._soft_falloff(lamp_.data)
+    for n_ in ("rf_lamp_up", "rf_lamp_down"):
+        sp_ = bpy.data.objects.get(n_)
+        if sp_ is not None:
+            sp_.data.energy = lp_ * L.LAMP_CONE; sp_.data.color = L.LAMP_COLOR
+            sp_.data.spot_size = math.radians(100.0); sp_.data.spot_blend = 0.6; L._soft_falloff(sp_.data)
+    cov_.material_slots[0].material = JF_.glow_material("rf_living_hero_shade", (1.0, 0.45, 0.12), float(E("HEROSHADE", "0.8")))
+    for i_, sl_ in enumerate(cov_.material_slots):
+        if sl_.material and sl_.material.name.startswith("pal_glow"):
+            sl_.material = JF_.glow_material("rf_living_hero_bulb", L.LAMP_COLOR, 3.0)
 if E("JANE") and E("CELKEY"):
     # ключ света персонажа — замер в этом кадре, как у спрайтов (character.measure_key). Без замера ключ 1,0, в
     # тёмной комнате весь свет ниже порога, и персонаж целиком уходил в теневую текстуру — без аниме-теней (18.12)
