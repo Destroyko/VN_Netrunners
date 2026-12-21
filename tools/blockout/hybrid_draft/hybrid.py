@@ -229,7 +229,8 @@ orig = {o.name: [m.name.lower() for m in o.data.materials if m] for o in bpy.dat
 bpy.context.view_layer.update()
 # южнее квартиры (дома напротив, земля) — в кадрах кухни-гостиной не видно, прячем; у Джейн окно на юг: без них
 # окно видело открытое небо целиком, и потолок разносил его по комнате — свет «сверху» (разработчик 19.12.2026)
-jane_room_ = A.room_of(sc.camera) == "jane"
+# комната героя — на той же южной стороне, окно туда же (21.12.2026)
+jane_room_ = A.room_of(sc.camera) in ("jane", "hero")
 for o in bpy.data.objects:
     if o.type == "MESH":
         mats = orig.get(o.name, [])

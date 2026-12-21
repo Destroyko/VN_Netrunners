@@ -31,7 +31,8 @@ elif P["room"] == "corridor":
     import corridor_frames as K
     sc.camera = K.ensure_camera(P["cam"]); A.post(P["phase"], sc.camera)
 else:
-    sc.camera = R.make_camera("main"); R.post(R.PHASES[P["phase"]].get("vignette", 0.0), "main")
+    v_ = P["cam"] if P["cam"] in R.CAMERAS else "main"   # комната героя: main | pc
+    sc.camera = R.make_camera(v_); R.post(R.PHASES[P["phase"]].get("vignette", 0.0), v_)
 # в кадре только то, что рендерится: объекты исключённых и выключенных коллекций (старая планировка) при переносе
 # в свои коллекции ожили бы и закрыли комнату
 def _rendered(lc):

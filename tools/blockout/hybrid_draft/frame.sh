@@ -31,6 +31,11 @@ case $CAM in
     [ "$PHASE" = day ] && [ -z "${GAIN:-}" ] && GAIN=24
     export CURTSHEER=${CURTSHEER:-$(case $PHASE in day|morning) echo 0.1;; esac)} NOADAPT=${NOADAPT:-1}
     case $PHASE in day|morning) CS=${CS:-2048};; esac;;
+  # комната героя (21.12.2026): окно на юг, как у Джейн — днём солнца нет; все выборки в каждый пиксель
+  # день без солнца (окно на ту же сторону, что у Джейн) — яркость 32 (разработчик)
+  frame_main|frame_pc) LAROOM="room=hero cam=${CAM#frame_}"; export NOADAPT=${NOADAPT:-1}
+    case $PHASE in day|morning) CS=${CS:-2048};; esac
+    [ "$PHASE" = day ] && [ -z "${GAIN:-}" ] && GAIN=32;;
   *) echo "нет настройки линий для $CAM"; exit 1;;
 esac
 # рецепты фаз: свет (SKY, SUN, PH) и сборка (GAIN, COOL, WINB, WB)
