@@ -80,3 +80,28 @@ func test_choices_sit_right_above_the_panel() -> void:
 	assert_almost_eq(column.end.x, box.end.x, 1.0, "правым краем — к правому краю панели")
 	assert_almost_eq(column.end.y, box.position.y - DialogueOverlay.CHOICES_GAP, 1.0, "прямо над панелью")
 	root.size = was
+
+
+func test_window_takes_the_same_share_of_any_screen() -> void:
+	var root: Window = get_tree().root
+	var old: float = root.content_scale_factor
+	var shares: Array[Vector2] = []
+	# Без экрана окно тестов крошечное: масштабом делаем из него экран 720 и 1440 строк.
+	var small: float = minf(root.size.x / 1280.0, root.size.y / 720.0)
+	for screens: float in [1.0, 2.0]:
+		root.content_scale_factor = small / screens
+		overlay.call("_fit")
+		await wait_process_frames(2)
+		var view: Vector2 = root.get_visible_rect().size
+		var text: Control = overlay.find_child("Text", true, false) as Control
+		var unit: float = minf(view.x / 1280.0, view.y / 720.0)
+		shares.append(Vector2(overlay.box.size.y, text.get_theme_font_size("normal_font_size")) / unit)
+	root.content_scale_factor = old
+	overlay.call("_fit")
+	assert_almost_eq(shares[0].x, DialogueOverlay.BOX_HEIGHT, 1.0)
+	assert_almost_eq(shares[0].x, shares[1].x, 1.0, "высота панели")
+	assert_almost_eq(shares[0].y, shares[1].y, 1.0, "шрифт реплики")
+
+
+func test_black_screen_text_is_larger_than_in_the_window() -> void:
+	assert_gt(DialogueOverlay.BLACK_FONT_SIZE, DialogueOverlay.TEXT_FONT_SIZE)

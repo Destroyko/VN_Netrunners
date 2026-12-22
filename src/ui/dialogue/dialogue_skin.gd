@@ -100,8 +100,8 @@ static func theme() -> Theme:
 
 
 ## Панель реплики: прижата к левому и нижнему краю экрана — линия только сверху и справа, верхний
-## правый угол срезан.
-static func panel_box() -> StyleBoxFlat:
+## правый угол срезан. Поля растут вместе с экраном (`unit`).
+static func panel_box(unit: float = 1.0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color("panel")
 	box.border_color = line()
@@ -109,10 +109,10 @@ static func panel_box() -> StyleBoxFlat:
 	box.border_width_right = 1
 	box.corner_radius_top_right = CUT
 	box.corner_detail = 1
-	box.content_margin_left = 30
-	box.content_margin_right = 30
-	box.content_margin_top = 16
-	box.content_margin_bottom = 10
+	box.content_margin_left = 30 * unit
+	box.content_margin_right = 30 * unit
+	box.content_margin_top = 14 * unit
+	box.content_margin_bottom = 8 * unit
 	box.shadow_color = Color(0, 0, 0, 0.35)
 	box.shadow_size = 14
 	return box

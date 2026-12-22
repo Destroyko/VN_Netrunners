@@ -18,7 +18,7 @@ extends CanvasLayer
 ## (SPRITE_CENTER) — посередине между краем панели и краем экрана (разработчик, 14.12.2026).
 const BOX_RIGHT: float = 0.58
 ## Две строки реплики и строка кнопок; размер один для всех реплик, чтобы окно не прыгало.
-const BOX_HEIGHT: float = 128.0
+const BOX_HEIGHT: float = 140.0
 const BOX_MARGIN: float = 12.0
 ## Варианты ответа — столбиком прямо над панелью у её правого края, снизу вверх (разработчик,
 ## 17.12.2026): ближе к тексту реплики, ярлык имени слева не задевают. Зазор до панели, px.
@@ -34,8 +34,16 @@ const PLAQUE_SIZE: Vector2 = Vector2(240, 320)
 const CHOICES_WIDTH: float = 420.0
 const SPEAKER_FONT_SIZE: int = 22
 ## Реплика: предел длины — docs/story/voice.md, «Длина реплики».
-const TEXT_FONT_SIZE: int = 22
+const TEXT_FONT_SIZE: int = 28
 const CHOICE_FONT_SIZE: int = 18
+const QUICK_FONT_SIZE: int = 15
+const BASE_FONT_SIZE: int = 16
+const JOURNAL_SIZE: Vector2 = Vector2(640, 420)
+## Чёрный экран: кроме строк на нём ничего нет, поэтому крупнее реплики в окне (разработчик, 22.12.2026).
+const BLACK_FONT_SIZE: int = 36
+## Все размеры окна — для экрана такого размера; на другом они растут вместе с экраном (tech/resolution.md,
+## «Окно диалога»): реплика — часть картинки, а не рабочего стола.
+const DESIGN_SIZE: Vector2 = Vector2(1280, 720)
 ## Телефон у уха на время звонка: картинка и её место в кадре 2560×1440 (art/blender-scenes.md).
 const PHONE_IMAGE: String = "res://assets/ui/phone/phone_call.png"
 const PHONE_LAYOUT: String = "res://assets/ui/phone/phone_call.json"
@@ -66,6 +74,7 @@ var _plaque: Panel
 var _plaque_style: StyleBoxFlat
 var _plaque_label: Label
 var _name: Label
+var _history: Button
 var _text: RichTextLabel
 var _choices: VBoxContainer
 ## Место вариантов ответа: столбик над правым краем панели, растёт вверх.
@@ -84,6 +93,8 @@ var _talk_texture: Texture2D
 var _speaking: bool = false
 var _chars_per_second: float = AppSettings.DEFAULT_TEXT_SPEED
 var _typing: float = 0.0
+## Во сколько раз экран больше `DESIGN_SIZE`.
+var _unit: float = 1.0
 ## Тема окна — всегда своя (`DialogueSkin.THEME_ID`).
 var _theme_id: String = DialogueSkin.THEME_ID
 
@@ -102,6 +113,8 @@ func _ready() -> void:
 		if not DialogueManager.is_active():
 			_close())
 	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _close())
+	_fit()
+	get_viewport().size_changed.connect(_fit)
 	get_viewport().size_changed.connect(_place_phone)
 	get_viewport().size_changed.connect(_place_sprite)
 
@@ -268,7 +281,34 @@ func _place_choices() -> void:
 	_director.reset_size()
 	_choices_area.offset_left = _director.size.x + BOX_MARGIN * 2.0 if directing else 0.0
 	var room: float = get_viewport().get_visible_rect().size.x * BOX_RIGHT - _choices_area.offset_left
-	_choices.offset_left = -minf(CHOICES_WIDTH, room)
+	_choices.offset_left = -minf(CHOICES_WIDTH * _unit, room)
+
+
+## Размеры окна под экран: шрифты, высота панели, поля.
+func _fit() -> void:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	_unit = maxf(1.0, minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y))
+	var height: float = BOX_HEIGHT * _unit
+	box.offset_top = -height
+	_frame.offset_top = -height
+	_name_tab.offset_bottom = -height
+	_choices_area.offset_bottom = -height - CHOICES_GAP * _unit
+	box.add_theme_stylebox_override("panel", DialogueSkin.panel_box(_unit))
+	_name_tab.fit(_unit)
+	_frame.unit = _unit
+	# История и подсказка термина — тем же масштабом: шрифт по умолчанию темы окна.
+	DialogueSkin.theme().default_font_size = _font(BASE_FONT_SIZE)
+	_journal.custom_minimum_size = JOURNAL_SIZE * _unit
+	for role: String in ["normal_font_size", "italics_font_size", "bold_font_size"]:
+		_text.add_theme_font_size_override(role, _font(TEXT_FONT_SIZE))
+	_name.add_theme_font_size_override("font_size", _font(SPEAKER_FONT_SIZE))
+	_history.add_theme_font_size_override("font_size", _font(QUICK_FONT_SIZE))
+	_black.font_size = _font(BLACK_FONT_SIZE)
+	_place_choices()
+
+
+func _font(size: int) -> int:
+	return roundi(size * _unit)
 
 
 ## Панель реплики вместе с рамкой, ярлыком имени и вариантами ответа.
@@ -360,7 +400,7 @@ func _fill_choices(run: DialogueRun) -> void:
 		var button := DialogueChoiceButton.new()
 		button.name = "Choice_%d" % i
 		button.theme_type_variation = "DialogueChoice"
-		button.add_theme_font_size_override("font_size", CHOICE_FONT_SIZE)
+		button.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
 		button.chevron_color = DialogueSkin.color("text_dim")
 		button.chevron_hover = DialogueSkin.color("accent")
 		button.chevron_pressed = DialogueSkin.color("panel")
@@ -378,13 +418,14 @@ func _add_input(run: DialogueRun) -> void:
 	row.add_theme_constant_override("separation", 8)
 	_input = LineEdit.new()
 	_input.name = "Input"
-	_input.add_theme_font_size_override("font_size", CHOICE_FONT_SIZE)
+	_input.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
 	_input.max_length = int(spec.get("max", DialogueInput.DEFAULT_MAX))
 	_input.placeholder_text = str(spec.get("hint", ""))
 	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_input)
 	_input_done = Button.new()
 	_input_done.name = "InputDone"
+	_input_done.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
 	_input_done.text = Loc.t("Готово")
 	_input_done.theme_type_variation = "AccentButton"
 	_input_done.disabled = true
@@ -570,8 +611,6 @@ func _build() -> void:
 	_text = RichTextLabel.new()
 	# Мысли героя в `[i]` — настоящим курсивом Plex Sans, без искусственного наклона.
 	_text.add_theme_font_override("italics_font", GameTheme.font("italic"))
-	for role: String in ["normal_font_size", "italics_font_size", "bold_font_size"]:
-		_text.add_theme_font_size_override(role, TEXT_FONT_SIZE)
 	_text.name = "Text"
 	_text.bbcode_enabled = true
 	_text.scroll_active = false
@@ -589,13 +628,13 @@ func _build() -> void:
 	quick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	quick.add_theme_constant_override("separation", 18)
 	column.add_child(quick)
-	var history := Button.new()
-	history.name = "History"
-	history.text = Loc.t("История")
-	history.theme_type_variation = "DialogueQuick"
-	history.focus_mode = Control.FOCUS_NONE
-	history.pressed.connect(toggle_journal)
-	quick.add_child(history)
+	_history = Button.new()
+	_history.name = "History"
+	_history.text = Loc.t("История")
+	_history.theme_type_variation = "DialogueQuick"
+	_history.focus_mode = Control.FOCUS_NONE
+	_history.pressed.connect(toggle_journal)
+	quick.add_child(_history)
 
 	# Имя говорящего — ярлыком над левым краем панели.
 	# Ярлык — от левого края панели (и экрана), низом на её верхней линии.
@@ -609,7 +648,6 @@ func _build() -> void:
 	add_child(_name_tab)
 	_name = Label.new()
 	_name.name = "Speaker"
-	_name.add_theme_font_size_override("font_size", SPEAKER_FONT_SIZE)
 	# Имя — шрифтом заголовков (IBM Plex Mono SemiBold), реплика — обычным.
 	_name.add_theme_font_override("font", GameTheme.font("heading"))
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -643,7 +681,6 @@ func _build() -> void:
 	_journal = PanelContainer.new()
 	_journal.name = "Journal"
 	_journal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_journal.custom_minimum_size = Vector2(640, 420)
 	_journal.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_journal.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var journal_box := VBoxContainer.new()
@@ -657,7 +694,6 @@ func _build() -> void:
 	title.text = Loc.t("История")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_override("font", GameTheme.font("heading"))
-	title.add_theme_font_size_override("font_size", 18)
 	header.add_child(title)
 	var close := Button.new()
 	close.name = "Close"

@@ -24,6 +24,11 @@ var ready_mark: bool = false:
 			ready_mark = value
 			_pulse = 0.0
 			queue_redraw()
+## Масштаб окна под экран.
+var unit: float = 1.0:
+	set(value):
+		unit = value
+		queue_redraw()
 var _pulse: float = 0.0
 
 
@@ -47,6 +52,7 @@ func _draw() -> void:
 		Vector2(w - o, CUT + ARM)]), color, WIDTH, true)
 	if ready_mark:
 		var alpha: float = 0.55 + 0.45 * (0.5 + 0.5 * cos(_pulse * TAU))
-		var c := Vector2(w, size.y) - MARK_INSET
-		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -MARK), c + Vector2(MARK, 0), c + Vector2(0, MARK),
-			c + Vector2(-MARK, 0)]), Color(color, alpha))
+		var c := Vector2(w, size.y) - MARK_INSET * unit
+		var m: float = MARK * unit
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -m), c + Vector2(m, 0), c + Vector2(0, m),
+			c + Vector2(-m, 0)]), Color(color, alpha))

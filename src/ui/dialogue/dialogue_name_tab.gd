@@ -22,12 +22,17 @@ var line: Color = Color.WHITE:
 func _init() -> void:
 	name = "SpeakerTab"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size.x = MIN_WIDTH
+	fit(1.0)
+
+
+## Поля и наименьшая ширина под размер экрана.
+func fit(unit: float) -> void:
+	custom_minimum_size.x = MIN_WIDTH * unit
 	var margins := StyleBoxEmpty.new()
-	margins.content_margin_left = 26
-	margins.content_margin_right = 26 + SLANT
-	margins.content_margin_top = 6
-	margins.content_margin_bottom = 4
+	margins.content_margin_left = 30 * unit
+	margins.content_margin_right = 26 * unit + SLANT
+	margins.content_margin_top = 6 * unit
+	margins.content_margin_bottom = 4 * unit
 	add_theme_stylebox_override("panel", margins)
 
 
