@@ -30,6 +30,19 @@ func test_continue_is_first_and_one_item_is_lit() -> void:
 	assert_false((menu.get_node("Rows/NewGame") as Button).has_focus())
 
 
+func test_settings_are_grouped_and_fields_line_up() -> void:
+	var screen: Node = _open(Screens.SETTINGS)
+	await wait_process_frames(2)
+	var order: PackedStringArray = []
+	for row: Node in screen.get_node("Rows").get_children():
+		order.append(row.name)
+	assert_eq(", ".join(order), "Title, GameSection, TextSpeedRow, DisplaySection, ResolutionRow, Fullscreen, ScaleRow, "
+		+ "SoundSection, VolumeRow, TextSound, Spacer, Back")
+	var left: float = (screen.get_node("Rows/ResolutionRow/Resolution") as Control).global_position.x
+	for path: String in ["TextSpeedRow/TextSpeed", "ScaleRow/Scale", "VolumeRow/Volume"]:
+		assert_almost_eq((screen.get_node("Rows/" + path) as Control).global_position.x, left, 1.0, path)
+
+
 func test_menu_panel_fills_left_side_and_holds_rows() -> void:
 	for path: String in [Screens.MAIN_MENU, Screens.SETTINGS, Screens.ABOUT]:
 		var screen: Control = _open(path) as Control

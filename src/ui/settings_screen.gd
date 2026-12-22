@@ -1,11 +1,16 @@
 extends Control
-## Настройки: громкость и режим окна.
+## Настройки: один экран с разделами «Игра», «Дисплей», «Звук».
 ##
 ## Вся логика — в AppSettings (src/core/app_settings.gd), здесь только показ и ввод.
 ## Сохраняем сразу при изменении: отдельная кнопка «Применить» на двух настройках —
 ## лишний шаг, на котором игрок теряет изменения, если уйдёт назад.
 
 signal closed
+
+## Правый столбец: поля всех строк одной ширины и начинаются на одной линии.
+const FIELD_WIDTH: float = 230.0
+const VALUE_WIDTH: float = 52.0
+const SECTION_HEIGHT: float = 38.0
 
 ## Открыты поверх игры из паузы: позади сцена, «Назад» возвращает в паузу, а не в главное меню.
 var in_game: bool = false
@@ -40,6 +45,21 @@ func _ready() -> void:
 	_add_language()
 	$Rows/Back.pressed.connect(_on_back)
 	MenuPanel.attach(self, $Rows, not in_game)
+	get_viewport().size_changed.connect(_fit_fields)
+	_fit_fields()
+
+
+func _fit_fields() -> void:
+	var unit: float = RoomHud.unit_for(get_viewport_rect().size)
+	for row: Node in $Rows.get_children():
+		if str(row.name).ends_with("Section"):
+			(row as Control).custom_minimum_size.y = roundf(SECTION_HEIGHT * unit)
+		elif row is HBoxContainer:
+			var field: Control = row.get_child(1) as Control
+			field.custom_minimum_size.x = roundf(FIELD_WIDTH * unit)
+	var gap: float = float(($Rows/VolumeRow as HBoxContainer).get_theme_constant("separation"))
+	_volume_value.custom_minimum_size.x = roundf(VALUE_WIDTH * unit)
+	_volume.custom_minimum_size.x -= _volume_value.custom_minimum_size.x + gap
 
 
 ## Скорость текста в диалогах (docs/tech/dialogue-format.md): строка собирается кодом, чтобы не
@@ -63,7 +83,7 @@ func _add_text_speed() -> void:
 		_apply_and_save())
 	row.add_child(speed)
 	$Rows.add_child(row)
-	$Rows.move_child(row, $Rows/Fullscreen.get_index())
+	$Rows.move_child(row, $Rows/DisplaySection.get_index())
 
 
 ## Выключатель стука, с которым печатается реплика (docs/art/sound-list.md, «Звук текста»).
@@ -76,7 +96,7 @@ func _add_text_sound() -> void:
 		_settings.text_sound = pressed
 		_apply_and_save())
 	$Rows.add_child(toggle)
-	$Rows.move_child(toggle, $Rows/Fullscreen.get_index())
+	$Rows.move_child(toggle, $Rows/Spacer.get_index())
 
 
 ## Язык (docs/tech/localization.md): строка есть, только когда выбирать есть из чего.
@@ -103,7 +123,7 @@ func _add_language() -> void:
 		_apply_and_save())
 	row.add_child(choice)
 	$Rows.add_child(row)
-	$Rows.move_child(row, $Rows/Fullscreen.get_index())
+	$Rows.move_child(row, $Rows/DisplaySection.get_index())
 
 
 ## Список разрешений: только те, что влезают в экран, плюс «по размеру окна» —
