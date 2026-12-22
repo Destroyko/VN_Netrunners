@@ -73,6 +73,8 @@ var _backdrop: DialogueBackdrop
 var _phone: TextureRect
 ## Чёрный экран со строками (узел `fade`).
 var _black: DialogueBlackScreen
+## Прежний кадр, пока экран темнеет.
+var _freeze: DialogueFreezeFrame
 ## Идёт смена кадра через чёрное; null — нет.
 var _crossing: Tween
 ## Поле ввода (узел `input`) и строка с причиной отказа.
@@ -226,6 +228,7 @@ func _cross_black() -> void:
 	if _black.visible:
 		_black.leave_text(_crossing)
 	else:
+		_freeze.hold()
 		_black.open_empty()
 		_crossing.tween_property(_black, "modulate:a", 1.0, DialogueBlackScreen.FADE_SECONDS)
 	_crossing.tween_callback(func() -> void:
@@ -247,6 +250,7 @@ func _stop_crossing() -> void:
 	_crossing.kill()
 	_crossing = null
 	_black.close()
+	_freeze.release()
 
 
 ## Показать текущий узел: говорящий, портрет, текст (набирается заново), выборы.
@@ -263,6 +267,8 @@ func show_node() -> void:
 	_phone.visible = run.is_call()
 	_place_phone()
 	if node.has("fade"):
+		if not _black.visible:
+			_freeze.hold()
 		_set_box(false)
 		var group: Dictionary = run.black_group()
 		var lines: PackedStringArray = []
@@ -318,6 +324,8 @@ func proceed() -> void:
 
 func _process(delta: float) -> void:
 	_animate_exit(delta)
+	if _freeze.visible and (not _black.visible or _black.modulate.a >= 1.0):
+		_freeze.release()
 	_frame.ready_mark = box.visible and not is_typing() and DialogueManager.current != null \
 		and not DialogueManager.current.has_choices() and not DialogueManager.current.has_input()
 	if not box.visible or not is_typing():
@@ -667,6 +675,8 @@ func _build() -> void:
 	_plaque_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_plaque_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_plaque.add_child(_plaque_label)
+	_freeze = DialogueFreezeFrame.new()
+	add_child(_freeze)
 	# Чёрное закрывает и фон, и телефон, и собеседника.
 	_black = DialogueBlackScreen.new()
 	add_child(_black)

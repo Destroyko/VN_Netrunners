@@ -144,3 +144,47 @@ func test_backdrop_flows_without_a_gap() -> void:
 		await get_tree().process_frame
 	assert_null(old.texture)
 	assert_eq(DialogueOverlay.backdrop_path(), OLD)
+
+
+# --- Комната меняется только в темноте --------------------------------------------------------
+
+func _freeze() -> Control:
+	return DialogueOverlay.find_child("FreezeFrame", true, false) as Control
+
+
+## Разбор вещей: время и флаг меняют комнату сразу, а экран ещё не потемнел.
+func test_old_frame_stays_until_the_screen_is_black() -> void:
+	DialogueManager.drop()
+	DialogueManager.request("dlg_day1_room")
+	await _settle()
+	DialogueManager.advance()
+	await _settle()
+	assert_false(_freeze().visible)
+	DialogueManager.advance()
+	assert_true(GameState.has_flag("gate.room_settled"), "комната уже другая")
+	while DialogueOverlay.darkness() < 1.0:
+		assert_true(_freeze().visible, "её закрывает прежний кадр")
+		await get_tree().process_frame
+	await wait_process_frames(2)
+	assert_false(_freeze().visible, "из темноты — новая комната")
+
+
+func test_old_frame_stays_when_crossing_black() -> void:
+	DialogueManager.current.background = OLD
+	DialogueOverlay.show_node()
+	await _settle()
+	EventBus.dialogue_node_changed.emit(DialogueManager.current.id, DialogueManager.current.node_id)
+	assert_true(_freeze().visible)
+	await _settle()
+	assert_false(_freeze().visible)
+
+
+func test_dropped_dialogue_leaves_no_frozen_frame() -> void:
+	DialogueManager.drop()
+	DialogueManager.request("dlg_day1_room")
+	await _settle()
+	DialogueManager.advance()
+	DialogueManager.advance()
+	DialogueManager.drop()
+	await wait_process_frames(2)
+	assert_false(_freeze().visible)

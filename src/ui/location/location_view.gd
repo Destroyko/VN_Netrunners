@@ -61,10 +61,13 @@ func _ready() -> void:
 	EventBus.dialogue_ended.connect(func(_id: String) -> void: _refresh_objects())
 	EventBus.time_advanced.connect(func(_minute_now: int, _passed: int) -> void:
 		_refresh_clock()
+		# Закрылась чужая комната — выйти из неё. Пока экран темнеет, комната остаётся прежней.
+		_check_eviction()
+		if _evicting:
+			return
 		_refresh_background()
-		# Персонажи приходят и уходят по расписанию; закрылась чужая комната — выйти из неё.
-		_refresh_objects()
-		_check_eviction())
+		# Персонажи приходят и уходят по расписанию.
+		_refresh_objects())
 	EventBus.need_warned.connect(func(kind: String) -> void: _output.text = HeroThoughts.thought(kind))
 	# Герой дома — курьера слышит в любой комнате квартиры, а не только за ПК.
 	EventBus.order_delivered.connect(func(_id: String) -> void: _output.text = HeroThoughts.thought("delivered"))
