@@ -2,7 +2,7 @@ extends Node
 ## Проход пролога и первого дня в настоящем окне, со снимком каждой реплики:
 ##   godot --path . res://tools/shot_story.tscn [-- old]
 ## `old` — с прежним прологом (dlg_intro); `intro` — только пролог, до первой реплики в квартире;
-## `arrival` — пролог и заселение, до обжитой комнаты.
+## `arrival` — пролог и заселение, до обжитой комнаты; `visit` — сразу визит к соседке за флешкой.
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
 ## чего не видят тесты: перекрытия, фокус, фоны. Кладёт PNG и список реплик в tools/out/story/.
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
@@ -26,8 +26,14 @@ func _run() -> void:
 	root.add_child(self)
 	root.size = Vector2i(1280, 720)
 	GameStart.begin()
+	if OS.get_cmdline_user_args().has("visit"):
+		_skip_to_visit()
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(0.5)
+	if OS.get_cmdline_user_args().has("visit"):
+		await _visit()
+		_finish()
+		return
 	var old: bool = OS.get_cmdline_user_args().has("old")
 	if old:
 		DialogueManager.drop()
@@ -59,11 +65,7 @@ func _run() -> void:
 	await _shot("after_error")
 	await _leave_pc()
 	await _door("loc_room")
-	await _door("loc_corridor")
-	await _door("loc_roommate_room")
-	await _read("dlg_day1_knock")
-	await _read("dlg_day1_usb")
-	await _shot("jane_room")
+	await _visit()
 	await _door("loc_corridor")
 	await _door("loc_room")
 	Room.insert(Inventory.first_uid(FLASH), Filesystem.for_node(Network.HOME_ID))
@@ -75,8 +77,7 @@ func _run() -> void:
 	await _door("loc_corridor")
 	await _door("loc_roommate_room")
 	await _object("character")
-	await _shot("topics")
-	await _press("Topic_return_usb")
+	await _greeting("return", "Вернуть флешку")
 	await _read("dlg_day1_usb_return")
 	await _door("loc_corridor")
 	await _door("loc_room")
@@ -92,6 +93,59 @@ func _run() -> void:
 	_note("итог: этап «%s», закончен %s, день %d, %s" % [GameState.get_quest_stage("main_settling"),
 		GameState.is_quest_completed("main_settling"), GameState.day, Locations.current()])
 	_finish()
+
+
+## Визит за флешкой: дверь, «Входи», клик по соседке, «Ничего», снова клик, тема.
+func _visit() -> void:
+	await _door("loc_corridor")
+	await _door("loc_roommate_room")
+	await _read("dlg_day1_knock")
+	await _wait(0.6)
+	await _shot("jane_room")
+	await _hover("chr_roommate")
+	await _shot("jane_hover")
+	await _object("character")
+	await _greeting("nothing", "Ничего")
+	await _object("character")
+	await _greeting("again", "Сломанный ПК")
+	await _read("dlg_day1_usb")
+	await _wait(0.6)
+	await _shot("jane_room_after")
+
+
+## Сразу к вечеру первого дня: ПК показал ошибку, герой идёт спросить.
+func _skip_to_visit() -> void:
+	_drain()
+	Locations.enter("loc_room")
+	_drain()
+	DialogueManager.request("dlg_day1_pc_error")
+	_drain()
+	_note("этап %s, %s" % [GameState.get_quest_stage("main_settling"), Clock.format_now()])
+
+
+## Дочитать всё, что идёт, без снимков.
+func _drain() -> void:
+	while DialogueManager.is_active():
+		if DialogueManager.current.has_input():
+			DialogueManager.submit("Макс")
+		else:
+			DialogueManager.advance()
+
+
+## Приветствие по клику: снимок с темами и выбор кнопкой.
+func _greeting(file: String, topic: String) -> void:
+	DialogueOverlay.set_speed(0.0)
+	DialogueOverlay.show_node()
+	while not DialogueOverlay.is_settled():
+		await _wait(0.05)
+	await _wait(0.4)
+	await _shot("talk_" + file, DialogueOverlay.shown_text())
+	var choices: Array = DialogueManager.current.choices()
+	for i: int in choices.size():
+		if str((choices[i] as Dictionary)["text"]) == topic:
+			await _press("Choice_%d" % i)
+			return
+	_note("ОШИБКА: нет темы %s" % topic)
 
 
 func _finish() -> void:
@@ -170,6 +224,20 @@ func _object(kind: String, to: String = "") -> void:
 
 
 func _click_button(button: Button) -> void:
+	await _click(_point_of(button))
+	await _wait(0.3)
+
+
+## Навести мышь на объект — видны обводка и подпись.
+func _hover(object_id: String) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = _point_of(get_tree().current_scene.call("object_button", object_id) as Button)
+	event.global_position = event.position
+	get_viewport().push_input(event)
+	await _wait(0.4)
+
+
+func _point_of(button: Button) -> Vector2:
 	# У объектов по маске середина прямоугольника бывает пустой — ищем точку, которая ловит клик.
 	var rect: Rect2 = button.get_global_rect()
 	var at: Vector2 = rect.get_center()
@@ -177,8 +245,7 @@ func _click_button(button: Button) -> void:
 		if button._has_point(at - rect.position) if button.has_method("_has_point") else true:
 			break
 		at = rect.position + rect.size * Vector2((i % 10 + 0.5) / 10.0, (i / 10 + 0.5) / 10.0)
-	await _click(at)
-	await _wait(0.3)
+	return at
 
 
 func _door(to: String) -> void:

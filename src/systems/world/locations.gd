@@ -52,13 +52,14 @@ static func time_of_day(minute_of_day: int) -> String:
 
 
 ## Путь к фону: `{time}` в пути из данных — утро, день, вечер или ночь, `{pc}` — `on` или `off`
-## по состоянию компьютера (`bg_room_main_day_pc_on.png`, art/style-guide.md). Пустая строка —
-## фона нет.
+## по состоянию компьютера (`bg_room_main_day_pc_on.png`, art/style-guide.md). Персонаж здесь по
+## расписанию и есть кадр с ним в этой позе — путь к этому кадру. Пустая строка — фона нет.
 static func background_image(id: String, minute_of_day: int, pc_on: bool = false) -> String:
 	var background: Dictionary = def_of(id).get("background", {}) as Dictionary
 	var time: String = time_of_day(minute_of_day)
 	var aliases: Dictionary = _balance().get("background_alias", {}) as Dictionary
-	return str(background.get("image", "")).replace("{time}", str(aliases.get(time, time))).replace("{pc}", "on" if pc_on else "off")
+	var image: String = str(CharacterSchedule.frame_in(id).get("image", background.get("image", "")))
+	return image.replace("{time}", str(aliases.get(time, time))).replace("{pc}", "on" if pc_on else "off")
 
 
 static func _balance() -> Dictionary:

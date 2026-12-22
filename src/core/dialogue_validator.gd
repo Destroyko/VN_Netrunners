@@ -48,6 +48,13 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary
 			errors.append("%s: неизвестная эмоция '%s'" % [at, node["emotion"]])
 		if node.has("pose") and not POSES.has(str(node["pose"])):
 			errors.append("%s: неизвестная поза '%s'" % [at, node["pose"]])
+		if node.has("topics"):
+			var who: Dictionary = characters.get(str(node["topics"]), {}) as Dictionary
+			if not who.has("topics"):
+				errors.append("%s: у персонажа '%s' нет тем разговора" % [at, node["topics"]])
+			# Темы могут кончиться — без своего выбора игрок застрял бы в узле.
+			if not (node.get("choices", []) as Array).any(func(c: Dictionary) -> bool: return not c.has("requires")):
+				errors.append("%s: рядом с topics нужен выбор без условий («Ничего»)" % at)
 		if node.has("input"):
 			var spec: Variant = node["input"]
 			if not (spec is Dictionary) or not INPUT_VARS.has(str((spec as Dictionary).get("var", ""))):

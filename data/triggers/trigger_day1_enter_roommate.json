@@ -1,5 +1,5 @@
 {
-  "_note": "День 1: «Входи» — герой в комнате соседки, разговор о ПК.",
+  "_note": "День 1: «Входи» — герой в комнате соседки; разговор начинает игрок, кликом по ней.",
   "id": "trigger_day1_enter_roommate",
   "on": "dialogue_ended",
   "match": {
@@ -8,9 +8,6 @@
   "effects": [
     {
       "move_to": "loc_roommate_room"
-    },
-    {
-      "start_dialogue": "dlg_day1_usb"
     }
   ]
 }

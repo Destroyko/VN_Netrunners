@@ -1,17 +1,11 @@
 {
-  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 1: тема «Вернуть флешку».",
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 1: тема «Вернуть флешку»; её вопрос «Ну что, получилось?» — в dlg_talk_roommate, перед списком тем.",
   "id": "dlg_day1_usb_return",
   "sources": [
     "act1-day1-jane-usb.md"
   ],
-  "start": "l01",
+  "start": "l02",
   "nodes": {
-    "l01": {
-      "speaker": "roommate",
-      "emotion": "smile",
-      "text": "Ну что, получилось?",
-      "next": "l02"
-    },
     "l02": {
       "speaker": "hero",
       "text": "Ага, всё работает. Спасибо большое.",

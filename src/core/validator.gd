@@ -71,6 +71,11 @@ func validate_all() -> bool:
 	for who: String in characters.keys():
 		if not (characters[who] is Dictionary):
 			continue
+		var talk: String = str((characters[who] as Dictionary).get("talk", ""))
+		if not talk.is_empty() and not _dialogues.has(talk):
+			errors.append("персонаж %s: talk — нет диалога '%s'" % [who, talk])
+		if talk.is_empty() and (characters[who] as Dictionary).has("topics"):
+			errors.append("персонаж %s: есть topics, но нет talk — темы не открыть" % who)
 		for topic_variant: Variant in (characters[who] as Dictionary).get("topics", []) as Array:
 			var topic: Dictionary = topic_variant as Dictionary
 			var where: String = "персонаж %s, тема %s" % [who, topic.get("id", "?")]

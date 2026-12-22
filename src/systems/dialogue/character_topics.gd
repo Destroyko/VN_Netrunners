@@ -1,14 +1,15 @@
 class_name CharacterTopics
 extends RefCounted
 ## Темы разговора с персонажем (docs/tech/dialogue-format.md, «Взаимодействие с персонажами»):
-## клик по персонажу — меню тем, которые доступны сейчас. Тема — диалог + условия, когда она видна,
+## клик по персонажу — его разговор (`talk`: приветствие и список тем, доступных сейчас, последним —
+## «Ничего»). Тема — диалог + условия, когда она видна,
 ## + `once` (одноразовая). Квест открывает нужную тему флагом; цель `talk` закрывается, когда
 ## диалог темы кончился.
 ##
 ## Данные — `data/characters.json`, у персонажа поле `topics`:
 ##   [{"id": "run", "title": "О совместной пробежке", "dialogue": "dlg_x",
 ##     "requires": [{"flag": "quest.x.ask_run"}], "once": true}]
-## Заготовка (26.11.2026): формат и правила; настоящие темы пишутся вместе с диалогами.
+## Список тем в окно диалога подставляет узел с полем `topics` (`DialogueRun.choices`).
 
 ## Использованная одноразовая тема: `topic_used.<персонаж>.<тема>` (сейв помнит).
 const VAR_USED_PREFIX: String = "topic_used."
@@ -16,6 +17,12 @@ const VAR_USED_PREFIX: String = "topic_used."
 
 static func all(character: String) -> Array:
 	return (DataLoader.characters().get(character, {}) as Dictionary).get("topics", []) as Array
+
+
+## Начать разговор по клику: диалог из поля `talk`. Нет такого — false, персонаж не разговаривает.
+static func talk(character: String) -> bool:
+	var dialogue: String = str((DataLoader.characters().get(character, {}) as Dictionary).get("talk", ""))
+	return not dialogue.is_empty() and DialogueManager.request(dialogue)
 
 
 ## Темы, которые видны сейчас: условия выполнены, одноразовая ещё не использована.

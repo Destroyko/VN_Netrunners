@@ -40,7 +40,7 @@ func setup(texture: Texture2D, path: String = "") -> void:
 		var image: Image = texture.get_image()
 		_mask = BitMap.new()
 		_mask.create_from_image_alpha(image, 0.5)
-		_used = image.get_used_rect()
+		_used = _solid_rect(_mask)
 		if not path.is_empty():
 			_bitmaps[path] = _mask
 			_rects[path] = _used
@@ -66,6 +66,23 @@ func setup(texture: Texture2D, path: String = "") -> void:
 	_build_hint()
 	mouse_entered.connect(_on_hover.bind(true))
 	mouse_exited.connect(_on_hover.bind(false))
+	# Клик открывает окно поверх сцены, мышь с предмета «не уходит» — иначе обводка светилась бы под ним.
+	pressed.connect(_on_hover.bind(false))
+
+
+## Рамка самого силуэта. Не `Image.get_used_rect`: в маске персонажа по кадру рассыпан почти прозрачный
+## шум рендера, и уголки уезжали к краям экрана.
+static func _solid_rect(mask: BitMap) -> Rect2i:
+	var bounds := Rect2()
+	for outline: PackedVector2Array in mask.opaque_to_polygons(Rect2i(Vector2i.ZERO, mask.get_size())):
+		for point: Vector2 in outline:
+			bounds = Rect2(point, Vector2.ZERO) if bounds == Rect2() else bounds.expand(point)
+	return Rect2i(bounds)
+
+
+## Рамка силуэта в пикселях маски (для проверки в тестах).
+func used_rect() -> Rect2i:
+	return _used
 
 
 func _build_hint() -> void:

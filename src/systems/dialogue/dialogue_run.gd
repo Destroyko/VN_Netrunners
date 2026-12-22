@@ -17,6 +17,9 @@ extends RefCounted
 ## состояния; `fade` — чёрный экран со строкой, часы проматываются на `minutes`, `below` — строка под прежней. Звонок — `call`
 ## у самого диалога: на месте собеседника телефон.
 ##
+## Разговор по клику: `topics` у узла с выборами — id персонажа, чьи доступные темы (`CharacterTopics`)
+## встают перед собственными выборами узла. Выбранная тема — свой диалог, идёт следом за этим.
+##
 ## Режиссёр (`directing`, tech/dialogue-format.md, «Режиссёр диалогов»): диалог идёт «вхолостую» —
 ## эффекты, часы и журнал не трогаются, видны все выборы, ввод пропускается; реплики листаются назад.
 ##
@@ -154,10 +157,14 @@ func is_finished() -> bool:
 
 ## Выборы, которые игрок видит сейчас (с выполненными `requires`), в порядке данных.
 func choices() -> Array:
-	var list: Array = node().get("choices", []) as Array
-	if directing:
-		return list
-	return list.filter(func(c: Dictionary) -> bool: return Conditions.check_all(c.get("requires", []) as Array))
+	var own: Array = node().get("choices", []) as Array
+	var who: String = str(node().get("topics", ""))
+	if not directing:
+		own = own.filter(func(c: Dictionary) -> bool: return Conditions.check_all(c.get("requires", []) as Array))
+	var list: Array = []
+	for topic: Dictionary in CharacterTopics.all(who) if directing else CharacterTopics.available(who):
+		list.append({"text": str(topic["title"]), "topic": str(topic["id"])})
+	return list + own
 
 
 func has_choices() -> bool:
@@ -214,6 +221,8 @@ func choose(index: int) -> bool:
 	if not directing:
 		_journal("hero", str(choice.get("text", "")), true)
 		Effects.apply_all(choice.get("effects", []) as Array)
+		if choice.has("topic"):
+			CharacterTopics.choose(str(node().get("topics", "")), str(choice["topic"]))
 	if choice.has("next"):
 		_enter(str(choice["next"]))
 	else:

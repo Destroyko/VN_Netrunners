@@ -13,14 +13,12 @@ extends Control
 ##   кадру комнаты: рисуется стрелкой у края экрана; `back` — то же, полоса внизу экрана с подписью
 ##   («В коридор», «Отойти от ПК»);
 ## - `look` — текст в строке внизу; `dialogue` — диалог новеллы.
-## - `character` — персонаж по расписанию (`CharacterSchedule`): панель тем разговора. Его комната
+## - `character` — персонаж по расписанию (`CharacterSchedule`): разговор в окне диалога, темы выбирает
+##   игрок (`CharacterTopics`). Есть кадр с персонажем — он нарисован в фоне и ловит клик по маске. Его комната
 ##   закрылась, пока герой в ней, — затемнение и герой в соседней локации.
 ##
 ## Арта пока нет: фон — цвет из данных, объект — полупрозрачная плашка с подписью. Появится
 ## картинка по пути из данных — встанет сама, код менять не нужно.
-
-## Объекты, у которых по клику — панель действий: персонаж показывает темы разговора.
-const PANEL_KINDS: PackedStringArray = ["character"]
 
 var _background: ColorRect
 var _background_art: TextureRect
@@ -29,17 +27,15 @@ var _objects: Control
 var _hud: RoomHud
 var _card: SceneCard
 var _output: Label
-var _panel: PanelContainer
-var _actions: VBoxContainer
 var _pause: PauseMenu
-## Объект, чья панель действий открыта ("" — никакой).
-var _selected: String = ""
 ## Какие объекты сейчас нарисованы: перестраиваем, только если набор изменился.
 var _shown_ids: PackedStringArray = []
 ## Какой фон показан: меняем, только когда сменилось время суток или локация.
 var _shown_background: String = ""
 ## Идёт затемнение «пора к себе»: второй раз не запускать.
 var _evicting: bool = false
+## Сюжет перевёл героя в другое место: экран темнеет, прежний кадр ещё на месте.
+var _moving: bool = false
 
 ## Подпись полосы «назад» на экране 1280×720; на большем растёт вместе с интерфейсом.
 const BACK_FONT_SIZE: int = 16
@@ -54,31 +50,26 @@ func _ready() -> void:
 	PhoneOverlay.attach(self)
 	# Сон и ожидание идут из будильника в телефоне; итог — строкой внизу.
 	EventBus.rested.connect(_on_rested)
-	EventBus.location_entered.connect(func(_id: String) -> void: _show_location())
+	EventBus.location_entered.connect(func(_id: String) -> void: _on_location_entered())
 	# Условия объектов могли измениться (флаг, этап квеста, конец диалога) — перепроверить видимость.
-	EventBus.flag_changed.connect(func(_flag: String, _value: bool) -> void: _refresh_objects())
-	EventBus.quest_stage_changed.connect(func(_q: String, _s: String) -> void: _refresh_objects())
-	EventBus.dialogue_ended.connect(func(_id: String) -> void: _refresh_objects())
+	EventBus.flag_changed.connect(func(_flag: String, _value: bool) -> void: _refresh_scene())
+	EventBus.quest_stage_changed.connect(func(_q: String, _s: String) -> void: _refresh_scene())
+	EventBus.dialogue_ended.connect(func(_id: String) -> void: _refresh_scene())
 	EventBus.time_advanced.connect(func(_minute_now: int, _passed: int) -> void:
 		_refresh_clock()
 		# Закрылась чужая комната — выйти из неё. Пока экран темнеет, комната остаётся прежней.
 		_check_eviction()
 		if _evicting:
 			return
-		_refresh_background()
 		# Персонажи приходят и уходят по расписанию.
-		_refresh_objects())
+		_refresh_scene())
 	EventBus.need_warned.connect(func(kind: String) -> void: _output.text = HeroThoughts.thought(kind))
 	# Герой дома — курьера слышит в любой комнате квартиры, а не только за ПК.
 	EventBus.order_delivered.connect(func(_id: String) -> void: _output.text = HeroThoughts.thought("delivered"))
 	EventBus.hero_thought.connect(func(text: String) -> void: _output.text = text)
 	EventBus.passed_out.connect(_on_passed_out)
 	EventBus.reading_requested.connect(open_reading)
-	EventBus.inventory_changed.connect(func(_c: String) -> void: _refresh_panel())
-	EventBus.system_restored.connect(func(_paths: PackedStringArray, _os: bool) -> void: _refresh_panel())
-	EventBus.pc_power_changed.connect(func(_on: bool) -> void:
-		_refresh_panel()
-		_refresh_background())
+	EventBus.pc_power_changed.connect(func(_on: bool) -> void: _refresh_background())
 	get_viewport().size_changed.connect(func() -> void:
 		_shown_ids = []
 		_refresh_objects())
@@ -88,6 +79,27 @@ func _ready() -> void:
 
 
 # --- Показ -------------------------------------------------------------------------------
+
+## Герой в новом месте. Через дверь экран уже чёрный; перевёл сюжет («Входи» из-за двери) — затемнение
+## своё, чтобы кадр не прыгал под уходящим окном разговора. В идущем диалоге кадр меняет его окно.
+func _on_location_entered() -> void:
+	if _moving:
+		return
+	if not ScreenVeil.animate or ScreenVeil.is_dark() or DialogueManager.is_active() or not is_inside_tree():
+		_show_location()
+		return
+	_moving = ScreenVeil.cover(get_tree(), ScreenVeil.DOOR_SECONDS, func() -> void:
+		_moving = false
+		_show_location())
+	if not _moving:
+		_show_location()
+
+
+## Условия могли измениться: персонаж сменил позу или ушёл — другой фон и другие объекты.
+func _refresh_scene() -> void:
+	_refresh_background()
+	_refresh_objects()
+
 
 func _show_location() -> void:
 	var id: String = Locations.current()
@@ -99,12 +111,13 @@ func _show_location() -> void:
 	_shown_background = "-"
 	_refresh_background()
 	_shown_ids = []
-	_close_panel()
 	_refresh_objects()
 
 
 ## Фон по времени суток. Картинки нет — остаётся цвет из данных.
 func _refresh_background() -> void:
+	if _moving:
+		return
 	var image: String = Locations.background_image(Locations.current(), GameState.minute, PcPower.is_on())
 	if image == _shown_background:
 		return
@@ -120,15 +133,16 @@ func background_path() -> String:
 
 ## Перерисовать объекты, если изменился набор видимых.
 func _refresh_objects() -> void:
+	if _moving:
+		return
 	var visible_objects: Array = Locations.objects(Locations.current())
 	var ids: PackedStringArray = []
 	for object: Dictionary in visible_objects:
-		ids.append(str(object.get("id", "")))
+		# Поза — часть набора: сменилась — у персонажа другой силуэт.
+		ids.append(str(object.get("id", "")) + str(object.get("pose", "")))
 	if ids == _shown_ids:
 		return
 	_shown_ids = ids
-	if not _selected.is_empty() and not ids.has(_selected):
-		_close_panel()
 	for child: Node in _objects.get_children():
 		_objects.remove_child(child)
 		child.queue_free()
@@ -184,6 +198,12 @@ func _object_button(object: Dictionary) -> Button:
 		button.flat = true
 		button.text = "‹" if float(rect[0]) + float(rect[2]) / 2.0 < 0.5 else "›"
 		button.add_theme_font_size_override("font_size", 48)
+	elif not mask.is_empty() and _background_art.visible:
+		# Предмет уже нарисован в кадре, а маски ещё нет: ловим клик прямоугольником, картинку не закрываем.
+		var clear := StyleBoxEmpty.new()
+		for state: String in ["normal", "hover", "pressed", "focus"]:
+			button.add_theme_stylebox_override(state, clear)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	else:
 		# Заглушка без арта: полупрозрачная плашка с подписью.
 		button.text = str(object.get("title", id))
@@ -223,7 +243,6 @@ func _drop_on_pc(_at: Vector2, data: Variant) -> void:
 func insert(uid: String) -> void:
 	var report: Dictionary = Room.insert(uid, Filesystem.for_node(Network.HOME_ID))
 	_show(report["lines"] as PackedStringArray)
-	_refresh_panel()
 
 
 # --- Клики -------------------------------------------------------------------------------
@@ -238,21 +257,14 @@ func click(object_id: String) -> void:
 	var kind: String = str(object.get("kind", ""))
 	# Системный блок: слева инвентарь, справа окно «Системный блок» (шаг 7.5). Второй клик — закрыть.
 	if kind == "system_block":
-		_close_panel()
 		if InventoryOverlay.is_case_open():
 			InventoryOverlay.close()
 		else:
 			InventoryOverlay.open(Inventory.PC)
 		return
-	if PANEL_KINDS.has(kind):
-		if _selected == object_id and _panel.visible:
-			_close_panel()
-			return
-		_selected = object_id
-		_refresh_panel()
-		return
-	_close_panel()
 	match kind:
+		"character":
+			CharacterTopics.talk(str(object.get("character", "")))
 		"monitor":
 			# Сценарная реакция (docs/tech/story-engine.md): на этапе сюжета вместо стола — диалог
 			# героя (поиск работы, решено 12.12.2026).
@@ -290,65 +302,6 @@ func click(object_id: String) -> void:
 			InventoryOverlay.open(str(object.get("container", "")))
 
 
-## Наполнить панель действий выбранного объекта (или обновить уже открытую).
-func _refresh_panel() -> void:
-	if _selected.is_empty():
-		return
-	var object: Dictionary = Locations.object(_selected)
-	if object.is_empty():
-		_close_panel()
-		return
-	for child: Node in _actions.get_children():
-		_actions.remove_child(child)
-		child.queue_free()
-	match str(object.get("kind", "")):
-		"character":
-			# Темы разговора (CharacterTopics): только доступные сейчас.
-			var character: String = str(object.get("character", ""))
-			var topics: Array = CharacterTopics.available(character)
-			for topic: Dictionary in topics:
-				var topic_id: String = str(topic["id"])
-				_action("Topic_" + topic_id, str(topic.get("title", topic_id)), func() -> void:
-					_close_panel()
-					CharacterTopics.choose(character, topic_id))
-			if topics.is_empty():
-				_action("Topic_none", Loc.t("Сейчас не о чем говорить"), _close_panel).disabled = true
-	_panel.visible = true
-	_place_panel(object)
-
-
-func _action(action_name: String, text: String, on_press: Callable) -> Button:
-	var button := Button.new()
-	button.name = action_name
-	button.text = text
-	button.pressed.connect(on_press)
-	_actions.add_child(button)
-	return button
-
-
-## Панель — сбоку от объекта, внутри экрана.
-func _place_panel(object: Dictionary) -> void:
-	var rect: Array = object.get("rect", [0, 0, 0, 0]) as Array
-	_panel.reset_size()
-	var screen: Vector2 = size
-	var right: float = (float(rect[0]) + float(rect[2])) * screen.x + 8.0
-	var left: float = float(rect[0]) * screen.x - _panel.size.x - 8.0
-	var x: float = right if right + _panel.size.x <= screen.x or left < 0.0 else left
-	var y: float = clampf(float(rect[1]) * screen.y, 0.0, maxf(0.0, screen.y - _panel.size.y))
-	_panel.position = Vector2(clampf(x, 0.0, maxf(0.0, screen.x - _panel.size.x)), y)
-
-
-func _close_panel() -> void:
-	_selected = ""
-	_panel.visible = false
-
-
-func _on_background_input(event: InputEvent) -> void:
-	var mouse: InputEventMouseButton = event as InputEventMouseButton
-	if mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
-		_close_panel()
-
-
 # --- Действия ----------------------------------------------------------------------------
 
 ## Сесть за ПК: рабочий стол или аварийная консоль, если система сломана.
@@ -370,7 +323,6 @@ func _exit_tree() -> void:
 ## квартиры ни упал («еле добрался до кровати», docs/gameplay/needs.md).
 func _on_passed_out() -> void:
 	NeedsManager.claim_pass_out(self)
-	_close_panel()
 	var curtain := PassOutCurtain.new()
 	add_child(curtain)
 	curtain.finished.connect(func() -> void:
@@ -402,7 +354,6 @@ func _check_eviction() -> void:
 	if to.is_empty():
 		return
 	_evicting = true
-	_close_panel()
 	var accepted: bool = ScreenVeil.cover(get_tree(), ScreenVeil.EVICT_SECONDS, func() -> void:
 		_evicting = false
 		Locations.enter(to)
@@ -416,7 +367,6 @@ func open_reading() -> ReadingOverlay:
 	var existing: ReadingOverlay = get_node_or_null("ReadingOverlay") as ReadingOverlay
 	if existing != null:
 		return existing
-	_close_panel()
 	var overlay := ReadingOverlay.new()
 	add_child(overlay)
 	return overlay
@@ -430,16 +380,13 @@ func _refresh_clock() -> void:
 	_card.refresh_time()
 
 
-## Esc: сначала закрывает панель действий, потом — меню игры.
+## Esc — меню игры.
 func _unhandled_input(event: InputEvent) -> void:
 	# В разговоре Esc — окну диалога: меню игры откроется поверх него.
 	if not event.is_action_pressed("ui_cancel") or DialogueManager.is_active():
 		return
 	get_viewport().set_input_as_handled()
-	if _panel.visible:
-		_close_panel()
-	else:
-		_pause.toggle()
+	_pause.toggle()
 
 
 ## Значок справа вверху: то же, что его горячая клавиша.
@@ -452,7 +399,6 @@ func _on_icon(id: String) -> void:
 		"inventory":
 			InventoryOverlay.toggle()
 		"menu":
-			_close_panel()
 			_pause.open()
 
 
@@ -474,7 +420,6 @@ func _build() -> void:
 	_background = ColorRect.new()
 	_background.name = "Background"
 	_background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_background.gui_input.connect(_on_background_input)
 	add_child(_background)
 	_background_art = TextureRect.new()
 	_background_art.name = "BackgroundArt"
@@ -497,27 +442,11 @@ func _build() -> void:
 	_hud.icons.pressed.connect(_on_icon)
 	_hud.tracker.open_requested.connect(func() -> void: PhoneOverlay.open("tasks"))
 
-	_panel = PanelContainer.new()
-	_panel.name = "ActionPanel"
-	_panel.visible = false
-	add_child(_panel)
-	_actions = VBoxContainer.new()
-	_actions.name = "Actions"
-	_panel.add_child(_actions)
-
 
 # --- Для тестов --------------------------------------------------------------------------
 
 func object_button(object_id: String) -> Button:
 	return _objects.get_node_or_null("Obj_" + object_id) as Button
-
-
-func action(action_name: String) -> Node:
-	return _actions.get_node_or_null(action_name)
-
-
-func actions_shown() -> bool:
-	return _panel.visible
 
 
 func output_text() -> String:

@@ -53,8 +53,21 @@ static func objects_in(location: String) -> Array:
 			"title": CharacterNames.display(id),
 			"pose": str(row.get("pose", "")), "outfit": str(row.get("outfit", "")),
 			"rect": row.get("rect", DEFAULT_RECT),
+			"mask": str(frame_in(location, id).get("mask", "")),
 		})
 	return found
+
+
+## Кадр локации, в котором персонаж нарисован: вариант из `background.with` под его нынешнюю позу
+## ({character, pose, image, mask}). {} — персонажа здесь нет или кадра с ним ещё нет.
+static func frame_in(location: String, character: String = "") -> Dictionary:
+	for variant: Dictionary in (Locations.def_of(location).get("background", {}) as Dictionary).get("with", []) as Array:
+		var who: String = str(variant.get("character", ""))
+		if not character.is_empty() and who != character:
+			continue
+		if location_of(who) == location and str(entry(who).get("pose", "")) == str(variant.get("pose", "")):
+			return variant
+	return {}
 
 
 ## Куда вывести героя из комнаты, которая закрылась: локация, где стоит дверь с `owner`, ведущая

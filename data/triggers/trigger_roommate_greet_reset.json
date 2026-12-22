@@ -1,0 +1,15 @@
+{
+  "_note": "Герой сменил место — при следующем разговоре соседка снова здоровается полной репликой (dlg_talk_roommate).",
+  "id": "trigger_roommate_greet_reset",
+  "on": "location_entered",
+  "requires": [
+    {
+      "flag": "world.roommate_greeted"
+    }
+  ],
+  "effects": [
+    {
+      "clear_flag": "world.roommate_greeted"
+    }
+  ]
+}

@@ -21,6 +21,17 @@ func _validate_one(id: String, loc: Dictionary, locations: Dictionary, dialogues
 		errors.append("%s: id должен начинаться с 'loc_'" % where)
 	if str(loc.get("title", "")).is_empty():
 		errors.append("%s: нет title" % where)
+	# Кадры с персонажем: картинки может ещё не быть (рендер идёт параллельно) — предупреждение.
+	for variant: Variant in (loc.get("background", {}) as Dictionary).get("with", []) as Array:
+		var frame: Dictionary = variant as Dictionary if variant is Dictionary else {}
+		for field: String in ["character", "pose", "image"]:
+			if str(frame.get(field, "")).is_empty():
+				errors.append("%s: кадру с персонажем нужно поле %s" % [where, field])
+		if not DataLoader.characters().has(str(frame.get("character", ""))):
+			errors.append("%s: кадр с неизвестным персонажем '%s'" % [where, frame.get("character", "")])
+		var image: String = str(frame.get("image", ""))
+		if not image.contains("{") and not ResourceLoader.exists(image):
+			warnings.append("%s: нет кадра с персонажем '%s'" % [where, image])
 	var seen: Dictionary = {}
 	for object_variant: Variant in loc.get("objects", []) as Array:
 		var object: Dictionary = object_variant as Dictionary

@@ -1,5 +1,5 @@
 {
-  "_note": "Заселение, день 1 (docs/story/main-arc.md, «Пролог и заселение»; тексты — docs/story/script/act1-jane-introduction.md, act1-day1-jane-usb.md). Начинается последней репликой пролога dlg_intro. Флаги квеста: roommate_home — соседка дома весь первый день, no_sleep — спать рано, knock — в её дверь надо постучать, return_usb — открыта тема «Вернуть флешку», bedtime — ПК больше не открыть.",
+  "_note": "Заселение, день 1 (docs/story/main-arc.md, «Пролог и заселение»; тексты — docs/story/script/act1-jane-introduction.md, act1-day1-jane-usb.md). Начинается последней репликой пролога dlg_intro. Флаги квеста: roommate_home — соседка дома весь первый день, no_sleep — спать рано, knock — соседку пора спросить про ПК: в её дверь надо постучать, открыта тема «Сломанный ПК», return_usb — открыта тема «Вернуть флешку», bedtime — ПК больше не открыть.",
   "id": "main_settling",
   "title": "Заселение",
   "type": "main",
@@ -78,6 +78,11 @@
     },
     {
       "id": "install",
+      "effects": [
+        {
+          "clear_flag": "quest.main_settling.knock"
+        }
+      ],
       "objectives": [
         {
           "type": "talk",
@@ -123,6 +128,11 @@
     },
     {
       "id": "go_back",
+      "effects": [
+        {
+          "clear_flag": "quest.main_settling.return_usb"
+        }
+      ],
       "objectives": [
         {
           "type": "visit_location",

@@ -1,0 +1,71 @@
+{
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). Разговор по клику на соседку: приветствие по обстоятельствам, доступные темы (characters.json, topics), последним — «Ничего». world.roommate_greeted — уже здоровались, пока герой не вышел (снимает trigger_roommate_greet_reset).",
+  "id": "dlg_talk_roommate",
+  "sources": [
+    "act1-day1-jane-usb.md"
+  ],
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "branch": [
+        {
+          "requires": [
+            {
+              "flag": "quest.main_settling.return_usb"
+            }
+          ],
+          "next": "usb"
+        },
+        {
+          "requires": [
+            {
+              "flag": "world.roommate_greeted"
+            }
+          ],
+          "next": "again"
+        },
+        {
+          "next": "first"
+        }
+      ]
+    },
+    "usb": {
+      "speaker": "roommate",
+      "emotion": "smile",
+      "text": "Ну что, получилось?",
+      "topics": "roommate",
+      "choices": [
+        {
+          "text": "Ничего"
+        }
+      ]
+    },
+    "again": {
+      "speaker": "roommate",
+      "emotion": "neutral",
+      "text": "Что-то ещё?",
+      "topics": "roommate",
+      "choices": [
+        {
+          "text": "Ничего"
+        }
+      ]
+    },
+    "first": {
+      "speaker": "roommate",
+      "emotion": "neutral",
+      "text": "Да? Что-то хотел?",
+      "effects": [
+        {
+          "set_flag": "world.roommate_greeted"
+        }
+      ],
+      "topics": "roommate",
+      "choices": [
+        {
+          "text": "Ничего"
+        }
+      ]
+    }
+  }
+}

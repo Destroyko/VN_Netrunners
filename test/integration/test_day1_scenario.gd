@@ -57,6 +57,24 @@ func _go(to: String) -> void:
 	fail_test("из %s нет двери в %s" % [Locations.current(), to])
 
 
+## Клик по соседке и выбор в её разговоре.
+func _ask(topic: String) -> void:
+	room.call("click", "chr_roommate")
+	assert_eq(_playing(), "dlg_talk_roommate")
+	_choose(topic)
+
+
+func _choose(text: String) -> void:
+	var texts: Array = DialogueManager.current.choices().map(func(c: Dictionary) -> String: return str(c["text"]))
+	assert_true(texts.has(text), "%s среди %s" % [text, texts])
+	assert_eq(texts.back(), "Ничего", "последним — всегда «Ничего»")
+	DialogueManager.choose(texts.find(text))
+
+
+func _said() -> String:
+	return str(DialogueManager.current.node().get("text", ""))
+
+
 ## Прежний пролог с медсестрой — как его запускает разработчик: консолью на первом экране.
 func _old_prologue() -> void:
 	DebugCommands.run("dialogue dlg_intro")
@@ -122,6 +140,8 @@ func test_prologue_and_first_day() -> void:
 	assert_eq(Locations.current(), "loc_corridor", "сначала стук")
 	_read("dlg_day1_knock")
 	assert_eq(Locations.current(), "loc_roommate_room", "«Входи»")
+	assert_false(DialogueManager.is_active(), "разговор начинает игрок")
+	_ask("Сломанный ПК")
 	_read("dlg_day1_usb")
 	assert_true(Inventory.has(FLASH))
 	assert_eq(_stage(), "install")
@@ -140,7 +160,7 @@ func test_prologue_and_first_day() -> void:
 	_go("loc_corridor")
 	_go("loc_roommate_room")
 	assert_eq(Locations.current(), "loc_roommate_room", "второй раз без стука")
-	assert_true(CharacterTopics.choose("roommate", "return_usb"))
+	_ask("Вернуть флешку")
 	_read("dlg_day1_usb_return")
 	assert_true(Inventory.has(FLASH), "флешка осталась у героя")
 	_go("loc_corridor")
@@ -186,8 +206,48 @@ func test_window_stays_when_one_dialogue_starts_the_next() -> void:
 	_go("loc_corridor")
 	_go("loc_roommate_room")
 	_read("dlg_day1_knock")
+	_ask("Сломанный ПК")
 	assert_eq(_playing(), "dlg_day1_usb")
 	assert_true(DialogueOverlay.box.visible, "новый разговор виден")
+
+
+func test_nothing_leaves_the_hero_in_the_room() -> void:
+	_until_pc_error()
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	_read("dlg_day1_knock")
+	room.call("click", "chr_roommate")
+	assert_eq(_said(), "Да? Что-то хотел?")
+	_choose("Ничего")
+	assert_false(DialogueManager.is_active())
+	assert_eq(Locations.current(), "loc_roommate_room")
+	assert_eq(_stage(), "ask", "тема никуда не делась")
+	room.call("click", "chr_roommate")
+	assert_eq(_said(), "Что-то ещё?", "второй раз подряд — короче")
+	_choose("Ничего")
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	assert_eq(Locations.current(), "loc_roommate_room", "второй раз без стука")
+	room.call("click", "chr_roommate")
+	assert_eq(_said(), "Да? Что-то хотел?", "вышел и вернулся")
+	_choose("Сломанный ПК")
+	_read("dlg_day1_usb")
+	room.call("click", "chr_roommate")
+	assert_eq(DialogueManager.current.choices().size(), 1, "тема закрыта — только «Ничего»")
+	_choose("Ничего")
+
+
+func test_roommate_is_drawn_in_her_room() -> void:
+	_until_pc_error()
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	_read("dlg_day1_knock")
+	assert_string_ends_with(str(room.call("background_path")), "bg_roommate_room_evening_bed.png")
+	Clock.advance(60)
+	assert_string_ends_with(str(room.call("background_path")), "bg_roommate_room_evening_bed.png", "в 22:30 она ещё с книгой")
+	var button: MaskButton = room.call("object_button", "chr_roommate") as MaskButton
+	assert_not_null(button, "клик — по силуэту")
+	assert_lt(button.used_rect().size.x, 400, "уголки — вокруг неё, шум маски не в счёт")
 
 
 func test_flash_left_in_the_pc_keeps_the_stage() -> void:
@@ -195,6 +255,7 @@ func test_flash_left_in_the_pc_keeps_the_stage() -> void:
 	_go("loc_corridor")
 	_go("loc_roommate_room")
 	_read("dlg_day1_knock")
+	_ask("Сломанный ПК")
 	_read("dlg_day1_usb")
 	Room.insert(Inventory.first_uid(FLASH), Filesystem.for_node(Network.HOME_ID))
 	assert_eq(_stage(), "install", "вставил — ещё не установил")
