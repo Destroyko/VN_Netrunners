@@ -34,8 +34,8 @@ static func home() -> String:
 
 
 ## Время суток для фона: ночь, утро, день, вечер, ночь — по тем же границам, что у `Clock`
-## (`balance.json`, `clock.time_of_day_bounds`). Картинок на утро пока нет: `background_alias`
-## в данных подставляет вместо него день.
+## (`balance.json`, `clock.time_of_day_bounds`). Картинки на утро ещё нет — `background_alias`
+## в данных подставляет вместо него день, для каждого кадра отдельно.
 static func time_of_day(minute_of_day: int) -> String:
 	var clock: Dictionary = DataLoader.balance().get("clock", {}) as Dictionary
 	var bounds: Dictionary = clock.get("time_of_day_bounds", DEFAULT_BOUNDS) as Dictionary
@@ -63,7 +63,11 @@ static func background_image(id: String, minute_of_day: int, pc_on: bool = false
 	var image: String = str(frame.get("image", background.get("image", "")))
 	if not talking.is_empty() and str(frame.get("character", "")) == talking:
 		image = str(frame.get("empty", image))
-	return image.replace("{time}", str(aliases.get(time, time))).replace("{pc}", "on" if pc_on else "off")
+	image = image.replace("{pc}", "on" if pc_on else "off")
+	var exact: String = image.replace("{time}", time)
+	if not aliases.has(time) or ResourceLoader.exists(exact):
+		return exact
+	return image.replace("{time}", str(aliases[time]))
 
 
 static func _balance() -> Dictionary:

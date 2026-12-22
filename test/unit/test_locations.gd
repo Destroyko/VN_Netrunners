@@ -75,8 +75,12 @@ func test_background_follows_pc_state() -> void:
 
 
 func test_morning_background_uses_day_picture() -> void:
-	# картинок на утро пока нет: подставляется день (`background_alias` в balance.json)
-	assert_eq(Locations.background_image("loc_kitchen", 9 * 60), "res://assets/backgrounds/kitchen/bg_kitchen_day.png")
+	# картинки на утро нет: подставляется день (`background_alias` в balance.json); есть — берётся она
+	DataLoader.locations()["loc_t"] = {"background": {"image": "res://assets/backgrounds/none/bg_none_{time}.png"}}
+	assert_eq(Locations.background_image("loc_t", 9 * 60), "res://assets/backgrounds/none/bg_none_day.png")
+	(DataLoader.balance()["locations"] as Dictionary)["background_alias"] = {"evening": "day"}
+	assert_eq(Locations.background_image("loc_room", 19 * 60, true), "res://assets/backgrounds/room/bg_room_main_evening_pc_on.png")
+	DataLoader.clear_cache()
 
 
 func test_visit_location_objective() -> void:

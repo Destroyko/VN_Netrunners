@@ -174,6 +174,8 @@ func _refresh_objects() -> void:
 		return
 	var visible_objects: Array = Locations.objects(Locations.current())
 	var ids: PackedStringArray = []
+	# Картинка появилась или пропала (кадр есть не на каждое время суток) — силуэты меняются на плашки.
+	ids.append(str(_background_art.visible))
 	for object: Dictionary in visible_objects:
 		# Поза — часть набора: сменилась — у персонажа другой силуэт.
 		ids.append(str(object.get("id", "")) + str(object.get("pose", "")))
@@ -191,9 +193,8 @@ func _object_button(object: Dictionary) -> Button:
 	var id: String = str(object.get("id", ""))
 	var rect: Array = object.get("rect", [0, 0, 0.1, 0.1]) as Array
 	var mask: String = str(object.get("mask", ""))
-	# Силуэт персонажа — только у кадра, где он нарисован: без картинки он был бы невидимым, но кликабельным.
-	var drawn: bool = str(object.get("kind", "")) != "character" or _background_art.visible
-	var masked: bool = drawn and not mask.is_empty() and ResourceLoader.exists(mask)
+	# Силуэт — только поверх картинки: без неё предмет был бы невидимым, но кликабельным.
+	var masked: bool = _background_art.visible and not mask.is_empty() and ResourceLoader.exists(mask)
 	var button: Button = MaskButton.new() if masked else Button.new()
 	button.name = "Obj_" + id
 	button.tooltip_text = str(object.get("title", id))
