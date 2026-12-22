@@ -13,7 +13,7 @@ extends RefCounted
 ## текст есть, в кадр говорящий не встаёт.
 ##
 ## Узлы новеллы (решено 12.12.2026): `image` — свой фон диалога (держится до следующего `image`,
-## пустая строка — снова сцена); `input` — поле ввода вместо выборов, значение — в переменную
+## пустая строка — снова сцена); `through_black` рядом с ним — сменить кадр через чёрное, `blur` — размыть или нет; `input` — поле ввода вместо выборов, значение — в переменную
 ## состояния; `fade` — затемнение с подписью, часы проматываются на `minutes`. Звонок — `call`
 ## у самого диалога: на месте собеседника телефон.
 ##
@@ -38,6 +38,8 @@ var _def: Dictionary = {}
 var _finished: bool = false
 ## Фон диалога сейчас (путь к картинке) — от последнего узла с `image`; "" — поверх сцены.
 var background: String = ""
+## Размытие кадра под окном (`blur` рядом с `image`, держится вместе с ним); null — как обычно.
+var blur: Variant = null
 ## Кто стоит в кадре: последний говоривший со спрайтом. На репликах героя, автора и мыслях
 ## собеседник остаётся — видно, как он слушает (решение 14.12.2026). "" — никого.
 var stage: String = ""
@@ -76,7 +78,7 @@ static func begin(dialogue_id: String, direct: bool = false) -> DialogueRun:
 
 ## Где идёт диалог и что в кадре — для сейва.
 func snapshot() -> Dictionary:
-	return {"id": id, "node": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background}
+	return {"id": id, "node": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur}
 
 
 ## Вернуться в диалог по снимку из сейва: тот же узел и кадр, эффекты узла, часы и журнал не
@@ -94,6 +96,7 @@ static func resume(saved: Dictionary) -> DialogueRun:
 	run.stage = str(saved.get("stage", ""))
 	run._looks = (saved.get("looks", {}) as Dictionary).duplicate(true)
 	run.background = str(saved.get("background", ""))
+	run.blur = saved.get("blur")
 	return run
 
 
@@ -176,7 +179,7 @@ func choose(index: int) -> bool:
 
 func _enter(target: String) -> void:
 	if directing and not node_id.is_empty():
-		_history.append({"node_id": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background})
+		_history.append({"node_id": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur})
 	var nodes: Dictionary = _def.get("nodes", {}) as Dictionary
 	var hops: int = 0
 	node_id = target
@@ -201,6 +204,7 @@ func _enter(target: String) -> void:
 	var shown: Dictionary = node()
 	if shown.has("image"):
 		background = str(shown["image"])
+		blur = shown.get("blur")
 	_update_stage(shown)
 	if directing:
 		return
@@ -245,6 +249,7 @@ func back() -> bool:
 	stage = str(state["stage"])
 	_looks = state["looks"] as Dictionary
 	background = str(state["background"])
+	blur = state["blur"]
 	_finished = false
 	return true
 

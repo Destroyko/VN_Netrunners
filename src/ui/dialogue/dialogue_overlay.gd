@@ -37,6 +37,10 @@ const SPEAKER_FONT_SIZE: int = 20
 const PHONE_IMAGE: String = "res://assets/ui/phone/phone_call.png"
 const PHONE_LAYOUT: String = "res://assets/ui/phone/phone_call.json"
 const FADE_SECONDS: float = 0.6
+## Смена кадра через чёрное (`through_black`): сколько держится полная темнота.
+const BLACK_SECONDS: float = 0.25
+## Подпись на чёрном гаснет перед проявлением кадра.
+const CAPTION_SECONDS: float = 0.3
 
 var box: PanelContainer
 ## Размытый кадр под окном — когда у диалога нет своего фона.
@@ -55,6 +59,8 @@ var _phone: TextureRect
 ## Затемнение с подписью (узел `fade`).
 var _fade: ColorRect
 var _fade_label: Label
+## Идёт смена кадра через чёрное; null — нет.
+var _crossing: Tween
 ## Поле ввода (узел `input`) и строка с причиной отказа.
 var _input: LineEdit
 var _input_done: Button
@@ -93,7 +99,7 @@ func _ready() -> void:
 	_set_shown(false)
 	_journal.visible = false
 	EventBus.dialogue_started.connect(func(_id: String) -> void: _on_started())
-	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: show_node())
+	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _on_node_changed())
 	# Двигатель сюжета слышит конец разговора раньше окна и мог уже начать следующий — его не прячем.
 	EventBus.dialogue_ended.connect(func(_id: String) -> void:
 		if not DialogueManager.is_active():
@@ -122,8 +128,49 @@ func _on_started() -> void:
 	show_node()
 
 
+func _on_node_changed() -> void:
+	var run: DialogueRun = DialogueManager.current
+	if run != null and bool(run.node().get("through_black", false)):
+		_cross_black()
+	else:
+		show_node()
+
+
+## Сменить кадр через чёрное: прежний гаснет, под чёрным ставится новый, реплика — когда он уже виден.
+func _cross_black() -> void:
+	_stop_crossing()
+	_set_box(false)
+	_crossing = create_tween()
+	if _fade.visible:
+		# Экран уже чёрный (узел `fade`): гаснет только подпись.
+		_crossing.tween_property(_fade_label, "modulate:a", 0.0, CAPTION_SECONDS)
+		_crossing.parallel().tween_property(_fade, "modulate:a", 1.0, CAPTION_SECONDS)
+	else:
+		_fade_label.text = ""
+		_fade.modulate.a = 0.0
+		_fade.visible = true
+		_crossing.tween_property(_fade, "modulate:a", 1.0, FADE_SECONDS)
+	_crossing.tween_callback(func() -> void:
+		_swap.hide_sprite()
+		_plaque.visible = false
+		_show_backdrop(DialogueManager.current))
+	_crossing.tween_interval(BLACK_SECONDS)
+	_crossing.tween_property(_fade, "modulate:a", 0.0, FADE_SECONDS)
+	_crossing.tween_callback(show_node)
+
+
+func _stop_crossing() -> void:
+	if _crossing == null:
+		return
+	_crossing.kill()
+	_crossing = null
+	_fade.visible = false
+	_fade_label.modulate.a = 1.0
+
+
 ## Показать текущий узел: говорящий, портрет, текст (набирается заново), выборы.
 func show_node() -> void:
+	_stop_crossing()
 	var run: DialogueRun = DialogueManager.current
 	if run == null:
 		_set_shown(false)
@@ -131,8 +178,7 @@ func show_node() -> void:
 	var node: Dictionary = run.node()
 	_director.refresh()
 	_place_choices()
-	_show_backdrop(run.background)
-	_blur.visible = not _backdrop.visible
+	_show_backdrop(run)
 	_phone.visible = run.is_call()
 	_place_phone()
 	if node.has("fade"):
@@ -168,7 +214,8 @@ func is_typing() -> bool:
 
 ## Клик / пробел / Enter: набор идёт — показать всю строку; нет — дальше (если нет выборов).
 func proceed() -> void:
-	if DialogueManager.current == null:
+	# Кадр меняется — клик ждёт: иначе пролистнулась бы реплика, которой ещё не видно.
+	if DialogueManager.current == null or is_crossing():
 		return
 	if is_typing():
 		_text.visible_characters = -1
@@ -192,6 +239,7 @@ func _process(delta: float) -> void:
 
 
 func _set_shown(on: bool) -> void:
+	_stop_crossing()
 	_set_box(on)
 	_blocker.visible = on
 	if not on:
@@ -223,11 +271,14 @@ func _set_box(on: bool) -> void:
 		_name_tab.visible = false
 
 
-func _show_backdrop(path: String) -> void:
+func _show_backdrop(run: DialogueRun) -> void:
+	var path: String = run.background
 	var has_image: bool = not path.is_empty() and ResourceLoader.exists(path)
 	_backdrop.visible = has_image
 	if has_image and (_backdrop.texture == null or _backdrop.texture.resource_path != path):
 		_backdrop.texture = load(path) as Texture2D
+	# Без указания в узле: сцена под разговором размыта, свой фон — резкий.
+	_blur.visible = not has_image if run.blur == null else bool(run.blur)
 
 
 ## Затемнение: окно реплики прячется, по центру подпись; клик — дальше (время уже прошло).
@@ -509,6 +560,10 @@ func _build() -> void:
 	_fade_label = Label.new()
 	_fade_label.name = "FadeCaption"
 	_fade_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Длинная реплика на чёрном переносится, а не упирается в края.
+	_fade_label.anchor_left = 0.15
+	_fade_label.anchor_right = 0.85
+	_fade_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_fade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fade_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_fade_label.add_theme_font_size_override("font_size", 26)
@@ -741,6 +796,19 @@ func blur_visible() -> bool:
 
 func fade_text() -> String:
 	return _fade_label.text if _fade.visible else ""
+
+
+func is_crossing() -> bool:
+	return _crossing != null
+
+
+## Насколько темно сейчас: 0 — кадр виден целиком, 1 — чёрный экран.
+func darkness() -> float:
+	return _fade.modulate.a if _fade.visible else 0.0
+
+
+func backdrop_path() -> String:
+	return _backdrop.texture.resource_path if _backdrop.visible and _backdrop.texture != null else ""
 
 
 func input_field() -> LineEdit:

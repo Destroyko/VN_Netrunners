@@ -55,7 +55,8 @@
       "speaker": "hero",
       "thought": true,
       "text": "Оказалось, я попал в аварию и на восемь лет впал в кому.",
-      "image": "res://assets/backgrounds/intro/bg_ward_wake.png",
+      "image": "res://assets/backgrounds/intro/bg_ward_wake_sharp.png",
+      "blur": true,
       "next": "l08"
     },
     "l08": {
@@ -69,6 +70,7 @@
       "thought": true,
       "text": "Помню, как очнулся и первым делом спросил, есть ли тут вайфай.",
       "image": "res://assets/backgrounds/intro/bg_ward_talk.png",
+      "blur": true,
       "next": "l10"
     },
     "l10": {
@@ -81,19 +83,23 @@
       "speaker": "hero",
       "thought": true,
       "text": "Следующие несколько месяцев я заново учился ходить и делать вещи, о которых раньше даже не задумывался.",
-      "image": "res://assets/backgrounds/intro/bg_ward_exit.png",
+      "fade": "Следующие несколько месяцев я заново учился ходить и делать вещи, о которых раньше даже не задумывался.",
       "next": "l12"
     },
     "l12": {
       "speaker": "hero",
       "thought": true,
       "text": "И потихоньку навёрстывал всё, что пропустил.",
+      "fade": "И потихоньку навёрстывал всё, что пропустил.",
       "next": "l13"
     },
     "l13": {
       "speaker": "hero",
       "thought": true,
       "text": "Если честно, я ожидал большего. Ни летающих машин, ни роботов-компаньонов.",
+      "image": "res://assets/backgrounds/intro/bg_ward_exit.png",
+      "blur": true,
+      "through_black": true,
       "next": "l14"
     },
     "l14": {
@@ -106,21 +112,14 @@
       "speaker": "hero",
       "thought": true,
       "text": "С общежитием вышла небольшая заминка. Восемь лет прогулов там почему-то не простили.",
-      "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
-      "effects": [
-        {
-          "move_to": "loc_corridor"
-        },
-        {
-          "set_energy": 80
-        }
-      ],
+      "fade": "С общежитием вышла небольшая заминка. Восемь лет прогулов там почему-то не простили.",
       "next": "l16"
     },
     "l16": {
       "speaker": "hero",
       "thought": true,
       "text": "Пришлось искать съёмное жильё. Спасибо родителям, подсобили деньгами на первое время.",
+      "fade": "Пришлось искать съёмное жильё. Спасибо родителям, подсобили деньгами на первое время.",
       "next": "l17"
     },
     "l17": {
@@ -129,9 +128,18 @@
       "text": "Ну вот. Так я здесь и оказался.",
       "effects": [
         {
+          "move_to": "loc_corridor"
+        },
+        {
+          "set_energy": 80
+        },
+        {
           "unlock_quest": "main_settling"
         }
       ],
+      "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
+      "blur": false,
+      "through_black": true,
       "end": true
     }
   }

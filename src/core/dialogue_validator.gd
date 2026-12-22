@@ -61,6 +61,10 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary
 			# Картинки может ещё не быть — арт идёт параллельно: предупреждение, не ошибка.
 			if not image.is_empty() and not ResourceLoader.exists(image):
 				warnings.append("%s: нет картинки фона '%s'" % [at, image])
+		if bool(node.get("through_black", false)) and not node.has("image"):
+			errors.append("%s: through_black меняет кадр, рядом нужен image" % at)
+		if node.has("blur") and not (node["blur"] is bool and node.has("image")):
+			errors.append("%s: blur — true или false и только рядом с image" % at)
 		for target: String in _targets(node):
 			if not nodes.has(target):
 				errors.append("%s: ссылка на несуществующий узел '%s'" % [at, target])
