@@ -3,9 +3,9 @@ extends Node
 ##   godot --path . res://tools/shot_dialogue_box.tscn -- <метка>
 ## Кладёт tools/out/box_<метка>_<что>.png.
 
-const SHOTS: Array = [["short", "dlg_day1_usb", "l09"], ["long", "dlg_day1_usb", "l25"], ["jane_long", "dlg_day1_usb", "l40"],
+const SHOTS: Array = [["short", "dlg_day1_usb", "l09"], ["long", "dlg_day1_usb", "l31"], ["jane_long", "dlg_day1_usb", "l33"],
 	["input", "dlg_day1_meet", "l03_name"], ["choices", "dlg_test", "ask"], ["thought", "dlg_intro_short", "l14"],
-	["name_long", "dlg_day1_usb", "l25"], ["black", "dlg_intro_short", "l12"], ["black_long", "dlg_intro_short", "l16"]]
+	["name_long", "dlg_day1_usb", "l31"], ["black", "dlg_intro_short", "l12"], ["black_long", "dlg_intro_short", "l16"]]
 const BACK: String = "res://assets/backgrounds/%s"
 
 
