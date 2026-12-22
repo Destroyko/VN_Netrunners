@@ -272,7 +272,8 @@ def save(name, parts):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     save_game_tap()
-    save_game("sfx_ui_click.wav", ui_click(), 0.3)
+    # Разработчик, 22.12.2026: щелчок на 15% тише первого варианта (был пик 0,3).
+    save_game("sfx_ui_click.wav", ui_click(), 0.3 * 0.85)
     kinds = {
         "voice_1_beeps.wav": beeps,
         "voice_2_syllables.wav": speak,
