@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## Узлы новеллы (решено 12.12.2026): `image` — свой фон диалога (держится до следующего `image`,
 ## пустая строка — снова сцена); `through_black` рядом с ним — сменить кадр через чёрное, `blur` — размыть или нет; `input` — поле ввода вместо выборов, значение — в переменную
-## состояния; `fade` — затемнение с подписью, часы проматываются на `minutes`. Звонок — `call`
+## состояния; `fade` — чёрный экран со строкой, часы проматываются на `minutes`, `below` — строка под прежней. Звонок — `call`
 ## у самого диалога: на месте собеседника телефон.
 ##
 ## Режиссёр (`directing`, tech/dialogue-format.md, «Режиссёр диалогов»): диалог идёт «вхолостую» —
@@ -102,6 +102,34 @@ static func resume(saved: Dictionary) -> DialogueRun:
 
 func node() -> Dictionary:
 	return (_def.get("nodes", {}) as Dictionary).get(node_id, {}) as Dictionary
+
+
+## Чёрный экран: строки группы, в которой стоит текущий узел `fade`, и номер его строки. Группа — узел и
+## следующие за ним по `next` с `below`.
+func black_group() -> Dictionary:
+	var nodes: Dictionary = _def.get("nodes", {}) as Dictionary
+	var first: String = node_id
+	var index: int = 0
+	while bool((nodes[first] as Dictionary).get("below", false)) and index < nodes.size():
+		var before: String = _black_before(nodes, first)
+		if before.is_empty():
+			break
+		first = before
+		index += 1
+	var lines: Array[String] = [str((nodes[first] as Dictionary)["fade"])]
+	var at: String = str((nodes[first] as Dictionary).get("next", ""))
+	while nodes.has(at) and bool((nodes[at] as Dictionary).get("below", false)) and lines.size() < nodes.size():
+		lines.append(str((nodes[at] as Dictionary).get("fade", "")))
+		at = str((nodes[at] as Dictionary).get("next", ""))
+	return {"lines": lines, "index": index}
+
+
+static func _black_before(nodes: Dictionary, id: String) -> String:
+	for other: String in nodes:
+		var node: Dictionary = nodes[other] as Dictionary
+		if node.has("fade") and str(node.get("next", "")) == id:
+			return other
+	return ""
 
 
 func is_finished() -> bool:

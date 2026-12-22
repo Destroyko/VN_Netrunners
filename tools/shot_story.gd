@@ -122,6 +122,8 @@ func _read(id: String) -> void:
 		DialogueOverlay.set_speed(0.0)
 		DialogueOverlay.show_node()
 		await _wait(DialogueSpriteSwap.SWAP_OTHER_SECONDS + 0.1)
+		while not DialogueOverlay.is_settled():
+			await _wait(0.05)
 		var shown: Dictionary = DialogueManager.current.node()
 		await _shot("%s_%s" % [id, at], "%s | %s | спрайт: %s | фон: %s" % [DialogueOverlay.speaker_text(),
 			DialogueOverlay.shown_text() if not shown.has("fade") else DialogueOverlay.fade_text(),

@@ -63,6 +63,10 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary
 				warnings.append("%s: нет картинки фона '%s'" % [at, image])
 		if bool(node.get("through_black", false)) and not node.has("image"):
 			errors.append("%s: through_black меняет кадр, рядом нужен image" % at)
+		if bool(node.get("below", false)) and not (node.has("fade") and _after_fade(nodes, node_id)):
+			errors.append("%s: below — строка под прежней на чёрном экране, нужен fade и fade перед ним" % at)
+		if node.has("cut") and not node.has("fade"):
+			errors.append("%s: cut бывает только у fade" % at)
 		if node.has("blur") and not (node["blur"] is bool and node.has("image")):
 			errors.append("%s: blur — true или false и только рядом с image" % at)
 		for target: String in _targets(node):
@@ -103,3 +107,7 @@ func _reachable(nodes: Dictionary, start: String) -> Dictionary:
 		for target: String in _targets(nodes[current] as Dictionary):
 			stack.append(target)
 	return seen
+
+
+func _after_fade(nodes: Dictionary, id: String) -> bool:
+	return nodes.values().any(func(node: Dictionary) -> bool: return node.has("fade") and str(node.get("next", "")) == id)

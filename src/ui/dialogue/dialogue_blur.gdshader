@@ -8,6 +8,8 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float lod = 0.6;
 uniform float spread = 1.5;
 uniform float dim = 0.85;
+// 0 — кадр как есть, 1 — размыт: для плавного перехода.
+uniform float strength = 1.0;
 
 void fragment() {
 	vec3 sum = vec3(0.0);
@@ -16,5 +18,5 @@ void fragment() {
 			sum += textureLod(screen_tex, SCREEN_UV + vec2(float(x), float(y)) * SCREEN_PIXEL_SIZE * spread, lod).rgb;
 		}
 	}
-	COLOR = vec4(sum / 25.0 * dim, 1.0);
+	COLOR = vec4(mix(textureLod(screen_tex, SCREEN_UV, 0.0).rgb, sum / 25.0 * dim, strength), 1.0);
 }

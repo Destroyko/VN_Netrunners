@@ -124,6 +124,11 @@ func test_first_click_completes_line_second_goes_on() -> void:
 	assert_eq(DialogueManager.current.node_id, "ask", "второй клик — следующая реплика")
 
 
+func _settle() -> void:
+	while not bool(overlay.call("is_settled")):
+		await get_tree().process_frame
+
+
 func test_novel_nodes_in_the_window() -> void:
 	DialogueManager.request("dlg_test_novel")
 	overlay.call("set_speed", 0.0)
@@ -141,6 +146,10 @@ func test_novel_nodes_in_the_window() -> void:
 	assert_eq(str(overlay.call("fade_text")), "спустя какое-то время", "подпись на чёрном")
 	assert_false(overlay.box.visible, "окно реплики спрятано на затемнении")
 	overlay.call("proceed")
+	assert_eq(DialogueManager.current.node_id, "later", "экран ещё темнеет — клик не листает")
+	await _settle()
+	overlay.call("proceed")
+	await _settle()
 	assert_false(bool(overlay.call("backdrop_visible")), "после пустого image — снова сцена")
 	assert_eq(str(overlay.call("fade_text")), "")
 
