@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Финальные кадры игры пачками по 1–2 часа: по одному, 1920×1080. Запускать только по слову разработчика.
+# Финальные кадры игры пачками по 1–3 часа: по одному, 1920×1080. Запускать только по слову разработчика.
 # Состав пачек и что стоит в игре сейчас — docs/art/render-list.md.
-#   bash tools/blockout/hybrid_draft/final_batch.sh 1        — пачка 1 (номера 1–7); кончилась — очередь остановилась
+#   bash tools/blockout/hybrid_draft/final_batch.sh 1        — пачка 1 (номера 1–4); кончилась — очередь остановилась
 #   LIST=1 bash … 1                                          — только показать пачку, ничего не считать
 #   PICK='corridor|ward' bash … 1                            — только кадры, чьё имя подходит под выражение
 #   RES=320,180 CS=16 GAME=0 DEST=… bash … 1                 — проверить саму очередь на крошечных кадрах, не трогая игру
@@ -12,7 +12,7 @@
 # Пока очередь идёт, компьютер не засыпает (настройки питания не меняются); кончилась — засыпает как обычно.
 set -u
 {   # скобки: bash читает файл целиком до запуска, и правка скрипта во время ночи очередь не ломает
-BATCH=${1:?номер пачки: 1–7}
+BATCH=${1:?номер пачки: 1–4}
 cd "$(dirname "$0")/../../.."
 H=tools/blockout/hybrid_draft
 DEST=${DEST:-$(cygpath -m "$PWD")/assets/_source/blockout/renders/final}
@@ -77,18 +77,16 @@ case $BATCH in
      frame bg_roommate_room_evening_bed frame_jane evening jane_bed_book
      frame bg_roommate_room_evening frame_jane evening;;
   2) hero main;;                                                           # комната героя, общий вид
-  3) hero pc;;                                                             # комната героя, за ПК
-  4) frame bg_corridor_night frame_corridor_room night                     # ночь дня 1 и утро дня 2
-     frame bg_corridor_morning frame_corridor_room morning
+  3) frame bg_corridor_day frame_corridor_room day                         # всё остальное из дней 1–2, ~3 часа
+     hero pc                                                               # комната героя, за ПК
+     for p in night morning; do frame bg_corridor_$p frame_corridor_room $p; done
      frame bg_kitchen_morning_sitting frame_living_kitchen morning jane_kitchen_coffee
-     frame bg_kitchen_morning frame_living_kitchen morning
-     frame bg_corridor_day frame_corridor_room day;;
-  5) for p in day evening night; do frame bg_kitchen_$p frame_living_kitchen $p; done
+     for p in morning day evening night; do frame bg_kitchen_$p frame_living_kitchen $p; done
      for p in evening night; do frame bg_living_$p frame_living_sofa $p; done;;
-  6) for p in day morning; do frame bg_living_$p frame_living_sofa $p; done
+  4) for p in day morning; do frame bg_living_$p frame_living_sofa $p; done
      frame bg_living_day_sofa frame_living_sofa day jane_sofa_phone
-     for p in day morning; do frame bg_roommate_room_$p frame_jane $p; done;;
-  7) # ночью мониторы горят и без неё: герой застаёт её за ПК
+     for p in day morning; do frame bg_roommate_room_$p frame_jane $p; done
+     # ночью мониторы горят и без неё: герой застаёт её за ПК
      frame bg_roommate_room_night frame_jane night "" PCON=1
      frame bg_roommate_room_night_at_pc frame_jane night jane_pc_focus
      frame bg_roommate_room_night_at_pc_knees frame_jane night jane_pc_knees;;
