@@ -1,11 +1,11 @@
 class_name PhoneBanner
 extends PanelContainer
 ## Уведомление внизу справа (docs/gameplay/messages.md, «Уведомление на телефоне»): когда герой не за ПК,
-## всплывает светлое облачко с хвостиком, как в мессенджере: кто написал и что пришло — сообщение или
-## письмо. Самого текста нет, его читают в телефоне. Держится несколько секунд; клик открывает телефон на
+## сообщение из чата всплывает светлым облачком с хвостиком (кто написал), письмо — тёмным прямоугольником
+## с конвертом. Самого текста нет, его читают в телефоне. Держится несколько секунд; клик открывает телефон на
 ## этом чате или на почте. Правил здесь нет: что показать и когда, решает `PhoneOverlay`.
 
-## Клик по облачку: открыть чат этого собеседника или почту.
+## Клик по уведомлению: открыть чат этого собеседника или почту.
 signal chat_requested(contact: String)
 signal mail_requested
 
@@ -17,7 +17,10 @@ const RADIUS: float = 14.0
 ## Хвостик: насколько выступает вправо за облачко и какой высоты.
 const TAIL: Vector2 = Vector2(13, 24)
 const MIN_WIDTH: float = 170.0
+const GLYPH_SIZE: float = 22.0
 
+var _row: HBoxContainer
+var _glyph: TextureRect
 var _title: Label
 var _text: Label
 var _timer: Timer
@@ -36,10 +39,21 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_row = HBoxContainer.new()
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_row)
+	_glyph = TextureRect.new()
+	_glyph.name = "Envelope"
+	_glyph.texture = GameTheme.glyph("mail", GameTheme.DEFAULT_ID)
+	_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_child(_glyph)
 	var rows := VBoxContainer.new()
+	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_theme_constant_override("separation", 0)
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(rows)
+	_row.add_child(rows)
 	_title = Label.new()
 	_title.name = "From"
 	_title.add_theme_font_override("font", GameTheme.font("heading"))
@@ -51,7 +65,6 @@ func _init() -> void:
 	rows.add_child(_text)
 	# Облачко светлое, поэтому буквы — цветом тёмной панели.
 	_title.add_theme_color_override("font_color", DialogueSkin.color("panel"))
-	_text.add_theme_color_override("font_color", DialogueSkin.color("border"))
 	_timer = Timer.new()
 	_timer.one_shot = true
 	_timer.wait_time = SECONDS
@@ -69,14 +82,37 @@ func show_message(contact: String, title: String) -> void:
 	EventBus.notification_shown.emit("message")
 
 
-func show_mail(title: String) -> void:
-	_show("", true, title, Loc.t("Новое письмо"))
+func show_mail() -> void:
+	_show("", true, "", Loc.t("Новое электронное письмо"))
 	EventBus.notification_shown.emit("mail")
 
 
 ## `margin` — отступ от правого и нижнего края, `bottom` — сколько занято внизу.
 func fit(unit: float, margin: float, bottom: float) -> void:
 	_unit = unit
+	add_theme_stylebox_override("panel", _mail_box() if _is_mail else _bubble_box())
+	_row.add_theme_constant_override("separation", roundi(10 * unit))
+	_glyph.custom_minimum_size = Vector2(GLYPH_SIZE, GLYPH_SIZE) * unit
+	custom_minimum_size.x = 0.0 if _is_mail else roundf(MIN_WIDTH * unit)
+	_title.add_theme_font_size_override("font_size", roundi(TITLE_FONT_SIZE * unit))
+	_text.add_theme_font_size_override("font_size", roundi((TITLE_FONT_SIZE if _is_mail else TEXT_FONT_SIZE) * unit))
+	# Хвостик есть только у облачка: прямоугольник стоит вровень с краем.
+	offset_right = -margin - (0.0 if _is_mail else TAIL.x * unit)
+	offset_left = offset_right
+	offset_bottom = -bottom - margin
+	offset_top = offset_bottom
+	queue_redraw()
+
+
+func _mail_box() -> StyleBoxFlat:
+	var box: StyleBoxFlat = DialogueSkin.floating_box(12.0 * _unit)
+	box.content_margin_left = 14 * _unit
+	box.content_margin_right = 16 * _unit
+	return box
+
+
+func _bubble_box() -> StyleBoxFlat:
+	var unit: float = _unit
 	var box := StyleBoxFlat.new()
 	box.bg_color = _color()
 	box.set_corner_radius_all(roundi(RADIUS * unit))
@@ -87,15 +123,7 @@ func fit(unit: float, margin: float, bottom: float) -> void:
 	box.content_margin_bottom = 10 * unit
 	box.shadow_color = Color(0, 0, 0, 0.35)
 	box.shadow_size = roundi(5 * unit)
-	add_theme_stylebox_override("panel", box)
-	custom_minimum_size.x = roundf(MIN_WIDTH * unit)
-	_title.add_theme_font_size_override("font_size", roundi(TITLE_FONT_SIZE * unit))
-	_text.add_theme_font_size_override("font_size", roundi(TEXT_FONT_SIZE * unit))
-	offset_right = -margin - TAIL.x * unit
-	offset_left = offset_right
-	offset_bottom = -bottom - margin
-	offset_top = offset_bottom
-	queue_redraw()
+	return box
 
 
 func dismiss() -> void:
@@ -113,6 +141,9 @@ func _show(contact_id: String, is_mail: bool, title: String, text: String) -> vo
 	_is_mail = is_mail
 	_title.text = title
 	_text.text = text
+	_title.visible = not is_mail
+	_glyph.visible = is_mail
+	_text.add_theme_color_override("font_color", DialogueSkin.color("text" if is_mail else "border"))
 	visible = true
 	_timer.start()
 	if _fade != null:
@@ -139,6 +170,8 @@ static func _color() -> Color:
 
 ## Хвостик в правом нижнем углу: бок облачка плавно уходит вправо вниз и возвращается под него.
 func _draw() -> void:
+	if _is_mail:
+		return
 	var tail: Vector2 = TAIL * _unit
 	# На пиксель выше низа: у облачка он сглажен, вровень хвостик выглядел ступенькой.
 	var bottom: float = size.y - 1.0
@@ -156,10 +189,6 @@ func _draw() -> void:
 
 
 # --- Для тестов --------------------------------------------------------------------------
-
-func title_text() -> String:
-	return _title.text if visible else ""
-
 
 func body_text() -> String:
 	return _text.text if visible else ""

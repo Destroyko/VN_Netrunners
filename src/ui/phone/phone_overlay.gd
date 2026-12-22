@@ -80,7 +80,7 @@ func _ready() -> void:
 	_apply()
 	EventBus.message_received.connect(func(uid: String, _id: String) -> void: _on_message(uid))
 	# Интерфейс на время разговора прячется — телефон в руках тоже.
-	EventBus.mail_received.connect(func(_uid: String, id: String) -> void: _on_mail(id))
+	EventBus.mail_received.connect(func(_uid: String, _id: String) -> void: _on_mail())
 	EventBus.dialogue_started.connect(func(_id: String) -> void:
 		_banner.dismiss()
 		close())
@@ -101,11 +101,10 @@ func _on_message(uid: String) -> void:
 	_notify(func() -> void: _banner.show_message(contact, MessagesApp.name_of(contact)))
 
 
-func _on_mail(id: String) -> void:
+func _on_mail() -> void:
 	if not is_available() or (_open and _app == "mail"):
 		return
-	var from: String = str(Mailbox.definition(id).get("from", ""))
-	_notify(func() -> void: _banner.show_mail(from))
+	_notify(func() -> void: _banner.show_mail())
 
 
 ## В разговоре интерфейс спрятан — облачко подождёт его конца.

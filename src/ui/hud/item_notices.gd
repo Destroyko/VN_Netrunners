@@ -8,7 +8,8 @@ extends CanvasLayer
 
 ## Выше окна диалога (50).
 const LAYER: int = 55
-const SECONDS: float = 3.5
+## Вместе с появлением и уходом — 2,8 с (разработчик, 22.12.2026: 2,5–3).
+const SECONDS: float = 2.3
 ## Пауза между строками: каждую успевают заметить.
 const STEP_SECONDS: float = 0.7
 const SLIDE_SECONDS: float = 0.25

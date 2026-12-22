@@ -197,8 +197,11 @@ func test_banner_opens_chat() -> void:
 func test_mail_banner_opens_mail() -> void:
 	Mailbox.deliver("mail_job_1")
 	var banner: PhoneBanner = PhoneOverlay.banner()
-	assert_eq(banner.body_text(), "Новое письмо")
-	assert_eq(banner.title_text(), str(Mailbox.definition("mail_job_1")["from"]))
+	assert_eq(banner.body_text(), "Новое электронное письмо")
+	assert_true((banner.find_child("Envelope", true, false) as Control).visible, "с конвертом")
+	Messenger.deliver("msg_test")
+	assert_false((banner.find_child("Envelope", true, false) as Control).visible, "у сообщения конверта нет")
+	Mailbox.deliver("mail_job_1")
 	banner.mail_requested.emit()
 	assert_eq(PhoneOverlay.current_app(), "mail")
 	assert_false(banner.visible, "телефон открыт — облачка нет")
