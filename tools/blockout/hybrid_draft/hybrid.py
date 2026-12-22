@@ -78,7 +78,8 @@ if "knees" in E("JANE", ""):
     J_.SCREEN_MODE = "leisure"
 # мониторы Джейн горят только в кадре, где она за компьютером (characters-in-scenes.md)
 # в комнате Джейн ПК горит, только когда она за ним (поза _pc_); пустая комната днём — экраны тёмные
-pc_on = not (A.room_of(sc.camera) == "jane" and "_pc_" not in E("JANE", "")) and not E("PCOFF")   # PCOFF=1 — кадр «ПК выключен»
+# PCOFF=1 — кадр «ПК выключен»; PCON=1 — комната Джейн без неё, но мониторы горят (фон разговора у ПК)
+pc_on = not (A.room_of(sc.camera) == "jane" and "_pc_" not in E("JANE", "") and not E("PCON")) and not E("PCOFF")
 # ALBS — выборки EEVEE прохода цветов: при 32 мягкие тени ламп оставляли в цвете материалов мелкое зерно, днём оно
 # видно на полу, стенах и шторах; выборки Cycles его не убирают (22.12.2026)
 A.setup(phase, A.room_of(sc.camera), int(E("ALBS", "32")), pc_on)

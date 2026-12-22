@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Финальные кадры квартиры и пролога очередью: по одному, 1920×1080. Запускать только по слову разработчика.
+#   bash tools/blockout/hybrid_draft/final_night.sh 1        — первая ночь: пролог, палата, квартира без комнаты героя
+#   bash tools/blockout/hybrid_draft/final_night.sh 2        — вторая ночь: комната героя
+#   LIST=1 bash … 1                                          — только показать очередь, ничего не считать
+#   PICK='main_night|ward' bash … 2                          — только кадры, чьё имя подходит под выражение
+#   RES=320,180 CS=16 DEST=… bash … 1                        — проверить саму очередь на крошечных кадрах
+# Готовый кадр пропускается, поэтому прерванную очередь продолжает тот же запуск. Ошибка в одном кадре остальные не
+# останавливает. Итог — renders/final/frames/<имя игры>.png, проходы — renders/final/work/<имя>/ (правка сборки без
+# рендера: ONLY=comp у frame.sh), журнал — renders/final/night<номер>.log. В игру кадры отсюда не копируются.
+# Пока очередь идёт, компьютер не засыпает (настройки питания не меняются); кончилась — засыпает как обычно.
+set -u
+{   # скобки: bash читает файл целиком до запуска, и правка скрипта во время ночи очередь не ломает
+NIGHT=${1:?номер ночи: 1 или 2}
+cd "$(dirname "$0")/../../.."
+H=tools/blockout/hybrid_draft
+DEST=${DEST:-$(cygpath -m "$PWD")/assets/_source/blockout/renders/final}
+mkdir -p "$DEST/work" "$DEST/frames"; LOG=$DEST/night$NIGHT.log
+export RES=${RES:-1920,1080}
+say() { echo "$(date '+%d.%m %T') $*" | tee -a "$LOG"; }
+OK=0; BAD=0; N=0
+# кадр ИМЯ КАМЕРА ФАЗА [ПОЗА] [ПЕРЕМЕННАЯ=значение …]; LINES=<имя> — линии того же вида уже посчитаны там
+frame() {
+  local name=$1 cam=$2 phase=$3 pose=${4:-}; shift 3; [ $# -gt 0 ] && shift
+  [[ $name =~ ${PICK:-.} ]] || return
+  N=$((N+1)); [ -n "${LIST:-}" ] && { echo "$N. $name — $cam $phase $pose $*"; return; }
+  [ -s "$DEST/frames/$name.png" ] && { say "есть: $name"; OK=$((OK+1)); return; }
+  local w=$DEST/work/$name t0=$SECONDS nola="" v; mkdir -p "$w"
+  for v in "$@"; do case $v in LINES=*) local src=$DEST/work/${v#LINES=}/la
+    [ -s "$src/la_frame.png" ] && { rm -rf "$w/la"; cp -r "$src" "$w/la"; nola="NOLA=1"; };; esac; done
+  rm -f "$w/frame.png"
+  say "начат: $name"
+  env "$@" $nola bash $H/frame.sh "$cam" "$phase" "$w" $pose > "$w/log.txt" 2>&1
+  if [ -s "$w/frame.png" ] && ! grep -q Traceback "$w"/log*.txt; then
+    cp "$w/frame.png" "$DEST/frames/$name.png"; OK=$((OK+1)); say "готов: $name, $(((SECONDS-t0)/60)) мин $(((SECONDS-t0)%60)) с"
+  else BAD=$((BAD+1)); say "ОШИБКА: $name, смотри $w/log.txt"; fi
+}
+ward() {
+  [[ bg_ward =~ ${PICK:-.} ]] || return
+  N=$((N+1)); [ -n "${LIST:-}" ] && { echo "$N. палата: bg_ward_wake_sharp, bg_ward_talk, bg_ward_exit"; return; }
+  [ -s "$DEST/frames/bg_ward_exit.png" ] && { say "есть: палата"; return; }
+  say "начат: палата, три кадра"; local w=$DEST/work/ward n
+  CS=${CS:-1024} bash $H/ward/ward_frame.sh "$w" > "$DEST/work/ward.txt" 2>&1
+  # размытие первого кадра (гаусс, радиус 10) — после рендера, при переносе в игру
+  for n in wake talk exit; do
+    if [ -s "$w/$n/frame.png" ]; then cp "$w/$n/frame.png" "$DEST/frames/bg_ward_$([ $n = wake ] && echo wake_sharp || echo $n).png"
+    else BAD=$((BAD+1)); say "ОШИБКА: палата $n, смотри work/ward.txt"; fi
+  done; say "палата закончена"
+}
+if [ -z "${LIST:-}" ]; then
+  if ! mkdir "$DEST/.lock" 2>/dev/null; then echo "очередь уже идёт (или оборвалась: тогда удали $DEST/.lock)"; exit 1; fi
+  # не давать системе уснуть, пока жив этот процесс
+  powershell -NoProfile -WindowStyle Hidden -Command "\$k=Add-Type -PassThru -Name K -Namespace N -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);'; while(\$true){[void]\$k::SetThreadExecutionState([uint32]2147483649); Start-Sleep 50}" & AWAKE=$!
+  trap 'kill $AWAKE 2>/dev/null; rmdir "$DEST/.lock" 2>/dev/null' EXIT
+  say "очередь $NIGHT, размер $RES"
+fi
+if [ "$NIGHT" = 1 ]; then
+  ward
+  frame bg_corridor_arrival frame_corridor_entry day "" DRESS=boxes
+  frame bg_corridor_arrival_jane frame_corridor_entry day jane_door_greet DRESS=boxes
+  frame bg_room_empty frame_main day "" DRESS=empty
+  frame bg_roommate_room_evening_bed frame_jane evening jane_bed_book
+  frame bg_kitchen_morning_sitting frame_living_kitchen morning jane_kitchen_coffee
+  for p in day evening night morning; do frame bg_corridor_$p frame_corridor_room $p; done
+  for p in day evening night morning; do frame bg_kitchen_$p frame_living_kitchen $p; done
+  # пустая комната нужна и там, где есть Джейн: в разговоре за спрайтом стоит размытый кадр без неё
+  # (ночью мониторы горят: герой застаёт её за ПК)
+  frame bg_roommate_room_night frame_jane night "" PCON=1
+  for p in evening day morning; do frame bg_roommate_room_$p frame_jane $p; done
+  frame bg_roommate_room_night_at_pc frame_jane night jane_pc_focus
+  frame bg_roommate_room_night_at_pc_knees frame_jane night jane_pc_knees
+  for p in day evening night morning; do frame bg_living_$p frame_living_sofa $p; done
+  frame bg_living_day_sofa frame_living_sofa day jane_sofa_phone
+else
+  for c in main pc; do for p in day evening night morning; do
+    frame bg_room_${c}_${p}_pc_on frame_$c $p
+    frame bg_room_${c}_${p}_pc_off frame_$c $p "" PCOFF=1 LINES=bg_room_${c}_${p}_pc_on
+  done; done
+fi
+[ -n "${LIST:-}" ] || say "всё: готово $OK, ошибок $BAD, $((SECONDS/60)) мин"
+exit 0
+}
