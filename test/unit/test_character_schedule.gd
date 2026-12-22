@@ -53,7 +53,9 @@ func test_weekend_day_room_open() -> void:
 
 
 func test_night_room_locked_even_when_home() -> void:
-	Clock.set_time(1, 23 * 60)
+	Clock.set_time(1, 23 * 60 + 59)
+	assert_true(CharacterSchedule.room_open(WHO), "до полуночи можно зайти")
+	Clock.set_time(2, 0)
 	assert_true(CharacterSchedule.is_home(WHO))
 	assert_false(CharacterSchedule.room_open(WHO))
 	Clock.set_time(2, 3 * 60)
@@ -64,19 +66,19 @@ func test_night_room_locked_even_when_home() -> void:
 func test_eviction_points_to_the_corridor() -> void:
 	Clock.set_time(1, 13 * 60)
 	assert_eq(CharacterSchedule.evict_to(ROOM), "", "днём комната открыта")
-	Clock.set_time(1, 22 * 60)
+	Clock.set_time(2, 0)
 	assert_eq(CharacterSchedule.evict_to(ROOM), "loc_corridor")
 	assert_eq(CharacterSchedule.evict_to("loc_room"), "", "своя комната не выгоняет")
 
 
-## Ночь за ПК: сначала работает, последний час перед сном отдыхает; консоль видна только после раскрытия.
+## За ПК с 22:00: первый час отдыхает, потом работает; консоль видна только после раскрытия.
 func test_night_poses_by_hour_and_reveal() -> void:
-	for step: Array in [[0, "at_pc_leisure"], [4 * 60 + 59, "at_pc_leisure"], [5 * 60, "at_pc_knees"]]:
+	for step: Array in [[22 * 60, "at_pc_knees"], [23 * 60, "at_pc_leisure"], [60, "at_pc_leisure"]]:
 		Clock.set_time(2, int(step[0]))
 		assert_eq(str(CharacterSchedule.entry(WHO)["pose"]), step[1])
 		_assert_frame_exists()
 	GameState.set_flag("story.roommate_revealed")
-	for step: Array in [[60, "at_pc"], [5 * 60, "at_pc_knees"]]:
+	for step: Array in [[22 * 60, "at_pc_knees"], [23 * 60, "at_pc"], [60, "at_pc"]]:
 		Clock.set_time(2, int(step[0]))
 		assert_eq(str(CharacterSchedule.entry(WHO)["pose"]), step[1])
 		_assert_frame_exists()

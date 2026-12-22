@@ -78,7 +78,7 @@ func test_topic_follows_the_talk_without_a_break() -> void:
 
 
 func test_hero_is_moved_out_when_the_room_closes() -> void:
-	Clock.set_time(1, 21 * 60 + 59)
+	Clock.set_time(1, 23 * 60 + 59)
 	var room: Node = _room("loc_roommate_room")
 	ScreenVeil.animate = true
 	Clock.advance(1)
