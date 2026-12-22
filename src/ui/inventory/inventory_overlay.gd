@@ -372,6 +372,8 @@ func _style_danger(button: Button, filled: bool) -> void:
 # --- Ввод ---------------------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	# Интерфейс на время разговора прячется; кончился — окно снова на месте, как было.
+	visible = not DialogueManager.is_active()
 	# Пустая строка статуса не занимает места под карточкой; текст в неё пишут многие действия.
 	_status.visible = not _status.text.is_empty()
 	# Меню игры открылось или сцена ушла — окно закрывается.
@@ -380,7 +382,7 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if panel.visible and event.is_action_pressed("ui_cancel"):
+	if visible and panel.visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
 

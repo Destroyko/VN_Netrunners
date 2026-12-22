@@ -167,7 +167,7 @@ func _build() -> void:
 			ensure_shortcuts()
 			_fill_icons())
 
-	# Самочувствие и деньги — в строке свёрнутого телефона (PhoneOverlay), трекер задачи — в
+	# Самочувствие и деньги — в панели задач, трекер задачи — в
 	# правом верхнем углу стола, мысли героя — внизу по центру.
 	_windows = Control.new()
 	_windows.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -1,6 +1,6 @@
 class_name PhoneBanner
 extends PanelContainer
-## Уведомление над свёрнутым телефоном (docs/gameplay/messages.md, «Уведомления»): когда герой не за
+## Уведомление о сообщении внизу справа (docs/gameplay/messages.md, «Уведомления»): когда герой не за
 ## ПК, новое сообщение всплывает плашкой — имя и начало текста. Держится несколько секунд; клик
 ## открывает телефон на этом чате. Правил здесь нет: что показать и когда, решает `PhoneOverlay`.
 
@@ -59,6 +59,11 @@ func show_message(contact: String, title: String, text: String) -> void:
 	EventBus.notification_shown.emit("message")
 
 
+func fit(font_size: int) -> void:
+	for label: Label in [_title, _text]:
+		label.add_theme_font_size_override("font_size", font_size)
+
+
 func dismiss() -> void:
 	visible = false
 	_contact = ""
@@ -70,14 +75,6 @@ func contact() -> String:
 
 
 func _apply_style() -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = GameTheme.color("panel")
-	style.border_color = GameTheme.color("accent")
-	style.border_width_left = 3
-	style.set_corner_radius_all(int((GameTheme.load_theme(GameTheme.current_id).get("shape", {}) as Dictionary).get("radius", 4)))
-	style.set_content_margin_all(10)
-	style.shadow_color = Color(0, 0, 0, 0.3)
-	style.shadow_size = 6
-	add_theme_stylebox_override("panel", style)
-	_title.add_theme_color_override("font_color", GameTheme.color("text"))
-	_text.add_theme_color_override("font_color", GameTheme.color("text_dim"))
+	add_theme_stylebox_override("panel", DialogueSkin.floating_box(12.0))
+	_title.add_theme_color_override("font_color", DialogueSkin.color("accent"))
+	_text.add_theme_color_override("font_color", DialogueSkin.color("text"))

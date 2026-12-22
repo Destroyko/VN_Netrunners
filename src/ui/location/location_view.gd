@@ -25,9 +25,9 @@ const PANEL_KINDS: PackedStringArray = ["character"]
 var _background: ColorRect
 var _background_art: TextureRect
 var _objects: Control
-## Карточка сцены слева вверху: время суток, время и место (как в новеллах).
+## Интерфейс поверх сцены: карточка, значки, строка цели, мысли героя.
+var _hud: RoomHud
 var _card: SceneCard
-var _menu: Button
 var _output: Label
 var _panel: PanelContainer
 var _actions: VBoxContainer
@@ -41,6 +41,8 @@ var _shown_background: String = ""
 ## Идёт затемнение «пора к себе»: второй раз не запускать.
 var _evicting: bool = false
 
+## Подпись полосы «назад» на экране 1280×720; на большем растёт вместе с интерфейсом.
+const BACK_FONT_SIZE: int = 16
 const EVICT_THOUGHT: String = "room_closed"
 
 
@@ -49,7 +51,6 @@ func _ready() -> void:
 	_pause = PauseMenu.new()
 	_pause.main_menu_requested.connect(_on_menu)
 	add_child(_pause)
-	_menu.pressed.connect(_pause.open)
 	PhoneOverlay.attach(self)
 	# Сон и ожидание идут из будильника в телефоне; итог — строкой внизу.
 	EventBus.rested.connect(_on_rested)
@@ -78,6 +79,9 @@ func _ready() -> void:
 	EventBus.pc_power_changed.connect(func(_on: bool) -> void:
 		_refresh_panel()
 		_refresh_background())
+	get_viewport().size_changed.connect(func() -> void:
+		_shown_ids = []
+		_refresh_objects())
 	_show_location()
 	_refresh_clock()
 	_show_wake()
@@ -163,6 +167,7 @@ func _object_button(object: Dictionary) -> Button:
 	elif str(object.get("kind", "")) == "back":
 		# «Назад» — полоса внизу экрана, подпись из данных.
 		button.text = str(object.get("title", id))
+		button.add_theme_font_size_override("font_size", roundi(BACK_FONT_SIZE * _unit()))
 		var bar := StyleBoxFlat.new()
 		bar.bg_color = Color(0, 0, 0, 0.45)
 		bar.border_color = Color(1, 1, 1, 0.18)
@@ -195,6 +200,11 @@ func _object_button(object: Dictionary) -> Button:
 		button.set_drag_forwarding(Callable(), _can_drop_on_pc, _drop_on_pc)
 	button.pressed.connect(click.bind(id))
 	return button
+
+
+## Во сколько раз экран больше 1280×720. Сцена, снятая с экрана, до удаления ещё слышит шину — у неё экрана нет.
+func _unit() -> float:
+	return RoomHud.unit_for(get_viewport_rect().size) if is_inside_tree() else 1.0
 
 
 func _can_drop_on_pc(_at: Vector2, data: Variant) -> bool:
@@ -431,6 +441,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pause.toggle()
 
 
+## Значок справа вверху: то же, что его горячая клавиша.
+func _on_icon(id: String) -> void:
+	match id:
+		"journal":
+			PhoneOverlay.toggle_tasks()
+		"phone":
+			PhoneOverlay.toggle()
+		"inventory":
+			InventoryOverlay.toggle()
+		"menu":
+			_close_panel()
+			_pause.open()
+
+
 func pause_menu() -> PauseMenu:
 	return _pause
 
@@ -465,37 +489,12 @@ func _build() -> void:
 	_objects.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_objects)
 
-	# Слева вверху — карточка сцены (время суток, время, место), справа — кнопка меню.
-	_card = SceneCard.new()
-	_card.use_theme(GameTheme.current_id)
-	_card.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 12)
-	add_child(_card)
-	_menu = Button.new()
-	_menu.name = "Menu"
-	_menu.text = Loc.t("Меню (Esc)")
-	_menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
-	_menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	add_child(_menu)
-
-	_output = Label.new()
-	_output.name = "Output"
-	_output.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_output.offset_top = -96
-	_output.offset_left = 16
-	# Справа внизу лежит свёрнутый телефон — текст до него не доходит.
-	_output.offset_right = -PhoneOverlay.WIDTH - 2 * PhoneOverlay.MARGIN
-	_output.offset_bottom = -12
-	_output.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_output.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_output.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_output)
-
-	# Строка цели — в правом верхнем углу, под часами; клик достаёт телефон на «Задачах».
-	var tracker := QuestTracker.new()
-	tracker.use_theme(GameTheme.current_id)
-	tracker.place_top_right()
-	tracker.open_requested.connect(func() -> void: PhoneOverlay.open("tasks"))
-	add_child(tracker)
+	_hud = RoomHud.new()
+	add_child(_hud)
+	_card = _hud.card
+	_output = _hud.output
+	_hud.icons.pressed.connect(_on_icon)
+	_hud.tracker.open_requested.connect(func() -> void: PhoneOverlay.open("tasks"))
 
 	_panel = PanelContainer.new()
 	_panel.name = "ActionPanel"
@@ -561,3 +560,7 @@ func _art_rect() -> Rect2:
 
 func scene_card() -> SceneCard:
 	return _card
+
+
+func hud() -> RoomHud:
+	return _hud

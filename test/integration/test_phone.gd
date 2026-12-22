@@ -1,5 +1,5 @@
 extends GutTest
-## Смартфон (docs/gameplay/devices.md): свёрнут в углу со строкой состояния, Q достаёт и убирает,
+## Смартфон (docs/gameplay/devices.md): убранного на экране нет, Q достаёт и убирает,
 ## приложения, меню игры его прячет, вне игры его нет.
 
 var holder: Control
@@ -26,11 +26,13 @@ func _press_q() -> void:
 	PhoneOverlay._unhandled_input(key)
 
 
-func test_phone_lies_folded_with_status() -> void:
-	assert_true(PhoneOverlay.frame.visible)
+func test_closed_phone_is_not_on_screen() -> void:
+	assert_false(PhoneOverlay.frame.visible, "внизу кадра ничего не торчит")
 	assert_false(PhoneOverlay.is_open())
+	PhoneOverlay.open()
+	assert_true(PhoneOverlay.frame.visible)
 	GameState.add_money(150)
-	assert_eq(PhoneOverlay.status().money_text(), "%d ₽" % GameState.money, "деньги видно всегда")
+	assert_eq(PhoneOverlay.status().money_text(), "%d ₽" % GameState.money, "деньги в строке состояния")
 
 
 func test_q_opens_and_closes() -> void:
@@ -56,7 +58,32 @@ func test_pause_menu_hides_phone() -> void:
 	assert_false(PhoneOverlay.is_open())
 	Clock.resume(PauseMenu.PAUSE_REASON)
 	PhoneOverlay._process(0.0)
-	assert_true(PhoneOverlay.frame.visible, "меню закрыли — телефон снова в углу")
+	assert_true(PhoneOverlay.is_available(), "меню закрыли — телефон снова можно достать")
+
+
+## Выезжает из-под нижнего края и уезжает обратно; пока уезжает, кнопки не нажимаются.
+func test_phone_slides_from_below() -> void:
+	PhoneOverlay.animate = true
+	PhoneOverlay.open()
+	PhoneOverlay._process(0.01)
+	var low: float = PhoneOverlay.frame.offset_top
+	for i: int in 30:
+		PhoneOverlay._process(0.03)
+	assert_lt(PhoneOverlay.frame.offset_top, low, "едет вверх")
+	PhoneOverlay.close()
+	PhoneOverlay._process(0.01)
+	assert_true(PhoneOverlay.frame.visible, "ещё уезжает")
+	assert_eq(PhoneOverlay.frame.mouse_behavior_recursive, Control.MOUSE_BEHAVIOR_DISABLED)
+	for i: int in 30:
+		PhoneOverlay._process(0.03)
+	assert_false(PhoneOverlay.frame.visible)
+	PhoneOverlay.animate = false
+
+
+func test_dialogue_puts_phone_away() -> void:
+	PhoneOverlay.open()
+	DialogueManager.request("dlg_test")
+	assert_false(PhoneOverlay.is_open())
 
 
 func test_no_phone_during_dialogue() -> void:
@@ -152,13 +179,13 @@ func test_home_button_on_bezel() -> void:
 	assert_true(PhoneOverlay.is_open())
 	home.emit_signal("pressed")
 	assert_false(PhoneOverlay.is_open(), "с домашнего экрана — убрать телефон")
-	assert_false(home.visible, "у свёрнутого кнопки нет")
+	assert_false(home.is_visible_in_tree(), "у убранного кнопки нет")
 
 
-func test_banner_over_folded_phone_opens_chat() -> void:
+func test_banner_opens_chat() -> void:
 	Messenger.deliver("msg_test")
 	var banner: PhoneBanner = PhoneOverlay.banner()
-	assert_true(banner.visible, "сообщение — плашка над свёрнутым телефоном")
+	assert_true(banner.visible, "сообщение — плашка внизу справа")
 	assert_eq(banner.contact(), "roommate")
 	banner.chat_requested.emit("roommate")
 	assert_eq(PhoneOverlay.current_app(), "messages", "клик — телефон на «Сообщениях»")

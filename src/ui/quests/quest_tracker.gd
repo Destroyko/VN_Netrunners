@@ -11,6 +11,8 @@ extends PanelContainer
 signal open_requested
 
 const MAX_WIDTH: float = 320.0
+const TITLE_FONT_SIZE: int = 12
+const GOAL_FONT_SIZE: int = 16
 ## Отступ строки от верхнего и правого края экрана.
 const TOP_OFFSET: float = 72.0
 const SIDE_OFFSET: float = 16.0
@@ -19,6 +21,10 @@ const DONE_SECONDS: float = 4.0
 ## Группа узлов, которые накрывают экран: пока такой узел виден, строки цели нет.
 const COVER_GROUP: String = "covers_goal_line"
 
+## Во сколько раз крупнее обычного (в комнате растёт вместе с экраном, на столе ПК — 1).
+var _unit: float = 1.0
+## Отступ от правого края; меньше нуля — строку в угол не ставили.
+var _side: float = -1.0
 var _title: Label
 var _goal: Label
 var _done_left: float = 0.0
@@ -49,7 +55,7 @@ func _init() -> void:
 	add_child(rows)
 	_title = Label.new()
 	_title.name = "Title"
-	_title.add_theme_font_size_override("font_size", 12)
+	_title.add_theme_font_size_override("font_size", TITLE_FONT_SIZE)
 	_title.add_theme_color_override("font_color", Color("#ffcf5a"))
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -63,12 +69,21 @@ func _init() -> void:
 	mouse_exited.connect(func() -> void: add_theme_stylebox_override("panel", _style))
 
 
+## Размер строки под экран.
+func fit(unit: float) -> void:
+	_unit = unit
+	_title.add_theme_font_size_override("font_size", roundi(TITLE_FONT_SIZE * unit))
+	_goal.add_theme_font_size_override("font_size", roundi(GOAL_FONT_SIZE * unit))
+	_fit_width()
+
+
 ## Поставить строку в правый верхний угол экрана-хозяина.
-func place_top_right() -> void:
+func place_top_right(top: float = TOP_OFFSET, side: float = SIDE_OFFSET) -> void:
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	offset_right = -SIDE_OFFSET
-	offset_top = TOP_OFFSET
+	offset_top = top
+	_side = side
+	_fit_width()
 
 
 ## Строка на экране в теме этого экрана: тон панели, рамка, название задачи цветом акцента.
@@ -164,12 +179,16 @@ func _fit_width() -> void:
 	var font: Font = get_theme_default_font()
 	var wanted: float = 0.0
 	if font != null:
-		wanted = maxf(font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x,
-			font.get_string_size(_goal.text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_default_font_size()).x)
-	custom_minimum_size.x = clampf(wanted + 28.0, 160.0, MAX_WIDTH)
+		wanted = maxf(font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _title.get_theme_font_size("font_size")).x,
+			font.get_string_size(_goal.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _goal.get_theme_font_size("font_size")).x)
+	custom_minimum_size.x = clampf(wanted + 28.0, 160.0 * _unit, MAX_WIDTH * _unit)
 	_title.clip_text = true
 	_goal.clip_text = true
 	reset_size()
+	# Сменилась ширина — правый край остаётся на месте, строка растёт влево.
+	if _side >= 0.0:
+		offset_left = -_side - size.x
+		offset_right = -_side
 
 
 func _apply_visibility() -> void:

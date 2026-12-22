@@ -58,7 +58,10 @@ def main() -> int:
         if not os.path.isfile(path):
             continue
         with open(path, encoding="utf-8") as fh:
-            spec_icons = json.load(fh).get("icons", {})
+            spec_icons = json.load(fh).get("icons")
+        # Тема без раздела icons (окно диалога) своих значков не имеет: берёт общие.
+        if spec_icons is None:
+            continue
         fg, accent, tiles = spec_icons.get("fg", "#E6EAEF"), spec_icons.get("accent", "#E87B2E"), bool(spec_icons.get("tiles", False))
         for kind in ("glyph", "tile"):
             os.makedirs(os.path.join(OUT, theme_id, kind), exist_ok=True)

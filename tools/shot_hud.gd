@@ -20,6 +20,8 @@ func _run() -> void:
 	get_parent().remove_child(self)
 	root.add_child(self)
 	root.borderless = true
+	# Настоящая мышь разработчика окно не трогает: сдвинутая между нажатием и отпусканием, она срывала клик.
+	root.mouse_passthrough = true
 	root.size = Vector2i(1280, 720)
 	if OS.get_cmdline_user_args().has("big"):
 		_size = "big"
@@ -33,8 +35,83 @@ func _run() -> void:
 	GameState.minute = 21 * 60
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(1.5)
+	await _room()
+	await _phone()
+	await _dialogue()
 	await _history()
 	get_tree().quit()
+
+
+## Комната и вид на ПК без разговора, подпись значка под мышью, счётчик непрочитанного.
+func _room() -> void:
+	Effects.apply({"unlock_quest": "side_first_job"})
+	await _wait(0.3)
+	await _shot("room")
+	_hover("JournalIcon")
+	await _wait(0.2)
+	await _shot("caption")
+	_hover("Map")
+	await _wait(0.2)
+	await _shot("caption_map")
+	Locations.enter("loc_room_desk")
+	await _wait(6.0)
+	await _shot("desk")
+	_check("интерфейс сам не пропал", _hud().modulate.a == 1.0)
+
+
+func _phone() -> void:
+	Messenger.deliver("msg_test")
+	await _wait(0.3)
+	await _shot("message")
+	await _press("PhoneIcon")
+	await _wait(0.5)
+	_check("телефон открыт значком", PhoneOverlay.is_open())
+	await _shot("phone")
+	await _press("PhoneIcon")
+	await _wait(0.5)
+	_check("и убран им же", not PhoneOverlay.frame.visible)
+	await _press("JournalIcon")
+	await _wait(0.5)
+	_check("журнал — «Задачи»", PhoneOverlay.current_app() == "tasks")
+	await _shot("journal")
+	await _press("JournalIcon")
+	await _press("InventoryIcon")
+	_check("инвентарь открыт", InventoryOverlay.is_open())
+	await _shot("inventory")
+	await _press("InventoryIcon")
+	await _press("Menu")
+	_check("меню игры открыто", Clock.is_paused_by(PauseMenu.PAUSE_REASON))
+	(get_tree().current_scene.call("pause_menu") as PauseMenu).close()
+
+
+func _dialogue() -> void:
+	DialogueManager.request("dlg_day1_usb")
+	DialogueOverlay.set_speed(0.0)
+	DialogueOverlay.show_node()
+	await _settle()
+	await _click(Vector2(60, 60))
+	await _settle()
+	_check("в разговоре интерфейс спрятан", not _hud().visible)
+	await _shot("dialogue")
+	await _press("DialogueMenu")
+	_check("меню из окна диалога", DialogueOverlay.pause_menu().visible)
+	await _shot("dialogue_menu")
+	DialogueOverlay.pause_menu().close()
+	DialogueManager.drop()
+	await _wait(0.8)
+	_check("после разговора вернулся", _hud().modulate.a == 1.0)
+
+
+func _hud() -> RoomHud:
+	return get_tree().current_scene.call("hud") as RoomHud
+
+
+func _hover(node_name: String) -> void:
+	var at: Vector2 = (get_tree().root.find_child(node_name, true, false) as Control).get_global_rect().get_center()
+	var event := InputEventMouseMotion.new()
+	event.position = at
+	event.global_position = at
+	get_viewport().push_input(event, true)
 
 
 ## Клик мимо истории закрывает её, следующий листает.
@@ -62,7 +139,7 @@ func _history() -> void:
 func _settle() -> void:
 	while not DialogueOverlay.is_settled():
 		await _wait(0.05)
-	await _wait(0.2)
+	await _wait(0.8)
 
 
 func _check(what: String, ok: bool) -> void:

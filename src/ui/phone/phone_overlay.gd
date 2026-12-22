@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Смартфон (docs/gameplay/devices.md, «Смартфон»): поверх сцены квартиры и рабочего стола.
-## Свёрнутый лежит в правом нижнем углу и показывает строку состояния — самочувствие, деньги и
-## непрочитанное видны всегда. `Q`, клик по строке — достать; `Q`, `Esc`, клик снова — убрать.
+## Убранного телефона на экране нет: о новом сообщает значок в интерфейсе комнаты (`HudIcons`). `Q` или
+## значок — достать, телефон выезжает из-под нижнего края; `Q`, `Esc`, клик по строке состояния — убрать.
 ## Кнопка «домой» на рамке под экраном: из приложения — на домашний экран, с домашнего — убрать.
 ## `J` — сразу на «Задачах» (планировщик); на них же `J` убирает телефон.
 ##
@@ -20,8 +20,16 @@ const BEZEL_PATH: String = "res://assets/ui/phone/phone_%s.png"
 ## Запасные размеры, если рендера нет: пропорции прежнего замера.
 const DEFAULT_LAYOUT: Dictionary = {"x": 75, "y": 111, "w": 680, "h": 1457, "image_w": 830, "image_h": 1700,
 	"safe_inset": 30, "home_button": {"x": 361, "y": 1599, "w": 108, "h": 35}}
-## Сколько свёрнутого телефона торчит над краем экрана: рамка, отступ и строка состояния.
-const PEEK_EXTRA: float = 18.0
+## Сколько места над телефоном остаётся значкам интерфейса, для экрана 720 px высотой: телефон — доля
+## экрана, одинаковая на любом разрешении.
+const TOP_SPACE: float = 66.0
+const MIN_SCALE: float = 0.4
+const BANNER_FONT_SIZE: int = 16
+const SLIDE_SECONDS: float = 0.28
+const MAX_STEP: float = 1.0 / 30.0
+
+## Без экрана (тесты) — сразу; тест самого движения включает анимацию.
+static var animate: bool = DisplayServer.get_name() != "headless"
 
 const APP_HOME: String = "home"
 ## Значки домашнего экрана по порядку. `stub` — приложение следующих шагов: значок серый.
@@ -47,12 +55,14 @@ var _image_size: Vector2 = Vector2.ZERO
 var _inset: float = 16.0
 var _status_height: float = 34.0
 var _status: PhoneStatus
-## Уведомление о новом сообщении над свёрнутым телефоном (когда герой не за ПК).
+## Уведомление о новом сообщении у края, из-под которого выезжает телефон (когда герой не за ПК).
 var _banner: PhoneBanner
 var _screen: MarginContainer
 var _home_button: PhoneHomeButton
 var _app: String = APP_HOME
 var _open: bool = false
+## Насколько телефон выехал: 0 — за нижним краем, 1 — на месте.
+var _slide: float = 0.0
 ## Чья сцена сейчас держит телефон (null — телефона нет на экране).
 var _owner: Node = null
 var _bottom: float = 0.0
@@ -66,9 +76,11 @@ func _ready() -> void:
 	_build()
 	_apply()
 	EventBus.message_received.connect(func(uid: String, _id: String) -> void: _on_message(uid))
+	# Интерфейс на время разговора прячется — телефон в руках тоже.
+	EventBus.dialogue_started.connect(func(_id: String) -> void: close())
 
 
-## Новое сообщение: телефон на экране и не открыт на «Сообщениях» — плашка над ним. За ПК телефона
+## Новое сообщение: телефон под рукой и не открыт на «Сообщениях» — плашка внизу справа. За ПК телефона
 ## на экране нет — там уведомления показывает стол (`MessageToasts`).
 func _on_message(uid: String) -> void:
 	if not is_available() or (_open and _app == "messages"):
@@ -87,12 +99,6 @@ func open_chat(contact: String) -> void:
 	var app: MessagesApp = app_node() as MessagesApp
 	if app != null:
 		app.open_chat(contact)
-
-
-## Ширина телефона на экране (логическая, без поправки на тесное окно): сцены оставляют под него место.
-var WIDTH: float:
-	get:
-		return _image_size.x if _image_size.x > 0.0 else 448.0
 
 
 # --- Кто держит телефон ----------------------------------------------------------------
@@ -114,7 +120,7 @@ func detach(owner: Node) -> void:
 	close()
 
 
-## Телефон можно достать и он виден на экране.
+## Телефон можно достать.
 func is_available() -> bool:
 	return _phone_shown and in_game()
 
@@ -130,18 +136,22 @@ func in_game() -> bool:
 func open(app: String = "") -> void:
 	if not is_available():
 		return
-	_banner.dismiss()
 	_open = true
 	show_app(app if not app.is_empty() else _app)
 
 
 func close() -> void:
+	if _open:
+		# Кнопка под фокусом уезжает вместе с телефоном — пробел не должен её нажать.
+		var focus: Control = get_viewport().gui_get_focus_owner()
+		if focus != null and frame.is_ancestor_of(focus):
+			focus.release_focus()
 	_open = false
 	_app = APP_HOME
 	_apply()
 
 
-## Кнопка «домой» на рамке: из приложения на домашний экран, с домашнего экрана — свернуть телефон.
+## Кнопка «домой» на рамке: из приложения на домашний экран, с домашнего экрана — убрать телефон.
 func press_home() -> void:
 	if _open and _app != APP_HOME:
 		show_app(APP_HOME)
@@ -154,6 +164,14 @@ func toggle() -> void:
 		close()
 	else:
 		open()
+
+
+## `J` и значок журнала: телефон сразу на «Задачах»; уже на них — убрать.
+func toggle_tasks() -> void:
+	if _open and _app == "tasks":
+		close()
+	else:
+		open("tasks")
 
 
 func is_open() -> bool:
@@ -228,42 +246,50 @@ func _badge(app: String) -> String:
 	return "\n● %d" % count if count > 0 else ""
 
 
-## Свёрнут — видна только строка состояния у нижнего края; открыт — весь телефон.
 func _apply() -> void:
-	var shown: bool = is_available()
-	frame.visible = shown
-	if not shown:
+	if not is_available():
+		# Ушли со сцены, открыли меню игры или сели за ПК — телефона нет сразу, без движения.
 		_open = false
-	_screen.visible = _open
-	_home_button.visible = _open
+		_slide = 0.0
+		_banner.dismiss()
+	elif not animate:
+		_slide = 1.0 if _open else 0.0
+	if _open:
+		_banner.dismiss()
+	# Пока телефон уезжает, его кнопки не нажимаются: двойной клик по «Спать» не усыпит дважды.
+	frame.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if _open else Control.MOUSE_BEHAVIOR_DISABLED
 	_refresh_bezel()
-	# Телефон не выше экрана игры: в тесном окне весь корпус пересчитывается меньше (масштаб < 1).
-	var room: float = get_viewport().get_visible_rect().size.y - 2.0 * MARGIN - _bottom
-	var scale_now: float = clampf(room / _image_size.y, 0.4, 1.0)
+	_place()
+
+
+## Телефон — у правого края; высота — доля экрана, низ едет от-под края на своё место.
+func _place() -> void:
+	frame.visible = _slide > 0.0
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var unit: float = RoomHud.unit_for(view)
+	var margin: float = MARGIN * unit
+	var scale_now: float = maxf((view.y - _bottom - margin - TOP_SPACE * unit) / _image_size.y, MIN_SCALE)
 	frame.scale = Vector2(scale_now, scale_now)
-	var width: float = _image_size.x * scale_now
 	var height: float = _image_size.y * scale_now
-	# Открытый целиком стоит у угла; свёрнутый спрятан ниже края и торчит только верхом с состоянием.
-	var peek: float = (_screen_pos.y + _inset + _status_height + PEEK_EXTRA) * scale_now
-	var left: float = -MARGIN - width
-	var top: float = -_bottom - MARGIN - height if _open else -_bottom - peek
+	var left: float = -margin - _image_size.x * scale_now
+	# Быстро вначале, мягко в конце.
+	var top: float = lerpf(0.0, -_bottom - margin - height, 1.0 - pow(1.0 - _slide, 3.0))
 	frame.offset_left = left
 	frame.offset_top = top
 	frame.offset_right = left + _image_size.x
 	frame.offset_bottom = top + _image_size.y
-	if not shown:
-		_banner.dismiss()
 	_place_banner()
 
 
-## Плашка — над торчащей строкой телефона, по ширине корпуса.
+## Плашка — в правом нижнем углу, шириной с телефон.
 func _place_banner() -> void:
 	if _banner == null or frame == null:
 		return
-	var width: float = _image_size.x * frame.scale.x
-	_banner.offset_right = -MARGIN
-	_banner.offset_left = -MARGIN - width
-	_banner.offset_bottom = frame.offset_top - 8.0
+	var margin: float = MARGIN * RoomHud.unit_for(get_viewport().get_visible_rect().size)
+	_banner.fit(roundi(BANNER_FONT_SIZE * RoomHud.unit_for(get_viewport().get_visible_rect().size)))
+	_banner.offset_right = -margin
+	_banner.offset_left = -margin - _image_size.x * frame.scale.x
+	_banner.offset_bottom = -_bottom - margin
 	_banner.offset_top = _banner.offset_bottom - _banner.get_combined_minimum_size().y
 
 
@@ -282,10 +308,15 @@ func _refresh_bezel() -> void:
 
 # --- Ввод -------------------------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# Меню игры открылось или закрылось — телефон прячется и возвращается.
-	if frame.visible != is_available():
+	if (_open or _slide > 0.0) and not is_available():
 		_apply()
+		return
+	var target: float = 1.0 if _open else 0.0
+	if _slide != target:
+		_slide = move_toward(_slide, target, minf(delta, MAX_STEP) / SLIDE_SECONDS)
+		_place()
 
 
 ## Esc закрывает открытый телефон раньше, чем его увидит сцена (иначе откроется меню игры).
@@ -305,10 +336,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if key.keycode == KEY_Q:
 		toggle()
-	elif _open and _app == "tasks":
-		close()
 	else:
-		open("tasks")
+		toggle_tasks()
 
 
 func _typing_in_field() -> bool:
@@ -341,6 +370,8 @@ func _build() -> void:
 	_load_layout()
 	frame = Control.new()
 	frame.name = "Phone"
+	# Телефон стоит на месте строки цели — пока он на экране, её нет.
+	frame.add_to_group(QuestTracker.COVER_GROUP)
 	frame.anchor_left = 1.0
 	frame.anchor_right = 1.0
 	frame.anchor_top = 1.0

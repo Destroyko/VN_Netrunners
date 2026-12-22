@@ -128,6 +128,46 @@ static func floating_box(margin: float) -> StyleBoxFlat:
 	return box
 
 
+## Плашка интерфейса комнаты (карточка сцены): тон панели диалога, но сквозь неё видна сцена.
+static func hud_box(unit: float) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _cut_box(Color(color("panel"), 0.86), color("border"), CUT_SMALL)
+	box.content_margin_left = 14 * unit
+	box.content_margin_right = 16 * unit
+	box.content_margin_top = 8 * unit
+	box.content_margin_bottom = 9 * unit
+	return box
+
+
+## Подпись значка под мышью.
+static func caption_box(unit: float) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _cut_box(color("panel"), line(), CUT_SMALL)
+	box.content_margin_left = 10 * unit
+	box.content_margin_right = 10 * unit
+	box.content_margin_top = 4 * unit
+	box.content_margin_bottom = 4 * unit
+	return box
+
+
+## Кружок со счётчиком на значке.
+static func badge_box(side: float) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color("accent")
+	box.set_corner_radius_all(ceili(side * 0.5))
+	return box
+
+
+## Кнопка-значок: плашка карточки, под мышью — линия и свечение акцента, как у вариантов ответа.
+static func style_icon_button(button: Button) -> void:
+	var normal: StyleBoxFlat = _cut_box(Color(color("panel"), 0.86), color("border"), CUT_SMALL)
+	var hover: StyleBoxFlat = _cut_box(color("panel_raised"), color("accent"), CUT_SMALL)
+	hover.shadow_color = Color(color("accent"), 0.35)
+	hover.shadow_size = 6
+	var pressed: StyleBoxFlat = _cut_box(color("panel_raised").lerp(color("accent"), 0.35), color("accent"), CUT_SMALL)
+	var disabled: StyleBoxFlat = _cut_box(Color(color("panel"), 0.6), Color(color("border"), 0.5), CUT_SMALL)
+	for entry: Array in [["normal", normal], ["hover", hover], ["pressed", pressed], ["hover_pressed", pressed], ["disabled", disabled]]:
+		button.add_theme_stylebox_override(str(entry[0]), entry[1] as StyleBox)
+
+
 static func _cut_box(fill: Color, border: Color, cut: int, horizontal: float = -1.0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill

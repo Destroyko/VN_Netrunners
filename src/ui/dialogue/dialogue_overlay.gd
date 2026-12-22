@@ -86,6 +86,7 @@ var _plaque_style: StyleBoxFlat
 var _plaque_label: Label
 var _name: Label
 var _history: Button
+var _menu: Button
 var _text: RichTextLabel
 var _choices: VBoxContainer
 ## Место вариантов ответа: столбик над правым краем панели, растёт вверх.
@@ -386,7 +387,8 @@ func _fit() -> void:
 	for role: String in ["normal_font_size", "italics_font_size", "bold_font_size"]:
 		_text.add_theme_font_size_override(role, _font(TEXT_FONT_SIZE))
 	_name.add_theme_font_size_override("font_size", _font(SPEAKER_FONT_SIZE))
-	_history.add_theme_font_size_override("font_size", _font(QUICK_FONT_SIZE))
+	for quick: Button in [_history, _menu]:
+		quick.add_theme_font_size_override("font_size", _font(QUICK_FONT_SIZE))
 	_black.font_size = _font(BLACK_FONT_SIZE)
 	_place_choices()
 
@@ -745,19 +747,14 @@ func _build() -> void:
 	_text.meta_hover_started.connect(_on_meta_hover)
 	_text.meta_hover_ended.connect(func(_meta: Variant) -> void: _tooltip.visible = false)
 	column.add_child(_text)
-	# Строка кнопок окна, как в Ren'Py: пока — журнал реплик.
+	# Строка кнопок окна, как в Ren'Py: журнал реплик и меню игры — интерфейс комнаты в разговоре спрятан.
 	var quick := HBoxContainer.new()
 	quick.name = "QuickMenu"
 	quick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	quick.add_theme_constant_override("separation", 18)
 	column.add_child(quick)
-	_history = Button.new()
-	_history.name = "History"
-	_history.text = Loc.t("История")
-	_history.theme_type_variation = "DialogueQuick"
-	_history.focus_mode = Control.FOCUS_NONE
-	_history.pressed.connect(toggle_journal)
-	quick.add_child(_history)
+	_history = _quick_button(quick, "History", Loc.t("История"), toggle_journal)
+	_menu = _quick_button(quick, "DialogueMenu", Loc.t("Меню"), func() -> void: _pause.open())
 
 	# Имя говорящего — ярлыком над левым краем панели.
 	# Ярлык — от левого края панели (и экрана), низом на её верхней линии.
@@ -858,6 +855,17 @@ func _build() -> void:
 		DialogueManager.drop()
 		get_tree().change_scene_to_file(Screens.MAIN_MENU))
 	add_child(_pause)
+
+
+func _quick_button(row: Container, node_name: String, text: String, on_press: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.theme_type_variation = "DialogueQuick"
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(on_press)
+	row.add_child(button)
+	return button
 
 
 ## Панель и её рамка — прижаты к левому и нижнему краю экрана, правый край — доля ширины экрана.

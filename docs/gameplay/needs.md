@@ -183,7 +183,7 @@
 | Правила: энергия и сытость во времени, полосы сытости, реплики, вырубание | `src/systems/needs/needs.gd` (`Needs`) |
 | Ход часов → правила, события → шина, вырубание | автозагрузка `NeedsManager` |
 | Сон до полного восстановления | `Rest.sleep_until_rested` |
-| Энергия и сытость всегда на виду — в строке свёрнутого телефона (виджет на столе убран, 17.11.2026) | `src/ui/phone/phone_status.gd` (`devices.md`) |
+| Энергия и сытость всегда на виду — в карточке слева вверху (22.12.2026) | `src/ui/hud/vitals_row.gd` (`locations.md`) |
 | Мысли героя внизу стола (и в комнате) | `src/ui/desktop/hero_thoughts.gd`, тексты — `data/needs.json` |
 | Занавес вырубания: реплика, затемнение, подпись, проявление в комнате | `src/ui/pass_out_curtain.gd` |
 | Консоль F1: `needs`, `needs energy =10`, `needs satiety -20` | `src/debug/debug_commands.gd` |

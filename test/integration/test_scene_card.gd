@@ -1,20 +1,13 @@
 extends GutTest
-## Карточка сцены (как в новеллах): значок и слово фазы суток, время, место; показывается при
-## входе в место и при смене фазы суток.
+## Карточка сцены (как в новеллах): значок и слово фазы суток, время, место, бодрость, голод, деньги.
 
 
 func before_each() -> void:
 	GameState.reset()
-	SceneCard.animate = false
-
-
-func after_each() -> void:
-	SceneCard.animate = true
 
 
 func _card() -> SceneCard:
 	var card := SceneCard.new()
-	card.use_theme(GameTheme.current_id)
 	add_child_autofree(card)
 	return card
 
@@ -23,7 +16,6 @@ func test_shows_phase_time_and_place() -> void:
 	Clock.set_time(1, 20 * 60)
 	var card: SceneCard = _card()
 	card.show_place("Комната")
-	assert_true(card.shown(), "пришёл в место — карточка видна")
 	assert_eq(card.place_text(), "Комната")
 	assert_string_contains(card.time_text(), "Вечер")
 	assert_string_contains(card.time_text(), "20:00")
@@ -36,17 +28,13 @@ func test_every_phase_has_word_and_icon() -> void:
 		assert_not_null(GameTheme.glyph(icon), "значок фазы есть: " + icon)
 
 
-func test_phase_change_shows_card_again() -> void:
+func test_phase_change_updates_card() -> void:
 	Clock.set_time(1, 22 * 60)
 	var card: SceneCard = _card()
 	card.show_place("Комната")
-	card.modulate.a = 0.0
-	Clock.set_time(1, 22 * 60 + 30)
-	card.refresh_time()
-	assert_false(card.shown(), "та же фаза — карточка не мелькает")
 	Clock.set_time(2, 9 * 60)
 	card.refresh_time()
-	assert_true(card.shown(), "проснулся утром — карточка снова видна")
+	assert_eq(card.phase(), "morning")
 	assert_string_contains(card.time_text(), "Утро")
 
 
@@ -58,3 +46,26 @@ func test_room_scene_has_card_top_left() -> void:
 	assert_not_null(card)
 	assert_eq(card.place_text(), "Комната")
 	assert_string_contains(str(room.call("clock_text")), "День")
+
+
+func test_card_shows_energy_hunger_and_money() -> void:
+	var card: SceneCard = _card()
+	Needs.set_energy(33.0)
+	EventBus.needs_changed.emit()
+	assert_almost_eq(card.vitals.energy_value(), 33.0, 0.6, "настоящая бодрость")
+	GameState.add_money(50)
+	assert_eq(card.vitals.money_text(), "%d ₽" % GameState.money)
+
+
+## Голод — заглушка: убирается одной настройкой, но открытые ворота показывают шкалу всегда.
+func test_hunger_bar_is_switched_by_balance() -> void:
+	var hud: Dictionary = DataLoader.balance()["hud"] as Dictionary
+	var was: bool = bool(hud["show_hunger"])
+	hud["show_hunger"] = false
+	assert_false(_card().vitals.hunger_visible(), "настройка выключена — полоски нет")
+	GameState.set_flag(Gates.HUNGER)
+	assert_true(_card().vitals.hunger_visible(), "механика открыта — полоска есть")
+	GameState.set_flag(Gates.HUNGER, false)
+	hud["show_hunger"] = true
+	assert_true(_card().vitals.hunger_visible())
+	hud["show_hunger"] = was
