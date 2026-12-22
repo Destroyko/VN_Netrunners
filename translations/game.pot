@@ -445,7 +445,7 @@ msgstr ""
 
 #: res://src/systems/room/inventory.gd:22
 #: res://src/ui/hud/hud_icons.gd:16
-#: res://src/ui/inventory/inventory_overlay.gd:152
+#: res://src/ui/inventory/inventory_overlay.gd:147
 msgid "Инвентарь"
 msgstr ""
 
@@ -585,7 +585,7 @@ msgstr ""
 #: res://src/systems/terminal/file_commands.gd:42
 #: res://src/systems/terminal/terminal.gd:624
 #: res://src/ui/desktop/terminal_highlight.gd:22
-#: res://src/ui/inventory/system_block_menu.gd:46
+#: res://src/ui/inventory/system_block_menu.gd:27
 msgid "пусто"
 msgstr ""
 
@@ -1176,23 +1176,23 @@ msgstr ""
 msgid "Заперто."
 msgstr ""
 
-#: res://src/ui/about.gd:15
+#: res://src/ui/about.gd:17
 msgid "Версия: %s"
 msgstr ""
 
-#: res://src/ui/about.gd:16
+#: res://src/ui/about.gd:18
 msgid "Движок: Godot %s"
 msgstr ""
 
-#: res://src/ui/about.gd:18
+#: res://src/ui/about.gd:20
 msgid "Сюжетный симулятор жизни хакера."
 msgstr ""
 
-#: res://src/ui/about.gd:19
+#: res://src/ui/about.gd:21
 msgid "Все взломы, программы и команды вымышленные."
 msgstr ""
 
-#: res://src/ui/about.gd:21
+#: res://src/ui/about.gd:23
 msgid "Лицензии ассетов — в титрах (появятся к релизу)."
 msgstr ""
 
@@ -1247,8 +1247,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:774
-#: res://src/ui/dialogue/dialogue_overlay.gd:838
+#: res://src/ui/dialogue/dialogue_overlay.gd:789
+#: res://src/ui/dialogue/dialogue_overlay.gd:853
 msgid "История"
 msgstr ""
 
@@ -1356,7 +1356,8 @@ msgid "Сайт группы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:242
-#: res://src/ui/inventory/system_block_menu.gd:53
+#: res://src/ui/inventory/item_cell.gd:57
+#: res://src/ui/inventory/system_block_menu.gd:34
 msgid "Пока недоступно"
 msgstr ""
 
@@ -1447,13 +1448,13 @@ msgstr ""
 
 #: res://src/ui/desktop/file_browser.gd:82
 #: res://src/ui/desktop/remote_windows.gd:89
-#: res://src/ui/inventory/inventory_overlay.gd:345
+#: res://src/ui/inventory/inventory_overlay.gd:340
 msgid "Вставить"
 msgstr ""
 
 #: res://src/ui/desktop/file_browser.gd:84
 #: res://src/ui/desktop/file_browser.gd:90
-#: res://src/ui/inventory/inventory_overlay.gd:353
+#: res://src/ui/inventory/inventory_overlay.gd:348
 msgid "Переименовать"
 msgstr ""
 
@@ -1480,7 +1481,7 @@ msgstr ""
 
 #: res://src/ui/desktop/file_editor.gd:37
 #: res://src/ui/desktop/mail_compose.gd:71
-#: res://src/ui/inventory/inventory_overlay.gd:375
+#: res://src/ui/inventory/item_menu.gd:61
 #: res://src/ui/reading/reading_overlay.gd:106
 msgid "Отмена"
 msgstr ""
@@ -1488,7 +1489,7 @@ msgstr ""
 #: res://src/ui/desktop/file_editor.gd:42
 #: res://src/ui/desktop/mail_app.gd:424
 #: res://src/ui/desktop/pc_login.gd:59
-#: res://src/ui/inventory/inventory_overlay.gd:374
+#: res://src/ui/inventory/item_menu.gd:60
 msgid "Сохранить"
 msgstr ""
 
@@ -1523,7 +1524,7 @@ msgstr ""
 
 #: res://src/ui/desktop/home_files.gd:78
 #: res://src/ui/desktop/remote_windows.gd:68
-#: res://src/ui/inventory/inventory_overlay.gd:331
+#: res://src/ui/inventory/item_menu.gd:45
 #: res://data/dialogues/dlg_day1_meet.json
 #: res://data/dialogues/dlg_day1_meet.json
 msgid "Да"
@@ -1531,7 +1532,7 @@ msgstr ""
 
 #: res://src/ui/desktop/home_files.gd:79
 #: res://src/ui/desktop/remote_windows.gd:69
-#: res://src/ui/inventory/inventory_overlay.gd:332
+#: res://src/ui/inventory/item_menu.gd:45
 #: res://data/dialogues/dlg_day1_meet.json
 #: res://data/dialogues/dlg_day1_meet.json
 msgid "Нет"
@@ -1846,7 +1847,7 @@ msgid "Перезагрузить"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:15
-#: res://src/ui/inventory/system_block_menu.gd:39
+#: res://src/ui/inventory/system_block_menu.gd:20
 msgid "Выключить"
 msgstr ""
 
@@ -2019,11 +2020,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:509
+#: res://src/ui/dialogue/dialogue_overlay.gd:524
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:556
+#: res://src/ui/dialogue/dialogue_overlay.gd:571
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2032,11 +2033,11 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:775
+#: res://src/ui/dialogue/dialogue_overlay.gd:790
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:845
+#: res://src/ui/dialogue/dialogue_overlay.gd:860
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2068,49 +2069,44 @@ msgstr ""
 msgid "Бодрость: %d / %d"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:212
+#: res://src/ui/inventory/inventory_overlay.gd:205
 msgid "Закрыть (Esc)"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:311
-#: res://src/ui/inventory/usb_panel.gd:51
-msgid "Пусто"
-msgstr ""
-
-#: res://src/ui/inventory/inventory_overlay.gd:311
-msgid "Выберите предмет"
-msgstr ""
-
-#: res://src/ui/inventory/inventory_overlay.gd:321
-msgid "Квестовый предмет."
-msgstr ""
-
-#: res://src/ui/inventory/inventory_overlay.gd:329
-msgid "Выбросить насовсем?"
-msgstr ""
-
-#: res://src/ui/inventory/inventory_overlay.gd:343
+#: res://src/ui/inventory/inventory_overlay.gd:338
 msgid "Вынуть"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:347
+#: res://src/ui/inventory/inventory_overlay.gd:342
 msgid "Съесть"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:356
+#: res://src/ui/inventory/inventory_overlay.gd:352
 msgid "Выбросить"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:361
+#: res://src/ui/inventory/inventory_overlay.gd:353
 msgid "Квестовый предмет: пока задача не закончена, не выбросить."
 msgstr ""
 
-#: res://src/ui/inventory/system_block_menu.gd:39
+#: res://src/ui/inventory/inventory_overlay.gd:355
+msgid "Выбросить насовсем?"
+msgstr ""
+
+#: res://src/ui/inventory/item_cell.gd:66
+msgid "Квестовый предмет."
+msgstr ""
+
+#: res://src/ui/inventory/system_block_menu.gd:20
 msgid "Включить"
 msgstr ""
 
-#: res://src/ui/inventory/system_block_menu.gd:50
+#: res://src/ui/inventory/system_block_menu.gd:31
 msgid "Детали"
+msgstr ""
+
+#: res://src/ui/inventory/usb_panel.gd:51
+msgid "Пусто"
 msgstr ""
 
 #: res://src/ui/location/location_view.gd:320
@@ -2137,7 +2133,7 @@ msgstr ""
 msgid "Сохранений пока нет"
 msgstr ""
 
-#: res://src/ui/main_menu.gd:38
+#: res://src/ui/main_menu.gd:39
 msgid "Язык / Language"
 msgstr ""
 
@@ -2173,19 +2169,23 @@ msgstr ""
 msgid "Каждый шаг надо продумывать заранее. Арест — конец игры."
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:34
-msgid "Продолжить"
+#: res://src/ui/pause_menu.gd:33
+msgid "Пауза"
 msgstr ""
 
 #: res://src/ui/pause_menu.gd:35
-msgid "Сохранить игру"
+msgid "Продолжить"
 msgstr ""
 
 #: res://src/ui/pause_menu.gd:36
-msgid "Загрузить"
+msgid "Сохранить игру"
 msgstr ""
 
 #: res://src/ui/pause_menu.gd:37
+msgid "Загрузить"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:38
 msgid "В главное меню"
 msgstr ""
 
@@ -2313,23 +2313,23 @@ msgstr ""
 msgid "Пока хватит. «%s» — прочитано %d %%."
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:45
+#: res://src/ui/settings_screen.gd:46
 msgid "Скорость текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:67
+#: res://src/ui/settings_screen.gd:68
 msgid "Звук набора текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:84
+#: res://src/ui/settings_screen.gd:85
 msgid "Язык"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:107
+#: res://src/ui/settings_screen.gd:108
 msgid "По размеру окна"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:135
+#: res://src/ui/settings_screen.gd:136
 msgid "Авто"
 msgstr ""
 

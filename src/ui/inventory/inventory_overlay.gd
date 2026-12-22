@@ -1,24 +1,21 @@
 extends CanvasLayer
 ## Окно инвентаря (`I`) поверх сцены квартиры и стола (docs/gameplay/inventory.md): сетка мелких
-## квадратных ячеек и рядом — выбранная вещь с её действиями. Ячеек в ряду две: прокачка добавляет
-## ряд снизу. Справа может стоять второе окно — холодильник, стеллаж или гнездо USB (`UsbPanel`).
+## квадратных ячеек, закрытые бледные — их открывает прокачка. Что за вещь — подсказка под мышью,
+## действия — меню по клику (`ItemMenu`). Справа может стоять второе окно — холодильник, стеллаж или гнездо USB (`UsbPanel`).
 ## Клик по системному блоку открывает не инвентарь, а меню (`SystemBlockMenu`).
 ##
 ## Правил здесь нет: всё делает `Inventory` (и `Room` для гнезда ПК). Есть там же, где телефон
 ## (`PhoneOverlay.in_game`): в меню и настройках инвентаря нет. Оформление — общее с окном диалога
 ## и интерфейсом комнаты (`DialogueSkin`).
 
-const HERO_COLUMNS: int = 2
+## Чётное: прокачка открывает по две ячейки.
+const HERO_COLUMNS: int = 6
 const OTHER_COLUMNS: int = 5
 ## Сколько рядов видно без прокрутки (холодильник — все 6 сразу).
 const VISIBLE_ROWS: int = 6
 ## Размеры на экране 1280×720; на большем растут вместе с интерфейсом.
 const GAP: float = 5.0
-const DETAILS_WIDTH: float = 300.0
-## Высота описания: окно не прыгает, когда выбор появляется и пропадает.
-const DETAILS_HEIGHT: float = 172.0
 const TITLE_SIZE: int = 16
-const NAME_SIZE: int = 15
 const TEXT_SIZE: int = 13
 const WINDOW_GAP: float = 12.0
 
@@ -28,16 +25,14 @@ var panel: PanelContainer
 var usb_panel: UsbPanel
 ## Меню системного блока.
 var pc_menu: SystemBlockMenu
+## Меню вещи.
+var item_menu: ItemMenu
 var _row: HBoxContainer
 var _other_panel: PanelContainer
-var _details: VBoxContainer
 var _status: Label
 ## Открытый рядом контейнер ("" — только инвентарь героя).
 var _other: String = ""
 var _selected: String = ""
-## Ждёт подтверждения «выбросить» (uid) или переименования.
-var _confirm_discard: String = ""
-var _renaming: String = ""
 var _status_text: String = ""
 
 
@@ -88,8 +83,7 @@ func close() -> void:
 	pc_menu.close()
 	_other = ""
 	_selected = ""
-	_confirm_discard = ""
-	_renaming = ""
+	item_menu.close()
 	_status_text = ""
 
 
@@ -140,6 +134,7 @@ func _unit() -> float:
 func _on_resized() -> void:
 	# Меню стоит у курсора прежнего экрана — проще открыть заново.
 	pc_menu.close()
+	item_menu.close()
 	refresh()
 
 
@@ -150,16 +145,14 @@ func _fill_hero(unit: float) -> void:
 	panel.add_theme_stylebox_override("panel", DialogueSkin.window_box(unit))
 	var column: VBoxContainer = _column(panel, unit)
 	column.add_child(window_head(Loc.t("Инвентарь"), _count_text(Inventory.HERO), unit, close))
-	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", roundi(16 * unit))
-	column.add_child(body)
-	body.add_child(_grid(Inventory.HERO, HERO_COLUMNS, unit))
-	_details = VBoxContainer.new()
-	_details.name = "Details"
-	_details.custom_minimum_size = Vector2(DETAILS_WIDTH, DETAILS_HEIGHT) * unit
-	_details.add_theme_constant_override("separation", roundi(5 * unit))
-	body.add_child(_details)
-	_fill_details(unit)
+	column.add_child(_grid(Inventory.HERO, HERO_COLUMNS, unit))
+	_status = Label.new()
+	_status.name = "Status"
+	_status.theme_type_variation = "WarnLabel"
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_font_size_override("font_size", roundi(TEXT_SIZE * unit))
+	column.add_child(_status)
+	_say(_status_text)
 
 
 func _fill_other(unit: float) -> void:
@@ -222,8 +215,9 @@ static func window_head(title: String, count: String, unit: float, on_close: Cal
 
 func _grid(container: String, columns: int, unit: float) -> Control:
 	var items: Array = Inventory.list(container)
+	var open_cells: int = Inventory.capacity(container)
 	# Сюжетная вещь может лечь и сверх лимита: её ячейка тоже видна.
-	var cells: int = maxi(Inventory.capacity(container), items.size())
+	var cells: int = maxi(Inventory.max_capacity(container), items.size())
 	var rows: int = ceili(float(cells) / columns)
 	var gap: int = roundi(GAP * unit)
 	var grid := GridContainer.new()
@@ -245,6 +239,8 @@ func _grid(container: String, columns: int, unit: float) -> Control:
 			cell.set_drag_forwarding(_drag.bind(uid, cell), _can_drop.bind(container), _drop.bind(container))
 			cell.gui_input.connect(_on_cell_input.bind(uid))
 		else:
+			if i >= open_cells:
+				cell.show_locked()
 			cell.set_drag_forwarding(Callable(), _can_drop.bind(container), _drop.bind(container))
 		grid.add_child(cell)
 	if rows <= VISIBLE_ROWS:
@@ -287,12 +283,40 @@ func move_to(uid: String, container: String) -> void:
 	_say(Inventory.move(uid, container))
 
 
+## Клик по вещи: ячейка светится, под ней — меню действий.
 func select(uid: String) -> void:
+	# Место — до refresh: он собирает ячейки заново.
+	var at: Vector2 = _menu_point(uid)
 	_selected = uid
-	_confirm_discard = ""
-	_renaming = ""
 	_status_text = ""
 	refresh()
+	var found: Dictionary = Inventory.find(uid)
+	if not found.is_empty():
+		item_menu.open_at(at, _unit(), _actions_for(found))
+
+
+func _menu_point(uid: String) -> Vector2:
+	var found: Dictionary = Inventory.find(uid)
+	var cell: ItemCell = null
+	if not found.is_empty():
+		var here: String = str(found["container"])
+		if here == Inventory.PC:
+			cell = usb_panel.cell()
+		elif here == Inventory.HERO or here == _other:
+			cell = slot(here, Inventory.list(here).find(found["entry"]))
+	if cell == null:
+		return get_viewport().get_mouse_position()
+	var rect: Rect2 = cell.get_global_rect()
+	return Vector2(rect.position.x, rect.end.y + roundf(GAP * _unit()))
+
+
+## Меню закрылось — вещь больше не выбрана. Ячейки не пересобираем: клик, закрывший меню, может идти
+## как раз по одной из них.
+func _on_item_menu_closed() -> void:
+	_selected = ""
+	for cell: Node in _row.find_children("Slot_*", "ItemCell", true, false):
+		(cell as ItemCell).set_pressed_no_signal(false)
+		(cell as ItemCell).set_fits(false)
 
 
 func _say(text: String) -> void:
@@ -302,124 +326,41 @@ func _say(text: String) -> void:
 		_status.visible = not text.is_empty()
 
 
-# --- Выбранная вещь -----------------------------------------------------------------------
+# --- Действия с вещью ---------------------------------------------------------------------
 
-func _fill_details(unit: float) -> void:
-	_clear(_details)
-	var found: Dictionary = Inventory.find(_selected)
-	if found.is_empty():
-		_text("Hint", Loc.t("Пусто") if Inventory.list(Inventory.HERO).is_empty() and _other.is_empty() else Loc.t("Выберите предмет"), "DimLabel", unit)
-		_add_status(unit)
-		return
+func _actions_for(found: Dictionary) -> Array[Dictionary]:
 	var entry: Dictionary = found["entry"] as Dictionary
+	var here: String = str(found["container"])
+	var uid: String = str(entry["uid"])
 	var kind: String = str(entry["kind"])
-	var title: Label = _text("ItemName", Inventory.label_of(entry), "", unit)
-	title.add_theme_font_size_override("font_size", roundi(NAME_SIZE * unit))
-	title.max_lines_visible = 2
-	var about: String = Inventory.about(kind)
-	if Inventory.is_locked(entry):
-		about += ("\n" if not about.is_empty() else "") + Loc.t("Квестовый предмет.")
-	_text("About", about, "DimLabel", unit)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_details.add_child(spacer)
-	_add_status(unit)
-	# Вопрос и поле имени встают на место кнопок: окно не растёт.
-	if _confirm_discard == _selected:
-		_text("Ask", Loc.t("Выбросить насовсем?"), "DangerLabel", unit)
-		var confirm: Container = _actions(unit)
-		_action(confirm, "Yes", Loc.t("Да"), "danger", unit, func() -> void: _say(Inventory.discard(_selected)))
-		_action(confirm, "No", Loc.t("Нет"), "", unit, func() -> void: select(_selected))
-	elif _renaming == _selected:
-		_add_rename(entry, unit)
-	else:
-		_add_actions(entry, str(found["container"]), unit)
-
-
-func _add_actions(entry: Dictionary, here: String, unit: float) -> void:
-	var kind: String = str(entry["kind"])
-	var row: Container = _actions(unit)
+	var actions: Array[Dictionary] = []
 	if here == Inventory.PC:
-		_action(row, "Eject", Loc.t("Вынуть"), "accent", unit, usb_panel.eject)
-	elif is_usb_open() and usb_panel.can_insert({"inventory_uid": _selected}):
-		_action(row, "Insert", Loc.t("Вставить"), "accent", unit, usb_panel.insert.bind(_selected))
+		actions.append({"id": "Eject", "text": Loc.t("Вынуть"), "run": _then_close(usb_panel.eject)})
+	elif is_usb_open() and usb_panel.can_insert({"inventory_uid": uid}):
+		actions.append({"id": "Insert", "text": Loc.t("Вставить"), "run": _then_close(usb_panel.insert.bind(uid))})
 	if Inventory.is_food(kind) and Gates.is_open(Gates.HUNGER):
-		_action(row, "Eat", Loc.t("Съесть"), "accent", unit, func() -> void: Inventory.eat(_selected))
+		actions.append({"id": "Eat", "text": Loc.t("Съесть"), "run": _then_close(Inventory.eat.bind(uid))})
 	# Переложить — в другой открытый контейнер (из инвентаря туда, оттуда — в инвентарь).
 	var target: String = _other if here == Inventory.HERO else Inventory.HERO
 	if here != Inventory.PC and not target.is_empty() and Inventory.accepts(target, kind):
-		_action(row, "Move", "→ " + Loc.t(str(Inventory.TITLES.get(target, target))), "", unit, move_to.bind(_selected, target))
+		actions.append({"id": "Move", "text": "→ " + Loc.t(str(Inventory.TITLES.get(target, target))), "run": _then_close(move_to.bind(uid, target))})
 	if not Inventory.is_food(kind):
-		_action(row, "Rename", Loc.t("Переименовать"), "", unit, func() -> void:
-			_renaming = _selected
-			refresh())
-	var discard: Button = _action(row, "Discard", Loc.t("Выбросить"), "danger", unit, func() -> void:
-		_confirm_discard = _selected
-		refresh())
-	if Inventory.is_locked(entry):
-		discard.disabled = true
-		discard.tooltip_text = Loc.t("Квестовый предмет: пока задача не закончена, не выбросить.")
+		actions.append({"id": "Rename", "text": Loc.t("Переименовать"), "run": func() -> void:
+			item_menu.ask_name(Inventory.label_of(entry), Inventory.name_of(kind), func(text: String) -> void:
+				item_menu.close()
+				Inventory.rename(uid, text))})
+	actions.append({"id": "Discard", "text": Loc.t("Выбросить"),
+		"off": Loc.t("Квестовый предмет: пока задача не закончена, не выбросить.") if Inventory.is_locked(entry) else "",
+		"run": func() -> void:
+			item_menu.ask(Loc.t("Выбросить насовсем?"), _then_close(func() -> void: _say(Inventory.discard(uid))))})
+	return actions
 
 
-func _add_rename(entry: Dictionary, unit: float) -> void:
-	var edit := LineEdit.new()
-	edit.name = "NewName"
-	edit.text = Inventory.label_of(entry)
-	edit.placeholder_text = Inventory.name_of(str(entry["kind"]))
-	edit.add_theme_font_size_override("font_size", roundi(TEXT_SIZE * unit))
-	edit.text_submitted.connect(_rename)
-	_details.add_child(edit)
-	var row: Container = _actions(unit)
-	# Кнопка для мыши; Enter в поле делает то же.
-	_action(row, "RenameOk", Loc.t("Сохранить"), "accent", unit, func() -> void: _rename(edit.text))
-	_action(row, "RenameCancel", Loc.t("Отмена"), "", unit, func() -> void: select(_selected))
-	# С проверкой: к следующему кадру поле могло уйти (окно закрыли или перерисовали).
-	(func() -> void:
-		if is_instance_valid(edit) and edit.is_inside_tree():
-			edit.grab_focus()
-			edit.select_all()).call_deferred()
-
-
-func _rename(text: String) -> void:
-	_renaming = ""
-	Inventory.rename(_selected, text)
-
-
-func _text(node_name: String, text: String, variation: String, unit: float) -> Label:
-	var label := Label.new()
-	label.name = node_name
-	label.text = text
-	label.theme_type_variation = variation
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", roundi(TEXT_SIZE * unit))
-	_details.add_child(label)
-	return label
-
-
-func _add_status(unit: float) -> void:
-	_status = _text("Status", "", "WarnLabel", unit)
-	_say(_status_text)
-
-
-func _actions(unit: float) -> Container:
-	var row := HFlowContainer.new()
-	row.name = "Actions"
-	row.add_theme_constant_override("h_separation", roundi(6 * unit))
-	row.add_theme_constant_override("v_separation", roundi(6 * unit))
-	_details.add_child(row)
-	return row
-
-
-func _action(parent: Control, action_name: String, text: String, role: String, unit: float, on_press: Callable) -> Button:
-	var button := Button.new()
-	button.name = action_name
-	button.text = text
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", roundi(TEXT_SIZE * unit))
-	DialogueSkin.style_action(button, role, unit)
-	button.pressed.connect(on_press)
-	parent.add_child(button)
-	return button
+## Сначала закрыть меню: действие пересобирает ячейки.
+func _then_close(run: Callable) -> Callable:
+	return func() -> void:
+		item_menu.close()
+		run.call()
 
 
 # --- Ввод ---------------------------------------------------------------------------------
@@ -435,7 +376,11 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if visible and (panel.visible or pc_menu.visible) and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		close()
+		# Esc при меню вещи закрывает только его.
+		if item_menu.visible:
+			item_menu.close()
+		else:
+			close()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -476,6 +421,10 @@ func _build() -> void:
 	pc_menu.theme = DialogueSkin.theme()
 	pc_menu.usb_requested.connect(open_usb)
 	add_child(pc_menu)
+	item_menu = ItemMenu.new()
+	item_menu.theme = DialogueSkin.theme()
+	item_menu.closed.connect(_on_item_menu_closed)
+	add_child(item_menu)
 
 
 # --- Для тестов --------------------------------------------------------------------------
@@ -484,12 +433,13 @@ func slot(container: String, index: int) -> ItemCell:
 	return _row.find_child("Grid_" + container, true, false).get_node_or_null("Slot_%d" % index) as ItemCell
 
 
+## Действие в меню вещи; null — такого нет или меню закрыто.
 func detail(action_name: String) -> Button:
-	return _details.find_child(action_name, true, false) as Button
+	return item_menu.row(action_name) if item_menu.visible else null
 
 
 func rename_field() -> LineEdit:
-	return _details.find_child("NewName", true, false) as LineEdit
+	return item_menu.name_field()
 
 
 func status_text() -> String:

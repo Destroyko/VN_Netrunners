@@ -203,6 +203,14 @@ static func window_box(unit: float) -> StyleBoxFlat:
 	return box
 
 
+## Меню у курсора. Срез малый, как у кнопок: с большим прямой угол крайней строки заходит на него.
+static func menu_box(unit: float) -> StyleBoxFlat:
+	var box: StyleBoxFlat = floating_box(roundf(9 * unit))
+	box.corner_radius_top_left = CUT_SMALL
+	box.corner_radius_bottom_right = CUT_SMALL
+	return box
+
+
 ## Ячейка инвентаря, углы прямые (срез — у окон и кнопок): пустая — темнее окна, с вещью — плашка, выбранная — рамка и свечение акцента.
 ## `fits` — сюда подходит выбранная вещь: тоже светится.
 static func style_cell(button: Button, fits: bool) -> void:
@@ -218,9 +226,14 @@ static func style_cell(button: Button, fits: bool) -> void:
 		button.add_theme_stylebox_override(str(entry[0]), entry[1] as StyleBox)
 
 
-## Строка меню, углы прямые: без плашки, под мышью — рамка и свечение акцента.
+## Ячейка, которой пока нет: без заливки, рамка едва видна.
+static func style_locked_cell(button: Button) -> void:
+	button.add_theme_stylebox_override("disabled", _cut_box(Color(color("panel"), 0.0), Color(color("border"), 0.35), 0))
+
+
+## Строка меню, углы прямые: без плашки, под мышью — рамка акцента (без свечения: оно ложилось на срез меню).
 static func style_menu_row(button: Button) -> void:
-	var hover: StyleBoxFlat = _glow(_cut_box(color("panel_raised").lerp(color("accent"), 0.08), color("accent"), 0))
+	var hover: StyleBoxFlat = _cut_box(color("panel_raised").lerp(color("accent"), 0.08), color("accent"), 0)
 	for state: String in ["normal", "disabled", "focus"]:
 		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	for state: String in ["hover", "pressed", "hover_pressed"]:

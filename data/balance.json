@@ -86,8 +86,9 @@
   },
 
   "inventory": {
-    "_note": "Слоты контейнеров (docs/gameplay/inventory.md): каждая штука — свой слот, стопок нет. pc_usb — гнездо ПК, одна флешка.",
-    "slots": {"hero": 6, "room_storage": 50, "fridge": 30, "pc_usb": 1}
+    "_note": "Слоты контейнеров (docs/gameplay/inventory.md): каждая штука — свой слот, стопок нет. pc_usb — гнездо ПК, одна флешка. max_slots — сколько ячеек рисует окно вместе с закрытыми: их открывает прокачка.",
+    "slots": {"hero": 6, "room_storage": 50, "fridge": 30, "pc_usb": 1},
+    "max_slots": {"hero": 24}
   },
 
   "shop": {

@@ -8,12 +8,17 @@ extends Button
 const SIDE: float = 44.0
 const GLYPH_SHARE: float = 0.62
 const GHOST_ALPHA: float = 0.28
+## Ширина описания в подсказке; длинное переносится.
+const HINT_WIDTH: float = 240.0
 
 var _glyph: TextureRect
 var _fits: bool = false
+var _unit: float = 1.0
+var _about: String = ""
 
 
 func _init(unit: float = 1.0) -> void:
+	_unit = unit
 	custom_minimum_size = (Vector2(SIDE, SIDE) * unit).round()
 	focus_mode = Control.FOCUS_NONE
 	# Название остаётся текстом кнопки — для подсказки и тестов; видно только значок.
@@ -46,10 +51,20 @@ func show_empty(ghost_icon: String = "") -> void:
 	_paint()
 
 
+## Ячейка, которую откроет прокачка: видна бледной рамкой.
+func show_locked() -> void:
+	show_empty()
+	tooltip_text = Loc.t("Пока недоступно")
+	DialogueSkin.style_locked_cell(self)
+
+
 func show_item(entry: Dictionary, selected: bool) -> void:
 	var kind: String = str(entry["kind"])
 	text = Inventory.label_of(entry)
-	tooltip_text = "%s\n%s" % [text, Inventory.about(kind)]
+	_about = Inventory.about(kind)
+	if Inventory.is_locked(entry):
+		_about += ("\n" if not _about.is_empty() else "") + Loc.t("Квестовый предмет.")
+	tooltip_text = "%s\n%s" % [text, _about]
 	toggle_mode = true
 	disabled = false
 	set_pressed_no_signal(selected)
@@ -66,6 +81,23 @@ func set_fits(on: bool) -> void:
 
 func fits() -> bool:
 	return _fits
+
+
+## Подсказка вещи: название и под ним описание. Плашка — общая, из темы.
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if _about.is_empty() or text.is_empty():
+		return null
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", roundi(2 * _unit))
+	for line: String in [text, _about]:
+		var label := Label.new()
+		label.text = line
+		label.theme_type_variation = "TooltipLabel" if line == text else "DimLabel"
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = roundf(HINT_WIDTH * _unit)
+		label.add_theme_font_size_override("font_size", roundi(InventoryOverlay.TEXT_SIZE * _unit))
+		column.add_child(label)
+	return column
 
 
 ## Картинка под мышью, пока вещь тащат.

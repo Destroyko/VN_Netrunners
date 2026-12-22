@@ -80,11 +80,27 @@ func test_rename_from_window() -> void:
 	assert_eq(InventoryOverlay.slot(Inventory.HERO, 0).text, "резерв")
 
 
-func test_new_cells_are_added_as_a_row_below() -> void:
+func test_locked_cells_show_that_inventory_can_grow() -> void:
 	InventoryOverlay.open()
 	var grid: GridContainer = InventoryOverlay.slot(Inventory.HERO, 0).get_parent() as GridContainer
-	assert_eq(grid.get_child_count(), 6)
-	assert_eq(grid.columns, 2, "прокачка добавляет по две ячейки — целый ряд")
+	assert_eq(grid.get_child_count(), Inventory.max_capacity(Inventory.HERO))
+	assert_eq(grid.get_child_count() % grid.columns, 0, "сетка без рваного края")
+	assert_eq(InventoryOverlay.slot(Inventory.HERO, 5).tooltip_text, "", "шестая открыта")
+	assert_ne(InventoryOverlay.slot(Inventory.HERO, 6).tooltip_text, "", "седьмая закрыта")
+
+
+func test_closing_the_item_menu_keeps_the_window() -> void:
+	var uid: String = Inventory.add(Inventory.HERO, "food_noodles")
+	InventoryOverlay.open()
+	InventoryOverlay.select(uid)
+	assert_not_null(InventoryOverlay.detail("Discard"))
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	InventoryOverlay._input(esc)
+	assert_null(InventoryOverlay.detail("Discard"), "меню вещи закрылось")
+	assert_true(InventoryOverlay.is_open(), "окно осталось")
+	assert_false(InventoryOverlay.slot(Inventory.HERO, 0).button_pressed)
 
 
 func test_story_item_over_the_limit_is_visible() -> void:

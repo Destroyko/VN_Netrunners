@@ -102,6 +102,12 @@ static func capacity(container: String) -> int:
 	return int(slots.get(container, DEFAULT_SLOTS.get(container, 0)))
 
 
+## Сколько ячеек у контейнера вместе с ещё закрытыми: прокачка открывает их по порядку.
+static func max_capacity(container: String) -> int:
+	var limits: Dictionary = (DataLoader.balance().get("inventory", {}) as Dictionary).get("max_slots", {}) as Dictionary
+	return maxi(capacity(container), int(limits.get(container, 0)))
+
+
 ## Можно ли положить вид в контейнер: холодильник — только еда, стеллаж — всё, кроме еды, гнездо ПК —
 ## только носители.
 static func accepts(container: String, kind: String) -> bool:
