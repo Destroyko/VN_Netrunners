@@ -52,6 +52,7 @@ const TEXT_SPEEDS: Array[Dictionary] = [
 	{"cps": 0.0, "title": "Сразу"},
 ]
 const DEFAULT_TEXT_SPEED: float = 40.0
+const DEFAULT_TEXT_SOUND: bool = true
 
 ## Громкость 0..1. В децибелы переводим только в apply().
 var master_volume: float = DEFAULT_MASTER_VOLUME
@@ -59,6 +60,8 @@ var fullscreen: bool = DEFAULT_FULLSCREEN
 var ui_scale: float = UI_SCALE_AUTO
 var resolution: Vector2i = RESOLUTION_WINDOW
 var text_speed: float = DEFAULT_TEXT_SPEED
+## Тихий стук, пока реплика печатается.
+var text_sound: bool = DEFAULT_TEXT_SOUND
 ## Язык игры (docs/tech/localization.md). Пусто — ещё не выбран: язык системы.
 var language: String = ""
 
@@ -73,6 +76,7 @@ func load_from(path: String = PATH) -> void:
 	ui_scale = normalize_ui_scale(float(config.get_value(SECTION, "ui_scale", UI_SCALE_AUTO)))
 	resolution = config.get_value(SECTION, "resolution", RESOLUTION_WINDOW) as Vector2i
 	text_speed = maxf(0.0, float(config.get_value(SECTION, "text_speed", DEFAULT_TEXT_SPEED)))
+	text_sound = bool(config.get_value(SECTION, "text_sound", DEFAULT_TEXT_SOUND))
 	language = str(config.get_value(SECTION, "language", ""))
 
 
@@ -83,6 +87,7 @@ func save_to(path: String = PATH) -> Error:
 	config.set_value(SECTION, "ui_scale", ui_scale)
 	config.set_value(SECTION, "resolution", resolution)
 	config.set_value(SECTION, "text_speed", text_speed)
+	config.set_value(SECTION, "text_sound", text_sound)
 	config.set_value(SECTION, "language", language)
 	return config.save(path)
 

@@ -22,6 +22,15 @@ func test_defaults() -> void:
 	assert_eq(settings.ui_scale, AppSettings.UI_SCALE_AUTO, "масштаб по умолчанию — авто")
 
 
+func test_text_sound_is_on_and_choice_survives_save() -> void:
+	assert_true(settings.text_sound, "по умолчанию звук набора есть")
+	settings.text_sound = false
+	assert_eq(settings.save_to(TEST_PATH), OK)
+	var loaded := AppSettings.new()
+	loaded.load_from(TEST_PATH)
+	assert_false(loaded.text_sound, "выключил — остался выключен")
+
+
 # --- Масштаб интерфейса (docs/tech/resolution.md) -----------------------------
 
 func test_suggested_scale_grows_with_screen() -> void:

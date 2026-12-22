@@ -68,6 +68,7 @@ func test_settings_screen_shows_current_values() -> void:
 	var value_label: Label = screen.get_node("Rows/VolumeRow/Value") as Label
 	assert_true(value_label.text.ends_with("%"), "громкость подписана процентами")
 	assert_not_null(screen.get_node_or_null("Rows/Fullscreen") as CheckButton)
+	assert_not_null(screen.get_node_or_null("Rows/TextSound") as CheckButton, "звук набора текста можно выключить")
 
 	var scale: OptionButton = screen.get_node("Rows/ScaleRow/Scale") as OptionButton
 	assert_not_null(scale)

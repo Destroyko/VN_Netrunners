@@ -1246,8 +1246,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:756
-#: res://src/ui/dialogue/dialogue_overlay.gd:820
+#: res://src/ui/dialogue/dialogue_overlay.gd:768
+#: res://src/ui/dialogue/dialogue_overlay.gd:832
 msgid "История"
 msgstr ""
 
@@ -1316,33 +1316,33 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:24
 #: res://src/ui/desktop/desktop.gd:417
-#: res://src/ui/phone/phone_overlay.gd:38
+#: res://src/ui/phone/phone_overlay.gd:39
 msgid "Почта"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:25
-#: res://src/ui/phone/phone_overlay.gd:39
+#: res://src/ui/phone/phone_overlay.gd:40
 msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:27
 #: res://src/ui/desktop/desktop.gd:408
-#: res://src/ui/phone/phone_overlay.gd:40
+#: res://src/ui/phone/phone_overlay.gd:41
 msgid "Новости"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:29
-#: res://src/ui/phone/phone_overlay.gd:41
+#: res://src/ui/phone/phone_overlay.gd:42
 msgid "Магазин"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:31
-#: res://src/ui/phone/phone_overlay.gd:43
+#: res://src/ui/phone/phone_overlay.gd:44
 msgid "Задачи"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:32
-#: res://src/ui/phone/phone_overlay.gd:37
+#: res://src/ui/phone/phone_overlay.gd:38
 msgid "Сообщения"
 msgstr ""
 
@@ -1446,7 +1446,7 @@ msgstr ""
 #: res://src/ui/desktop/file_browser.gd:82
 #: res://src/ui/desktop/remote_windows.gd:89
 #: res://src/ui/inventory/inventory_overlay.gd:291
-#: res://src/ui/inventory/inventory_overlay.gd:450
+#: res://src/ui/inventory/inventory_overlay.gd:453
 msgid "Вставить"
 msgstr ""
 
@@ -1866,7 +1866,7 @@ msgid "Энергия: %d / %d"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:225
-#: res://src/ui/hud/vitals_row.gd:51
+#: res://src/ui/hud/vitals_row.gd:41
 msgid "Сытость: %d / %d"
 msgstr ""
 
@@ -2010,11 +2010,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:498
+#: res://src/ui/dialogue/dialogue_overlay.gd:508
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:540
+#: res://src/ui/dialogue/dialogue_overlay.gd:550
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2023,11 +2023,11 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:757
+#: res://src/ui/dialogue/dialogue_overlay.gd:769
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:827
+#: res://src/ui/dialogue/dialogue_overlay.gd:839
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2043,15 +2043,19 @@ msgstr ""
 msgid "Меню игры"
 msgstr ""
 
-#: res://src/ui/hud/hud_icons.gd:130
+#: res://src/ui/hud/hud_icons.gd:141
 msgid "%s — пока недоступна"
 msgstr ""
 
-#: res://src/ui/hud/vitals_row.gd:30
-msgid "Деньги на счету"
+#: res://src/ui/hud/item_notices.gd:79
+msgid "Получено: %s"
 msgstr ""
 
-#: res://src/ui/hud/vitals_row.gd:47
+#: res://src/ui/hud/item_notices.gd:79
+msgid "Потеряно: %s"
+msgstr ""
+
+#: res://src/ui/hud/vitals_row.gd:37
 msgid "Бодрость: %d / %d"
 msgstr ""
 
@@ -2079,11 +2083,11 @@ msgstr ""
 msgid "Выбросить насовсем?"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:414
+#: res://src/ui/inventory/inventory_overlay.gd:417
 msgid "Инвентарь (I)"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:422
+#: res://src/ui/inventory/inventory_overlay.gd:425
 #: res://src/ui/inventory/pc_case_panel.gd:173
 msgid "Закрыть (Esc)"
 msgstr ""
@@ -2151,11 +2155,11 @@ msgstr ""
 msgid "%s: пока недоступно"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:268
+#: res://src/ui/location/location_view.gd:269
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:314
+#: res://src/ui/location/location_view.gd:315
 msgid "Сейчас не о чем говорить"
 msgstr ""
 
@@ -2271,19 +2275,23 @@ msgstr ""
 msgid "Вы: "
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:42
+#: res://src/ui/phone/phone_banner.gd:87
+msgid "Новое сообщение"
+msgstr ""
+
+#: res://src/ui/phone/phone_overlay.gd:43
 msgid "Будильник"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:44
+#: res://src/ui/phone/phone_overlay.gd:45
 msgid "Карта"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:410
+#: res://src/ui/phone/phone_overlay.gd:438
 msgid "Телефон (Q)"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:431
+#: res://src/ui/phone/phone_overlay.gd:459
 msgid "Домой. На главном экране — убрать телефон (Q)"
 msgstr ""
 
@@ -2351,19 +2359,23 @@ msgstr ""
 msgid "Пока хватит. «%s» — прочитано %d %%."
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:44
+#: res://src/ui/settings_screen.gd:45
 msgid "Скорость текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:70
+#: res://src/ui/settings_screen.gd:67
+msgid "Звук набора текста"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:84
 msgid "Язык"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:93
+#: res://src/ui/settings_screen.gd:107
 msgid "По размеру окна"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:121
+#: res://src/ui/settings_screen.gd:135
 msgid "Авто"
 msgstr ""
 

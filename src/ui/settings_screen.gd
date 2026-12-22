@@ -31,6 +31,7 @@ func _ready() -> void:
 	_ui_scale.item_selected.connect(_on_ui_scale_selected)
 	_resolution.item_selected.connect(_on_resolution_selected)
 	_add_text_speed()
+	_add_text_sound()
 	_add_language()
 	$Rows/Back.pressed.connect(_on_back)
 
@@ -57,6 +58,19 @@ func _add_text_speed() -> void:
 	row.add_child(speed)
 	$Rows.add_child(row)
 	$Rows.move_child(row, $Rows/Fullscreen.get_index())
+
+
+## Выключатель стука, с которым печатается реплика (docs/art/sound-list.md, «Звук текста»).
+func _add_text_sound() -> void:
+	var toggle := CheckButton.new()
+	toggle.name = "TextSound"
+	toggle.text = Loc.t("Звук набора текста")
+	toggle.button_pressed = _settings.text_sound
+	toggle.toggled.connect(func(pressed: bool) -> void:
+		_settings.text_sound = pressed
+		_apply_and_save())
+	$Rows.add_child(toggle)
+	$Rows.move_child(toggle, $Rows/Fullscreen.get_index())
 
 
 ## Язык (docs/tech/localization.md): строка есть, только когда выбирать есть из чего.

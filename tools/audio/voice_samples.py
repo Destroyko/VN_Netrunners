@@ -13,6 +13,7 @@ from pathlib import Path
 SR = 44100
 CPS = 40.0
 OUT = Path(__file__).resolve().parents[1] / "out" / "voice"
+GAME = Path(__file__).resolve().parents[2] / "assets" / "audio"
 FRAME = SR // 500  # ход управления: 2 мс
 
 JANE = "Слушай, а давай я тебе свою флешку дам? У меня на ней последняя версия."
@@ -189,11 +190,32 @@ def taps(text, who, rng):
     for i in letters:
         f, loud = 330 * 2 ** (rng.uniform(-1.5, 1.5) / 12), rng.uniform(0.75, 1.0)
         begin = int(i / CPS * SR)
-        for q in range(int(0.04 * SR)):
-            t = q / SR
-            env = min(1.0, t / 0.003) * math.exp(-t / 0.009)
-            out[begin + q] += loud * env * (math.sin(2 * math.pi * f * t) + 0.25 * rng.uniform(-1, 1))
+        for q, v in enumerate(tap(f, rng)):
+            out[begin + q] += loud * v
     return lowpass(out, 1400)
+
+
+def tap(f, rng, seconds=0.04):
+    out = array.array("d")
+    for q in range(int(seconds * SR)):
+        t = q / SR
+        env = min(1.0, t / 0.003) * math.exp(-t / 0.009)
+        out.append(env * (math.sin(2 * math.pi * f * t) + 0.25 * rng.uniform(-1, 1)))
+    return out
+
+
+def save_game_tap():
+    """Один стук для игры (DialogueTypingSound): высоту и громкость меняет уже игра."""
+    GAME.mkdir(parents=True, exist_ok=True)
+    x = lowpass(tap(330, random.Random(7), 0.07), 1400)
+    top = max(map(abs, x))
+    # Пик 0,26 — как у образца, который выбрал разработчик.
+    pcm = array.array("h", (int(32767 * 0.26 * v / top) for v in x))
+    with wave.open(str(GAME / "sfx_text_tick.wav"), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(SR)
+        f.writeframes(pcm.tobytes())
 
 
 def lowpass(x, cut):
@@ -233,6 +255,7 @@ def save(name, parts):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    save_game_tap()
     kinds = {
         "voice_1_beeps.wav": beeps,
         "voice_2_syllables.wav": speak,

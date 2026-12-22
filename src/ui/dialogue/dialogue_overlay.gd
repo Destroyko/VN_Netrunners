@@ -107,6 +107,7 @@ var _talk_texture: Texture2D
 var _speaking: bool = false
 var _chars_per_second: float = AppSettings.DEFAULT_TEXT_SPEED
 var _typing: float = 0.0
+var _typing_sound: DialogueTypingSound
 ## Во сколько раз экран больше `DESIGN_SIZE`.
 var _unit: float = 1.0
 ## Тема окна — всегда своя (`DialogueSkin.THEME_ID`).
@@ -138,6 +139,7 @@ func _ready() -> void:
 func _exit() -> void:
 	_exiting = true
 	_exit_begun = false
+	_typing_sound.stop()
 	_close_panels()
 
 
@@ -201,6 +203,7 @@ func _on_started() -> void:
 	var settings := AppSettings.new()
 	settings.load_from()
 	_chars_per_second = settings.text_speed
+	_typing_sound.enabled = settings.text_sound
 	_apply_theme()
 	# Консоль под окном держит фокус — пробел уходил бы в неё, а не в разговор.
 	get_viewport().gui_release_focus()
@@ -299,6 +302,7 @@ func show_node() -> void:
 	_text.text = "[i][color=%s]%s[/color][/i]" % [_hex("text_dim"), bb] if thought else bb
 	_text.visible_characters = 0 if _chars_per_second > 0.0 else -1
 	_typing = 0.0
+	_typing_sound.begin(_text.get_parsed_text(), _chars_per_second, thought)
 	_fill_choices(run)
 	_update_mouth()
 
@@ -322,6 +326,7 @@ func proceed() -> void:
 		return
 	if is_typing():
 		_text.visible_characters = -1
+		_typing_sound.stop()
 		_choices.visible = true
 		_update_mouth()
 		return
@@ -338,7 +343,11 @@ func _process(delta: float) -> void:
 	if not box.visible or not is_typing():
 		return
 	_typing += delta * _chars_per_second
+	var before: int = _text.visible_characters
 	_text.visible_characters = int(_typing)
+	# Под меню игры текст допечатывается молча.
+	if not _pause.visible:
+		_typing_sound.advance(before, _text.visible_characters)
 	if not is_typing():
 		_choices.visible = true
 		_update_mouth()
@@ -350,6 +359,7 @@ func _set_shown(on: bool) -> void:
 	_set_box(on)
 	_blocker.visible = on
 	if not on:
+		_typing_sound.stop()
 		_set_presence(1.0)
 		_backdrop.reset()
 		_swap.hide_sprite()
@@ -669,6 +679,8 @@ func _typing_in_field() -> bool:
 
 
 func _build() -> void:
+	_typing_sound = DialogueTypingSound.new()
+	add_child(_typing_sound)
 	_backdrop = DialogueBackdrop.new()
 	add_child(_backdrop)
 	_blocker = Control.new()
@@ -974,6 +986,10 @@ func pause_menu() -> PauseMenu:
 
 func journal_visible() -> bool:
 	return _journal.visible
+
+
+func typing_sound() -> DialogueTypingSound:
+	return _typing_sound
 
 
 func set_speed(chars_per_second: float) -> void:
