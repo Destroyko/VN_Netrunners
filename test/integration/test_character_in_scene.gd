@@ -29,6 +29,7 @@ func test_click_on_character_shows_topics() -> void:
 	room.call("click", "chr_roommate")
 	assert_true(bool(room.call("actions_shown")), "панель тем")
 	assert_not_null(room.call("action", "Topic_smalltalk"))
+	assert_false(InventoryOverlay.is_open(), "инвентарь для разговора не нужен — он закрывал двери")
 
 
 func test_hero_is_moved_out_when_the_room_closes() -> void:

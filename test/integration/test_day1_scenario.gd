@@ -72,7 +72,7 @@ func test_prologue_and_first_day() -> void:
 	_read("dlg_intro")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
 	assert_eq(Locations.current(), "loc_corridor")
-	assert_eq([GameState.day, GameState.minute], [1, 14 * 60], "приехал в два часа дня")
+	assert_eq([GameState.day, GameState.minute], [1, 16 * 60], "приехал в четыре часа дня")
 	_open_room()
 	assert_eq(CharacterNames.display("roommate"), "???", "ещё не знакомы")
 	_read("dlg_day1_meet")
@@ -81,7 +81,7 @@ func test_prologue_and_first_day() -> void:
 
 	_go("loc_room")
 	_read("dlg_day1_room")
-	assert_eq(GameState.minute, 19 * 60, "разобрал вещи к вечеру")
+	assert_eq(GameState.minute, 21 * 60 + 30, "разобрал вещи к позднему вечеру: «надеюсь, она ещё не спит»")
 	assert_true(GameState.has_flag("gate.room_settled"))
 	assert_false(bool(StoryEngine.attempt("attempt.sleep")["ok"]), "рано спать")
 	assert_eq(_stage(), "pc")

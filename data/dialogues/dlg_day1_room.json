@@ -22,7 +22,7 @@
     },
     "l03": {
       "fade": "спустя несколько часов",
-      "minutes": 300,
+      "minutes": 330,
       "effects": [
         {
           "set_flag": "gate.room_settled"

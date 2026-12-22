@@ -235,8 +235,6 @@ func click(object_id: String) -> void:
 			return
 		_selected = object_id
 		_refresh_panel()
-		# У системного блока слева открывается инвентарь — флешку тащить оттуда.
-		InventoryOverlay.open()
 		return
 	_close_panel()
 	match kind:
