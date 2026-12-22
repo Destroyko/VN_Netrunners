@@ -78,7 +78,7 @@ var _freeze: DialogueFreezeFrame
 ## Идёт смена кадра через чёрное; null — нет.
 var _crossing: Tween
 ## Поле ввода (узел `input`) и строка с причиной отказа.
-var _input: LineEdit
+var _field: LineEdit
 var _input_done: Button
 var _input_error: Label
 var _plaque: Panel
@@ -92,6 +92,8 @@ var _choices: VBoxContainer
 var _choices_area: Control
 var _tooltip: DialogueHint
 var _journal: PanelContainer
+## Подложка под историей: клик мимо неё закрывает историю и дальше не идёт.
+var _journal_shade: Control
 var _journal_list: RichTextLabel
 ## Панель режиссёра (`direct` в консоли F1) — только в его режиме.
 var _director: DirectorPanel
@@ -116,7 +118,7 @@ func _ready() -> void:
 	_build()
 	_apply_theme()
 	_set_shown(false)
-	_journal.visible = false
+	_show_journal(false)
 	EventBus.dialogue_started.connect(func(_id: String) -> void: _on_started())
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _on_node_changed())
 	# Двигатель сюжета слышит конец разговора раньше окна и мог уже начать следующий — его не прячем.
@@ -189,7 +191,7 @@ func _close() -> void:
 
 func _close_panels() -> void:
 	_tooltip.visible = false
-	_journal.visible = false
+	_show_journal(false)
 	if _pause.visible:
 		_pause.close()
 
@@ -306,6 +308,10 @@ func is_typing() -> bool:
 
 ## Клик / пробел / Enter: набор идёт — показать всю строку; нет — дальше (если нет выборов).
 func proceed() -> void:
+	# Открыта история — первый клик только закрывает её, листает следующий (разработчик, 22.12.2026).
+	if _journal.visible:
+		toggle_journal()
+		return
 	# Кадр меняется — клик ждёт: иначе пролистнулась бы реплика, которой ещё не видно.
 	if DialogueManager.current == null or is_crossing():
 		return
@@ -418,6 +424,24 @@ func _on_click(event: InputEvent) -> void:
 		proceed()
 
 
+## Клик мимо истории: закрыть её, реплика под ней остаётся.
+func _on_journal_shade(event: InputEvent) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	if mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
+		_journal_shade.accept_event()
+		toggle_journal()
+
+
+## Открыта история — пробел, Enter и Esc только закрывают её. Здесь, раньше интерфейса: иначе Enter отправил
+## бы имя из поля ввода под историей, а Esc в комнате открыл бы меню игры.
+func _input(event: InputEvent) -> void:
+	if not _journal.visible or _pause.visible:
+		return
+	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		toggle_journal()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Пока открыто меню игры, окно не реагирует: Esc закрывает меню, остальные клавиши — меню.
 	if _pause.visible:
@@ -428,10 +452,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Esc во время разговора — меню игры поверх окна (комната и стол Esc в разговоре пропускают).
 	if DialogueManager.is_active() and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if _journal.visible:
-			toggle_journal()
-		else:
-			_pause.open()
+		_pause.open()
 		return
 	if (box.visible or _black.visible) and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
@@ -444,8 +465,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_journal()
 
 
+func _show_journal(on: bool) -> void:
+	_journal.visible = on
+	_journal_shade.visible = on
+
+
 func toggle_journal() -> void:
-	_journal.visible = not _journal.visible
+	_show_journal(not _journal.visible)
+	# Поле ввода под историей не должно ловить буквы; закрыли — курсор снова в нём.
+	if _journal.visible:
+		get_viewport().gui_release_focus()
+	elif input_field() != null and input_field().is_visible_in_tree():
+		input_field().grab_focus()
 	if not _journal.visible:
 		return
 	var lines: PackedStringArray = []
@@ -494,13 +525,13 @@ func _add_input(run: DialogueRun) -> void:
 	var min_len: int = int(spec.get("min", DialogueInput.DEFAULT_MIN))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	_input = LineEdit.new()
-	_input.name = "Input"
-	_input.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
-	_input.max_length = int(spec.get("max", DialogueInput.DEFAULT_MAX))
-	_input.placeholder_text = str(spec.get("hint", ""))
-	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_input)
+	_field = LineEdit.new()
+	_field.name = "Input"
+	_field.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
+	_field.max_length = int(spec.get("max", DialogueInput.DEFAULT_MAX))
+	_field.placeholder_text = str(spec.get("hint", ""))
+	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_field)
 	_input_done = Button.new()
 	_input_done.name = "InputDone"
 	_input_done.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
@@ -513,14 +544,14 @@ func _add_input(run: DialogueRun) -> void:
 	_input_error.name = "InputError"
 	_input_error.add_theme_color_override("font_color", GameTheme.color("danger", _theme_id))
 	_choices.add_child(_input_error)
-	_input.text_changed.connect(func(text: String) -> void:
+	_field.text_changed.connect(func(text: String) -> void:
 		_input_done.disabled = text.strip_edges().length() < min_len
 		_input_error.text = "")
-	_input.text_submitted.connect(func(_text: String) -> void: submit_input())
+	_field.text_submitted.connect(func(_text: String) -> void: submit_input())
 	_input_done.pressed.connect(submit_input)
 	_choices.visible = not is_typing()
 	# Отложенно и с проверкой: к следующему кадру поле могло уйти (диалог сброшен, загрузка).
-	var field: LineEdit = _input
+	var field: LineEdit = _field
 	(func() -> void:
 		if is_instance_valid(field) and field.is_inside_tree():
 			field.grab_focus()).call_deferred()
@@ -528,9 +559,9 @@ func _add_input(run: DialogueRun) -> void:
 
 ## Отправить набранное: отказ — причина под полем, принято — диалог идёт дальше.
 func submit_input() -> void:
-	if _input == null or not is_instance_valid(_input):
+	if _field == null or not is_instance_valid(_field):
 		return
-	var error: String = DialogueManager.submit(_input.text)
+	var error: String = DialogueManager.submit(_field.text)
 	if not error.is_empty() and is_instance_valid(_input_error):
 		_input_error.text = error
 
@@ -770,6 +801,12 @@ func _build() -> void:
 	_tooltip = DialogueHint.new()
 	add_child(_tooltip)
 
+	_journal_shade = Control.new()
+	_journal_shade.name = "JournalShade"
+	_journal_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_journal_shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	_journal_shade.gui_input.connect(_on_journal_shade)
+	add_child(_journal_shade)
 	_journal = PanelContainer.new()
 	_journal.name = "Journal"
 	_journal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -778,7 +815,7 @@ func _build() -> void:
 	var journal_box := VBoxContainer.new()
 	journal_box.add_theme_constant_override("separation", 8)
 	_journal.add_child(journal_box)
-	# Заголовок с крестиком: закрыть — крестик или снова H.
+	# Заголовок с крестиком: закрыть — крестик, снова H, Esc или клик мимо окна.
 	var header := HBoxContainer.new()
 	journal_box.add_child(header)
 	var title := Label.new()
@@ -912,7 +949,7 @@ func backdrop_path() -> String:
 
 
 func input_field() -> LineEdit:
-	return _input if _input != null and is_instance_valid(_input) else null
+	return _field if _field != null and is_instance_valid(_field) else null
 
 
 func speaker_text() -> String:

@@ -191,3 +191,65 @@ func test_mouth_opens_only_while_her_line_types() -> void:
 	overlay.call("_update_mouth")
 	assert_eq(str(DialogueManager.current.node().get("speaker", "")), "hero")
 	assert_false(bool(overlay.call("mouth_open")), "говорит герой — Джейн молчит")
+
+
+## История открыта: клик мимо неё только закрывает её, листает следующий (баг, разработчик 22.12.2026).
+func test_click_outside_journal_closes_it_and_keeps_line() -> void:
+	DialogueManager.request("dlg_test")
+	overlay.call("set_speed", 0.0)
+	overlay.call("show_node")
+	await _settle()
+	overlay.call("toggle_journal")
+	await get_tree().process_frame
+	# Как и подложке диалога, событие отдаём напрямую: на этой точке экрана в тестах лежит окно GUT.
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	(overlay.find_child("JournalShade", true, false) as Control).gui_input.emit(event)
+	assert_false(bool(overlay.call("journal_visible")), "первый клик закрыл историю")
+	assert_eq(DialogueManager.current.node_id, "hello", "и не перелистнул реплику")
+	(overlay.find_child("ClickCatcher", true, false) as Control).gui_input.emit(event)
+	assert_eq(DialogueManager.current.node_id, "ask", "второй клик — дальше")
+
+
+## Клик, дошедший до панели реплики в обход подложки, тоже только закрывает историю.
+func test_click_on_box_under_journal_only_closes_it() -> void:
+	DialogueManager.request("dlg_test")
+	overlay.call("set_speed", 0.0)
+	overlay.call("show_node")
+	await _settle()
+	overlay.call("toggle_journal")
+	await get_tree().process_frame
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	overlay.box.gui_input.emit(event)
+	assert_false(bool(overlay.call("journal_visible")))
+	assert_eq(DialogueManager.current.node_id, "hello")
+
+
+func test_click_inside_journal_keeps_it_open() -> void:
+	DialogueManager.request("dlg_test")
+	await _settle()
+	overlay.call("toggle_journal")
+	await wait_process_frames(2)
+	_click((overlay.find_child("Journal", true, false) as Control).get_global_rect().get_center())
+	assert_true(bool(overlay.call("journal_visible")))
+	assert_eq(DialogueManager.current.node_id, "hello")
+
+
+## Пробел, Enter и Esc при открытой истории закрывают её: реплика та же, меню игры не открылось.
+func test_keys_only_close_journal() -> void:
+	DialogueManager.request("dlg_test")
+	overlay.call("set_speed", 0.0)
+	overlay.call("show_node")
+	await _settle()
+	for action: String in ["ui_accept", "ui_cancel"]:
+		overlay.call("toggle_journal")
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = true
+		get_viewport().push_input(event)
+		assert_false(bool(overlay.call("journal_visible")), action)
+		assert_eq(DialogueManager.current.node_id, "hello", action)
+	assert_false((overlay.call("pause_menu") as PauseMenu).visible, "Esc закрыл историю, меню не открылось")

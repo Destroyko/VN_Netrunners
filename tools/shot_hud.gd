@@ -1,0 +1,98 @@
+extends Node
+## Экранный интерфейс комнаты и диалога в настоящем окне, клики — событиями мыши:
+##   godot --path . res://tools/shot_hud.tscn -- [big | fhd]
+## `big` — 2560×1440 с масштабом 150 %, как у разработчика; `fhd` — 1920×1080; без слова — 1280×720.
+## Кладёт tools/out/hud/<размер>_<что>.png и печатает, что ожидалось. Свои сейвы не трогать — запускать с
+## другой папкой APPDATA.
+
+const OUT: String = "res://tools/out/hud/"
+
+var _size: String = "hd"
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var root: Window = get_tree().root
+	get_parent().remove_child(self)
+	root.add_child(self)
+	root.borderless = true
+	root.size = Vector2i(1280, 720)
+	if OS.get_cmdline_user_args().has("big"):
+		_size = "big"
+		root.size = Vector2i(2560, 1440)
+		root.content_scale_factor = 1.5
+	elif OS.get_cmdline_user_args().has("fhd"):
+		_size = "fhd"
+		root.size = Vector2i(1920, 1080)
+	GameState.reset()
+	Clock.reset_pauses()
+	GameState.minute = 21 * 60
+	get_tree().change_scene_to_file(Screens.ROOM)
+	await _wait(1.5)
+	await _history()
+	get_tree().quit()
+
+
+## Клик мимо истории закрывает её, следующий листает.
+func _history() -> void:
+	DialogueManager.request("dlg_day1_usb")
+	DialogueOverlay.set_speed(0.0)
+	DialogueOverlay.show_node()
+	await _settle()
+	var at: String = DialogueManager.current.node_id
+	await _press("History")
+	await _shot("history")
+	_check("история открыта", DialogueOverlay.journal_visible())
+	await _click(Vector2(60, 60))
+	_check("клик мимо закрыл историю", not DialogueOverlay.journal_visible())
+	_check("реплика прежняя", DialogueManager.current.node_id == at)
+	await _press("History")
+	await _press("History")
+	_check("клик по панели под историей только закрыл её", not DialogueOverlay.journal_visible() and DialogueManager.current.node_id == at)
+	await _click(Vector2(60, 60))
+	_check("следующий клик листает", DialogueManager.current.node_id != at)
+	DialogueManager.drop()
+	await _wait(0.3)
+
+
+func _settle() -> void:
+	while not DialogueOverlay.is_settled():
+		await _wait(0.05)
+	await _wait(0.2)
+
+
+func _check(what: String, ok: bool) -> void:
+	print("%s %s" % ["ок    " if ok else "ОШИБКА", what])
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _press(node_name: String) -> void:
+	var button: Control = get_tree().root.find_child(node_name, true, false) as Control
+	if button == null or not button.is_visible_in_tree():
+		_check("кнопка %s видна" % node_name, false)
+		return
+	await _click(button.get_global_rect().get_center())
+	await _wait(0.2)
+
+
+func _click(at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		get_viewport().push_input(event, true)
+		await get_tree().process_frame
+
+
+func _shot(what: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(OUT + "%s_%s.png" % [_size, what])
