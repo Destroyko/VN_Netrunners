@@ -25,8 +25,6 @@ const FAILED: String = "failed"
 ## Буфер экрана на мониторе в комнате. Крупнее — мельче текст на мониторе: при 640×400 строки
 ## растягивались почти до размера монитора (баг разработчика 25.11.2026).
 const MONITOR_BUFFER: Vector2i = Vector2i(1280, 800)
-## Запас по краю монитора, доля высоты вида (полтора пикселя при 1080).
-const EDGE_SHARE: float = 0.0014
 ## Слой экрана: на мониторе в комнате — часть сцены, под инвентарём, телефоном и окнами
 ## (поверх них он ложился, баг разработчика 25.11.2026); за ПК — поверх всего.
 const LAYER_MONITOR: int = 1
@@ -187,11 +185,13 @@ func _hide() -> void:
 ## или состояние ПК, а не каждый кадр.
 func _watch_failed() -> void:
 	var scene: Node = get_tree().current_scene
-	var key: String = "%d|%s|%s|%s" % [scene.get_instance_id() if scene != null else 0,
-		Locations.current(), PcPower.is_on(), Room.os_level()]
+	# Герой ушёл от аварийной консоли — на мониторе она сама, с тем, что в ней набрано (`PcMonitorView`).
+	var console: bool = Desktop.kept_console()
+	var key: String = "%d|%s|%s|%s|%s" % [scene.get_instance_id() if scene != null else 0,
+		Locations.current(), PcPower.is_on(), Room.os_level(), console]
 	if key != _failed_key:
 		_failed_key = key
-		var lines: PackedStringArray = Room.failed_screen() if _monitor_quad().size() == 4 else PackedStringArray()
+		var lines: PackedStringArray = Room.failed_screen() if not console and _monitor_quad().size() == 4 else PackedStringArray()
 		if lines.is_empty():
 			_mode = ""
 			_display.visible = false
@@ -252,7 +252,7 @@ func _place() -> void:
 	if quad.size() == 4:
 		layer = LAYER_MONITOR
 		_buffer.size = MONITOR_BUFFER
-		var to_screen: Basis = ScreenQuad.square_to_quad(_over_edge(quad, view.y))
+		var to_screen: Basis = ScreenQuad.square_to_quad(ScreenQuad.over_edge(quad, view.y))
 		_perspective.set_shader_parameter("screen_to_uv", to_screen.inverse())
 		_perspective.set_shader_parameter("view_size", view)
 		_display.material = _perspective
@@ -266,15 +266,6 @@ func _place() -> void:
 		_display.mouse_filter = Control.MOUSE_FILTER_IGNORE if _away else Control.MOUSE_FILTER_STOP
 		_off.position = view - _off.get_combined_minimum_size() - Vector2(48, 48)
 		_leave.position = Vector2(48, view.y - _leave.get_combined_minimum_size().y - 48)
-
-
-## Чуть шире экрана на фоне: иначе по краю остаётся светлая кайма включённого монитора.
-func _over_edge(quad: PackedVector2Array, view_height: float) -> PackedVector2Array:
-	var center: Vector2 = (quad[0] + quad[1] + quad[2] + quad[3]) / 4.0
-	var grown := PackedVector2Array()
-	for corner: Vector2 in quad:
-		grown.append(corner + (corner - center).sign() * view_height * EDGE_SHARE)
-	return grown
 
 
 func _in_location() -> bool:

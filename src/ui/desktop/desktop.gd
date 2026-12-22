@@ -43,7 +43,7 @@ static var _remembered: Dictionary = {}
 ## герой отошёл, она заглушена — снаружи не слышно, что ПК не выключен, а спрятан.
 const PC_BUS: String = "PC"
 
-## Стол, от которого герой отошёл: не уничтожен, а спрятан — окна, программы, открытые файлы и
+## Стол, от которого герой отошёл: не уничтожен, а перенесён на экран монитора (`PcScreen`) — окна, программы, открытые файлы и
 ## набранная команда остаются как были (разработчик, 17.11.2026).
 static var _kept: Desktop = null
 
@@ -54,6 +54,8 @@ var _area: Control
 var _icons: VFlowContainer
 var _toasts: MessageToasts
 var _windows: Control
+## Строка цели и мысли героя: интерфейс игры, а не экран ПК — на мониторе в комнате их нет.
+var _game_hud: Control
 var _taskbar: Taskbar
 var _open: Dictionary = {}
 var _puzzles: DesktopPuzzles
@@ -88,21 +90,27 @@ func _ready() -> void:
 	terminal.ticked.connect(func(_result: TermResult) -> void: _on_result_shown())
 	_build()
 	_add_debug_console()
-	set_pc_sound(true)
-	_attach_phone()
+	if at_pc():
+		set_pc_sound(true)
+		_attach_phone()
+	else:
+		_dress_for_room(true)
 	EventBus.passed_out.connect(_on_passed_out)
 	# ПК загрузился (перезагрузка из меню или командой `reboot`) — стол собирается заново: окна
 	# после настоящей перезагрузки закрыты.
 	EventBus.pc_power_changed.connect(func(on: bool) -> void:
-		if on and is_inside_tree() and is_visible_in_tree():
+		if on and at_pc():
 			call_deferred("_restart")
-		elif not on and is_inside_tree() and is_visible_in_tree():
-			_on_power_off.call_deferred())
+		elif not on and at_pc():
+			_on_power_off.call_deferred()
+		elif not on and _kept == self:
+			# Выключили из комнаты: стол закрывается вместе с ПК.
+			discard_kept())
 	# Сюжет перенёс героя в другое место, пока он за ПК (ISS-005): сначала уйти от ПК — программы
 	# идут фоном, стол спрятан, — потом сцена покажет новое место. Перенос — в подготовленной
 	# сцене (диалог с затемнением), поэтому смена кадра не видна.
 	EventBus.location_entered.connect(func(_id: String) -> void:
-		if is_inside_tree() and is_visible_in_tree():
+		if at_pc():
 			leave_pc.call_deferred())
 	EventBus.mail_received.connect(func(_uid: String, _id: String) -> void: _refresh_mail_icon())
 	EventBus.mail_read.connect(func(_uid: String, _id: String) -> void: _refresh_mail_icon())
@@ -169,6 +177,10 @@ func _build() -> void:
 
 	# Самочувствие и деньги — в панели задач, трекер задачи — в
 	# правом верхнем углу стола, мысли героя — внизу по центру.
+	_game_hud = Control.new()
+	_game_hud.name = "GameHud"
+	_game_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_game_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_windows = Control.new()
 	_windows.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_windows.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -180,7 +192,8 @@ func _build() -> void:
 	tracker.use_theme(DialogueSkin.THEME_ID)
 	tracker.place_top_right()
 	tracker.open_requested.connect(func() -> void: open_app("tasks"))
-	_area.add_child(tracker)
+	_game_hud.add_child(tracker)
+	_area.add_child(_game_hud)
 
 	# Сообщения системы ПК — вверху по центру, поверх окон (не мысли героя).
 	var notice := SystemNotice.new()
@@ -201,7 +214,7 @@ func _build() -> void:
 	thoughts.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
 	thoughts.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	thoughts.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_area.add_child(thoughts)
+	_game_hud.add_child(thoughts)
 	_area.add_child(notice)
 	_area.add_child(_toasts)
 
@@ -346,7 +359,7 @@ func _make_file_icon(entry: Dictionary) -> Button:
 ## Игрок читает сообщения: окно «Сообщения» открыто, не свёрнуто и в фокусе.
 func is_reading_messages() -> bool:
 	var window: DesktopWindow = window_of("messenger")
-	return window != null and window.is_focused and not window.is_minimized and is_visible_in_tree()
+	return window != null and window.is_focused and not window.is_minimized and at_pc()
 
 
 ## Открыть мессенджер на чате (клик по уведомлению).
@@ -591,7 +604,7 @@ func _on_taskbar_button(app_id: String) -> void:
 ## (gameplay/needs.md, «Вырубание»).
 func _on_passed_out() -> void:
 	# Спрятанный стол (герой в комнате) не отвечает: занавес покажет комната.
-	if not is_visible_in_tree():
+	if not at_pc():
 		return
 	NeedsManager.claim_pass_out(self)
 	var curtain := PassOutCurtain.new()
@@ -617,13 +630,13 @@ func _on_menu(action: String) -> void:
 
 ## Отойти от ПК: кнопка справа на панели задач или Esc. Стол прячется, всё идёт фоном.
 func leave_pc() -> void:
-	if is_inside_tree() and is_visible_in_tree():
+	if at_pc():
 		leave_to(Screens.ROOM)
 
 
 ## Esc — отойти от ПК, если клавишу не забрало окно (диалог, всплывающее меню).
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and is_visible_in_tree() and not DialogueManager.is_active():
+	if event.is_action_pressed("ui_cancel") and at_pc() and not DialogueManager.is_active():
 		get_viewport().set_input_as_handled()
 		leave_pc()
 
@@ -695,34 +708,77 @@ func _restart() -> void:
 	get_tree().change_scene_to_file(Screens.DESKTOP)
 
 
-## Отойти от ПК: стол прячется (а не уничтожается) и глохнет, открывается другая сцена.
+## Герой сидит за этим столом (а не видит его на мониторе из комнаты).
+func at_pc() -> bool:
+	return is_inside_tree() and is_visible_in_tree() and not PcScreen.holds(self)
+
+
+## Отойти от ПК: стол уходит на монитор (а не уничтожается) и глохнет, открывается другая сцена.
 ## Сцену меняем после того, как стол перестал быть текущей сценой, — иначе смена его освободит.
 func leave_to(path: String) -> void:
 	var tree: SceneTree = get_tree()
-	hide_pc()
 	if tree.current_scene == self:
 		tree.current_scene = null
+	hide_pc()
 	tree.change_scene_to_file(path)
 
 
-## Спрятать стол: не видно, не слышно, ввод не принимает. Время и логика при этом идут —
-## трейс, фоновые задачи, таймеры головоломок (не успел — провал, как при выходе).
+## Убрать стол из окна игры на экран монитора: не слышно, ввод не принимает. Время и логика при этом
+## идут — трейс, фоновые задачи, таймеры головоломок (не успел — провал, как при выходе).
 func hide_pc() -> void:
+	if _kept != self:
+		discard_kept()
 	_kept = self
+	var root: Window = get_tree().root
 	visible = false
 	set_pc_sound(false)
 	PhoneOverlay.detach(self)
+	var screen := PcScreen.new()
+	root.add_child(screen)
+	get_parent().remove_child(self)
+	screen.add_child(self)
+	_dress_for_room(true)
+	visible = true
 
 
 ## Вернуть спрятанный стол как был. Режим (аварийная консоль) перепроверяется: пока герой был в
 ## комнате, ПК могли починить флешкой.
 func show_pc() -> void:
+	# Скрыть и показать: окна узнают, что их снова видит игрок (чат отмечает прочитанное).
+	visible = false
+	if PcScreen.holds(self):
+		var root: Window = get_tree().root
+		get_parent().remove_child(self)
+		root.add_child(self)
+	_dress_for_room(false)
 	visible = true
 	set_pc_sound(true)
 	_attach_phone()
 	apply_mode()
 	if _kept == self:
 		_kept = null
+	if is_instance_valid(_login):
+		if _login.mode == PcLogin.LOGIN:
+			PcPassword.take_login()
+		_login.start()
+	else:
+		_refocus()
+
+
+## Окно, с которым герой работал, снова принимает ввод.
+func _refocus() -> void:
+	for window: DesktopWindow in open_windows():
+		if window.is_focused and not window.is_minimized:
+			focus(window)
+			return
+
+
+## На мониторе в комнате — только то, что показывает сам ПК: без интерфейса игры.
+func _dress_for_room(away: bool) -> void:
+	_game_hud.visible = not away
+	var back: Control = find_child("BackToRoom", true, false) as Control
+	if back != null:
+		back.visible = not away
 
 
 ## Сесть за ПК: вернуть спрятанный стол, а если его нет — собрать новый.
@@ -733,14 +789,33 @@ static func enter_pc(tree: SceneTree) -> void:
 		return
 	var desktop: Desktop = _kept
 	var old: Node = tree.current_scene
-	tree.current_scene = desktop
 	desktop.show_pc()
+	tree.current_scene = desktop
 	if old != null and old != desktop:
 		old.queue_free()
 
 
 static func kept() -> Desktop:
 	return _kept if is_instance_valid(_kept) else null
+
+
+## Герой отошёл от аварийной консоли (сломанная система, терминал работает).
+static func kept_console() -> bool:
+	return kept() != null and _kept.is_emergency() and Room.os_level() != Terminal.OS_OLD
+
+
+## Экран для монитора в комнате. Стола ещё нет (загрузили сейв, включили ПК из комнаты) — собирается
+## тот, за который герой сядет. null — показывать нечего: система не загрузилась (`BootOverlay`).
+static func on_monitor(tree: SceneTree) -> PcScreen:
+	if kept() == null:
+		if not PcPower.is_on() or not Room.failed_screen().is_empty():
+			return null
+		var screen := PcScreen.new()
+		tree.root.add_child(screen)
+		_kept = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+		set_pc_sound(false)
+		screen.add_child(_kept)
+	return _kept.get_viewport() as PcScreen
 
 
 ## Новая игра или выход в меню: спрятанный стол прошлой игры уничтожается.
@@ -843,7 +918,10 @@ func _apply_login() -> void:
 	var what: String = ""
 	if PcPassword.needs_setup():
 		what = PcLogin.SETUP
-	elif PcPassword.take_login():
+	elif PcPassword.login_pending():
+		# Экран входа на мониторе ждёт героя: загрузил сейв из комнаты — вход всё ещё впереди.
+		if at_pc():
+			PcPassword.take_login()
 		what = PcLogin.LOGIN
 	if what.is_empty():
 		return

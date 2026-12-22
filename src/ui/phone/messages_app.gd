@@ -165,8 +165,9 @@ func _refresh() -> void:
 
 
 ## Прочитано то, что на экране: у убранного телефона чат остаётся открытым, но игрок его не видит.
+## Отошёл от ПК — чат виден на мониторе издали, но не прочитан.
 func _mark_seen() -> void:
-	if is_visible_in_tree():
+	if is_visible_in_tree() and not PcScreen.holds(self):
 		Messenger.mark_read(_contact)
 
 

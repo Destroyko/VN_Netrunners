@@ -6,6 +6,19 @@ extends RefCounted
 ## преобразованию. Чистая математика — её проверяют тесты.
 
 
+## Запас по краю монитора, доля высоты вида (полтора пикселя при 1080).
+const EDGE_SHARE: float = 0.0014
+
+
+## Чуть шире экрана на фоне: иначе по краю остаётся светлая кайма включённого монитора.
+static func over_edge(quad: PackedVector2Array, view_height: float) -> PackedVector2Array:
+	var center: Vector2 = (quad[0] + quad[1] + quad[2] + quad[3]) / 4.0
+	var grown := PackedVector2Array()
+	for corner: Vector2 in quad:
+		grown.append(corner + (corner - center).sign() * view_height * EDGE_SHARE)
+	return grown
+
+
 ## Матрица «квадрат → четырёхугольник» (Хекберт): x = (a·u + b·v + c) / (g·u + h·v + 1).
 ## Столбцы Basis — столбцы матрицы, так её и ждёт шейдер (mat3).
 static func square_to_quad(quad: PackedVector2Array) -> Basis:

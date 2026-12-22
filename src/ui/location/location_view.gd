@@ -472,6 +472,7 @@ func _build() -> void:
 	_leaving_art = _background_art.duplicate() as TextureRect
 	_leaving_art.name = "LeavingArt"
 	add_child(_leaving_art)
+	add_child(PcMonitorView.new(monitor_screen_quad, func() -> bool: return _moving))
 	_objects = Control.new()
 	_objects.name = "Objects"
 	_objects.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -505,7 +506,7 @@ func title_text() -> String:
 
 
 ## Углы экрана монитора на экране игрока (поле `screen` у объекта, где виден монитор, доли картинки
-## фона): туда экран загрузки ПК рисуется в перспективе (`BootOverlay`). Нет монитора — пусто.
+## фона): туда экран ПК рисуется в перспективе (стол — `PcMonitorView`, загрузка — `BootOverlay`). Нет монитора — пусто.
 func monitor_screen_quad() -> PackedVector2Array:
 	var quad := PackedVector2Array()
 	for object: Dictionary in Locations.objects(Locations.current()):

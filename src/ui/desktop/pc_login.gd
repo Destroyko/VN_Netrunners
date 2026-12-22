@@ -67,6 +67,13 @@ func _init(what: String = SETUP) -> void:
 
 
 func _ready() -> void:
+	# За ПК никого нет: экран ждёт героя на мониторе.
+	if not PcScreen.holds(self):
+		start()
+
+
+## Герой за ПК: пароль печатается сам или ждёт ввода.
+func start() -> void:
 	if mode == LOGIN:
 		_type_password()
 	else:

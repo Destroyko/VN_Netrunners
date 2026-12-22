@@ -47,9 +47,13 @@ static func on_booted() -> void:
 		GameState.set_var(VAR_LOGIN_PENDING, true)
 
 
+static func login_pending() -> bool:
+	return bool(GameState.get_var_or(VAR_LOGIN_PENDING, false))
+
+
 ## Экран входа нужен сейчас — и больше не нужен, пока ПК снова не загрузится.
 static func take_login() -> bool:
-	if not bool(GameState.get_var_or(VAR_LOGIN_PENDING, false)):
+	if not login_pending():
 		return false
 	GameState.set_var(VAR_LOGIN_PENDING, false)
 	return true

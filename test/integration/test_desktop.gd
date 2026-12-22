@@ -174,8 +174,9 @@ func test_tracker_and_tasks_on_the_pc() -> void:
 	tracker.open_requested.emit()
 	var window: DesktopWindow = desktop.window_of("tasks")
 	assert_not_null(window, "клик по строке — «Задачи» на ПК")
-	assert_eq(tracker.get_parent(), window.get_parent().get_parent(), "строка и слой окон — в одной области стола")
-	assert_gt(tracker.get_index(), window.get_parent().get_index(), "строка цели поверх окон")
+	var hud: Node = tracker.get_parent()
+	assert_eq(hud.get_parent(), window.get_parent().get_parent(), "интерфейс игры и слой окон — в одной области стола")
+	assert_gt(hud.get_index(), window.get_parent().get_index(), "строка цели поверх окон")
 
 
 func test_messages_app_on_the_pc() -> void:
@@ -358,11 +359,11 @@ func test_hidden_pc_keeps_its_windows_and_is_silent() -> void:
 	desktop.terminal.execute("ls")
 	var history_before: int = desktop.terminal.history().size()
 	desktop.hide_pc()
-	assert_false(desktop.visible, "стол спрятан")
+	assert_false(desktop.at_pc(), "стол спрятан")
 	assert_false(Desktop.pc_sound_on(), "звук ПК заглушён — снаружи не слышно")
 	assert_eq(Desktop.kept(), desktop, "стол сохранён, не уничтожен")
 	desktop.show_pc()
-	assert_true(desktop.visible)
+	assert_true(desktop.at_pc())
 	assert_true(Desktop.pc_sound_on())
 	assert_true(is_instance_valid(window) and window.is_inside_tree(), "окно терминала на месте")
 	assert_eq(desktop.terminal.history().size(), history_before, "история команд на месте")
@@ -719,7 +720,7 @@ func test_story_move_leaves_the_pc_first() -> void:
 	# идут фоном), потом сцена покажет новое место.
 	Effects.apply({"move_to": "loc_kitchen"})
 	await wait_frames(2)
-	assert_false(desktop.visible, "стол спрятан")
+	assert_false(desktop.at_pc(), "стол спрятан")
 	assert_eq(Desktop.kept(), desktop, "стол сохранён — программы идут фоном")
 	assert_eq(str(GameState.get_var_or(Locations.VAR_LOCATION, "")), "loc_kitchen")
 	await wait_frames(1)
