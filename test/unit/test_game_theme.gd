@@ -77,6 +77,15 @@ func test_windows_and_buttons_are_cut_inner_parts_are_square() -> void:
 			assert_true(_square(theme, str(entry[0]), str(entry[1])), "%s: %s прямой" % [theme_id, entry])
 
 
+func test_os_theme_does_not_touch_game_interface() -> void:
+	var game: Theme = GameTheme.build()
+	for theme_id: String in ["standard", "hacker"]:
+		GameState.set_var(GameTheme.VAR_PC_THEME, theme_id)
+		assert_eq(GameTheme.pc_theme_id(), theme_id)
+		assert_same(GameTheme.build(), game, "тема ОС сменилась, интерфейс игры прежний")
+		assert_eq(GameTheme.corner_cut(theme_id), 0, "срезы — только у интерфейса игры")
+
+
 func test_theme_without_cut_keeps_round_corners() -> void:
 	var box: StyleBoxFlat = GameTheme.build("standard").get_stylebox("normal", "Button") as StyleBoxFlat
 	assert_eq(box.corner_radius_top_right, 5)
