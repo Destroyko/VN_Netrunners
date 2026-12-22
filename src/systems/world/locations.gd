@@ -54,11 +54,15 @@ static func time_of_day(minute_of_day: int) -> String:
 ## Путь к фону: `{time}` в пути из данных — утро, день, вечер или ночь, `{pc}` — `on` или `off`
 ## по состоянию компьютера (`bg_room_main_day_pc_on.png`, art/style-guide.md). Персонаж здесь по
 ## расписанию и есть кадр с ним в этой позе — путь к этому кадру. Пустая строка — фона нет.
-static func background_image(id: String, minute_of_day: int, pc_on: bool = false) -> String:
+## `talking` — персонаж, с которым идёт разговор: он стоит спрайтом, поэтому в кадре его нет (`empty`).
+static func background_image(id: String, minute_of_day: int, pc_on: bool = false, talking: String = "") -> String:
 	var background: Dictionary = def_of(id).get("background", {}) as Dictionary
 	var time: String = time_of_day(minute_of_day)
 	var aliases: Dictionary = _balance().get("background_alias", {}) as Dictionary
-	var image: String = str(CharacterSchedule.frame_in(id).get("image", background.get("image", "")))
+	var frame: Dictionary = CharacterSchedule.frame_in(id)
+	var image: String = str(frame.get("image", background.get("image", "")))
+	if not talking.is_empty() and str(frame.get("character", "")) == talking:
+		image = str(frame.get("empty", image))
 	return image.replace("{time}", str(aliases.get(time, time))).replace("{pc}", "on" if pc_on else "off")
 
 

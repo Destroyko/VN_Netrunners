@@ -23,6 +23,12 @@ func is_active() -> bool:
 	return current != null
 
 
+## Разговор идёт или следующий из очереди начнётся сразу (тема после приветствия). На
+## `dialogue_ended` отличает настоящий конец от стыка: на стыке окно, спрайт и кадр остаются на месте.
+func is_continuing() -> bool:
+	return current != null or not _queue.is_empty()
+
+
 ## Начать диалог или поставить в очередь, если идёт другой. Нет в данных — false.
 func request(dialogue_id: String) -> bool:
 	if not DialogueRun.exists(dialogue_id):

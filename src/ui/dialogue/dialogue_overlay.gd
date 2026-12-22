@@ -123,9 +123,10 @@ func _ready() -> void:
 	_show_journal(false)
 	EventBus.dialogue_started.connect(func(_id: String) -> void: _on_started())
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _on_node_changed())
-	# Двигатель сюжета слышит конец разговора раньше окна и мог уже начать следующий — его не прячем.
+	# Следующий разговор ждёт в очереди или уже начат двигателем сюжета (он слышит конец раньше окна) —
+	# окно остаётся.
 	EventBus.dialogue_ended.connect(func(_id: String) -> void:
-		if not DialogueManager.is_active():
+		if not DialogueManager.is_continuing():
 			_exit())
 	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _close())
 	_fit()

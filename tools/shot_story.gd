@@ -128,6 +128,8 @@ func _drain() -> void:
 	while DialogueManager.is_active():
 		if DialogueManager.current.has_input():
 			DialogueManager.submit("Макс")
+		elif DialogueManager.current.has_choices():
+			DialogueManager.choose(0)
 		else:
 			DialogueManager.advance()
 
@@ -143,9 +145,22 @@ func _greeting(file: String, topic: String) -> void:
 	var choices: Array = DialogueManager.current.choices()
 	for i: int in choices.size():
 		if str((choices[i] as Dictionary)["text"]) == topic:
+			if topic != "Ничего":
+				_film(file)
 			await _press("Choice_%d" % i)
 			return
 	_note("ОШИБКА: нет темы %s" % topic)
+
+
+## Стык приветствия и темы покадрово: на нём ничего не должно мелькнуть. Снимки — film_*.png.
+func _film(file: String) -> void:
+	var frames: Array[Image] = []
+	for i: int in 24:
+		await RenderingServer.frame_post_draw
+		frames.append(get_viewport().get_texture().get_image())
+	for i: int in frames.size():
+		frames[i].resize(480, 270)
+		frames[i].save_png("%sfilm_%s_%02d.png" % [OUT, file, i])
 
 
 func _finish() -> void:

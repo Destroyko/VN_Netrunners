@@ -117,7 +117,7 @@ func _notify(show: Callable) -> void:
 
 
 func _show_held() -> void:
-	if DialogueManager.is_active() or not _held.is_valid():
+	if DialogueManager.is_continuing() or not _held.is_valid():
 		return
 	var show: Callable = _held
 	_held = Callable()

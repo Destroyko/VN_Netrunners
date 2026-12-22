@@ -22,6 +22,9 @@ extends Control
 
 var _background: ColorRect
 var _background_art: TextureRect
+## Прежний кадр поверх нового: гаснет, когда персонаж переходит из кадра в спрайт и обратно.
+var _leaving_art: TextureRect
+var _art_tween: Tween
 var _objects: Control
 ## Интерфейс поверх сцены: карточка, значки, строка цели, мысли героя.
 var _hud: RoomHud
@@ -32,6 +35,8 @@ var _pause: PauseMenu
 var _shown_ids: PackedStringArray = []
 ## Какой фон показан: меняем, только когда сменилось время суток или локация.
 var _shown_background: String = ""
+## С кем шёл разговор, когда фон показали.
+var _shown_talking: String = ""
 ## Идёт затемнение «пора к себе»: второй раз не запускать.
 var _evicting: bool = false
 ## Сюжет перевёл героя в другое место: экран темнеет, прежний кадр ещё на месте.
@@ -39,6 +44,8 @@ var _moving: bool = false
 
 ## Подпись полосы «назад» на экране 1280×720; на большем растёт вместе с интерфейсом.
 const BACK_FONT_SIZE: int = 16
+## За сколько персонаж пропадает из кадра, пока выезжает его спрайт, с.
+const TALK_FADE_SECONDS: float = 0.3
 const EVICT_THOUGHT: String = "room_closed"
 
 
@@ -55,6 +62,10 @@ func _ready() -> void:
 	EventBus.flag_changed.connect(func(_flag: String, _value: bool) -> void: _refresh_scene())
 	EventBus.quest_stage_changed.connect(func(_q: String, _s: String) -> void: _refresh_scene())
 	EventBus.dialogue_ended.connect(func(_id: String) -> void: _refresh_scene())
+	# Собеседник встаёт спрайтом — из кадра под окном он уходит.
+	EventBus.dialogue_started.connect(func(_id: String) -> void: _refresh_background())
+	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _refresh_background())
+	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _refresh_background())
 	EventBus.time_advanced.connect(func(_minute_now: int, _passed: int) -> void:
 		_refresh_clock()
 		# Закрылась чужая комната — выйти из неё. Пока экран темнеет, комната остаётся прежней.
@@ -118,13 +129,39 @@ func _show_location() -> void:
 func _refresh_background() -> void:
 	if _moving:
 		return
-	var image: String = Locations.background_image(Locations.current(), GameState.minute, PcPower.is_on())
+	var image: String = Locations.background_image(Locations.current(), GameState.minute, PcPower.is_on(), _talking())
 	if image == _shown_background:
 		return
+	# Та же комната в то же время, сменился только разговор.
+	var changed_by_talk: bool = _shown_background != "-" and _shown_talking != _talking()
+	_shown_talking = _talking()
 	_shown_background = image
 	var has_art: bool = not image.is_empty() and ResourceLoader.exists(image)
+	if changed_by_talk and has_art and _background_art.visible:
+		_fade_out(_background_art.texture)
 	_background_art.visible = has_art
 	_background_art.texture = load(image) as Texture2D if has_art else null
+
+
+## С кем сейчас разговор лицом к лицу: кто в кадре или вот-вот заговорит. "" — ни с кем.
+func _talking() -> String:
+	var run: DialogueRun = DialogueManager.current
+	# Стык двух разговоров (тема после приветствия) — собеседник никуда не уходил.
+	if run == null and DialogueManager.is_continuing():
+		return _shown_talking
+	if run == null or run.is_call():
+		return ""
+	return run.stage if not run.stage.is_empty() else run.coming_on_stage()
+
+
+func _fade_out(texture: Texture2D) -> void:
+	if _art_tween != null:
+		_art_tween.kill()
+	_leaving_art.texture = texture
+	_leaving_art.modulate.a = 1.0
+	_art_tween = create_tween()
+	_art_tween.tween_property(_leaving_art, "modulate:a", 0.0, TALK_FADE_SECONDS)
+	_art_tween.tween_callback(func() -> void: _leaving_art.texture = null)
 
 
 func background_path() -> String:
@@ -154,7 +191,9 @@ func _object_button(object: Dictionary) -> Button:
 	var id: String = str(object.get("id", ""))
 	var rect: Array = object.get("rect", [0, 0, 0.1, 0.1]) as Array
 	var mask: String = str(object.get("mask", ""))
-	var masked: bool = not mask.is_empty() and ResourceLoader.exists(mask)
+	# Силуэт персонажа — только у кадра, где он нарисован: без картинки он был бы невидимым, но кликабельным.
+	var drawn: bool = str(object.get("kind", "")) != "character" or _background_art.visible
+	var masked: bool = drawn and not mask.is_empty() and ResourceLoader.exists(mask)
 	var button: Button = MaskButton.new() if masked else Button.new()
 	button.name = "Obj_" + id
 	button.tooltip_text = str(object.get("title", id))
@@ -429,6 +468,9 @@ func _build() -> void:
 	_background_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_background_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_background_art)
+	_leaving_art = _background_art.duplicate() as TextureRect
+	_leaving_art.name = "LeavingArt"
+	add_child(_leaving_art)
 	_objects = Control.new()
 	_objects.name = "Objects"
 	_objects.set_anchors_preset(Control.PRESET_FULL_RECT)

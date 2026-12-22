@@ -29,9 +29,10 @@ func _validate_one(id: String, loc: Dictionary, locations: Dictionary, dialogues
 				errors.append("%s: кадру с персонажем нужно поле %s" % [where, field])
 		if not DataLoader.characters().has(str(frame.get("character", ""))):
 			errors.append("%s: кадр с неизвестным персонажем '%s'" % [where, frame.get("character", "")])
-		var image: String = str(frame.get("image", ""))
-		if not image.contains("{") and not ResourceLoader.exists(image):
-			warnings.append("%s: нет кадра с персонажем '%s'" % [where, image])
+		for field: String in ["image", "empty"]:
+			var image: String = str(frame.get(field, ""))
+			if not image.is_empty() and not image.contains("{") and not ResourceLoader.exists(image):
+				warnings.append("%s: нет кадра '%s'" % [where, image])
 	var seen: Dictionary = {}
 	for object_variant: Variant in loc.get("objects", []) as Array:
 		var object: Dictionary = object_variant as Dictionary

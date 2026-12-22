@@ -40,6 +40,43 @@ func test_click_on_character_starts_the_talk() -> void:
 	assert_false(InventoryOverlay.is_open(), "инвентарь для разговора не нужен — он закрывал двери")
 
 
+## Каждая тема с каждым собеседником: окно, спрайт, размытие и фон стоят, меняется только текст.
+func test_topic_follows_the_talk_without_a_break() -> void:
+	var swap: DialogueSpriteSwap = DialogueOverlay.find_child("SpriteSwap", true, false) as DialogueSpriteSwap
+	var window: Control = DialogueOverlay.find_child("Window", true, false) as Control
+	for who: String in DataLoader.characters().keys().filter(func(id: String) -> bool: return not id.begins_with("_")):
+		for topic: Dictionary in CharacterTopics.all(who):
+			GameState.reset()
+			DialogueManager.drop()
+			# Вечер в её комнате: персонаж нарисован в кадре — там разрыв и видно.
+			Clock.set_time(1, 21 * 60 + 30)
+			for need: Dictionary in topic.get("requires", []) as Array:
+				GameState.set_flag(str(need["flag"]))
+			var room: Node = _room("loc_roommate_room")
+			var leaving: TextureRect = room.find_child("LeavingArt", true, false) as TextureRect
+			assert_true(CharacterTopics.talk(who))
+			while not DialogueOverlay.is_settled() or swap.is_changing() or leaving.texture != null:
+				await get_tree().process_frame
+			var background: String = str(room.call("background_path"))
+			var place: Vector2 = swap.current.position
+			var titles: Array = DialogueManager.current.choices().map(func(c: Dictionary) -> String: return str(c["text"]))
+			DialogueManager.choose(titles.find(str(topic["title"])))
+			assert_eq(DialogueManager.current.id, str(topic["dialogue"]))
+			for i: int in 20:
+				# Другая эмоция проявляется поверх прежней — та под ней непрозрачна.
+				var solid: bool = swap.current.self_modulate.a == 1.0 or (swap.ghost.visible and swap.ghost.self_modulate.a == 1.0)
+				var still: Array = [swap.current.visible, solid, swap.current.position,
+					DialogueOverlay.box.visible, window.modulate.a, DialogueOverlay.blur_visible(), leaving.texture == null, str(room.call("background_path"))]
+				if still != [true, true, place, true, 1.0, true, true, background]:
+					fail_test("%s, кадр %d: %s" % [topic["id"], i, still])
+					break
+				await get_tree().process_frame
+			DialogueManager.clear()
+			assert_true(DialogueOverlay.is_exiting(), "настоящий конец — уходит плавно")
+			assert_not_null(leaving.texture, "и кадр меняется плавно")
+			room.queue_free()
+
+
 func test_hero_is_moved_out_when_the_room_closes() -> void:
 	Clock.set_time(1, 21 * 60 + 59)
 	var room: Node = _room("loc_roommate_room")
@@ -50,3 +87,15 @@ func test_hero_is_moved_out_when_the_room_closes() -> void:
 	await wait_until(func() -> bool: return not bool(room.call("is_evicting")), 3.0)
 	assert_eq(Locations.current(), "loc_corridor")
 	assert_eq(room.call("title_text"), "Коридор")
+
+
+func test_pose_without_a_frame_is_never_invisible() -> void:
+	# Днём в выходной она у себя, а кадра с ней нет — ни на цвете, ни на картинке пустой комнаты.
+	Clock.set_time(1, 12 * 60)
+	assert_eq(str(CharacterSchedule.entry("roommate").get("pose", "")), "sitting")
+	for image: String in ["", "res://assets/backgrounds/roommate_room/bg_roommate_room_evening.png"]:
+		(Locations.def_of("loc_roommate_room")["background"] as Dictionary)["image"] = image
+		var button: Button = _room("loc_roommate_room").call("object_button", "chr_roommate") as Button
+		assert_false(button is MaskButton)
+		assert_eq(button.text, CharacterNames.display("roommate"), "плашка с именем")
+	DataLoader.clear_cache()

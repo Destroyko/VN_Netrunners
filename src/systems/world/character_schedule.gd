@@ -59,7 +59,7 @@ static func objects_in(location: String) -> Array:
 
 
 ## Кадр локации, в котором персонаж нарисован: вариант из `background.with` под его нынешнюю позу
-## ({character, pose, image, mask}). {} — персонажа здесь нет или кадра с ним ещё нет.
+## ({character, pose, image, empty, mask}). {} — персонажа здесь нет или кадра с ним ещё нет.
 static func frame_in(location: String, character: String = "") -> Dictionary:
 	for variant: Dictionary in (Locations.def_of(location).get("background", {}) as Dictionary).get("with", []) as Array:
 		var who: String = str(variant.get("character", ""))
