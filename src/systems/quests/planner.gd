@@ -33,10 +33,13 @@ static func group_of(id: String) -> String:
 	return GROUP_MAIN if str(Quests.definition(id).get("type", "")) == "main" else GROUP_SIDE
 
 
-## Какую задачу показывает трекер: выбранную игроком, а если её нет или она закончилась —
+## Какую задачу показывает трекер: со срочной целью (идёт отсчёт), иначе выбранную игроком, а если её нет или она закончилась —
 ## первую из списка (сюжетная впереди). "" — задач нет.
 static func tracked() -> String:
 	var all: Array = tasks()
+	for id: String in all:
+		if urgent_seconds(id) >= 0.0:
+			return id
 	var chosen: String = str(GameState.get_var_or(VAR_TRACKED, ""))
 	if all.has(chosen):
 		return chosen
@@ -62,6 +65,12 @@ static func current_part(id: String) -> String:
 		if Quests.is_active(part):
 			return part
 	return ""
+
+
+## Сколько секунд осталось на текущую цель задачи (отсчёт может идти в её мини-квесте); -1 — не срочно.
+static func urgent_seconds(id: String) -> float:
+	var part: String = current_part(id)
+	return QuestTimer.left(id) if part.is_empty() else urgent_seconds(part)
 
 
 ## Текущие задачи: [{text, done, optional}]. Идёт мини-квест — его цели (и его мини-квестов).
@@ -109,6 +118,8 @@ static func objective_text(objective: Dictionary) -> String:
 			return Loc.t("Прочитать %s на %s") % [file, at]
 		"hack_node":
 			return Loc.t("Подключиться к %s") % at
+		"disconnect":
+			return Loc.t("Отключиться от %s") % at if objective.has("node") else Loc.t("Отключиться")
 		"wipe_logs":
 			return Loc.t("Почистить логи на %s") % at
 		"talk":

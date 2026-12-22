@@ -361,7 +361,7 @@ msgstr ""
 msgid "Другие задачи"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:99
+#: res://src/systems/quests/planner.gd:108
 #: res://data/quests/side/side_job_1.json
 #: res://data/quests/side/side_job_2.json
 #: res://data/quests/side/side_job_3.json
@@ -371,56 +371,72 @@ msgstr ""
 msgid "Проверить почту"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:101
+#: res://src/systems/quests/planner.gd:110
 msgid "Написать на %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:103
+#: res://src/systems/quests/planner.gd:112
 msgid "Положить %s на %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:105
+#: res://src/systems/quests/planner.gd:114
 msgid "Удалить %s на %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:107
+#: res://src/systems/quests/planner.gd:116
 msgid "Скачать %s с %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:109
+#: res://src/systems/quests/planner.gd:118
 msgid "Прочитать %s на %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:111
+#: res://src/systems/quests/planner.gd:120
 msgid "Подключиться к %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:113
-msgid "Почистить логи на %s"
-msgstr ""
-
-#: res://src/systems/quests/planner.gd:115
-msgid "Поговорить"
-msgstr ""
-
-#: res://src/systems/quests/planner.gd:118
-msgid "Прийти: %s"
+#: res://src/systems/quests/planner.gd:122
+msgid "Отключиться от %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:122
+msgid "Отключиться"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:124
+msgid "Почистить логи на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:126
+msgid "Поговорить"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:129
+msgid "Прийти: %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:133
 msgid "Дождаться"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:151
+#: res://src/systems/quests/planner.gd:162
 msgid "Срок: "
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:160
+#: res://src/systems/quests/planner.gd:171
 msgid " (просрочен)"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:161
+#: res://src/systems/quests/planner.gd:172
 msgid "%s — %s, до %s%s"
+msgstr ""
+
+#: res://src/systems/quests/quests.gd:168
+msgid "время этапа вышло: %s"
+msgstr ""
+
+#: res://src/systems/quests/quests.gd:273
+msgid "цель сменилась: %s"
 msgstr ""
 
 #: res://src/systems/quests/story_queue.gd:61
@@ -546,39 +562,47 @@ msgstr ""
 msgid "идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:42
-msgid "игра сохранена"
+#: res://src/systems/save/save_system.gd:38
+msgid "идёт отсчёт"
 msgstr ""
 
 #: res://src/systems/save/save_system.gd:44
+msgid "игра сохранена"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:46
 msgid "сохранить нельзя: идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:45
+#: res://src/systems/save/save_system.gd:48
+msgid "сохранить нельзя: время на исходе"
+msgstr ""
+
+#: res://src/systems/save/save_system.gd:49
 msgid "ошибка сохранения: "
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:58
+#: res://src/systems/save/save_system.gd:69
 msgid "не удалось создать каталог сейвов (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:74
+#: res://src/systems/save/save_system.gd:85
 msgid "не удалось записать сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:81
+#: res://src/systems/save/save_system.gd:92
 msgid "не удалось сохранить сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:89
+#: res://src/systems/save/save_system.gd:100
 msgid "сейва нет"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:93
+#: res://src/systems/save/save_system.gd:104
 msgid "сейв повреждён"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:96
+#: res://src/systems/save/save_system.gd:107
 msgid "в сейве нет состояния игры"
 msgstr ""
 
@@ -2273,12 +2297,20 @@ msgstr ""
 msgid " (необязательно)"
 msgstr ""
 
-#: res://src/ui/quests/quest_tracker.gd:42
+#: res://src/ui/quests/quest_tracker.gd:55
 msgid "Открыть «Задачи»"
 msgstr ""
 
-#: res://src/ui/quests/quest_tracker.gd:148
+#: res://src/ui/quests/quest_tracker.gd:176
+msgid "время вышло"
+msgstr ""
+
+#: res://src/ui/quests/quest_tracker.gd:176
 msgid "выполнено"
+msgstr ""
+
+#: res://src/ui/quests/quest_tracker.gd:205
+msgid "осталось %s"
 msgstr ""
 
 #: res://src/ui/reading/reading_overlay.gd:81
@@ -3410,6 +3442,10 @@ msgstr ""
 
 #: res://data/messages/msg_test_series.json
 msgid "Слушай."
+msgstr ""
+
+#: res://data/messages/msg_test_urgent.json
+msgid "быстро отключайся"
 msgstr ""
 
 #: res://data/names.json
@@ -6494,6 +6530,22 @@ msgstr ""
 
 #: res://data/quests/side/side_job_6.json
 msgid "Скачать корпоративную базу себе"
+msgstr ""
+
+#: res://data/quests/side/side_test_urgent.json
+msgid "Пробный срочный заказ"
+msgstr ""
+
+#: res://data/quests/side/side_test_urgent.json
+msgid "Отключиться от учебного ПК"
+msgstr ""
+
+#: res://data/quests/side/side_test_urgent.json
+msgid "Успел."
+msgstr ""
+
+#: res://data/quests/side/side_test_urgent.json
+msgid "Не успел."
 msgstr ""
 
 #: res://data/shop.json

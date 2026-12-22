@@ -34,6 +34,8 @@ static func exists(slot: String) -> bool:
 ## Сохранить нельзя, пока идёт полоска программы (ISS-003, И-21): её живое состояние в сейв не
 ## попадает, а мир посреди неё был бы несогласован. Долгие программы — фоновые задачи с сейвом.
 const BUSY_ERROR: String = "идёт программа"
+## Нельзя и посреди отсчёта срочной цели: загрузка рвёт соединение, и сейв стал бы выходом из неё.
+const URGENT_ERROR: String = "идёт отсчёт"
 
 
 ## Что сказать игроку после сохранения.
@@ -42,16 +44,25 @@ static func result_text(error: String) -> String:
 		return Loc.t("игра сохранена")
 	if error == BUSY_ERROR:
 		return Loc.t("сохранить нельзя: идёт программа")
+	if error == URGENT_ERROR:
+		return Loc.t("сохранить нельзя: время на исходе")
 	return Loc.t("ошибка сохранения: ") + error
 
 
 static func can_save() -> bool:
-	return not Clock.is_fast_forwarding()
+	return block_reason().is_empty()
+
+
+## Почему сейчас нельзя сохранить ("" — можно).
+static func block_reason() -> String:
+	if Clock.is_fast_forwarding():
+		return BUSY_ERROR
+	return URGENT_ERROR if QuestTimer.any_running() else ""
 
 
 static func save(slot: String) -> String:
 	if not can_save():
-		return BUSY_ERROR
+		return block_reason()
 	if not DirAccess.dir_exists_absolute(dir):
 		var made: int = DirAccess.make_dir_recursive_absolute(dir)
 		if made != OK:

@@ -22,6 +22,7 @@ const OBJECTIVE_TYPES: PackedStringArray = [
 	"read_mail",
 	"complete_quest",
 	"edit_file",
+	"disconnect",
 ]
 
 const QUEST_TYPES: PackedStringArray = ["main", "side", "radiant"]
@@ -289,12 +290,51 @@ func _validate_quest(
 		_validate_objectives(stage_where, stage.get("optional", []) as Array, nodes)
 		_validate_choices(stage_where, stage.get("choices", []) as Array, outcomes)
 		_validate_effects(stage_where, stage.get("effects", []) as Array, quests)
+		_validate_stage_moves(stage_where, stage, stages, outcomes, quests)
 
 	for outcome_id: String in outcomes.keys():
 		var outcome: Dictionary = outcomes[outcome_id] as Dictionary
 		var outcome_where: String = "%s, исход %s" % [where, outcome_id]
 		_validate_effects(outcome_where, outcome.get("effects", []) as Array, quests)
 		_validate_news_refs(outcome_where, outcome.get("news", []) as Array, news)
+
+
+## Переходы этапа: `next`, `interrupts`, `time_limit` ведут в существующий этап или исход.
+func _validate_stage_moves(where: String, stage: Dictionary, stages: Array, outcomes: Dictionary, quests: Dictionary) -> void:
+	var ids: Array = stages.map(func(s: Variant) -> String: return str((s as Dictionary).get("id", "")) if s is Dictionary else "")
+	if stage.has("next"):
+		_validate_move(where + ", next", stage["next"], ids, outcomes)
+		# Назад по завершении нельзя: цели «по состоянию» уже выполнены, и этапы пойдут по кругу.
+		if stage["next"] is Dictionary and (stage["next"] as Dictionary).has("to") \
+				and ids.find(str(stage["next"]["to"])) <= ids.find(str(stage.get("id", ""))):
+			errors.append("%s, next: ведёт не вперёд" % where)
+	if stage.has("time_limit"):
+		var at: String = where + ", time_limit"
+		_validate_move(at, stage["time_limit"], ids, outcomes)
+		if stage["time_limit"] is Dictionary and float((stage["time_limit"] as Dictionary).get("seconds", 0)) <= 0.0:
+			errors.append("%s: seconds должно быть больше нуля" % at)
+	for rule: Variant in stage.get("interrupts", []) as Array:
+		var at: String = where + ", interrupts"
+		_validate_move(at, rule, ids, outcomes)
+		if not rule is Dictionary:
+			continue
+		_require_fields(at, rule as Dictionary, ["on"])
+		var on: String = str((rule as Dictionary).get("on", ""))
+		if not on.is_empty() and not _event_exists(on):
+			errors.append("%s: нет такого события в EventBus: '%s'" % [at, on])
+		_validate_conditions(at, (rule as Dictionary).get("requires", []) as Array)
+		_validate_effects(at, (rule as Dictionary).get("effects", []) as Array, quests)
+
+
+## Переход: ровно одно из `to` (этап) и `outcome` (исход; `done` есть всегда).
+func _validate_move(where: String, move: Variant, stage_ids: Array, outcomes: Dictionary) -> void:
+	if not move is Dictionary or (move as Dictionary).has("to") == (move as Dictionary).has("outcome"):
+		errors.append("%s: нужно одно из двух — to (этап) или outcome (исход)" % where)
+		return
+	if move.has("to") and not stage_ids.has(str(move["to"])):
+		errors.append("%s: нет этапа '%s'" % [where, move["to"]])
+	if move.has("outcome") and str(move["outcome"]) != Quests.OUTCOME_DONE and not outcomes.has(str(move["outcome"])):
+		errors.append("%s: нет исхода '%s'" % [where, move["outcome"]])
 
 
 ## Оставшиеся подстановки вида {name} в тексте шаблона.

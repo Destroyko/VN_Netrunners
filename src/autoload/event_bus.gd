@@ -114,6 +114,8 @@ signal pc_boot_started(install: bool, minutes: int)
 
 signal quest_stage_changed(quest_id: String, stage_id: String)
 signal quest_completed(quest_id: String, outcome: String)
+## Цель сменилась посреди этапа по событию (`interrupts` этапа): строка цели вспыхивает.
+signal quest_interrupted(quest_id: String)
 ## Игрок отказался от квеста: прогресс сброшен, квест начат заново (docs/tech/story-engine.md).
 signal quest_abandoned(quest_id: String)
 ## Игрок выбрал задачу для трекера (Planner.track).

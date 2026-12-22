@@ -9,6 +9,7 @@ var autosave_enabled: bool = true
 
 func _ready() -> void:
 	EventBus.day_started.connect(_on_day_started)
+	_connect_ends()
 
 
 func _on_day_started(_day: int) -> void:
@@ -19,26 +20,33 @@ func _on_day_started(_day: int) -> void:
 	call_deferred("autosave")
 
 
-## Автосейв ждёт, пока не кончится полоска программы (ISS-003), и пишет сразу после неё.
+## Автосейв ждёт, пока сохранить нельзя (полоска программы — ISS-003, отсчёт срочной цели), и пишет
+## сразу после.
 var _waiting: bool = false
+
+
+func _connect_ends() -> void:
+	# Чем кончается каждая из причин: полоска — дошла или брошена, отсчёт — сменился этап или исход.
+	Clock.fast_forward_finished.connect(_retry)
+	Clock.fast_forward_dropped.connect(_retry)
+	EventBus.quest_stage_changed.connect(_retry.unbind(2))
+	EventBus.quest_completed.connect(_retry.unbind(2))
 
 
 func autosave() -> String:
 	if not SaveSystem.can_save():
-		if not _waiting:
-			_waiting = true
-			Clock.fast_forward_finished.connect(_after_program)
-			Clock.fast_forward_dropped.connect(_after_program)
-		return SaveSystem.BUSY_ERROR
+		_waiting = true
+		return SaveSystem.block_reason()
 	var error: String = SaveSystem.save(SaveSystem.SLOT_AUTO)
 	if not error.is_empty():
 		push_warning("Автосейв: " + error)
 	return error
 
 
-func _after_program() -> void:
+## Причина ждать могла кончиться; осталась другая — `autosave` снова встанет в ожидание.
+func _retry() -> void:
+	if not _waiting:
+		return
 	_waiting = false
-	Clock.fast_forward_finished.disconnect(_after_program)
-	Clock.fast_forward_dropped.disconnect(_after_program)
-	# Конец кадра: итог программы и всё, что от него зависит, уже применились.
+	# Конец кадра: итог программы или квеста и всё, что от него зависит, уже применились.
 	call_deferred("autosave")

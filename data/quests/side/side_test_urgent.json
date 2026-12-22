@@ -1,0 +1,35 @@
+{
+  "_note": "Пробный квест: цель меняется посреди этапа, у новой цели отсчёт (docs/tech/quest-format.md, «Срочная цель»). Консоль F1: quest start side_test_urgent; в терминале connect 10.0.0.7, get /home/zametka.txt — приходит сообщение, на dc 30 секунд. Тексты — заглушки.",
+  "id": "side_test_urgent",
+  "title": "Пробный срочный заказ",
+  "type": "side",
+  "giver": "test",
+  "channel": "messenger",
+  "stages": [
+    {
+      "id": "work",
+      "effects": [{ "reveal_node": { "node": "node_training_pc", "open": ["svc_login"] } }],
+      "objectives": [
+        { "type": "download_file", "node": "node_training_pc", "file": "/home/zametka.txt" },
+        { "type": "download_file", "node": "node_training_pc", "file": "/home/privet.txt" }
+      ],
+      "interrupts": [
+        {
+          "on": "file_downloaded",
+          "match": { "node": "node_training_pc" },
+          "effects": [{ "send_text": "msg_test_urgent" }],
+          "to": "leave"
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "objectives": [{ "type": "disconnect", "node": "node_training_pc", "title": "Отключиться от учебного ПК" }],
+      "time_limit": { "seconds": 30, "outcome": "caught" }
+    }
+  ],
+  "outcomes": {
+    "done": { "effects": [{ "hero_thought": "Успел." }] },
+    "caught": { "effects": [{ "set_flag": "world.test_urgent_caught" }, { "hero_thought": "Не успел." }] }
+  }
+}

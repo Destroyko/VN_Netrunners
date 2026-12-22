@@ -5,6 +5,9 @@ extends PanelContainer
 ## знать этапы наперёд. Клик открывает «Задачи» (`open_requested`: стол открывает окно, комната —
 ## телефон). Задача закончена — «выполнено», потом следующая.
 ##
+## Срочная цель (`QuestTimer`): под целью — «осталось 00:30», рамка красная. Цель сменилась посреди
+## этапа — строка вспыхивает, чтобы замену заметили.
+##
 ## Строки нет, когда цели нет, во время диалога и под тем, что накрывает экран (меню паузы, затемнение
 ## вырубания): такие узлы входят в группу `COVER_GROUP`. Правил здесь нет: что показать, решает `Planner`.
 
@@ -20,6 +23,10 @@ const SIDE_OFFSET: float = 16.0
 const DONE_SECONDS: float = 4.0
 ## Группа узлов, которые накрывают экран: пока такой узел виден, строки цели нет.
 const COVER_GROUP: String = "covers_goal_line"
+const TIME_FONT_SIZE: int = 20
+## Вспышка сменившейся цели: сколько раз и как долго одна.
+const FLASHES: int = 4
+const FLASH_SECONDS: float = 0.35
 
 ## Во сколько раз крупнее обычного (в комнате растёт вместе с экраном, на столе ПК — 1).
 var _unit: float = 1.0
@@ -27,6 +34,12 @@ var _unit: float = 1.0
 var _side: float = -1.0
 var _title: Label
 var _goal: Label
+var _time: Label
+## Строка показывает срочную цель.
+var _urgent: bool = false
+var _flash: Tween
+var _border: Color = Color.TRANSPARENT
+var _danger: Color = Color("#ff5a4d")
 var _done_left: float = 0.0
 var _style: StyleBoxFlat
 var _hover_style: StyleBoxFlat
@@ -65,6 +78,14 @@ func _init() -> void:
 	_goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(_goal)
+	_time = Label.new()
+	_time.name = "Time"
+	_time.visible = false
+	_time.add_theme_font_override("font", GameTheme.font("mono"))
+	_time.add_theme_font_size_override("font_size", TIME_FONT_SIZE)
+	_time.add_theme_color_override("font_color", _danger)
+	_time.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(_time)
 	mouse_entered.connect(func() -> void: add_theme_stylebox_override("panel", _hover_style))
 	mouse_exited.connect(func() -> void: add_theme_stylebox_override("panel", _style))
 
@@ -74,6 +95,7 @@ func fit(unit: float) -> void:
 	_unit = unit
 	_title.add_theme_font_size_override("font_size", roundi(TITLE_FONT_SIZE * unit))
 	_goal.add_theme_font_size_override("font_size", roundi(GOAL_FONT_SIZE * unit))
+	_time.add_theme_font_size_override("font_size", roundi(TIME_FONT_SIZE * unit))
 	_fit_width()
 
 
@@ -91,7 +113,10 @@ func use_theme(theme_id: String) -> void:
 	theme = GameTheme.build(theme_id)
 	var panel: Color = GameTheme.color("panel", theme_id)
 	_style.bg_color = Color(panel, 0.94)
-	_style.border_color = GameTheme.color("border", theme_id)
+	_border = GameTheme.color("border", theme_id)
+	_danger = GameTheme.color("danger", theme_id)
+	_time.add_theme_color_override("font_color", _danger)
+	_style.border_color = _border
 	_style.set_border_width_all(1)
 	_style.set_corner_radius_all(GameTheme.corner_radius(theme_id) + 1)
 	GameTheme.cut_corners(_style, theme_id)
@@ -112,6 +137,7 @@ func _ready() -> void:
 	EventBus.task_tracked.connect(func(_q: String) -> void: refresh())
 	EventBus.quest_objective_done.connect(func(_q: String, _k: String, _o: bool) -> void: refresh())
 	EventBus.quest_completed.connect(_on_completed)
+	EventBus.quest_interrupted.connect(func(_q: String) -> void: flash())
 	EventBus.dialogue_started.connect(func(_id: String) -> void:
 		_in_dialogue = true
 		_apply_visibility())
@@ -124,6 +150,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	# Меню паузы и затемнение появляются и уходят сами: проверяем их каждый кадр, это дёшево.
 	_apply_visibility()
+	if _urgent:
+		_show_time()
 	if _done_left <= 0.0:
 		return
 	_done_left -= delta
@@ -145,20 +173,48 @@ func _on_completed(id: String, _outcome: String) -> void:
 	if Quests.definition(id).has("parent") or _title.text != Planner.title_of(id):
 		refresh()
 		return
-	_goal.text = Loc.t("выполнено")
+	_goal.text = Loc.t("время вышло") if QuestTimer.ran_out(id) else Loc.t("выполнено")
+	_urgent = false
+	_time.visible = false
+	_style.border_color = _border
+	_fit_width()
 	_done_left = DONE_SECONDS
 
 
 func refresh() -> void:
+	var id: String = Planner.tracked()
+	_urgent = Planner.urgent_seconds(id) >= 0.0
+	# Срочная цель не ждёт, пока погаснет «выполнено» прошлой задачи.
+	if _urgent:
+		_done_left = 0.0
 	if _done_left > 0.0:
 		return
-	var id: String = Planner.tracked()
+	_time.visible = _urgent
+	_style.border_color = _danger if _urgent else _border
+	if _urgent:
+		_show_time()
 	_has_goal = not id.is_empty()
 	if _has_goal:
 		_title.text = Planner.title_of(id)
 		_goal.text = current_goal(id)
 	_fit_width()
 	_apply_visibility()
+
+
+func _show_time() -> void:
+	_time.text = Loc.t("осталось %s") % QuestTimer.text(Planner.urgent_seconds(Planner.tracked()))
+
+
+## Привлечь внимание: строка несколько раз ярко вспыхивает.
+func flash() -> void:
+	if not is_inside_tree():
+		return
+	if _flash != null:
+		_flash.kill()
+	modulate = Color.WHITE
+	_flash = create_tween().set_loops(FLASHES)
+	_flash.tween_property(self, "modulate", Color(1.9, 1.9, 1.9), FLASH_SECONDS * 0.4)
+	_flash.tween_property(self, "modulate", Color.WHITE, FLASH_SECONDS * 0.6)
 
 
 ## Текущая цель задачи: первая невыполненная обязательная, иначе первая невыполненная необязательная.
@@ -213,6 +269,10 @@ static func is_covered(from: Node) -> bool:
 
 func title_text() -> String:
 	return _title.text if visible else ""
+
+
+func time_text() -> String:
+	return _time.text if visible and _time.visible else ""
 
 
 func goal_text() -> String:

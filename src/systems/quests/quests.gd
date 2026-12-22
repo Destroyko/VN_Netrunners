@@ -10,8 +10,12 @@ extends RefCounted
 ## эффектом `quest_choice` — обычно из ответа на письмо. Так почта и квесты не знают друг о
 ## друге: связывают их данные.
 ##
+## Цель может смениться посреди этапа: `interrupts` этапа переводят квест на другой этап по событию
+## шины, `time_limit` — когда вышло время (`QuestTimer`), `next` — куда идти после этапа вместо
+## следующего по порядку.
+##
 ## Состояние — `GameState.quest_entry(id)`: {stage, started_day, done: {ключ цели: true},
-## completed, outcome}. Ключ цели — "o<номер>" для обязательных и "p<номер>" для необязательных.
+## completed, outcome, timer}. Ключ цели — "o<номер>" для обязательных и "p<номер>" для необязательных.
 
 const OUTCOME_DONE: String = "done"
 const OUTCOME_EXPIRED: String = "expired"
@@ -87,6 +91,9 @@ static func _begin(id: String, def: Dictionary) -> bool:
 static func abandon(id: String) -> bool:
 	if not is_active(id) or not bool(definition(id).get("abandon", true)):
 		return false
+	# Отказ посреди отсчёта был бы способом сбежать от него.
+	if QuestTimer.is_running(id):
+		return false
 	var stages: Array = definition(id).get("stages", []) as Array
 	StoryQueue.hold()
 	var entry: Dictionary = GameState.quest_entry(id)
@@ -106,7 +113,10 @@ static func due_day(id: String) -> int:
 
 
 static func current_stage(id: String) -> Dictionary:
-	var stage_id: String = GameState.get_quest_stage(id)
+	return _stage_def(id, GameState.get_quest_stage(id))
+
+
+static func _stage_def(id: String, stage_id: String) -> Dictionary:
 	for stage: Dictionary in definition(id).get("stages", []) as Array:
 		if str(stage["id"]) == stage_id:
 			return stage
@@ -148,6 +158,29 @@ static func on_day_started(day: int) -> void:
 		var due: int = due_day(id)
 		if due > 0 and day > due:
 			finish(id, OUTCOME_EXPIRED)
+
+
+## Время этапа вышло (`QuestTimer`): переход из `time_limit`.
+static func time_out(id: String) -> void:
+	var limit: Dictionary = current_stage(id).get("time_limit", {}) as Dictionary
+	if not is_active(id) or limit.is_empty():
+		return
+	SessionLog.write("story", Loc.t("время этапа вышло: %s") % id)
+	StoryQueue.hold()
+	_go(id, limit)
+	StoryQueue.release()
+
+
+## События шины, по которым этапы прерываются: на них подписывается `StoryEngine`.
+static func interrupt_events() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for def: Dictionary in DataLoader.quests().values():
+		for stage: Dictionary in def.get("stages", []) as Array:
+			for rule: Dictionary in stage.get("interrupts", []) as Array:
+				var on: String = str(rule.get("on", ""))
+				if not on.is_empty() and not names.has(on):
+					names.append(on)
+	return names
 
 
 ## Выбор игрока на текущем этапе (эффект `quest_choice`). Чужой этап, нет такого выбора или не
@@ -192,6 +225,8 @@ static func _enter_stage(id: String, stage_id: String) -> void:
 	entry["done"] = {}
 	# День начала этапа: от него считается «дождаться утра».
 	entry["stage_day"] = GameState.day
+	# До смены этапа: кто слушает `quest_stage_changed`, уже видит отсчёт.
+	QuestTimer.start(entry, _stage_def(id, stage_id))
 	GameState.set_quest_stage(id, stage_id)
 	var stage: Dictionary = current_stage(id)
 	Effects.apply_all(stage.get("effects", []) as Array)
@@ -217,8 +252,38 @@ static func _progress_stage(id: String, stage: Dictionary, event: Dictionary) ->
 	# Цель могла закончить квест (эффект on_done) или сменить этап — тогда дальше не идём.
 	if not is_active(id) or GameState.get_quest_stage(id) != stage_id:
 		return
+	# Прерывание важнее завершения: последнее действие этапа может само вызвать смену цели.
+	if _interrupt(id, stage, event):
+		return
 	if _stage_complete(stage, done):
 		_next_stage(id)
+
+
+## Сменить цель, если событие подходит под одно из `interrupts` этапа (первое по порядку).
+static func _interrupt(id: String, stage: Dictionary, event: Dictionary) -> bool:
+	if event.is_empty():
+		return false
+	for rule: Dictionary in stage.get("interrupts", []) as Array:
+		if str(rule.get("on", "")) != str(event.get("event", "")):
+			continue
+		if not Triggers.args_match(rule.get("match", {}) as Dictionary, event):
+			continue
+		if not Conditions.check_all(rule.get("requires", []) as Array):
+			continue
+		SessionLog.write("story", Loc.t("цель сменилась: %s") % id)
+		Effects.apply_all(rule.get("effects", []) as Array)
+		_go(id, rule)
+		EventBus.quest_interrupted.emit(id)
+		return true
+	return false
+
+
+## Переход из данных: `{"to": "этап"}` или `{"outcome": "исход"}`.
+static func _go(id: String, transition: Dictionary) -> void:
+	if transition.has("outcome"):
+		finish(id, str(transition["outcome"]))
+	else:
+		_enter_stage(id, str(transition.get("to", "")))
 
 
 static func _mark(id: String, list: Array, prefix: String, event: Dictionary, done: Dictionary, optional: bool) -> void:
@@ -249,6 +314,10 @@ static func _stage_complete(stage: Dictionary, done: Dictionary) -> bool:
 
 
 static func _next_stage(id: String) -> void:
+	var next: Dictionary = current_stage(id).get("next", {}) as Dictionary
+	if not next.is_empty():
+		_go(id, next)
+		return
 	var stages: Array = definition(id).get("stages", []) as Array
 	var current: String = GameState.get_quest_stage(id)
 	for i: int in stages.size():

@@ -45,7 +45,7 @@ static func fire(event: Variant, list: Dictionary = {}) -> PackedStringArray:
 		var t: Dictionary = list[id]
 		if str(t.get("on", "")) != name or t.has("block"):
 			continue
-		if not _matches(t.get("match", {}) as Dictionary, args):
+		if not args_match(t.get("match", {}) as Dictionary, args):
 			continue
 		if bool(t.get("once", false)) and has_fired(id):
 			continue
@@ -58,8 +58,8 @@ static func fire(event: Variant, list: Dictionary = {}) -> PackedStringArray:
 	return fired
 
 
-## Аргументы события совпадают с `match` триггера (все указанные поля равны).
-static func _matches(wanted: Dictionary, args: Dictionary) -> bool:
+## Аргументы события совпадают с `match` правила — триггера или прерывания этапа (все указанные поля равны).
+static func args_match(wanted: Dictionary, args: Dictionary) -> bool:
 	for key: String in wanted.keys():
 		if str(args.get(key, "")) != str(wanted[key]):
 			return false
@@ -78,7 +78,7 @@ static func check_attempt(action: String, list: Dictionary = {}, args: Dictionar
 		var t: Dictionary = list[id]
 		if str(t.get("on", "")) != action or not t.has("block"):
 			continue
-		if not _matches(t.get("match", {}) as Dictionary, args):
+		if not args_match(t.get("match", {}) as Dictionary, args):
 			continue
 		if bool(t.get("once", false)) and has_fired(id):
 			continue

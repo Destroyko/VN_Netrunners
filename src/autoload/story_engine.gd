@@ -23,6 +23,23 @@ func _ready() -> void:
 		StoryQueue.hold()
 		Quests.on_day_started(day)
 		StoryQueue.release())
+	EventBus.rested.connect(_on_rested)
+
+
+func _process(delta: float) -> void:
+	tick(delta)
+
+
+## Прошло `seconds` реального времени: отсчёт срочных целей идёт, пока идут часы игры. Отдельно от
+## `_process`, чтобы тест крутил секунды без кадров.
+func tick(seconds: float) -> void:
+	if Clock.running and not Clock.is_paused():
+		QuestTimer.tick(seconds)
+
+
+## Проспал или прождал: отсчёт прошёл вместе с этими минутами, иначе сон был бы способом его обойти.
+func _on_rested(_mode: String, minutes: int, _interrupted: String) -> void:
+	QuestTimer.tick(minutes * Clock.real_seconds_per_minute, true)
 
 
 ## Подписаться заново — после правки данных в отладке и в тестах.
@@ -32,7 +49,7 @@ func connect_events() -> void:
 			EventBus.disconnect(str(pair[0]), pair[1] as Callable)
 	_connected.clear()
 	var names: PackedStringArray = QUEST_EVENTS.duplicate()
-	for name: String in Triggers.events():
+	for name: String in Triggers.events() + Quests.interrupt_events():
 		if not names.has(name):
 			names.append(name)
 	for sig: Dictionary in EventBus.get_signal_list():

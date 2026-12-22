@@ -20,8 +20,9 @@ const BY_EVENT: Dictionary = {
 ## Цели, которые закрываются состоянием мира. `complete_quest` — этап квеста-родителя ждёт, пока
 ## закончится его мини-квест (docs/tech/quest-format.md, «Квест из мини-квестов»).
 ## `read_mail` — тоже по состоянию: письмо могли прочитать раньше, чем начался этап.
+## `disconnect` — соединения с узлом нет: `dc`, закрытый сеанс, выключенный ПК и обрыв годятся одинаково.
 ## `edit_file` — в файле на узле есть нужный текст (исправил отчёт, подменил цифру).
-const BY_STATE: PackedStringArray = ["file_at", "wait_until", "complete_quest", "read_mail", "edit_file"]
+const BY_STATE: PackedStringArray = ["file_at", "wait_until", "complete_quest", "read_mail", "edit_file", "disconnect"]
 ## Цели следующих этапов: валидатор их пропускает, но пока они не закрываются (`archmask` ещё нет).
 const NOT_YET: PackedStringArray = ["mask_backup"]
 
@@ -67,6 +68,10 @@ static func satisfied(objective: Dictionary, stage_day: int = 0) -> bool:
 			return Conditions.check_all(objective.get("until", []) as Array)
 		"complete_quest":
 			return GameState.is_quest_completed(str(objective.get("quest", "")))
+		"disconnect":
+			var session := HackSession.new(Network.for_game())
+			var node: String = str(objective.get("node", session.target_id()))
+			return not session.has_connection() or session.target_id() != node
 		"edit_file":
 			var fs: Filesystem = Filesystem.for_node(str(objective.get("node", Network.HOME_ID)))
 			var path: String = str(objective.get("path", ""))
