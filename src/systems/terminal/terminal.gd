@@ -277,7 +277,10 @@ func prompt() -> String:
 ## Заставка при открытии окна: версия ОС и ядра, как у настоящего терминала. Текст — в
 ## data/terminal.json по уровню ОС (`pc.os`), правил здесь нет.
 func banner() -> PackedStringArray:
-	var os_level: String = str(GameState.get_var_or(VAR_OS, OS_NORMAL))
+	return banner_of(str(GameState.get_var_or(VAR_OS, OS_NORMAL)))
+
+
+static func banner_of(os_level: String) -> PackedStringArray:
 	var all: Dictionary = DataLoader.terminal().get("banner", {}) as Dictionary
 	var lines: PackedStringArray = []
 	for line: Variant in all.get(os_level, all.get(OS_NORMAL, [])) as Array:

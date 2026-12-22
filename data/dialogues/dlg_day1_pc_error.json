@@ -10,6 +10,8 @@
       "speaker": "hero",
       "thought": true,
       "text": "Да блин…",
+      "image": "",
+      "blur": false,
       "next": "l02"
     },
     "l02": {

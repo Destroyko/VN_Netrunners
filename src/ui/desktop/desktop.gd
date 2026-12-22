@@ -825,7 +825,7 @@ func apply_mode() -> void:
 	var broken: bool = not bool(report["desktop"])
 	_rows.visible = not broken
 	if broken and _emergency == null:
-		_emergency = _make_emergency(report["lines"] as PackedStringArray)
+		_emergency = _make_emergency(report["lines"] as PackedStringArray) if bool(report["console"]) else _make_boot_error()
 		add_child(_emergency)
 		EventBus.emergency_console_shown.emit()
 	elif not broken and _emergency != null:
@@ -857,6 +857,22 @@ func login_screen() -> PcLogin:
 
 func is_emergency() -> bool:
 	return _emergency != null and is_instance_valid(_emergency)
+
+
+## Система не загрузилась вовсе: тот же экран, что был на мониторе в комнате, без терминала.
+func _make_boot_error() -> Control:
+	var screen := BootErrorScreen.new()
+	screen.show_lines(Room.failed_screen())
+	var back := Button.new()
+	back.name = "BackToRoom"
+	back.text = Loc.t("Отойти от компьютера")
+	back.focus_mode = Control.FOCUS_NONE
+	# Тёмная кнопка, как на экране загрузки: светлая тема стола на чёрном слепит.
+	back.theme = ThemeDB.get_default_theme()
+	back.pressed.connect(func() -> void: leave_to(Screens.ROOM))
+	screen.add_child(back)
+	back.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, BootErrorScreen.MARGIN)
+	return screen
 
 
 func _make_emergency(lines: PackedStringArray) -> Control:

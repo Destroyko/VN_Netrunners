@@ -252,6 +252,8 @@ func click(object_id: String) -> void:
 				return
 			if PcPower.is_on():
 				_on_sit()
+			elif PcPower.is_booting():
+				BootOverlay.sit_down()
 			else:
 				_output.text = Loc.t("Экран чёрный: компьютер выключен.")
 		"door", "turn", "back":
@@ -530,12 +532,12 @@ func title_text() -> String:
 	return _card.place_text()
 
 
-## Углы экрана монитора на экране игрока (поле `screen` у объекта-монитора, доли картинки
+## Углы экрана монитора на экране игрока (поле `screen` у объекта, где виден монитор, доли картинки
 ## фона): туда экран загрузки ПК рисуется в перспективе (`BootOverlay`). Нет монитора — пусто.
 func monitor_screen_quad() -> PackedVector2Array:
 	var quad := PackedVector2Array()
 	for object: Dictionary in Locations.objects(Locations.current()):
-		if str(object.get("kind", "")) != "monitor" or not object.has("screen"):
+		if not object.has("screen"):
 			continue
 		var art: Rect2 = _art_rect()
 		for corner: Variant in object["screen"] as Array:

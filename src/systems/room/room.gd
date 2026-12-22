@@ -11,20 +11,35 @@ static func os_level() -> String:
 	return str(GameState.get_var_or(Terminal.VAR_OS, Terminal.OS_NORMAL))
 
 
-## Клик по монитору. `desktop` — рабочий стол загрузится; иначе вместо него аварийная консоль.
-## `lines` — что видно на экране, если стол не загрузился.
+## Что на мониторе. `desktop` — рабочий стол загрузился; иначе `lines` — экран вместо него: версия
+## системы и ошибки. `console` — под ошибками работает терминал (сломан свой файл — чинить можно
+## самому, hacking.md). Старая ОС не загрузилась вовсе: вводить некуда (разработчик, 22.12.2026).
 static func monitor(home: Filesystem) -> Dictionary:
-	var desktop: bool = SystemFiles.has_desktop(home) and os_level() != Terminal.OS_OLD
+	var old: bool = os_level() == Terminal.OS_OLD
+	var desktop: bool = SystemFiles.has_desktop(home) and not old
 	var lines: PackedStringArray = []
 	if not desktop:
 		lines.append("fatal error")
-		lines.append_array(SystemFiles.boot_errors(home))
-		# Старая ОС: система не стартует, потому что устарела (разработчик, 26.11.2026) — сухие
-		# строки системы, без подсказки, где взять новую. Текст — data/terminal.json.
-		if os_level() == Terminal.OS_OLD:
+		if old:
+			# Система не стартует, потому что устарела (разработчик, 26.11.2026) — сухие строки
+			# системы, без подсказки, где взять новую. Текст — data/terminal.json.
 			for line: Variant in DataLoader.terminal().get("old_os_errors", []) as Array:
 				lines.append(str(line))
-	return {"desktop": desktop, "lines": lines}
+		else:
+			lines.append_array(SystemFiles.boot_errors(home))
+	return {"desktop": desktop, "lines": lines, "console": not desktop and not old}
+
+
+## Экран ПК, который включён, но стол не загрузил: строки для монитора. Пусто — показывать нечего.
+static func failed_screen() -> PackedStringArray:
+	if not PcPower.is_on():
+		return PackedStringArray()
+	var report: Dictionary = monitor(Filesystem.for_node(Network.HOME_ID))
+	if bool(report["desktop"]):
+		return PackedStringArray()
+	var lines: PackedStringArray = Terminal.banner_of(os_level())
+	lines.append_array(report["lines"] as PackedStringArray)
+	return lines
 
 
 ## Клик по системному блоку без предмета: что внутри. Железо пока одно, апгрейды — M2.

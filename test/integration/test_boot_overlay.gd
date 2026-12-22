@@ -51,3 +51,92 @@ func test_install_screen_and_power_off() -> void:
 	assert_eq(BootOverlay.mode(), "", "выключил питание — экран погас")
 	assert_false(PcPower.is_on())
 	assert_eq(Room.os_level(), Terminal.OS_OLD, "ничего не поставлено")
+
+
+# --- Загрузка в комнате: монитор, ошибка, клик по монитору -------------------------------
+
+var _scene_before: Node
+
+
+func _desk() -> Control:
+	Locations.enter("loc_room_desk")
+	var room: Control = (load(Screens.ROOM) as PackedScene).instantiate() as Control
+	get_tree().root.add_child(room)
+	_scene_before = get_tree().current_scene
+	get_tree().current_scene = room
+	return room
+
+
+func _leave_desk(room: Control) -> void:
+	get_tree().current_scene = _scene_before
+	room.free()
+	BootOverlay._process(0.0)
+
+
+func _boot_old() -> void:
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_OLD)
+	GameState.set_var(PcPower.VAR_POWER, PcPower.OFF)
+	PcPower.power_on()
+
+
+func test_failed_boot_leaves_the_error_on_the_monitor() -> void:
+	var room: Control = _desk()
+	_boot_old()
+	assert_eq(BootOverlay.mode(), BootOverlay.BOOT, "сначала обычная загрузка")
+	assert_true(BootOverlay.on_monitor())
+	_wait_until_done()
+	assert_eq(BootOverlay.mode(), BootOverlay.FAILED, "потом ошибка — там же")
+	assert_true(BootOverlay.on_monitor())
+	assert_false(DialogueManager.is_active())
+	var text: String = (BootOverlay.find_child("BootError", true, false) as BootErrorScreen).text()
+	assert_string_contains(text, "Boot aborted")
+	assert_false(text.contains("help"), "подсказки нет: вводить некуда")
+	Locations.enter("loc_corridor")
+	BootOverlay._process(0.0)
+	assert_eq(BootOverlay.mode(), "", "в коридоре монитора нет")
+	Locations.enter("loc_room")
+	BootOverlay._process(0.0)
+	assert_eq(BootOverlay.mode(), BootOverlay.FAILED, "вернулся — ошибка на месте")
+	_leave_desk(room)
+	assert_eq(BootOverlay.mode(), "", "вне комнаты экрана нет")
+
+
+func test_click_on_monitor_while_booting_opens_it_large() -> void:
+	var opened: Array[bool] = []
+	var usual: Callable = BootOverlay.enter_pc
+	BootOverlay.enter_pc = func() -> void: opened.append(PcPower.is_on())
+	var room: Control = _desk()
+	_boot_old()
+	room.call("click", "monitor")
+	assert_true(BootOverlay.is_seated())
+	assert_false(BootOverlay.on_monitor(), "на весь экран")
+	assert_true(PcPower.is_booting(), "загрузка идёт дальше")
+	_wait_until_done()
+	assert_eq(opened, [true] as Array[bool], "загрузка кончилась — открылся стол, один раз")
+	BootOverlay._hide()
+	BootOverlay.enter_pc = usual
+	_leave_desk(room)
+
+
+func test_stand_up_while_booting_returns_to_the_room() -> void:
+	var room: Control = _desk()
+	_boot_old()
+	room.call("click", "monitor")
+	BootOverlay.stand_up()
+	_wait_until_done()
+	assert_eq(BootOverlay.mode(), BootOverlay.FAILED)
+	assert_true(BootOverlay.on_monitor())
+	_leave_desk(room)
+
+
+func test_old_os_screen_has_no_terminal_but_broken_file_does() -> void:
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_OLD)
+	var desktop: Desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+	add_child_autofree(desktop)
+	assert_true(desktop.is_emergency())
+	assert_null(desktop._emergency.find_child("*TerminalView*", true, false))
+	assert_not_null(desktop._emergency.find_child("BackToRoom", true, false))
+	assert_false(bool(Room.monitor(Filesystem.for_node(Network.HOME_ID))["console"]))
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_NORMAL)
+	Filesystem.for_node(Network.HOME_ID).remove("/sys", "x-server.sys", true, true)
+	assert_true(bool(Room.monitor(Filesystem.for_node(Network.HOME_ID))["console"]))

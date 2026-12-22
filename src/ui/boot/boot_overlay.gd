@@ -8,15 +8,25 @@ extends CanvasLayer
 ## на фоне (углы — поле `screen` у объекта-монитора в данных локации, `ScreenQuad`); за ПК
 ## (перезагрузка со стола) — на весь экран. Сам экран рисуется в свой буфер (`SubViewport`).
 ##
+## Клик по монитору во время загрузки (разработчик, 22.12.2026): герой садится за ПК — экран на весь
+## вид, загрузка идёт дальше, в конце открывается стол (`sit_down`).
+##
+## Система не загрузилась (`Room.failed_screen`) — строки ошибки остаются на мониторе в комнате, пока
+## ПК включён: отошёл и вернулся, загрузил сейв — они там же. Поэтому экран считается из состояния.
+##
 ## Правил здесь нет: когда загрузка закончилась и что поставлено, решает `PcPower`; окно только
 ## показывает. Пока минуты не идут (часы стоят, тесты), экрана нет.
 
 const SHUTDOWN: String = "shutdown"
 const BOOT: String = "boot"
 const INSTALL: String = "install"
+## ПК включён, но система не загрузилась: только на мониторе в комнате.
+const FAILED: String = "failed"
 ## Буфер экрана на мониторе в комнате. Крупнее — мельче текст на мониторе: при 640×400 строки
 ## растягивались почти до размера монитора (баг разработчика 25.11.2026).
 const MONITOR_BUFFER: Vector2i = Vector2i(1280, 800)
+## Запас по краю монитора, доля высоты вида (полтора пикселя при 1080).
+const EDGE_SHARE: float = 0.0014
 ## Слой экрана: на мониторе в комнате — часть сцены, под инвентарём, телефоном и окнами
 ## (поверх них он ложился, баг разработчика 25.11.2026); за ПК — поверх всего.
 const LAYER_MONITOR: int = 1
@@ -84,6 +94,18 @@ var _time: float = 0.0
 var _boot_from: float = 0.0
 var _off: Button
 var _perspective: ShaderMaterial
+var _error: BootErrorScreen
+var _leave: Button
+## Герой сел за ПК, пока он загружается.
+var _seated: bool = false
+## Герой в месте, откуда монитора не видно: загрузка идёт без него.
+var _away: bool = false
+## Загрузка кончилась, стол открывается: экран держится, пока сцена не сменилась.
+var _entering: bool = false
+## Для какой сцены и состояния уже решено, есть ли на мониторе ошибка.
+var _failed_key: String = ""
+## Чем открыть стол; тест подменяет, чтобы не менять сцену.
+var enter_pc: Callable = func() -> void: Desktop.enter_pc(get_tree())
 
 
 func _ready() -> void:
@@ -95,10 +117,28 @@ func _ready() -> void:
 	EventBus.pc_power_changed.connect(func(on: bool) -> void:
 		if not on and Clock.is_fast_forwarding():
 			_show(SHUTDOWN))
+	# Героя подняли из-за ПК: вырубился, сюжет перенёс в другое место.
+	EventBus.passed_out.connect(stand_up)
+	EventBus.location_entered.connect(func(_id: String) -> void: stand_up())
 
 
 func mode() -> String:
 	return _mode if _display.visible else ""
+
+
+## Сесть за ПК посреди загрузки: экран крупно, загрузка продолжается.
+func sit_down() -> void:
+	_seated = PcPower.is_booting()
+	if _seated:
+		_place()
+
+
+func stand_up() -> void:
+	_seated = false
+
+
+func is_seated() -> bool:
+	return _seated
 
 
 ## Экран на мониторе в комнате (true) или на весь экран (false).
@@ -124,25 +164,79 @@ static func _shutdown_minutes() -> int:
 func _show(what: String) -> void:
 	_mode = what
 	_display.visible = true
-	_off.visible = what != SHUTDOWN
+	_error.visible = what == FAILED
+	_off.visible = what != SHUTDOWN and what != FAILED
 	_place()
-	_redraw()
+	if what == FAILED:
+		_display.modulate.a = 1.0
+	else:
+		_redraw()
 
 
 func _hide() -> void:
 	_display.visible = false
 	_off.visible = false
+	_leave.visible = false
+	_seated = false
+	_entering = false
+	_failed_key = ""
 	_mode = ""
 
 
-func _process(_delta: float) -> void:
-	if not _display.visible:
+## Есть ли что показать на мониторе, когда загрузка не идёт. Пересчёт — когда сменились сцена, место
+## или состояние ПК, а не каждый кадр.
+func _watch_failed() -> void:
+	var scene: Node = get_tree().current_scene
+	var key: String = "%d|%s|%s|%s" % [scene.get_instance_id() if scene != null else 0,
+		Locations.current(), PcPower.is_on(), Room.os_level()]
+	if key != _failed_key:
+		_failed_key = key
+		var lines: PackedStringArray = Room.failed_screen() if _monitor_quad().size() == 4 else PackedStringArray()
+		if lines.is_empty():
+			_mode = ""
+			_display.visible = false
+		else:
+			_error.show_lines(lines)
+			_show(FAILED)
+	if _mode == FAILED:
+		_place()
+
+
+func _input(event: InputEvent) -> void:
+	if not _seated or not (event is InputEventKey):
 		return
+	# Комната под экраном клавиш не получает: инвентарь открылся бы невидимым.
+	if event.is_action_pressed("ui_cancel"):
+		stand_up()
+	elif (event as InputEventKey).keycode in [KEY_F1, KEY_F9]:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if _entering:
+		if get_tree().current_scene is Desktop:
+			_hide()
+		return
+	if not _display.visible or _mode == FAILED:
+		_watch_failed()
+		return
+	# Разговор важнее экрана: он идёт в комнате, под этим слоем его не видно.
+	if _seated and DialogueManager.is_active():
+		stand_up()
 	_time += _delta
 	_runner.queue_redraw()
 	# Минуты прошли (или их бросили) — экран больше не нужен: дальше стол или комната.
 	if not Clock.is_fast_forwarding() and not PcPower.is_booting():
+		if _seated and PcPower.is_on():
+			_seated = false
+			_entering = true
+			_leave.visible = false
+			_off.visible = false
+			enter_pc.call()
+			return
 		_hide()
+		_watch_failed()
 		return
 	_place()
 	_redraw()
@@ -151,11 +245,14 @@ func _process(_delta: float) -> void:
 ## Куда показывать: монитор текущей сцены, если он есть, иначе весь экран.
 func _place() -> void:
 	var view: Vector2 = _display.get_viewport_rect().size
-	var quad: PackedVector2Array = _monitor_quad()
+	var quad: PackedVector2Array = _monitor_quad() if not _seated else PackedVector2Array()
+	_leave.visible = _seated
+	_away = quad.is_empty() and not _seated and _in_location()
+	_display.self_modulate.a = 0.0 if _away else 1.0
 	if quad.size() == 4:
 		layer = LAYER_MONITOR
 		_buffer.size = MONITOR_BUFFER
-		var to_screen: Basis = ScreenQuad.square_to_quad(quad)
+		var to_screen: Basis = ScreenQuad.square_to_quad(_over_edge(quad, view.y))
 		_perspective.set_shader_parameter("screen_to_uv", to_screen.inverse())
 		_perspective.set_shader_parameter("view_size", view)
 		_display.material = _perspective
@@ -166,8 +263,23 @@ func _place() -> void:
 		layer = LAYER_FULL
 		_buffer.size = Vector2i(view)
 		_display.material = null
-		_display.mouse_filter = Control.MOUSE_FILTER_STOP
+		_display.mouse_filter = Control.MOUSE_FILTER_IGNORE if _away else Control.MOUSE_FILTER_STOP
 		_off.position = view - _off.get_combined_minimum_size() - Vector2(48, 48)
+		_leave.position = Vector2(48, view.y - _leave.get_combined_minimum_size().y - 48)
+
+
+## Чуть шире экрана на фоне: иначе по краю остаётся светлая кайма включённого монитора.
+func _over_edge(quad: PackedVector2Array, view_height: float) -> PackedVector2Array:
+	var center: Vector2 = (quad[0] + quad[1] + quad[2] + quad[3]) / 4.0
+	var grown := PackedVector2Array()
+	for corner: Vector2 in quad:
+		grown.append(corner + (corner - center).sign() * view_height * EDGE_SHARE)
+	return grown
+
+
+func _in_location() -> bool:
+	var scene: Node = get_tree().current_scene
+	return scene != null and scene.has_method("monitor_screen_quad")
 
 
 func _monitor_quad() -> PackedVector2Array:
@@ -192,7 +304,7 @@ func _redraw() -> void:
 		_off.visible = false
 		_display.modulate.a = clampf((progress - SHUTDOWN_FADE_FROM) / (1.0 - SHUTDOWN_FADE_FROM), 0.0, 1.0)
 		return
-	_off.visible = true
+	_off.visible = not _away
 	_display.modulate.a = 1.0
 	var install: bool = _mode == INSTALL
 	var splash: bool = not install and progress >= POST_SHARE
@@ -318,6 +430,10 @@ func _build() -> void:
 	_bar.add_theme_color_override("font_color", Color(0.78, 0.8, 0.82))
 	column.add_child(_bar)
 
+	_error = BootErrorScreen.new()
+	_error.visible = false
+	screen.add_child(_error)
+
 	_display = TextureRect.new()
 	_display.name = "Display"
 	_display.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -334,3 +450,10 @@ func _build() -> void:
 	_off.focus_mode = Control.FOCUS_NONE
 	_off.pressed.connect(func() -> void: PcPower.abort_boot())
 	add_child(_off)
+	_leave = Button.new()
+	_leave.name = "StandUp"
+	_leave.text = Loc.t("Отойти от компьютера")
+	_leave.focus_mode = Control.FOCUS_NONE
+	_leave.visible = false
+	_leave.pressed.connect(stand_up)
+	add_child(_leave)
