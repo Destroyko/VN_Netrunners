@@ -335,8 +335,11 @@ func _fill_details() -> void:
 		rename_row.add_child(edit)
 		# Кнопка для мыши; Enter в поле делает то же.
 		_action(rename_row, "RenameOk", Loc.t("Сохранить"), func() -> void: _rename(edit.text))
-		edit.grab_focus.call_deferred()
-		edit.select_all.call_deferred()
+		# С проверкой: к следующему кадру поле могло уйти (окно закрыли или перерисовали).
+		(func() -> void:
+			if is_instance_valid(edit) and edit.is_inside_tree():
+				edit.grab_focus()
+				edit.select_all()).call_deferred()
 
 
 func _rename(text: String) -> void:
