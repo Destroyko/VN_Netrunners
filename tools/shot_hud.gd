@@ -47,13 +47,13 @@ func _room() -> void:
 	Effects.apply({"unlock_quest": "side_first_job"})
 	await _wait(0.3)
 	await _shot("room")
-	# Длинное название и крупная сумма: карточка держит ширину.
-	_hud().card.show_place("Кухня-гостиная в квартире на Садовой")
+	# Длинное название и крупная сумма: плашки растут влево.
+	_hud().place.show_place("Кухня-гостиная в квартире на Садовой")
 	GameState.add_money(125000)
 	await _wait(0.2)
 	await _shot("long_place")
 	GameState.add_money(-125000)
-	_hud().card.show_place("Комната")
+	_hud().place.show_place("Комната")
 	await _wait(0.2)
 	await _shot("room_again")
 	_hover("JournalIcon")

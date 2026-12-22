@@ -138,6 +138,16 @@ static func hud_box(unit: float) -> StyleBoxFlat:
 	return box
 
 
+## Плашка в одну строку рядом со значками: деньги, место.
+static func plate_box(unit: float) -> StyleBoxFlat:
+	var box: StyleBoxFlat = hud_box(unit)
+	box.content_margin_left = 12 * unit
+	box.content_margin_right = 12 * unit
+	box.content_margin_top = 3 * unit
+	box.content_margin_bottom = 3 * unit
+	return box
+
+
 ## Подпись значка под мышью.
 static func caption_box(unit: float) -> StyleBoxFlat:
 	var box: StyleBoxFlat = _cut_box(color("panel"), line(), CUT_SMALL)

@@ -1,5 +1,5 @@
 extends GutTest
-## Карточка сцены (как в новеллах): значок и слово фазы суток, время, место, бодрость, голод.
+## Карточка сцены (как в новеллах): значок и слово фазы суток, время, бодрость, голод.
 
 
 func before_each() -> void:
@@ -12,11 +12,9 @@ func _card() -> SceneCard:
 	return card
 
 
-func test_shows_phase_time_and_place() -> void:
+func test_shows_phase_and_time() -> void:
 	Clock.set_time(1, 20 * 60)
 	var card: SceneCard = _card()
-	card.show_place("Комната")
-	assert_eq(card.place_text(), "Комната")
 	assert_string_contains(card.time_text(), "Вечер")
 	assert_string_contains(card.time_text(), "20:00")
 	assert_eq(card.phase(), "evening")
@@ -31,7 +29,6 @@ func test_every_phase_has_word_and_icon() -> void:
 func test_phase_change_updates_card() -> void:
 	Clock.set_time(1, 22 * 60)
 	var card: SceneCard = _card()
-	card.show_place("Комната")
 	Clock.set_time(2, 9 * 60)
 	card.refresh_time()
 	assert_eq(card.phase(), "morning")
@@ -44,7 +41,7 @@ func test_room_scene_has_card_top_left() -> void:
 	add_child_autofree(room)
 	var card: SceneCard = room.call("scene_card") as SceneCard
 	assert_not_null(card)
-	assert_eq(card.place_text(), "Комната")
+	assert_eq((room.call("hud") as RoomHud).place.place_text(), "Комната")
 	assert_string_contains(str(room.call("clock_text")), "День")
 
 
@@ -59,25 +56,11 @@ func test_card_shows_energy() -> void:
 func test_bars_take_the_whole_card_width() -> void:
 	for unit: float in [1.0, 2.0]:
 		var card: SceneCard = _card()
-		card.show_place("Комната")
 		card.fit(unit)
 		await wait_process_frames(2)
-		assert_gt(card.vitals.bar_width(), card.size.x * 0.75, "масштаб %s" % unit)
-
-
-## Длинное название переносится: ширина карточки прежняя, после короткого она снова прежней высоты.
-func test_long_place_keeps_the_width() -> void:
-	var card: SceneCard = _card()
-	card.show_place("Комната")
-	await wait_process_frames(3)
-	var was: Vector2 = card.size
-	card.show_place("Кухня-гостиная в квартире на Садовой")
-	await wait_process_frames(3)
-	assert_eq(card.size.x, was.x)
-	assert_gt(card.size.y, was.y)
-	card.show_place("Комната")
-	await wait_process_frames(3)
-	assert_eq(card.size, was)
+		# Вся ширина внутри полей, кроме значка и просвета после него.
+		var inner: float = card.size.x - card.get_theme_stylebox("panel").get_minimum_size().x
+		assert_almost_eq(card.vitals.bar_width(), inner - (VitalsRow.ICON_SIZE + 8.0) * unit, 1.0, "масштаб %s" % unit)
 
 
 ## Голод — заглушка: убирается одной настройкой, но открытые ворота показывают шкалу всегда.

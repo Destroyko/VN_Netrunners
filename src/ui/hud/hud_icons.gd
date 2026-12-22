@@ -1,7 +1,7 @@
 class_name HudIcons
 extends HBoxContainer
-## Значки справа вверху: карта, журнал, телефон, инвентарь, меню игры (docs/gameplay/locations.md,
-## «Интерфейс комнаты»). Под мышью — подпись и горячая клавиша. На телефоне — счётчик непрочитанного:
+## Ряд справа вверху: деньги и значки — карта, журнал, телефон, инвентарь, меню игры (docs/gameplay/locations.md,
+## «Интерфейс комнаты»). Под мышью — подпись и горячая клавиша, под самим значком. На телефоне — счётчик непрочитанного:
 ## свёрнутого телефона на экране нет, о новом сообщает значок.
 ##
 ## Правил здесь нет: клик — сигнал `pressed(id)`, что открыть, решает сцена.
@@ -25,6 +25,10 @@ const BADGE_SIZE: float = 17.0
 ## Сколько непрочитанного пишем числом; больше — «9+».
 const BADGE_MAX: int = 9
 const STUB_ALPHA: float = 0.4
+## Подпись ложится поверх открытого телефона (слой 40).
+const CAPTION_LAYER: int = 41
+
+var money: MoneyPlate
 
 var _unit: float = 1.0
 var _buttons: Dictionary = {}
@@ -36,6 +40,8 @@ var _badge: Label
 func _init() -> void:
 	name = "HudIcons"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	money = MoneyPlate.new()
+	add_child(money)
 	for spec: Dictionary in ICONS:
 		_add(spec)
 	_badge = Label.new()
@@ -46,13 +52,15 @@ func _init() -> void:
 	_badge.add_theme_font_override("font", GameTheme.font("heading"))
 	_badge.add_theme_color_override("font_color", DialogueSkin.color("panel"))
 	button("phone").add_child(_badge)
-	# Подпись — вне ряда: контейнер не должен её раскладывать.
+	# Подпись — своим слоем: под значками лежат место, строка цели и открытый телефон.
+	var layer := CanvasLayer.new()
+	layer.layer = CAPTION_LAYER
+	add_child(layer)
 	_caption = PanelContainer.new()
 	_caption.name = "Caption"
-	_caption.top_level = true
 	_caption.visible = false
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_caption)
+	layer.add_child(_caption)
 	_caption_text = Label.new()
 	_caption_text.add_theme_color_override("font_color", DialogueSkin.color("text"))
 	_caption.add_child(_caption_text)
@@ -71,6 +79,7 @@ func _ready() -> void:
 func fit(unit: float) -> void:
 	_unit = unit
 	add_theme_constant_override("separation", roundi(GAP * unit))
+	money.fit(unit, roundf(BUTTON_SIZE * unit))
 	var pad: int = roundi((BUTTON_SIZE - GLYPH_SIZE) * 0.5 * unit)
 	for key: String in _buttons:
 		var control: Button = _buttons[key] as Button
@@ -117,7 +126,9 @@ func _add(spec: Dictionary) -> void:
 	if control.disabled:
 		glyph.modulate.a = STUB_ALPHA
 	control.add_child(glyph)
-	control.pressed.connect(func() -> void: pressed.emit(str(spec["id"])))
+	control.pressed.connect(func() -> void:
+		_hide_caption()
+		pressed.emit(str(spec["id"])))
 	control.mouse_entered.connect(_show_caption.bind(spec))
 	control.mouse_exited.connect(_hide_caption)
 	add_child(control)
@@ -131,13 +142,14 @@ static func caption_of(spec: Dictionary) -> String:
 	return "%s · %s" % [title, str(spec["key"])]
 
 
-## Подпись — слева от ряда: под значками лежат строка цели и открытый телефон.
+## Подпись — под значком, по его середине; у крайних значков не вылезает за край ряда.
 func _show_caption(spec: Dictionary) -> void:
 	_caption_text.text = caption_of(spec)
 	_caption.visible = true
 	_caption.reset_size()
-	var row: Rect2 = get_global_rect()
-	_caption.global_position = Vector2(row.position.x - _caption.size.x - 8.0 * _unit, row.get_center().y - _caption.size.y * 0.5).round()
+	var icon: Rect2 = button(str(spec["id"])).get_global_rect()
+	var left: float = minf(icon.get_center().x - _caption.size.x * 0.5, get_global_rect().end.x - _caption.size.x)
+	_caption.position = Vector2(left, icon.end.y + 6.0 * _unit).round()
 
 
 func _hide_caption() -> void:
@@ -148,6 +160,10 @@ func _hide_caption() -> void:
 
 func badge_text() -> String:
 	return _badge.text if _badge.visible else ""
+
+
+func caption_rect() -> Rect2:
+	return _caption.get_rect()
 
 
 func caption_text() -> String:

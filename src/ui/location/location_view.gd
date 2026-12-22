@@ -92,7 +92,8 @@ func _ready() -> void:
 func _show_location() -> void:
 	var id: String = Locations.current()
 	var def: Dictionary = Locations.def_of(id)
-	_card.show_place(str(def.get("title", id)))
+	_hud.place.show_place(str(def.get("title", id)))
+	_card.refresh_time()
 	var background: Dictionary = def.get("background", {}) as Dictionary
 	_background.color = Color(str(background.get("color", "#1f2433")))
 	_shown_background = "-"
@@ -528,7 +529,7 @@ func clock_text() -> String:
 
 
 func title_text() -> String:
-	return _card.place_text()
+	return _hud.place.place_text()
 
 
 ## Углы экрана монитора на экране игрока (поле `screen` у объекта, где виден монитор, доли картинки

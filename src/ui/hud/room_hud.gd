@@ -1,7 +1,7 @@
 class_name RoomHud
 extends Control
 ## Экранный интерфейс комнаты (docs/gameplay/locations.md, «Интерфейс комнаты»): слева вверху карточка
-## сцены с самочувствием, справа — значки, деньги и строка цели, внизу — мысли героя. Сам не
+## сцены с самочувствием, справа — деньги и значки, место и строка цели, внизу — мысли героя. Сам не
 ## пропадает: прячется на время разговора и плавно возвращается, когда окно диалога ушло.
 ##
 ## Размеры растут вместе с экраном, как у окна диалога: доля экрана одна и та же на 720p, 1080p и 1440p.
@@ -15,7 +15,7 @@ static var animate: bool = DisplayServer.get_name() != "headless"
 
 var card: SceneCard
 var icons: HudIcons
-var money: MoneyPlate
+var place: PlacePlate
 var tracker: QuestTracker
 var output: Label
 
@@ -39,8 +39,8 @@ func _init() -> void:
 	icons = HudIcons.new()
 	icons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	icons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	money = MoneyPlate.new()
-	add_child(money)
+	place = PlacePlate.new()
+	add_child(place)
 	add_child(icons)
 
 
@@ -53,7 +53,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	money.visible = not QuestTracker.is_covered(self)
+	place.visible = not QuestTracker.is_covered(self)
 	var target: float = 0.0 if _should_hide() else 1.0
 	if modulate.a == target:
 		return
@@ -82,8 +82,8 @@ func _fit() -> void:
 	icons.offset_top = margin
 	tracker.fit(unit)
 	var gap: float = roundf(8.0 * unit)
-	var money_end: float = money.fit(unit, margin + roundf(HudIcons.BUTTON_SIZE * unit) + gap, margin)
-	tracker.place_top_right(money_end + gap, margin)
+	var place_end: float = place.fit(unit, margin + roundf(HudIcons.BUTTON_SIZE * unit) + gap, margin)
+	tracker.place_top_right(place_end + gap, margin)
 	output.add_theme_font_size_override("font_size", roundi(THOUGHT_FONT_SIZE * unit))
 	output.offset_top = -96.0 * unit
 	output.offset_left = 16.0 * unit

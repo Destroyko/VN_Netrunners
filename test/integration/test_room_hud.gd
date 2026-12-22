@@ -57,24 +57,48 @@ func test_icons_do_what_their_keys_do() -> void:
 	(room.call("pause_menu") as PauseMenu).close()
 
 
-## Деньги — плашкой под значками; под открытым телефоном её нет, сумма видна в нём самом.
-func test_money_plate_follows_the_account_and_hides_under_the_phone() -> void:
-	GameState.add_money(50)
+## Деньги — первыми в ряду значков, одной с ними высоты; длинная сумма растёт влево (разработчик, 22.12.2026).
+func test_money_stands_in_the_icon_row() -> void:
 	await wait_process_frames(2)
-	assert_eq(_hud().money.money_text(), Money.text(GameState.money))
-	assert_true(_hud().money.visible)
-	var right: float = _hud().money.get_rect().end.x
+	var icons: HudIcons = _hud().icons
+	var right: float = icons.get_rect().end.x
 	GameState.add_money(125000)
 	await wait_process_frames(2)
-	assert_almost_eq(_hud().money.get_rect().end.x, right, 1.0, "длинная сумма растёт влево")
-	assert_almost_eq(_hud().money.offset_right, _hud().icons.offset_right, 1.0, "вровень со значками")
-	assert_gt(_hud().tracker.offset_top, _hud().money.offset_top, "строка цели — ниже денег")
+	assert_eq(icons.money.money_text(), Money.text(GameState.money))
+	assert_almost_eq(icons.get_rect().end.x, right, 1.0, "правый край ряда на месте")
+	assert_lt(icons.money.position.x, icons.button("map").position.x, "левее значков")
+	assert_almost_eq(icons.money.size.y, icons.button("map").size.y, 1.0, "высота — как у значка")
+
+
+## Место — под значками, строка цели — под ним; открытый телефон закрывает обе.
+func test_place_is_under_the_icons() -> void:
+	await wait_process_frames(2)
+	var place: PlacePlate = _hud().place
+	assert_eq(place.place_text(), "Комната")
+	assert_gte(place.get_rect().position.y, _hud().icons.get_rect().end.y)
+	assert_gte(_hud().tracker.offset_top, place.get_rect().end.y)
+	var right: float = place.get_rect().end.x
+	place.show_place("Очень длинное название места")
+	await wait_process_frames(2)
+	assert_almost_eq(place.get_rect().end.x, right, 1.0, "растёт влево")
 	_icon("phone")
 	await wait_process_frames(2)
-	assert_false(_hud().money.visible)
+	assert_false(place.visible)
 	_icon("phone")
 	await wait_process_frames(2)
-	assert_true(_hud().money.visible)
+	assert_true(place.visible)
+
+
+## Подпись — под своим значком и не правее ряда.
+func test_caption_is_under_the_icon() -> void:
+	await wait_process_frames(2)
+	for spec: Dictionary in HudIcons.ICONS:
+		var control: Button = _hud().icons.button(str(spec["id"]))
+		control.mouse_entered.emit()
+		var caption: Rect2 = _hud().icons.caption_rect()
+		assert_gte(caption.position.y, control.get_global_rect().end.y, str(spec["id"]))
+		assert_lte(caption.end.x, _hud().icons.get_global_rect().end.x + 1.0, str(spec["id"]))
+		control.mouse_exited.emit()
 
 
 func test_caption_with_key_under_mouse() -> void:
