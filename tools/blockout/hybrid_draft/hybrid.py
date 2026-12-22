@@ -42,6 +42,10 @@ if E("JANE"):
     for o in bpy.data.objects:
         if o.name.startswith("jane_floor_shadow") or o.name.startswith("jane_contact"):
             o.hide_render = True
+if E("DRESS"):
+    # одноразовый вид первого дня: boxes — коробки в коридоре, empty — комната героя без вещей
+    import first_day
+    first_day.apply(E("DRESS"))
 if E("CURTOPEN"):
     # шторы Джейн чуть раздвинуты (кадр коридора днём, разработчик 21.12.2026): каждая половина ткани сжимается
     # к своему краю, посередине щель CURTOPEN м — в проём её двери идёт дневной свет окна

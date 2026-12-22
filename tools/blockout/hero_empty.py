@@ -46,7 +46,8 @@ THINGS = {
 
 # Покрывало: ткань падает на матрас и свисает с боков. Цвет — выцветший серо-бежевый: вещь
 # хозяина квартиры, а не героя
-BED = {"x": (0.12, 1.35), "y": (4.84, 6.95), "top": 0.42, "base": -0.07}
+# Ширина — по каркасу кровати: изголовье x 0,21…1,26. Раньше бралась по одеялу, и постель выступала за изголовье
+BED = {"x": (0.235, 1.235), "y": (4.94, 6.95), "top": 0.42, "base": -0.07}
 SPREAD = {"rgb": (0.58, 0.56, 0.52), "over": 0.20, "drop": 0.30, "frames": 50, "cuts": (50, 80)}
 TAG = "he_"                                     # всё созданное скриптом
 
@@ -120,7 +121,7 @@ def _collider(name, lo, hi, cuts=0):
 
 def spread():
     (x0, x1), (y0, y1), top = BED["x"], BED["y"], BED["top"]
-    _collider("bed_collider", (x0, y0, BED["base"]), (x1, y1, top), cuts=5)
+    bed = _collider("bed_collider", (x0, y0, BED["base"]), (x1, y1, top), cuts=5)
     over = SPREAD["over"]
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=SPREAD["cuts"][0], y_subdivisions=SPREAD["cuts"][1], size=1.0,
                                     location=((x0 + x1) / 2, (y0 + y1) / 2 - 0.02, top + SPREAD["drop"]))
@@ -137,13 +138,22 @@ def spread():
     cl.collision_settings.distance_min = 0.005
     cl.point_cache.frame_start = 1
     cl.point_cache.frame_end = SPREAD["frames"]
-    sc = bpy.context.scene
-    keep = sc.frame_current
+    # ткань падает в отдельной сцене из двух предметов: в квартире каждый кадр симуляции пересчитывал бы
+    # всю сцену, и покрывало ложилось минутами
+    home = list(ob.users_collection)
+    sim = bpy.data.scenes.new(TAG + "sim")
+    for o in (bed, ob):
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        sim.collection.objects.link(o)
     for f in range(1, SPREAD["frames"] + 1):
-        sc.frame_set(f)
-    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
-        bpy.ops.object.modifier_apply(modifier="cloth")
-    sc.frame_set(keep)
+        sim.frame_set(f)
+    fallen = bpy.data.meshes.new_from_object(ob.evaluated_get(sim.view_layers[0].depsgraph))
+    ob.modifiers.clear()
+    ob.data = fallen
+    for o in (bed, ob):
+        home[0].objects.link(o)
+    bpy.data.scenes.remove(sim)
     for p in ob.data.polygons:
         p.use_smooth = True
     m = bpy.data.materials.new(TAG + "bedspread")

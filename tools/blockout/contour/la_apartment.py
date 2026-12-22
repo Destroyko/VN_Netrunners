@@ -19,9 +19,13 @@ if P.get("pose"):
 elif P["room"] == "jane" and P.get("testchar", 1):
     objs = CH.place(CH.model("jane", P["outfit"]), (4.75, 5.9),
                     look_at=J.CAMERAS["main"]["loc"][:2], name="ch_test")
+if os.environ.get("DRESS"):
+    import first_day
+    first_day.apply(os.environ["DRESS"])   # одноразовый вид первого дня: boxes | empty
 for o in objs:
     if o.get("ch_outline_of"): o.hide_render = True   # копия-оболочка совпала бы с моделью и закрыла её линии
-A.setup(P["phase"], P["room"], int(P["samples"]), True)
+# пустая комната: с включённым ПК появлялась светящаяся сетка корпуса, и её линии висели над столом
+A.setup(P["phase"], P["room"], int(P["samples"]), os.environ.get("DRESS") != "empty")
 if P["room"] == "jane":
     sc.camera = J.ensure_camera(); J.post(P["phase"])
 elif P["room"] == "living":

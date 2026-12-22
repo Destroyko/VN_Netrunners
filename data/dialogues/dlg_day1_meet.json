@@ -7,10 +7,11 @@
   "start": "l01",
   "nodes": {
     "l01": {
+      "_note": "Соседка нарисована в самом кадре — спрайта нет (voice); дальше коридор без неё, размытый, и спрайт.",
       "speaker": "roommate",
-      "emotion": "smile",
+      "voice": true,
       "text": "Привет.",
-      "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
+      "image": "res://assets/backgrounds/intro/bg_corridor_arrival_jane.png",
       "next": "l02"
     },
     "l02": {
@@ -38,6 +39,8 @@
       "speaker": "roommate",
       "emotion": "neutral",
       "text": "Ты, получается, новый сосед?",
+      "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
+      "blur": true,
       "next": "l04"
     },
     "l03_name": {
@@ -45,6 +48,8 @@
       "speaker": "roommate",
       "emotion": "neutral",
       "text": "Ты, получается, новый сосед?",
+      "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
+      "blur": true,
       "input": {
         "var": "hero.name",
         "hint": "Ваше имя",

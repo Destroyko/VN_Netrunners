@@ -1,7 +1,8 @@
 extends Node
 ## Проход пролога и первого дня в настоящем окне, со снимком каждой реплики:
 ##   godot --path . res://tools/shot_story.tscn [-- old]
-## `old` — с прежним прологом (dlg_intro); `intro` — только пролог, до первой реплики в квартире.
+## `old` — с прежним прологом (dlg_intro); `intro` — только пролог, до первой реплики в квартире;
+## `arrival` — пролог и заселение, до обжитой комнаты.
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
 ## чего не видят тесты: перекрытия, фокус, фоны. Кладёт PNG и список реплик в tools/out/story/.
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
@@ -42,6 +43,9 @@ func _run() -> void:
 	await _door("loc_room")
 	await _read("dlg_day1_room")
 	await _shot("room")
+	if OS.get_cmdline_user_args().has("arrival"):
+		_finish()
+		return
 	await _object("bed")
 	await _press("Sleep")
 	await _shot("sleep_refused")

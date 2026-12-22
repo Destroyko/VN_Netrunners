@@ -6,13 +6,15 @@
 # env: RES (1920,1080), CS (выборки Cycles), GAIN (яркость сборки), ONLY=comp — только сборка по готовым проходам;
 #      ONLY=light — только свет Cycles и сборка (проходы цветов и линии уже в папке);
 #      ONLY=nolight — всё, кроме света Cycles (свет из папки — мелкая правка геометрии без часового пересчёта);
-#      NOLA=1 — без линий (они уже в папке).
+#      NOLA=1 — без линий (они уже в папке);
+#      DRESS=boxes|empty — одноразовый вид первого дня (tools/blockout/first_day.py).
 # Рецепты фаз — скилл final-frame (.claude/skills/final-frame/SKILL.md), таблица «Рецепты фаз».
 set -u
 CAM=$1; PHASE=$2; OUT=$3; POSE=${4:-}
 cd "$(dirname "$0")/../../.."
 H=tools/blockout/hybrid_draft; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; F=${BLEND:-assets/_source/blockout/apartment_lit.blend}
 export RES=${RES:-1920,1080}
+[ "${DRESS:-}" = empty ] && export PCOFF=1   # компьютера ещё нет: от монитора не идёт свет
 RX=${RES%,*}; RY=${RES#*,}
 case $CAM in
   frame_living_kitchen) LAROOM="room=living cam=kitchen";;
