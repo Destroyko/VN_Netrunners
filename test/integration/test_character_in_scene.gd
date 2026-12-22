@@ -35,7 +35,9 @@ func test_click_on_character_shows_topics() -> void:
 func test_hero_is_moved_out_when_the_room_closes() -> void:
 	Clock.set_time(1, 21 * 60 + 59)
 	var room: Node = _room("loc_roommate_room")
+	ScreenVeil.animate = true
 	Clock.advance(1)
+	ScreenVeil.animate = false
 	assert_true(bool(room.call("is_evicting")), "затемнение началось")
 	await wait_until(func() -> bool: return not bool(room.call("is_evicting")), 3.0)
 	assert_eq(Locations.current(), "loc_corridor")

@@ -108,14 +108,22 @@ static func enter(id: String) -> bool:
 ## Пройти через дверь (или повернуться к другому кадру) текущей локации. {ok, text}: заперто —
 ## `locked_text` из данных.
 static func use_door(object_id: String) -> Dictionary:
+	var checked: Dictionary = check_door(object_id)
+	if not bool(checked["ok"]):
+		return {"ok": false, "text": checked["text"]}
+	return {"ok": enter(str(checked["to"])), "text": ""}
+
+
+## Пропустит ли дверь, без самого перехода (окно сначала гасит экран): {ok, text, to}.
+static func check_door(object_id: String) -> Dictionary:
 	var door: Dictionary = object(object_id)
 	if not PASSAGES.has(str(door.get("kind", ""))):
-		return {"ok": false, "text": ""}
+		return {"ok": false, "text": "", "to": ""}
 	var owner: String = str(door.get("owner", ""))
 	var closed: bool = not owner.is_empty() and not CharacterSchedule.room_open(owner)
 	if closed or not Conditions.check_all(door.get("open_requires", []) as Array):
-		return {"ok": false, "text": str(door.get("locked_text", Loc.t(DEFAULT_LOCKED_TEXT)))}
-	return {"ok": enter(str(door.get("to", ""))), "text": ""}
+		return {"ok": false, "text": str(door.get("locked_text", Loc.t(DEFAULT_LOCKED_TEXT))), "to": ""}
+	return {"ok": true, "text": "", "to": str(door.get("to", ""))}
 
 
 static func go_home() -> void:

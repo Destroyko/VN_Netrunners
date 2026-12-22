@@ -84,5 +84,11 @@ func _rest(mode: String) -> void:
 			_hint.visible = not _hint.text.is_empty()
 			return
 	var alarm: int = int(_hour.value) * 60 + int(_minute.value)
-	Rest.pass_time(Rest.minutes_until(alarm), mode)
-	rested.emit(mode)
+	var pass_time := func() -> void:
+		Rest.pass_time(Rest.minutes_until(alarm), mode)
+		rested.emit(mode)
+	# Сон — через затемнение: утро наступает в темноте. Ожидание проходит на глазах.
+	if mode == Rest.MODE_SLEEP:
+		ScreenVeil.cover(get_tree(), ScreenVeil.SLEEP_SECONDS, pass_time, ScreenVeil.SLEEP_HOLD_SECONDS)
+	else:
+		pass_time.call()

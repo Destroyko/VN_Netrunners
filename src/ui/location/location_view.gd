@@ -41,7 +41,6 @@ var _shown_background: String = ""
 ## Идёт затемнение «пора к себе»: второй раз не запускать.
 var _evicting: bool = false
 
-const EVICT_FADE_SECONDS: float = 0.4
 const EVICT_THOUGHT: String = "room_closed"
 
 
@@ -220,6 +219,8 @@ func insert(uid: String) -> void:
 
 ## Клик по объекту текущей локации.
 func click(object_id: String) -> void:
+	if ScreenVeil.is_dark():
+		return
 	var object: Dictionary = Locations.object(object_id)
 	if object.is_empty():
 		return
@@ -260,9 +261,12 @@ func click(object_id: String) -> void:
 				if not str(entering["text"]).is_empty():
 					_output.text = str(entering["text"])
 				return
-			var result: Dictionary = Locations.use_door(object_id)
+			var result: Dictionary = Locations.check_door(object_id)
 			if not bool(result["ok"]):
 				_output.text = str(result["text"])
+				return
+			var to: String = str(result["to"])
+			ScreenVeil.cover(get_tree(), ScreenVeil.DOOR_SECONDS, func() -> void: Locations.enter(to))
 		"look":
 			_output.text = str(object.get("text", ""))
 		"dialogue":
@@ -386,20 +390,12 @@ func _check_eviction() -> void:
 		return
 	_evicting = true
 	_close_panel()
-	var veil := ColorRect.new()
-	veil.name = "EvictVeil"
-	veil.color = Color(0, 0, 0, 0)
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(veil)
-	var tween: Tween = create_tween()
-	tween.tween_property(veil, "color:a", 1.0, EVICT_FADE_SECONDS)
-	tween.tween_callback(func() -> void:
+	var accepted: bool = ScreenVeil.cover(get_tree(), ScreenVeil.EVICT_SECONDS, func() -> void:
+		_evicting = false
 		Locations.enter(to)
 		EventBus.hero_thought.emit(HeroThoughts.thought(EVICT_THOUGHT)))
-	tween.tween_property(veil, "color:a", 0.0, EVICT_FADE_SECONDS)
-	tween.tween_callback(func() -> void:
-		veil.queue_free()
-		_evicting = false)
+	if not accepted:
+		_evicting = false
 
 
 ## Экран чтения поверх сцены (skills.md, «Экран чтения»).
