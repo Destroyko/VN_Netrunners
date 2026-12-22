@@ -11,6 +11,7 @@
     "base.001": {"location": [-0.0429, 0.4004, -0.0105], "rotation_euler": [0.0, 0.0, 1.31849]}
   },
   "expressions": {},
+  "emotion": "neutral",
   "bones": {
     "J_Bip_C_Hips": {"q": [1.0, 0.0, 0.0, 0.0], "loc": [0.0, -0.32829, 0.02138]},
     "J_Bip_C_Spine": {"q": [0.99863, 0.05234, 0.0, 0.0]},
