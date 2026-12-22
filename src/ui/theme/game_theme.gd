@@ -180,20 +180,20 @@ static func _make(id: String) -> Theme:
 	# Кнопка: заливка чуть выше тона панели, под мышью — тон плашки и рамка акцента, нажатая — темнее.
 	var button_fill: Color = panel.lerp(raised, 0.45) if dark else panel.lerp(Color.WHITE, 0.5)
 	for kind: String in ["Button", "OptionButton", "MenuButton"]:
-		theme.set_stylebox("normal", kind, _control_box(button_fill, border, id))
-		theme.set_stylebox("hover", kind, _control_box(raised, accent, id))
-		theme.set_stylebox("pressed", kind, _control_box(raised.darkened(0.08), accent, id))
-		theme.set_stylebox("hover_pressed", kind, _control_box(raised.darkened(0.08), accent, id))
-		theme.set_stylebox("disabled", kind, _control_box(panel, border.lerp(panel, 0.5), id))
-		theme.set_stylebox("focus", kind, _outline(accent, id))
+		theme.set_stylebox("normal", kind, _button_box(button_fill, border, id))
+		theme.set_stylebox("hover", kind, _button_box(raised, accent, id))
+		theme.set_stylebox("pressed", kind, _button_box(raised.darkened(0.08), accent, id))
+		theme.set_stylebox("hover_pressed", kind, _button_box(raised.darkened(0.08), accent, id))
+		theme.set_stylebox("disabled", kind, _button_box(panel, border.lerp(panel, 0.5), id))
+		theme.set_stylebox("focus", kind, cut_corners(_outline(accent, id), id))
 	# Главное действие окна («Написать», «Оплатить», «Отправить»): заливка акцентом.
 	var on_accent: Color = Color.WHITE if accent.get_luminance() < 0.6 else background
 	theme.set_type_variation("AccentButton", "Button")
-	theme.set_stylebox("normal", "AccentButton", _control_box(accent, accent, id))
-	theme.set_stylebox("hover", "AccentButton", _control_box(accent.lightened(0.1), accent.lightened(0.1), id))
-	theme.set_stylebox("pressed", "AccentButton", _control_box(accent.darkened(0.12), accent.darkened(0.12), id))
-	theme.set_stylebox("hover_pressed", "AccentButton", _control_box(accent.darkened(0.12), accent.darkened(0.12), id))
-	theme.set_stylebox("disabled", "AccentButton", _control_box(accent.lerp(panel, 0.6), accent.lerp(panel, 0.6), id))
+	theme.set_stylebox("normal", "AccentButton", _button_box(accent, accent, id))
+	theme.set_stylebox("hover", "AccentButton", _button_box(accent.lightened(0.1), accent.lightened(0.1), id))
+	theme.set_stylebox("pressed", "AccentButton", _button_box(accent.darkened(0.12), accent.darkened(0.12), id))
+	theme.set_stylebox("hover_pressed", "AccentButton", _button_box(accent.darkened(0.12), accent.darkened(0.12), id))
+	theme.set_stylebox("disabled", "AccentButton", _button_box(accent.lerp(panel, 0.6), accent.lerp(panel, 0.6), id))
 	for role: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		theme.set_color(role, "AccentButton", on_accent)
 	theme.set_color("font_disabled_color", "AccentButton", on_accent.lerp(panel, 0.4))
@@ -204,9 +204,18 @@ static func _make(id: String) -> Theme:
 	theme.set_stylebox("normal", "FlatButton", clear)
 	theme.set_stylebox("focus", "FlatButton", StyleBoxEmpty.new())
 	theme.set_stylebox("disabled", "FlatButton", clear)
-	theme.set_stylebox("hover", "FlatButton", _control_box(Color(raised, 0.6), Color(raised, 0.0), id, 6))
-	theme.set_stylebox("pressed", "FlatButton", _control_box(raised, raised, id, 6))
-	theme.set_stylebox("hover_pressed", "FlatButton", _control_box(raised, raised, id, 6))
+	theme.set_stylebox("hover", "FlatButton", _button_box(Color(raised, 0.6), Color(raised, 0.0), id, 6))
+	theme.set_stylebox("pressed", "FlatButton", _button_box(raised, raised, id, 6))
+	theme.set_stylebox("hover_pressed", "FlatButton", _button_box(raised, raised, id, 6))
+
+	# Строка списка кнопкой (чаты, книги): вид кнопки, но углы прямые.
+	theme.set_type_variation("ListRow", "Button")
+	theme.set_stylebox("normal", "ListRow", _control_box(button_fill, border, id))
+	theme.set_stylebox("hover", "ListRow", _control_box(raised, accent, id))
+	theme.set_stylebox("pressed", "ListRow", _control_box(raised.darkened(0.08), accent, id))
+	theme.set_stylebox("hover_pressed", "ListRow", _control_box(raised.darkened(0.08), accent, id))
+	theme.set_stylebox("disabled", "ListRow", _control_box(panel, border.lerp(panel, 0.5), id))
+	theme.set_stylebox("focus", "ListRow", _outline(accent, id))
 
 	_add_panes(theme, id)
 
@@ -216,10 +225,11 @@ static func _make(id: String) -> Theme:
 			var none := StyleBoxEmpty.new()
 			none.set_content_margin_all(4)
 			theme.set_stylebox(state, kind, none)
+	var tick: int = mini(3, corner_radius(id))
 	theme.set_icon("unchecked", "CheckBox", _svg_icon(
-		'<rect x="1.5" y="1.5" width="15" height="15" rx="3" fill="%s" stroke="%s" stroke-width="1.5"/>' % [_hex(background), _hex(border)]))
+		'<rect x="1.5" y="1.5" width="15" height="15" rx="%d" fill="%s" stroke="%s" stroke-width="1.5"/>' % [tick, _hex(background), _hex(border)]))
 	theme.set_icon("checked", "CheckBox", _svg_icon(
-		'<rect x="1.5" y="1.5" width="15" height="15" rx="3" fill="%s" stroke="%s" stroke-width="1.5"/>' % [_hex(accent), _hex(accent)]
+		'<rect x="1.5" y="1.5" width="15" height="15" rx="%d" fill="%s" stroke="%s" stroke-width="1.5"/>' % [tick, _hex(accent), _hex(accent)]
 		+ '<path d="M5 9.5 L8 12.5 L13 6" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % _hex(on_accent)))
 	theme.set_icon("radio_unchecked", "CheckBox", _svg_icon(
 		'<circle cx="9" cy="9" r="7.5" fill="%s" stroke="%s" stroke-width="1.5"/>' % [_hex(background), _hex(border)]))
@@ -237,9 +247,9 @@ static func _make(id: String) -> Theme:
 		track.set_content_margin_all(2)
 		theme.set_stylebox("scroll", kind, track)
 		theme.set_stylebox("scroll_focus", kind, track)
-		theme.set_stylebox("grabber", kind, _pill(border))
-		theme.set_stylebox("grabber_highlight", kind, _pill(dim))
-		theme.set_stylebox("grabber_pressed", kind, _pill(accent))
+		theme.set_stylebox("grabber", kind, _pill(border, id))
+		theme.set_stylebox("grabber_highlight", kind, _pill(dim, id))
+		theme.set_stylebox("grabber_pressed", kind, _pill(accent, id))
 		for icon: String in ["increment", "decrement", "increment_highlight", "decrement_highlight", "increment_pressed", "decrement_pressed"]:
 			theme.set_icon(icon, kind, _svg_icon("", 2))
 	var line := StyleBoxLine.new()
@@ -255,6 +265,9 @@ static func _make(id: String) -> Theme:
 
 	theme.set_stylebox("panel", "PanelContainer", _box(panel, border, id))
 	theme.set_stylebox("panel", "Panel", _box(panel, border, id))
+	# Само окно или отдельная плашка на экране.
+	theme.set_type_variation("WindowPanel", "PanelContainer")
+	theme.set_stylebox("panel", "WindowPanel", cut_corners(_box(panel, border, id), id))
 
 	theme.set_color("font_color", "LineEdit", text)
 	theme.set_color("caret_color", "LineEdit", accent)
@@ -306,7 +319,7 @@ static func _make(id: String) -> Theme:
 	theme.set_color("font_color", "ProgressBar", text)
 
 	# «Пуск» и контекстные меню — в тоне панели, пункт под мышью — тон плашки.
-	var popup: StyleBoxFlat = _box(panel, border, id)
+	var popup: StyleBoxFlat = cut_corners(_box(panel, border, id), id)
 	popup.set_content_margin_all(6)
 	popup.shadow_color = Color(0, 0, 0, 0.3 if dark else 0.15)
 	popup.shadow_size = 8
@@ -323,7 +336,7 @@ static func _make(id: String) -> Theme:
 	theme.set_constant("v_separation", "PopupMenu", 8)
 
 	# Подсказка — тёмная плашка на светлой теме и наоборот, как в привычных ОС.
-	var tip: StyleBoxFlat = _box(background if dark else text, background if dark else text, id)
+	var tip: StyleBoxFlat = cut_corners(_box(background if dark else text, background if dark else text, id), id)
 	tip.content_margin_left = 8
 	tip.content_margin_right = 8
 	tip.content_margin_top = 4
@@ -347,6 +360,10 @@ static func _add_panes(theme: Theme, id: String) -> void:
 		theme.set_stylebox("panel", "SidePanel", StyleBoxEmpty.new())
 		theme.set_stylebox("panel", "ReaderPanel", StyleBoxEmpty.new())
 		theme.set_stylebox("panel", "TaskCard", StyleBoxEmpty.new())
+		var lit: Color = color("panel_raised", id)
+		theme.set_stylebox("hover", "RowButton", _control_box(Color(lit, 0.6), Color(lit, 0.0), id, 6))
+		theme.set_stylebox("pressed", "RowButton", _control_box(lit, lit, id, 6))
+		theme.set_stylebox("hover_pressed", "RowButton", _control_box(lit, lit, id, 6))
 		return
 	var border: Color = color("border", id)
 	var accent: Color = color("accent", id)
@@ -399,14 +416,40 @@ static func _add_panes(theme: Theme, id: String) -> void:
 	theme.set_color("font_color", "MyBubbleLabel", color("text", id))
 
 
-## Прямоугольник с рамкой по форме темы.
+## Срез угла темы, px; 0 — тема без срезов, углы по `radius`.
+static func corner_cut(theme_id: String) -> int:
+	return int((load_theme(theme_id).get("shape", {}) as Dictionary).get("cut", 0))
+
+
+## Скругление темы. У темы со срезами его нет: всё внутри окна, кроме кнопок, — с прямыми углами
+## (docs/art/themes.md, «Углы»).
+static func corner_radius(theme_id: String) -> int:
+	if corner_cut(theme_id) > 0:
+		return 0
+	return int((load_theme(theme_id).get("shape", {}) as Dictionary).get("radius", 4))
+
+
+## Срезать левый верхний и правый нижний угол: так выглядят окна, отдельные плашки и кнопки. Тема без
+## срезов — плашка остаётся как есть.
+static func cut_corners(box: StyleBoxFlat, theme_id: String) -> StyleBoxFlat:
+	var cut: int = corner_cut(theme_id)
+	if cut > 0:
+		box.set_corner_radius_all(0)
+		box.corner_radius_top_left = cut
+		box.corner_radius_bottom_right = cut
+		# Один шаг скругления рисует срез, а не дугу.
+		box.corner_detail = 1
+	return box
+
+
+## Прямоугольник с рамкой по форме темы. Внутри окна — такой; окну, плашке и кнопке — ещё `cut_corners`.
 static func _box(fill: Color, border: Color, theme_id: String, width: int = -1) -> StyleBoxFlat:
 	var shape: Dictionary = load_theme(theme_id).get("shape", {}) as Dictionary
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = border
 	box.set_border_width_all(int(shape.get("border_width", 1)) if width < 0 else width)
-	box.set_corner_radius_all(int(shape.get("radius", 4)))
+	box.set_corner_radius_all(corner_radius(theme_id))
 	box.set_content_margin_all(float(shape.get("padding", 8)))
 	return box
 
@@ -421,11 +464,15 @@ static func _control_box(fill: Color, border: Color, theme_id: String, horizonta
 	return box
 
 
-## Ползунок полосы прокрутки: скруглённая «таблетка».
-static func _pill(fill: Color) -> StyleBoxFlat:
+static func _button_box(fill: Color, border: Color, theme_id: String, horizontal: float = 12.0) -> StyleBoxFlat:
+	return cut_corners(_control_box(fill, border, theme_id, horizontal), theme_id)
+
+
+## Ползунок полосы прокрутки: скруглённая «таблетка», в теме со срезами — прямой.
+static func _pill(fill: Color, theme_id: String) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
-	box.set_corner_radius_all(3)
+	box.set_corner_radius_all(mini(3, corner_radius(theme_id)))
 	box.set_content_margin_all(3)
 	return box
 
@@ -449,7 +496,7 @@ static func _outline(border: Color, theme_id: String) -> StyleBoxFlat:
 	box.bg_color = Color(0, 0, 0, 0)
 	box.border_color = border
 	box.set_border_width_all(2)
-	box.set_corner_radius_all(int((load_theme(theme_id).get("shape", {}) as Dictionary).get("radius", 4)))
+	box.set_corner_radius_all(corner_radius(theme_id))
 	return box
 
 

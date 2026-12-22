@@ -47,6 +47,7 @@ func _init() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
+	panel.theme_type_variation = "WindowPanel"
 	panel.custom_minimum_size = Vector2(420, 0)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -154,6 +155,7 @@ func _fill_books() -> void:
 	for kind: String in kinds:
 		var button := Button.new()
 		button.name = "Book_" + kind
+		button.theme_type_variation = "ListRow"
 		button.toggle_mode = true
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var status: Dictionary = Books.status(kind)

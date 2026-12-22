@@ -57,6 +57,8 @@ func _row(row_name: String, caption: String, action: String, disabled: bool, on_
 	row.name = row_name
 	var label := _text(caption)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# На телефоне длинное название переносится, иначе кнопка уходит за край экрана.
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
 	var button := Button.new()
 	button.name = "Action"

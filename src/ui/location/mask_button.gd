@@ -100,7 +100,7 @@ func _build_hint() -> void:
 	box.content_margin_right = 12
 	box.content_margin_top = 5
 	box.content_margin_bottom = 6
-	_hint.add_theme_stylebox_override("panel", box)
+	_hint.add_theme_stylebox_override("panel", GameTheme.cut_corners(box, GameTheme.current_id))
 	_hint_label = Label.new()
 	_hint_label.add_theme_color_override("font_color", GameTheme.color("text"))
 	_hint.add_child(_hint_label)

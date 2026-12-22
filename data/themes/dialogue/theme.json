@@ -15,5 +15,5 @@
     "warn":         "#F0C330",
     "danger":       "#D8453C"
   },
-  "shape": {"radius": 2, "border_width": 1, "padding": 8}
+  "shape": {"cut": 6, "border_width": 1, "padding": 8}
 }

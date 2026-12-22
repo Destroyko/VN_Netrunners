@@ -256,12 +256,14 @@ func _home() -> Control:
 	var grid := GridContainer.new()
 	grid.name = "Home"
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
 	for app: Dictionary in APPS:
 		var button := Button.new()
 		button.name = "App_" + str(app["id"])
-		button.custom_minimum_size = Vector2(100, 72)
+		button.custom_minimum_size = Vector2(0, 72)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.text = str(app["title"]) + _badge(str(app["id"]))
 		button.disabled = bool(app.get("stub", false))
 		button.pressed.connect(show_app.bind(str(app["id"])))
@@ -398,6 +400,8 @@ func _build() -> void:
 	_load_layout()
 	frame = Control.new()
 	frame.name = "Phone"
+	# Телефон — на своём CanvasLayer, тема корневого окна сюда не доходит.
+	frame.theme = GameTheme.build()
 	# Телефон стоит на месте строки цели — пока он на экране, её нет.
 	frame.add_to_group(QuestTracker.COVER_GROUP)
 	frame.anchor_left = 1.0

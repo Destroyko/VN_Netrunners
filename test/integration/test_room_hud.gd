@@ -144,3 +144,13 @@ func test_dialogue_has_menu_button() -> void:
 	(DialogueOverlay.find_child("DialogueMenu", true, false) as Button).pressed.emit()
 	assert_true(DialogueOverlay.pause_menu().visible)
 	DialogueOverlay.pause_menu().close()
+
+
+## Чат остался открытым на убранном телефоне: новое сообщение игрок ещё не видел.
+func test_message_to_put_away_phone_stays_unread() -> void:
+	Messenger.deliver("msg_test")
+	PhoneOverlay.open_chat("roommate")
+	assert_eq(Messenger.unread_count(), 0)
+	PhoneOverlay.close()
+	Messenger.deliver("msg_test")
+	assert_eq(Messenger.unread_count(), 1)

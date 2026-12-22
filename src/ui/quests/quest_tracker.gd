@@ -89,12 +89,12 @@ func place_top_right(top: float = TOP_OFFSET, side: float = SIDE_OFFSET) -> void
 ## Строка на экране в теме этого экрана: тон панели, рамка, название задачи цветом акцента.
 func use_theme(theme_id: String) -> void:
 	theme = GameTheme.build(theme_id)
-	var radius: int = int((GameTheme.load_theme(theme_id).get("shape", {}) as Dictionary).get("radius", 4))
 	var panel: Color = GameTheme.color("panel", theme_id)
 	_style.bg_color = Color(panel, 0.94)
 	_style.border_color = GameTheme.color("border", theme_id)
 	_style.set_border_width_all(1)
-	_style.set_corner_radius_all(radius + 1)
+	_style.set_corner_radius_all(GameTheme.corner_radius(theme_id) + 1)
+	GameTheme.cut_corners(_style, theme_id)
 	_style.shadow_color = Color(0, 0, 0, 0.18)
 	_style.shadow_size = 6
 	_style.shadow_offset = Vector2(0, 2)

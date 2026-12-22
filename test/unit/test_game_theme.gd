@@ -53,6 +53,36 @@ func test_standard_theme_has_wallpaper_and_desk_icons() -> void:
 	assert_not_null(GameTheme.wallpaper("standard"), "обои темы на месте")
 
 
+func _cut(theme: Theme, state: String, kind: String) -> bool:
+	var box: StyleBoxFlat = theme.get_stylebox(state, kind) as StyleBoxFlat
+	return box.corner_radius_top_left > 0 and box.corner_radius_bottom_right > 0 \
+		and box.corner_radius_top_right == 0 and box.corner_radius_bottom_left == 0 and box.corner_detail == 1
+
+
+func _square(theme: Theme, state: String, kind: String) -> bool:
+	var box: StyleBoxFlat = theme.get_stylebox(state, kind) as StyleBoxFlat
+	return box.corner_radius_top_left + box.corner_radius_top_right \
+		+ box.corner_radius_bottom_left + box.corner_radius_bottom_right == 0
+
+
+func test_windows_and_buttons_are_cut_inner_parts_are_square() -> void:
+	for theme_id: String in ["phone", "dialogue"]:
+		var theme: Theme = GameTheme.build(theme_id)
+		for entry: Array in [["normal", "Button"], ["hover", "Button"], ["focus", "Button"], ["normal", "OptionButton"],
+				["normal", "AccentButton"], ["hover", "FlatButton"], ["panel", "WindowPanel"], ["panel", "PopupMenu"], ["panel", "TooltipPanel"]]:
+			assert_true(_cut(theme, str(entry[0]), str(entry[1])), "%s: %s срезан" % [theme_id, entry])
+		for entry: Array in [["panel", "PanelContainer"], ["panel", "CardPanel"], ["normal", "LineEdit"], ["focus", "LineEdit"],
+				["normal", "TextEdit"], ["panel", "ItemList"], ["selected", "ItemList"], ["background", "ProgressBar"],
+				["normal", "ListRow"], ["hover", "RowButton"], ["grabber", "VScrollBar"], ["hover", "PopupMenu"]]:
+			assert_true(_square(theme, str(entry[0]), str(entry[1])), "%s: %s прямой" % [theme_id, entry])
+
+
+func test_theme_without_cut_keeps_round_corners() -> void:
+	var box: StyleBoxFlat = GameTheme.build("standard").get_stylebox("normal", "Button") as StyleBoxFlat
+	assert_eq(box.corner_radius_top_right, 5)
+	assert_eq(box.corner_radius_top_left, 5)
+
+
 func test_optional_roles_fall_back_in_old_themes() -> void:
 	for theme_id: String in ["hacker", "phone"]:
 		assert_false(GameTheme.has_role("chrome", theme_id), theme_id)

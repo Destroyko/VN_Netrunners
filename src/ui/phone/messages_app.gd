@@ -96,6 +96,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Свёрнутое окно ПК вернули на экран: пришедшее за это время теперь видно.
+	visibility_changed.connect(func() -> void:
+		if is_visible_in_tree() and not _contact.is_empty():
+			_refresh())
 	var theme_id: String = DesktopWindow.theme_of(self)
 	_bubbles = not theme_id.is_empty() and GameTheme.has_role("chrome", theme_id)
 	if _bubbles:
@@ -145,7 +149,7 @@ func _refresh() -> void:
 		_thread_view.visible = not _contact.is_empty()
 		_placeholder.visible = _contact.is_empty()
 		if not _contact.is_empty():
-			Messenger.mark_read(_contact)
+			_mark_seen()
 			_fill_thread()
 		_fill_chats()
 		return
@@ -156,8 +160,14 @@ func _refresh() -> void:
 	if _contact.is_empty():
 		_fill_chats()
 	else:
-		Messenger.mark_read(_contact)
+		_mark_seen()
 		_fill_thread()
+
+
+## Прочитано то, что на экране: у убранного телефона чат остаётся открытым, но игрок его не видит.
+func _mark_seen() -> void:
+	if is_visible_in_tree():
+		Messenger.mark_read(_contact)
 
 
 func _fill_chats() -> void:
@@ -178,8 +188,7 @@ func _fill_chats() -> void:
 	for contact: String in contacts:
 		var button := Button.new()
 		button.name = "Chat_" + contact
-		if _bubbles:
-			button.theme_type_variation = "RowButton"
+		button.theme_type_variation = "RowButton" if _bubbles else "ListRow"
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var unread: int = Messenger.unread_count(contact)
 		button.text = name_of(contact) + ("  (%d)" % unread if unread > 0 else "")
