@@ -5,7 +5,7 @@ extends Node
 
 const SHOTS: Array = [["short", "dlg_day1_usb", "l07"], ["long", "dlg_day1_usb", "l08"], ["jane_long", "dlg_day1_usb", "l30"],
 	["input", "dlg_day1_meet", "l03_name"], ["choices", "dlg_test", "ask"], ["thought", "dlg_intro_short", "l14"],
-	["black", "dlg_intro_short", "l12"], ["black_long", "dlg_intro_short", "l16"]]
+	["name_long", "dlg_day1_usb", "l08"], ["black", "dlg_intro_short", "l12"], ["black_long", "dlg_intro_short", "l16"]]
 const BACK: String = "res://assets/backgrounds/%s"
 
 
@@ -32,6 +32,8 @@ func _ready() -> void:
 	for shot: Array in SHOTS:
 		if shot[0] == "short":
 			GameState.set_var("hero.name", "Макс")
+		if shot[0] == "name_long":
+			GameState.set_var("hero.name", "Константин-Мария")
 		if shot[0] == "input":
 			GameState.set_var("hero.name", "")
 		DialogueManager.drop()

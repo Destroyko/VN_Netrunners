@@ -14,11 +14,11 @@ extends CanvasLayer
 ## края, справа от неё спрайт того, кто в кадре, почти во всю высоту; под ними — размытый кадр.
 ## Кто в кадре, его поза и эмоция — `DialogueRun.stage` / `look()`, файл — `DialogueSprite`.
 
-## Панель: правый край — доля ширины экрана, высота — на три строки реплики и строку кнопок. Талия спрайта
+## Панель: правый край — доля ширины экрана, высота — `BOX_HEIGHT`. Талия спрайта
 ## (SPRITE_CENTER) — посередине между краем панели и краем экрана (разработчик, 14.12.2026).
 const BOX_RIGHT: float = 0.58
 ## Две строки реплики и строка кнопок; размер один для всех реплик, чтобы окно не прыгало.
-const BOX_HEIGHT: float = 140.0
+const BOX_HEIGHT: float = 120.0
 const BOX_MARGIN: float = 12.0
 ## Варианты ответа — столбиком прямо над панелью у её правого края, снизу вверх (разработчик,
 ## 17.12.2026): ближе к тексту реплики, ярлык имени слева не задевают. Зазор до панели, px.
@@ -32,15 +32,16 @@ const SPRITE_CENTER: float = 0.79
 ## Плашка вместо спрайта, пока арта нет.
 const PLAQUE_SIZE: Vector2 = Vector2(240, 320)
 const CHOICES_WIDTH: float = 420.0
-const SPEAKER_FONT_SIZE: int = 22
+## Имя крупнее реплики (разработчик, 22.12.2026).
+const SPEAKER_FONT_SIZE: int = 26
 ## Реплика: предел длины — docs/story/voice.md, «Длина реплики».
-const TEXT_FONT_SIZE: int = 28
+const TEXT_FONT_SIZE: int = 22
 const CHOICE_FONT_SIZE: int = 18
 const QUICK_FONT_SIZE: int = 15
 const BASE_FONT_SIZE: int = 16
 const JOURNAL_SIZE: Vector2 = Vector2(640, 420)
 ## Чёрный экран: кроме строк на нём ничего нет, поэтому крупнее реплики в окне (разработчик, 22.12.2026).
-const BLACK_FONT_SIZE: int = 36
+const BLACK_FONT_SIZE: int = 31
 ## Все размеры окна — для экрана такого размера; на другом они растут вместе с экраном (tech/resolution.md,
 ## «Окно диалога»): реплика — часть картинки, а не рабочего стола.
 const DESIGN_SIZE: Vector2 = Vector2(1280, 720)

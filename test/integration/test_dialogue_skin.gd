@@ -103,5 +103,6 @@ func test_window_takes_the_same_share_of_any_screen() -> void:
 	assert_almost_eq(shares[0].y, shares[1].y, 1.0, "шрифт реплики")
 
 
-func test_black_screen_text_is_larger_than_in_the_window() -> void:
+func test_name_and_black_screen_are_larger_than_the_line() -> void:
 	assert_gt(DialogueOverlay.BLACK_FONT_SIZE, DialogueOverlay.TEXT_FONT_SIZE)
+	assert_gt(DialogueOverlay.SPEAKER_FONT_SIZE, DialogueOverlay.TEXT_FONT_SIZE, "имя крупнее реплики")
