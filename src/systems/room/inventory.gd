@@ -224,7 +224,10 @@ static func give(kind: String, quest: String = "") -> bool:
 	if not is_item(kind):
 		push_error("Inventory: неизвестный предмет '%s'" % kind)
 		return false
-	return not add(HERO, kind, quest, true).is_empty()
+	if add(HERO, kind, quest, true).is_empty():
+		return false
+	EventBus.item_gained.emit(kind)
+	return true
 
 
 ## Забрать вещь (сюжет): первый экземпляр, где бы он ни лежал. Квестовость не мешает — забирает
@@ -235,6 +238,7 @@ static func take(kind: String) -> bool:
 			if str(entry.get("kind", "")) == kind:
 				(_containers()[container] as Array).erase(entry)
 				EventBus.inventory_changed.emit(container)
+				EventBus.item_lost.emit(kind)
 				return true
 	return false
 

@@ -41,6 +41,9 @@ signal order_delivered(item_id: String)
 signal food_consumed(item_id: String)
 ## Содержимое контейнера изменилось (Inventory): окно инвентаря перерисовывается.
 signal inventory_changed(container: String)
+## Вещь герою дал или забрал сюжет (эффекты `give_item`, `take_item`). Покупки и перекладывание — нет.
+signal item_gained(item_id: String)
+signal item_lost(item_id: String)
 signal heat_changed(heat: int, delta: int)
 
 # --- Время (шлёт Clock) ------------------------------------------------------

@@ -185,12 +185,35 @@ func test_home_button_on_bezel() -> void:
 func test_banner_opens_chat() -> void:
 	Messenger.deliver("msg_test")
 	var banner: PhoneBanner = PhoneOverlay.banner()
-	assert_true(banner.visible, "сообщение — плашка внизу справа")
+	assert_true(banner.visible, "сообщение — облачко внизу справа")
+	assert_eq(banner.body_text(), "Новое сообщение", "самого текста в облачке нет")
 	assert_eq(banner.contact(), "roommate")
 	banner.chat_requested.emit("roommate")
 	assert_eq(PhoneOverlay.current_app(), "messages", "клик — телефон на «Сообщениях»")
 	assert_eq((PhoneOverlay.app_node() as MessagesApp).current_chat(), "roommate", "на этом чате")
 	PhoneOverlay.close()
+
+
+func test_mail_banner_opens_mail() -> void:
+	Mailbox.deliver("mail_job_1")
+	var banner: PhoneBanner = PhoneOverlay.banner()
+	assert_eq(banner.body_text(), "Новое письмо")
+	assert_eq(banner.title_text(), str(Mailbox.definition("mail_job_1")["from"]))
+	banner.mail_requested.emit()
+	assert_eq(PhoneOverlay.current_app(), "mail")
+	assert_false(banner.visible, "телефон открыт — облачка нет")
+	PhoneOverlay.close()
+
+
+## В разговоре интерфейс спрятан: уведомление ждёт его конца.
+func test_banner_waits_for_the_dialogue_to_end() -> void:
+	DialogueManager.request("dlg_day1_usb")
+	Messenger.deliver("msg_test")
+	assert_false(PhoneOverlay.banner().visible)
+	while DialogueManager.is_active():
+		DialogueManager.advance()
+	assert_true(PhoneOverlay.banner().visible)
+	PhoneOverlay.banner().dismiss()
 
 
 func test_no_banner_while_reading_messages() -> void:

@@ -24,7 +24,8 @@ const DEFAULT_LAYOUT: Dictionary = {"x": 75, "y": 111, "w": 680, "h": 1457, "ima
 ## экрана, одинаковая на любом разрешении.
 const TOP_SPACE: float = 66.0
 const MIN_SCALE: float = 0.4
-const BANNER_FONT_SIZE: int = 16
+## Полоса «назад» внизу сцены (доля высоты 0.07): облачко стоит над ней.
+const BACK_BAR: float = 50.0
 const SLIDE_SECONDS: float = 0.28
 const MAX_STEP: float = 1.0 / 30.0
 
@@ -57,6 +58,8 @@ var _status_height: float = 34.0
 var _status: PhoneStatus
 ## Уведомление о новом сообщении у края, из-под которого выезжает телефон (когда герой не за ПК).
 var _banner: PhoneBanner
+## Уведомление пришло во время разговора: покажется, когда он закончится (последнее из пришедших).
+var _held: Callable = Callable()
 var _screen: MarginContainer
 var _home_button: PhoneHomeButton
 var _app: String = APP_HOME
@@ -77,10 +80,16 @@ func _ready() -> void:
 	_apply()
 	EventBus.message_received.connect(func(uid: String, _id: String) -> void: _on_message(uid))
 	# Интерфейс на время разговора прячется — телефон в руках тоже.
-	EventBus.dialogue_started.connect(func(_id: String) -> void: close())
+	EventBus.mail_received.connect(func(_uid: String, id: String) -> void: _on_mail(id))
+	EventBus.dialogue_started.connect(func(_id: String) -> void:
+		_banner.dismiss()
+		close())
+	EventBus.dialogue_ended.connect(func(_id: String) -> void: _show_held())
+	EventBus.game_loaded.connect(func(_slot: String) -> void: _held = Callable())
+	EventBus.game_started.connect(func() -> void: _held = Callable())
 
 
-## Новое сообщение: телефон под рукой и не открыт на «Сообщениях» — плашка внизу справа. За ПК телефона
+## Новое сообщение: телефон под рукой и не открыт на «Сообщениях» — облачко внизу справа. За ПК телефона
 ## на экране нет — там уведомления показывает стол (`MessageToasts`).
 func _on_message(uid: String) -> void:
 	if not is_available() or (_open and _app == "messages"):
@@ -89,8 +98,32 @@ func _on_message(uid: String) -> void:
 	if entry.is_empty():
 		return
 	var contact: String = Messenger.contact_of(entry)
-	_banner.show_message(contact, MessagesApp.name_of(contact), Messenger.text_of(entry))
+	_notify(func() -> void: _banner.show_message(contact, MessagesApp.name_of(contact)))
+
+
+func _on_mail(id: String) -> void:
+	if not is_available() or (_open and _app == "mail"):
+		return
+	var from: String = str(Mailbox.definition(id).get("from", ""))
+	_notify(func() -> void: _banner.show_mail(from))
+
+
+## В разговоре интерфейс спрятан — облачко подождёт его конца.
+func _notify(show: Callable) -> void:
+	if DialogueManager.is_active():
+		_held = show
+		return
+	show.call()
 	_place_banner()
+
+
+func _show_held() -> void:
+	if DialogueManager.is_active() or not _held.is_valid():
+		return
+	var show: Callable = _held
+	_held = Callable()
+	if is_available():
+		_notify(show)
 
 
 ## Открыть телефон сразу на чате собеседника (клик по уведомлению).
@@ -281,16 +314,12 @@ func _place() -> void:
 	_place_banner()
 
 
-## Плашка — в правом нижнем углу, шириной с телефон.
+## Облачко — в правом нижнем углу.
 func _place_banner() -> void:
 	if _banner == null or frame == null:
 		return
-	var margin: float = MARGIN * RoomHud.unit_for(get_viewport().get_visible_rect().size)
-	_banner.fit(roundi(BANNER_FONT_SIZE * RoomHud.unit_for(get_viewport().get_visible_rect().size)))
-	_banner.offset_right = -margin
-	_banner.offset_left = -margin - _image_size.x * frame.scale.x
-	_banner.offset_bottom = -_bottom - margin
-	_banner.offset_top = _banner.offset_bottom - _banner.get_combined_minimum_size().y
+	var unit: float = RoomHud.unit_for(get_viewport().get_visible_rect().size)
+	_banner.fit(unit, MARGIN * unit, _bottom + BACK_BAR * unit)
 
 
 ## Рамка по времени суток комнаты: день, вечер или ночь (утро как день).
@@ -436,11 +465,8 @@ func _build() -> void:
 	frame.add_child(_home_button)
 	frame.size = _image_size
 	_banner = PhoneBanner.new()
-	_banner.anchor_left = 1.0
-	_banner.anchor_right = 1.0
-	_banner.anchor_top = 1.0
-	_banner.anchor_bottom = 1.0
 	_banner.chat_requested.connect(open_chat)
+	_banner.mail_requested.connect(func() -> void: open("mail"))
 	add_child(_banner)
 	get_viewport().size_changed.connect(_apply)
 

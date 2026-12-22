@@ -1,7 +1,8 @@
 extends Node
 ## Экранный интерфейс комнаты и диалога в настоящем окне, клики — событиями мыши:
-##   godot --path . res://tools/shot_hud.tscn -- [big | fhd]
+##   godot --path . res://tools/shot_hud.tscn -- [big | fhd] [notices]
 ## `big` — 2560×1440 с масштабом 150 %, как у разработчика; `fhd` — 1920×1080; без слова — 1280×720.
+## `notices` — только облачко уведомления и подсказки о вещах.
 ## Кладёт tools/out/hud/<размер>_<что>.png и печатает, что ожидалось. Свои сейвы не трогать — запускать с
 ## другой папкой APPDATA.
 
@@ -35,6 +36,10 @@ func _run() -> void:
 	GameState.minute = 21 * 60
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(1.5)
+	if OS.get_cmdline_user_args().has("notices"):
+		await _notices()
+		get_tree().quit()
+		return
 	await _room()
 	await _phone()
 	await _dialogue()
@@ -72,6 +77,15 @@ func _phone() -> void:
 	Messenger.deliver("msg_test")
 	await _wait(0.3)
 	await _shot("message")
+	Mailbox.deliver("mail_job_1")
+	await _wait(0.4)
+	await _shot("mail")
+	var bubble: Rect2 = PhoneOverlay.banner().get_global_rect()
+	await _click(bubble.get_center())
+	await _wait(0.5)
+	_check("клик по облачку письма — почта", PhoneOverlay.current_app() == "mail")
+	PhoneOverlay.close()
+	await _wait(0.5)
 	await _press("PhoneIcon")
 	await _wait(0.5)
 	_check("телефон открыт значком", PhoneOverlay.is_open())
@@ -91,6 +105,59 @@ func _phone() -> void:
 	await _press("Menu")
 	_check("меню игры открыто", Clock.is_paused_by(PauseMenu.PAUSE_REASON))
 	(get_tree().current_scene.call("pause_menu") as PauseMenu).close()
+
+
+## Облачко сообщения и письма, подсказки о вещах в комнате и в разговоре, уведомление после разговора.
+func _notices() -> void:
+	Messenger.deliver("msg_test")
+	await _wait(0.4)
+	await _shot("message")
+	await _click(PhoneOverlay.banner().get_global_rect().get_center())
+	await _wait(0.5)
+	_check("клик по облачку — чат", PhoneOverlay.current_app() == "messages")
+	PhoneOverlay.close()
+	await _wait(0.4)
+	Mailbox.deliver("mail_job_1")
+	await _wait(0.4)
+	await _shot("mail")
+	await _click(PhoneOverlay.banner().get_global_rect().get_center())
+	await _wait(0.5)
+	_check("клик по облачку письма — почта", PhoneOverlay.current_app() == "mail")
+	PhoneOverlay.close()
+	await _wait(0.4)
+	Effects.apply({"give_item": "item_book_test_1"})
+	Effects.apply({"give_item": "item_book_test_1"})
+	Effects.apply({"give_item": "item_flash_backup"})
+	Effects.apply({"take_item": "item_book_test_1"})
+	await _wait(0.5)
+	await _shot("items_1")
+	await _wait(0.4)
+	await _shot("items_2")
+	await _wait(1.0)
+	await _shot("items_3")
+	await _wait(5.0)
+	_check("подсказки ушли сами", ItemNotices.shown_texts().is_empty())
+	DialogueManager.request("dlg_day1_usb")
+	DialogueOverlay.set_speed(0.0)
+	DialogueOverlay.show_node()
+	await _settle()
+	for i: int in 60:
+		if DialogueManager.current.node_id == "l23":
+			break
+		DialogueManager.advance()
+		await get_tree().process_frame
+	_check("дошли до выдачи флешки", DialogueManager.current.node_id == "l23")
+	await _wait(0.6)
+	await _shot("items_dialogue")
+	Messenger.deliver("msg_test")
+	await _wait(0.3)
+	_check("в разговоре облачка нет", not PhoneOverlay.banner().visible)
+	while DialogueManager.is_active():
+		DialogueManager.advance()
+		await get_tree().process_frame
+	await _wait(1.0)
+	_check("после разговора облачко есть", PhoneOverlay.banner().visible)
+	await _shot("message_after")
 
 
 func _dialogue() -> void:
