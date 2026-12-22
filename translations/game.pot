@@ -3040,7 +3040,19 @@ msgid "И потихоньку навёрстывал всё, что пропу�
 msgstr ""
 
 #: res://data/dialogues/dlg_intro_short.json
-msgid "Если честно, от будущего я ожидал большего. Ни летающих машин, ни андроидов на улицах, как в кино."
+msgid "Если честно, от будущего я ожидал большего."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Думал, выгляну в окно, а там летающие машины и андроиды ходят по улицам."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Ну или хотя бы восстание машин, как в кино."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Но ничего такого там, конечно, не было."
 msgstr ""
 
 #: res://data/dialogues/dlg_intro_short.json
@@ -3064,7 +3076,7 @@ msgstr ""
 
 #: res://data/dialogues/dlg_intro_short.json
 #: res://data/dialogues/dlg_intro_short.json
-msgid "Пришлось искать съёмное жильё. Спасибо родителям, подсобили деньгами на первое время."
+msgid "Пришлось искать съёмное жильё. Спасибо родителям, что подсобили деньгами на первое время."
 msgstr ""
 
 #: res://data/dialogues/dlg_intro_short.json
