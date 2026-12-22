@@ -1,8 +1,8 @@
 class_name PhoneBanner
 extends PanelContainer
 ## Уведомление внизу справа (docs/gameplay/messages.md, «Уведомление на телефоне»): когда герой не за ПК,
-## сообщение из чата всплывает светлым облачком с хвостиком (кто написал), письмо — тёмным прямоугольником
-## с конвертом. Самого текста нет, его читают в телефоне. Держится несколько секунд; клик открывает телефон на
+## сообщение из чата всплывает светлым облачком с хвостиком (кто написал), письмо — плашкой с
+## конвертом и плюсом, она выезжает из-за правого края. Самого текста нет, его читают в телефоне. Держится несколько секунд; клик открывает телефон на
 ## этом чате или на почте. Правил здесь нет: что показать и когда, решает `PhoneOverlay`.
 
 ## Клик по уведомлению: открыть чат этого собеседника или почту.
@@ -17,7 +17,9 @@ const RADIUS: float = 14.0
 ## Хвостик: насколько выступает вправо за облачко и какой высоты.
 const TAIL: Vector2 = Vector2(13, 24)
 const MIN_WIDTH: float = 170.0
-const GLYPH_SIZE: float = 22.0
+const GLYPH_SIZE: float = 30.0
+const PLUS_FONT_SIZE: int = 26
+const SLIDE_SECONDS: float = 0.3
 
 var _row: HBoxContainer
 var _glyph: TextureRect
@@ -28,6 +30,10 @@ var _contact: String = ""
 var _is_mail: bool = false
 var _unit: float = 1.0
 var _fade: Tween
+## Место у края: отступ справа, отступ снизу; `_shift` — насколько плашка письма ещё за правым краем.
+var _side: float = 0.0
+var _bottom: float = 0.0
+var _shift: float = 0.0
 
 
 func _init() -> void:
@@ -83,7 +89,7 @@ func show_message(contact: String, title: String) -> void:
 
 
 func show_mail() -> void:
-	_show("", true, "", Loc.t("Новое электронное письмо"))
+	_show("", true, "", "+")
 	EventBus.notification_shown.emit("mail")
 
 
@@ -91,23 +97,30 @@ func show_mail() -> void:
 func fit(unit: float, margin: float, bottom: float) -> void:
 	_unit = unit
 	add_theme_stylebox_override("panel", _mail_box() if _is_mail else _bubble_box())
-	_row.add_theme_constant_override("separation", roundi(10 * unit))
+	_row.add_theme_constant_override("separation", roundi(6 * unit))
 	_glyph.custom_minimum_size = Vector2(GLYPH_SIZE, GLYPH_SIZE) * unit
 	custom_minimum_size.x = 0.0 if _is_mail else roundf(MIN_WIDTH * unit)
 	_title.add_theme_font_size_override("font_size", roundi(TITLE_FONT_SIZE * unit))
-	_text.add_theme_font_size_override("font_size", roundi((TITLE_FONT_SIZE if _is_mail else TEXT_FONT_SIZE) * unit))
+	_text.add_theme_font_size_override("font_size", roundi((PLUS_FONT_SIZE if _is_mail else TEXT_FONT_SIZE) * unit))
 	# Хвостик есть только у облачка: прямоугольник стоит вровень с краем.
-	offset_right = -margin - (0.0 if _is_mail else TAIL.x * unit)
-	offset_left = offset_right
-	offset_bottom = -bottom - margin
-	offset_top = offset_bottom
+	_side = margin + (0.0 if _is_mail else TAIL.x * unit)
+	_bottom = bottom + margin
+	_place(_shift)
 	queue_redraw()
 
 
+func _place(shift: float) -> void:
+	_shift = shift
+	offset_right = -_side + shift
+	offset_left = offset_right
+	offset_bottom = -_bottom
+	offset_top = offset_bottom
+
+
 func _mail_box() -> StyleBoxFlat:
-	var box: StyleBoxFlat = DialogueSkin.floating_box(12.0 * _unit)
+	var box: StyleBoxFlat = DialogueSkin.floating_box(4.0 * _unit)
 	box.content_margin_left = 14 * _unit
-	box.content_margin_right = 16 * _unit
+	box.content_margin_right = 14 * _unit
 	return box
 
 
@@ -141,15 +154,24 @@ func _show(contact_id: String, is_mail: bool, title: String, text: String) -> vo
 	_is_mail = is_mail
 	_title.text = title
 	_text.text = text
+	if is_mail:
+		_text.add_theme_font_override("font", GameTheme.font("heading"))
+	else:
+		_text.remove_theme_font_override("font")
 	_title.visible = not is_mail
 	_glyph.visible = is_mail
-	_text.add_theme_color_override("font_color", DialogueSkin.color("text" if is_mail else "border"))
+	_text.add_theme_color_override("font_color", DialogueSkin.color("accent" if is_mail else "border"))
 	visible = true
 	_timer.start()
 	if _fade != null:
 		_fade.kill()
 	modulate.a = 1.0
-	if PhoneOverlay.animate:
+	_shift = 0.0
+	if PhoneOverlay.animate and is_mail:
+		_fade = create_tween()
+		_fade.tween_method(_place, 140.0 * _unit, 0.0, SLIDE_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_place(140.0 * _unit)
+	elif PhoneOverlay.animate:
 		modulate.a = 0.0
 		_fade = create_tween()
 		_fade.tween_property(self, "modulate:a", 1.0, FADE_SECONDS)
