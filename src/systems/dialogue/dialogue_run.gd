@@ -46,6 +46,8 @@ var blur: Variant = null
 ## Кто стоит в кадре: последний говоривший со спрайтом. На репликах героя, автора и мыслях
 ## собеседник остаётся — видно, как он слушает (решение 14.12.2026). "" — никого.
 var stage: String = ""
+## Поднят из сейва: окно ставит кадр сразу, без перехода.
+var resumed: bool = false
 ## Поза и эмоция каждого персонажа в этом диалоге — «липкие»: держатся до узла, где их сменили.
 var _looks: Dictionary = {}
 ## Режиссёр: прогон без последствий, с шагом назад.
@@ -94,6 +96,7 @@ static func resume(saved: Dictionary) -> DialogueRun:
 		return null
 	var run := DialogueRun.new()
 	run.id = dialogue_id
+	run.resumed = true
 	run._def = def
 	run.node_id = at
 	run.stage = str(saved.get("stage", ""))

@@ -211,7 +211,22 @@ func _on_started() -> void:
 	_set_shown(true)
 	# С чёрного экрана прежнего разговора кадр проявляется — это сделает `_on_node_changed`.
 	if not _black.visible:
+		_open_picture()
 		show_node()
+
+
+## Разговор открывается на своей картинке. Начат за дверью — картинка проявляется прямо из темноты
+## перехода, ходом двери; поднят из сейва — стоит сразу. Иначе под ней на миг видна сцена.
+func _open_picture() -> void:
+	var run: DialogueRun = DialogueManager.current
+	if run == null or run.background.is_empty() or not ResourceLoader.exists(run.background):
+		return
+	if run.resumed:
+		_backdrop.change(run.background, run.blur, true)
+	elif ScreenVeil.is_dark():
+		_backdrop.change(run.background, run.blur, false, ScreenVeil.DOOR_SECONDS)
+		# Запас в два шага: темнота уходит, только когда картинка уже непрозрачна.
+		ScreenVeil.stay_dark(ScreenVeil.DOOR_SECONDS + ScreenVeil.MAX_STEP * 2.0)
 
 
 func _on_node_changed() -> void:

@@ -49,6 +49,13 @@ static func is_dark() -> bool:
 	return is_instance_valid(_active) and _active._phase != Phase.CLEARING
 
 
+## Уже темно — не проясняться ещё `seconds`: поверх темноты проявляется свой кадр разговора, и новое
+## место под ним мелькнуть не должно. Экран не гасили — ничего не делает.
+static func stay_dark(seconds: float) -> void:
+	if is_dark():
+		_active._hold = maxf(_active._hold, seconds)
+
+
 static func darkness() -> float:
 	return _active._black.color.a if is_instance_valid(_active) else 0.0
 

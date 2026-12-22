@@ -48,6 +48,16 @@ func test_save_and_load_returns_to_the_same_node() -> void:
 	assert_true(DialogueOverlay.box.visible, "окно показано")
 
 
+## Под картинкой разговора — меню или комната: загрузка не должна показать их на миг.
+func test_loaded_dialogue_opens_on_its_own_picture_at_once() -> void:
+	DialogueManager.request("dlg_day1_room")
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	DialogueManager.drop()
+	SaveSystem.load_slot(SaveSystem.SLOT_MANUAL)
+	assert_eq(DialogueOverlay.backdrop_path(), DialogueManager.current.background)
+	assert_true(DialogueOverlay.is_settled(), "картинка стоит сразу, без проявления")
+
+
 func test_node_effects_do_not_apply_twice() -> void:
 	DialogueManager.request("dlg_test_stranger")
 	DialogueManager.advance()

@@ -137,6 +137,30 @@ func test_jane_asks_again_until_the_name_is_right() -> void:
 	assert_eq(_stage(), "to_room")
 
 
+## Первый вход к себе: пустая комната проявляется из темноты, обжитая под ней не видна ни в одном кадре.
+func test_first_entry_never_shows_the_settled_room() -> void:
+	_read("dlg_intro_short")
+	_open_room()
+	_read("dlg_day1_meet")
+	while DialogueOverlay.is_exiting():
+		await get_tree().process_frame
+	ScreenVeil.animate = true
+	_go("loc_room")
+	var picture: TextureRect = DialogueOverlay.find_child("Backdrop", true, false).get_node("Image") as TextureRect
+	var leaked: float = 0.0
+	var frames: int = 0
+	while ScreenVeil.is_dark() or ScreenVeil.darkness() > 0.0 or not DialogueOverlay.is_settled():
+		await get_tree().process_frame
+		if Locations.current() == "loc_room":
+			var covered: float = picture.modulate.a if picture.texture != null else 0.0
+			leaked = maxf(leaked, (1.0 - ScreenVeil.darkness()) * (1.0 - covered))
+			frames += 1
+	ScreenVeil.animate = false
+	assert_gt(frames, 3)
+	assert_eq(_playing(), "dlg_day1_room")
+	assert_almost_eq(leaked, 0.0, 0.001, "доля обжитой комнаты в самом заметном кадре")
+
+
 func test_prologue_and_first_day() -> void:
 	_old_prologue()
 	_read("dlg_intro")
