@@ -67,6 +67,21 @@ func test_bars_take_the_whole_card_width() -> void:
 		assert_gt(card.vitals.bar_width(), card.size.x * 0.75, "масштаб %s" % unit)
 
 
+## Длинное название переносится: ширина карточки прежняя, после короткого она снова прежней высоты.
+func test_long_place_keeps_the_width() -> void:
+	var card: SceneCard = _card()
+	card.show_place("Комната")
+	await wait_process_frames(3)
+	var was: Vector2 = card.size
+	card.show_place("Кухня-гостиная в квартире на Садовой")
+	await wait_process_frames(3)
+	assert_eq(card.size.x, was.x)
+	assert_gt(card.size.y, was.y)
+	card.show_place("Комната")
+	await wait_process_frames(3)
+	assert_eq(card.size, was)
+
+
 ## Голод — заглушка: убирается одной настройкой, но открытые ворота показывают шкалу всегда.
 func test_hunger_bar_is_switched_by_balance() -> void:
 	var hud: Dictionary = DataLoader.balance()["hud"] as Dictionary
