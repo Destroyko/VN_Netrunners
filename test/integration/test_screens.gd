@@ -148,17 +148,19 @@ func test_background_follows_time_of_day() -> void:
 	assert_string_contains(str(room.call("background_path")), "bg_room_main_night")
 
 
-func test_system_block_opens_the_case_beside_the_inventory() -> void:
-	GameState.reset()
-	Locations.enter("loc_room_desk")
-	var room: Node = _open(Screens.ROOM)
+func test_system_block_opens_a_menu() -> void:
+	var room: Node = _room()
 	room.call("click", "system_block")
+	assert_false(InventoryOverlay.is_open(), "инвентарь для питания не нужен")
+	var menu: SystemBlockMenu = InventoryOverlay.pc_menu
+	assert_true(menu.visible)
+	assert_true(menu.row("Parts").disabled, "деталей пока нет")
+	menu.row("Usb").emit_signal("pressed")
+	assert_false(menu.visible)
 	assert_true(InventoryOverlay.is_open(), "слева — инвентарь")
-	assert_true(InventoryOverlay.is_case_open(), "справа — системный блок")
-	assert_eq(InventoryOverlay.case_panel.find_child("Modules", true, false).get_child_count(), PcCasePanel.MODULES.size())
-	assert_true((InventoryOverlay.case_panel.find_child("Module_0", true, false) as Button).disabled, "комплектующих пока нет")
-	(InventoryOverlay.case_panel.find_child("Close", true, false) as Button).emit_signal("pressed")
-	assert_false(InventoryOverlay.is_open(), "закрыл системный блок — закрылся и инвентарь")
+	assert_true(InventoryOverlay.is_usb_open(), "справа — гнездо USB")
+	(InventoryOverlay.usb_panel.find_child("Close", true, false) as Button).emit_signal("pressed")
+	assert_false(InventoryOverlay.is_open(), "закрыл гнездо — закрылся и инвентарь")
 
 
 func test_room_bed_sleeps_until_alarm() -> void:
@@ -204,24 +206,40 @@ func test_kitchen_fridge_opens_inventory_beside() -> void:
 	InventoryOverlay.close()
 
 
-func test_system_block_inserts_flash_and_ejects() -> void:
-	GameState.reset()
-	Inventory.give("item_flash_backup")
-	Locations.enter("loc_room_desk")
-	var room: Node = _open(Screens.ROOM)
-	room.call("click", "system_block")
-	var case: PcCasePanel = InventoryOverlay.case_panel
-	var uid: String = Inventory.first_uid("item_flash_backup")
+func test_usb_window_inserts_flash_and_ejects() -> void:
+	_room()
 	var noodles: String = Inventory.add(Inventory.HERO, "food_noodles")
-	assert_true(case.can_insert({"inventory_uid": uid}), "флешку — в гнездо USB")
-	assert_false(case.can_insert({"inventory_uid": noodles}), "лапшу — нет")
+	Inventory.give("item_flash_backup")
+	var uid: String = Inventory.first_uid("item_flash_backup")
+	InventoryOverlay.open_usb()
+	var usb: UsbPanel = InventoryOverlay.usb_panel
+	assert_true(usb.can_insert({"inventory_uid": uid}), "флешку — в гнездо USB")
+	assert_false(usb.can_insert({"inventory_uid": noodles}), "лапшу — нет")
+	assert_true(usb.cell().fits(), "флешка выбрана сразу, гнездо светится")
+	InventoryOverlay.select(noodles)
+	assert_false(usb.cell().fits())
+	assert_null(InventoryOverlay.detail("Insert"))
 	InventoryOverlay.select(uid)
 	InventoryOverlay.detail("Insert").emit_signal("pressed")
 	assert_eq(str(Room.inserted().get("kind", "")), "item_flash_backup", "флешка в гнезде ПК")
 	assert_eq(Inventory.count("item_flash_backup", Inventory.HERO), 0)
-	assert_false(case.can_insert({"inventory_uid": uid}), "гнездо занято")
-	case.eject()
+	assert_false(usb.can_insert({"inventory_uid": uid}), "гнездо занято")
+	InventoryOverlay.open_usb()
+	InventoryOverlay.detail("Eject").emit_signal("pressed")
 	assert_eq(Inventory.count("item_flash_backup", Inventory.HERO), 1, "вынул — снова в инвентаре")
+	InventoryOverlay.close()
+
+
+func test_flash_stays_in_the_pc_when_the_inventory_is_full() -> void:
+	_room()
+	Inventory.give("item_flash_backup")
+	Room.insert(Inventory.first_uid("item_flash_backup"), Filesystem.for_node(Network.HOME_ID))
+	for i: int in Inventory.capacity(Inventory.HERO):
+		Inventory.add(Inventory.HERO, "food_noodles")
+	InventoryOverlay.open_usb()
+	InventoryOverlay.detail("Eject").emit_signal("pressed")
+	assert_false(Room.inserted().is_empty())
+	assert_string_contains(InventoryOverlay.status_text(), "заполнен")
 	InventoryOverlay.close()
 
 
@@ -244,27 +262,24 @@ func test_room_hears_the_courier() -> void:
 	assert_string_contains(str(room.call("output_text")), "Курьер", "герой дома — слышит курьера здесь")
 
 
-func test_power_is_in_the_system_block_window() -> void:
+func test_power_is_in_the_system_block_menu() -> void:
 	var room: Node = _room()
 	room.call("click", "system_block")
-	var power: Button = InventoryOverlay.case_panel.power_button()
-	assert_eq(power.text, "Выключить компьютер")
-	power.emit_signal("pressed")
+	assert_eq((InventoryOverlay.pc_menu.row("Power").find_child("Title", true, false) as Label).text, "Выключить")
+	InventoryOverlay.pc_menu.row("Power").emit_signal("pressed")
 	assert_false(PcPower.is_on())
-	InventoryOverlay.close()
-	room.call("click", "monitor")
-	assert_string_contains(str(room.call("output_text")), "выключен", "монитор чёрный")
+	assert_false(InventoryOverlay.is_case_open(), "меню закрылось")
 	room.call("click", "system_block")
-	InventoryOverlay.case_panel.power_button().emit_signal("pressed")
+	assert_eq((InventoryOverlay.pc_menu.row("Power").find_child("Title", true, false) as Label).text, "Включить")
+	InventoryOverlay.pc_menu.row("Power").emit_signal("pressed")
 	assert_true(PcPower.is_on())
-	InventoryOverlay.close()
 
 
 func test_second_click_closes_the_system_block() -> void:
 	var room: Node = _room()
 	room.call("click", "system_block")
 	room.call("click", "system_block")
-	assert_false(InventoryOverlay.is_open())
+	assert_false(InventoryOverlay.is_case_open())
 
 
 func test_doors_walk_through_the_flat() -> void:

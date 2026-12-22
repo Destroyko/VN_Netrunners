@@ -20,13 +20,15 @@ const PC: String = "pc_usb"
 const CONTAINERS: PackedStringArray = [HERO, STORAGE, FRIDGE, PC]
 ## Названия контейнеров для игрока.
 const TITLES: Dictionary = {HERO: "Инвентарь", STORAGE: "Стеллаж", FRIDGE: "Холодильник", PC: "Системный блок"}
-const DEFAULT_SLOTS: Dictionary = {HERO: 5, STORAGE: 50, FRIDGE: 30, PC: 1}
+const DEFAULT_SLOTS: Dictionary = {HERO: 6, STORAGE: 50, FRIDGE: 30, PC: 1}
 
 ## Виды вещей из items.json. Еда — отдельная категория (`food`), её виды — товары магазина.
 const KIND_RESTORE: String = "restore"  # резервный носитель
 const KIND_BOOK: String = "book"  # книга: прогресс чтения — Books
 const KINDS: PackedStringArray = [KIND_RESTORE, KIND_BOOK]
 const CATEGORY_FOOD: String = "food"
+## Значок в ячейке по виду вещи; у отдельной вещи — поле `icon` в данных.
+const ICONS: Dictionary = {KIND_RESTORE: "usb", KIND_BOOK: "book", CATEGORY_FOOD: "food"}
 
 const ERROR_FULL: String = "заполнен"
 const ERROR_WRONG: String = "сюда это не положить"
@@ -79,6 +81,12 @@ static func kind_of(kind: String) -> String:
 	if is_food(kind):
 		return CATEGORY_FOOD
 	return str((definitions().get(kind, {}) as Dictionary).get("kind", ""))
+
+
+## Имя значка вещи (assets/_source/icons/icons.json).
+static func icon_of(kind: String) -> String:
+	var def: Dictionary = Shop.item(kind) if is_food(kind) else definitions().get(kind, {}) as Dictionary
+	return str(def.get("icon", ICONS.get(kind_of(kind), "")))
 
 
 ## Подпись экземпляра: своё имя (переименовал) или имя вида.

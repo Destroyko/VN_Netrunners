@@ -4,6 +4,6 @@
     "food_noodles": { "title": "Лапша быстрого приготовления", "price": 6, "satiety": 20, "eat_minutes": 10 },
     "food_sandwich": { "title": "Сэндвич", "price": 9, "satiety": 30, "eat_minutes": 10 },
     "food_lunch": { "title": "Комплексный обед", "price": 18, "satiety": 55, "eat_minutes": 20 },
-    "drink_energy": { "title": "Энергетик", "price": 5, "satiety": 0, "energy": 10, "crash": 14, "crash_after_minutes": 300, "eat_minutes": 1 }
+    "drink_energy": { "title": "Энергетик", "icon": "drink", "price": 5, "satiety": 0, "energy": 10, "crash": 14, "crash_after_minutes": 300, "eat_minutes": 1 }
   }
 }

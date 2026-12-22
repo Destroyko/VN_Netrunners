@@ -77,7 +77,7 @@ static func theme() -> Theme:
 	built.set_stylebox("disabled", "AccentButton", _cut_box(Color(panel, 0.9), border, CUT_SMALL, 18))
 	built.set_color("font_disabled_color", "AccentButton", dim)
 	for state: String in ["normal", "focus"]:
-		var field: StyleBoxFlat = _cut_box(Color(panel, 0.96), accent if state == "focus" else border, CUT_SMALL, 12)
+		var field: StyleBoxFlat = _cut_box(Color(panel, 0.96), accent if state == "focus" else border, 0, 12)
 		built.set_stylebox(state, "LineEdit", field)
 
 	# Полоса прокрутки истории — тонкая, ползунок цвета акцента.
@@ -193,4 +193,65 @@ static func _cut_box(fill: Color, border: Color, cut: int, horizontal: float = -
 		box.content_margin_right = horizontal
 		box.content_margin_top = 7
 		box.content_margin_bottom = 7
+	return box
+
+
+## Окно поверх сцены (инвентарь, USB): плашка всплывающего с полями под экран.
+static func window_box(unit: float) -> StyleBoxFlat:
+	var box: StyleBoxFlat = floating_box(roundf(16 * unit))
+	box.content_margin_top = roundf(11 * unit)
+	return box
+
+
+## Ячейка инвентаря, углы прямые (срез — у окон и кнопок): пустая — темнее окна, с вещью — плашка, выбранная — рамка и свечение акцента.
+## `fits` — сюда подходит выбранная вещь: тоже светится.
+static func style_cell(button: Button, fits: bool) -> void:
+	var accent: Color = color("accent")
+	var normal: StyleBoxFlat = _cut_box(color("panel_raised"), color("border"), 0)
+	var hover: StyleBoxFlat = _cut_box(color("panel_raised").lerp(accent, 0.08), accent, 0)
+	var selected: StyleBoxFlat = _glow(_cut_box(color("panel_raised").lerp(accent, 0.12), accent, 0))
+	var empty: StyleBoxFlat = _cut_box(color("background"), color("border").lerp(color("panel"), 0.5), 0)
+	if fits:
+		normal = selected
+		empty = selected
+	for entry: Array in [["normal", normal], ["hover", hover], ["pressed", selected], ["hover_pressed", selected], ["disabled", empty]]:
+		button.add_theme_stylebox_override(str(entry[0]), entry[1] as StyleBox)
+
+
+## Строка меню, углы прямые: без плашки, под мышью — рамка и свечение акцента.
+static func style_menu_row(button: Button) -> void:
+	var hover: StyleBoxFlat = _glow(_cut_box(color("panel_raised").lerp(color("accent"), 0.08), color("accent"), 0))
+	for state: String in ["normal", "disabled", "focus"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	for state: String in ["hover", "pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, hover)
+
+
+## Кнопка действия в окне. `role` — "" (обычная), "accent" (главная), "danger" (опасная).
+static func style_action(button: Button, role: String, unit: float) -> void:
+	var tone: Color = color(role) if not role.is_empty() else color("border")
+	var fill: Color = tone if role == "accent" else color("panel_raised")
+	var lit: Color = color("accent") if role.is_empty() else tone
+	var normal: StyleBoxFlat = _cut_box(fill, tone, CUT_SMALL)
+	var hover: StyleBoxFlat = _glow(_cut_box(fill.lerp(lit, 0.12) if role != "accent" else fill.lightened(0.1), lit, CUT_SMALL))
+	var pressed: StyleBoxFlat = _cut_box(lit, lit, CUT_SMALL)
+	var disabled: StyleBoxFlat = _cut_box(Color(color("panel_raised"), 0.5), Color(color("border"), 0.5), CUT_SMALL)
+	for entry: Array in [["normal", normal], ["hover", hover], ["pressed", pressed], ["hover_pressed", pressed], ["disabled", disabled]]:
+		var box: StyleBoxFlat = entry[1] as StyleBoxFlat
+		box.content_margin_left = 10 * unit
+		box.content_margin_right = 10 * unit
+		box.content_margin_top = 4 * unit
+		box.content_margin_bottom = 4 * unit
+		button.add_theme_stylebox_override(str(entry[0]), box)
+	var text: Color = color("panel") if role == "accent" else color("text")
+	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		button.add_theme_color_override(state, text)
+	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, color("panel"))
+	button.add_theme_color_override("font_disabled_color", color("text_dim").lerp(color("panel"), 0.5))
+
+
+static func _glow(box: StyleBoxFlat) -> StyleBoxFlat:
+	box.shadow_color = Color(box.border_color, 0.35)
+	box.shadow_size = 6
 	return box

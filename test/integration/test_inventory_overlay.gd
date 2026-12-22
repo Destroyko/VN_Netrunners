@@ -78,3 +78,23 @@ func test_rename_from_window() -> void:
 	InventoryOverlay.detail("Rename").emit_signal("pressed")
 	InventoryOverlay.rename_field().text_submitted.emit("резерв")
 	assert_eq(InventoryOverlay.slot(Inventory.HERO, 0).text, "резерв")
+
+
+func test_new_cells_are_added_as_a_row_below() -> void:
+	InventoryOverlay.open()
+	var grid: GridContainer = InventoryOverlay.slot(Inventory.HERO, 0).get_parent() as GridContainer
+	assert_eq(grid.get_child_count(), 6)
+	assert_eq(grid.columns, 2, "прокачка добавляет по две ячейки — целый ряд")
+
+
+func test_story_item_over_the_limit_is_visible() -> void:
+	for i: int in Inventory.capacity(Inventory.HERO):
+		Inventory.add(Inventory.HERO, "food_noodles")
+	Inventory.give("item_flash_backup")
+	InventoryOverlay.open()
+	assert_eq(InventoryOverlay.slot(Inventory.HERO, 6).text, Inventory.name_of("item_flash_backup"))
+
+
+func test_every_item_has_an_icon() -> void:
+	for kind: String in Inventory.definitions().keys() + Shop.catalog().keys():
+		assert_not_null(GameTheme.glyph(Inventory.icon_of(kind), GameTheme.DEFAULT_ID), kind)
