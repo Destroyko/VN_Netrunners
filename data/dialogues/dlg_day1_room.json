@@ -10,7 +10,7 @@
     "l01": {
       "speaker": "hero",
       "thought": true,
-      "text": "Ну, вот моя комната.",
+      "text": "А вот и моя комната.",
       "image": "res://assets/backgrounds/intro/bg_room_empty.png",
       "next": "l02"
     },
