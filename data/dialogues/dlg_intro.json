@@ -97,7 +97,12 @@
     "l16": {
       "speaker": "nurse",
       "text": "{name_hero}. Хорошо.",
-      "next": "l17"
+      "next": "l17",
+      "effects": [
+        {
+          "set_flag": "quest.main_settling.name_asked"
+        }
+      ]
     },
     "l17": {
       "speaker": "nurse",

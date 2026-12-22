@@ -1,0 +1,90 @@
+{
+  "_note": "Черновик на пробу в игре, второй вариант пролога. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). Имя игрок вводит в dlg_day1_meet.",
+  "id": "dlg_intro_short",
+  "sources": [
+    "act0-intro-short.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Мне было шестнадцать. Я отошёл от компа на пять минут.",
+      "fade": "Мне было шестнадцать. Я отошёл от компа на пять минут.",
+      "minutes": 960,
+      "_note": "Реплика на чёрном экране: fade показывает, text — для журнала. Новая игра начинается в 00:00 субботы, приезд — 16:00.",
+      "next": "l02"
+    },
+    "l02": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Пять минут растянулись на восемь лет.",
+      "image": "res://assets/backgrounds/intro/bg_ward_wake.png",
+      "next": "l03"
+    },
+    "l03": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Авария, кома. Сам я ничего не помню, мне потом рассказали.",
+      "next": "l04"
+    },
+    "l04": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Первым делом я спросил, есть ли тут вайфай.",
+      "image": "res://assets/backgrounds/intro/bg_ward_talk.png",
+      "next": "l05"
+    },
+    "l05": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Медсестра сказала, что это хороший знак.",
+      "next": "l06"
+    },
+    "l06": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Потом несколько месяцев я заново учился ходить. И навёрстывал, что пропустил.",
+      "image": "res://assets/backgrounds/intro/bg_ward_exit.png",
+      "next": "l07"
+    },
+    "l07": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Пропустил не так уж много. Телефоны как телефоны. Только люди теперь спрашивают у них, что есть на ужин.",
+      "next": "l08"
+    },
+    "l08": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "«Последний раз в сети: восемь лет назад». Это про меня.",
+      "next": "l09"
+    },
+    "l09": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Теперь у меня есть комната, шесть коробок и ноль опыта работы.",
+      "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
+      "effects": [
+        {
+          "move_to": "loc_corridor"
+        },
+        {
+          "set_energy": 80
+        }
+      ],
+      "next": "l10"
+    },
+    "l10": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Надо с чего-то начинать.",
+      "effects": [
+        {
+          "unlock_quest": "main_settling"
+        }
+      ],
+      "end": true
+    }
+  }
+}

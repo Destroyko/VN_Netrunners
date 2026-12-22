@@ -2,6 +2,7 @@
   "_note": "Кто говорит в диалогах (docs/tech/dialogue-format.md): подпись (подстановка имени из names.json), спрайт (assets/portraits/chr_<portrait>_<наряд>_<поза>_<эмоция>.png, наряд — из расписания: home, outdoor; нет файла — плашка), цвет имени.",
   "hero": {
     "name": "{name_hero}",
+    "hidden_name": "Вы",
     "portrait": "hero",
     "color": "#d0d4dc"
   },

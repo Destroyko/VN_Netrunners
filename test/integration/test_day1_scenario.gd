@@ -58,6 +58,7 @@ func _go(to: String) -> void:
 
 
 func _until_pc_error() -> void:
+	DialogueManager.choose(1)
 	_read("dlg_intro")
 	_open_room()
 	_read("dlg_day1_meet")
@@ -68,13 +69,34 @@ func _until_pc_error() -> void:
 	_read("dlg_day1_pc_error")
 
 
+func test_short_prologue_asks_the_name_at_the_door() -> void:
+	DialogueManager.choose(0)
+	_read("dlg_intro_short")
+	assert_eq(str(GameState.get_var_or("hero.name", "")), "", "в прологе имя не спрашивают")
+	assert_eq(Locations.current(), "loc_corridor")
+	assert_eq([GameState.day, GameState.minute], [1, 16 * 60])
+	assert_eq(int(Needs.energy()), 80)
+	assert_eq(_playing(), "dlg_day1_meet")
+	DialogueManager.advance()
+	assert_eq(CharacterNames.display("hero"), "Вы")
+	DialogueManager.advance()
+	assert_true(DialogueManager.current.has_input(), "имя — на вопрос Джейн")
+	_read("dlg_day1_meet")
+	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
+	assert_eq(_stage(), "to_room")
+
+
 func test_prologue_and_first_day() -> void:
+	DialogueManager.choose(1)
 	_read("dlg_intro")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
 	assert_eq(Locations.current(), "loc_corridor")
 	assert_eq([GameState.day, GameState.minute], [1, 16 * 60], "приехал в четыре часа дня")
 	_open_room()
 	assert_eq(CharacterNames.display("roommate"), "???", "ещё не знакомы")
+	DialogueManager.advance()
+	DialogueManager.advance()
+	assert_false(DialogueManager.current.has_input(), "имя уже ввели медсестре")
 	_read("dlg_day1_meet")
 	assert_true(CharacterNames.is_known("roommate"))
 	assert_eq(_stage(), "to_room")
@@ -130,6 +152,7 @@ func test_prologue_and_first_day() -> void:
 
 
 func test_nurse_is_heard_but_not_shown() -> void:
+	DialogueManager.choose(1)
 	var heard: int = 0
 	for i: int in 200:
 		if _playing() != "dlg_intro":

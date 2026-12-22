@@ -338,6 +338,7 @@ func _add_input(run: DialogueRun) -> void:
 	_input = LineEdit.new()
 	_input.name = "Input"
 	_input.max_length = int(spec.get("max", DialogueInput.DEFAULT_MAX))
+	_input.placeholder_text = str(spec.get("hint", ""))
 	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_input)
 	_input_done = Button.new()

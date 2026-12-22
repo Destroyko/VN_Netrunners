@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## У персонажа может быть скрытая подпись (`"hidden_name": "???"`): пока игрок не знает имени, везде
 ## она. Узнал — эффект `{"reveal_name": "<персонаж>"}` в реплике знакомства, отметка в сейве.
-## Персонаж без `hidden_name` известен с самого начала.
+## Персонаж без `hidden_name` известен с самого начала. Герой известен, как только игрок ввёл имя.
 
 const VAR_PREFIX: String = "name_known."
 
@@ -16,6 +16,8 @@ static func _def(character: String) -> Dictionary:
 
 
 static func is_known(character: String) -> bool:
+	if character == DialogueRun.HERO and not str(GameState.get_var_or("hero.name", "")).is_empty():
+		return true
 	return not _def(character).has("hidden_name") or bool(GameState.get_var_or(VAR_PREFIX + character, false))
 
 

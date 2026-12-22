@@ -16,12 +16,41 @@
     "l02": {
       "speaker": "hero",
       "text": "Привет.",
-      "next": "l03"
+      "next": "named"
+    },
+    "named": {
+      "_note": "Имя уже введено в прологе с медсестрой — просто реплика; иначе поле ввода под ней.",
+      "branch": [
+        {
+          "requires": [
+            {
+              "flag": "quest.main_settling.name_asked"
+            }
+          ],
+          "next": "l03"
+        },
+        {
+          "next": "l03_name"
+        }
+      ]
     },
     "l03": {
       "speaker": "roommate",
       "emotion": "neutral",
       "text": "Ты, получается, новый сосед?",
+      "next": "l04"
+    },
+    "l03_name": {
+      "_twin": "l03",
+      "speaker": "roommate",
+      "emotion": "neutral",
+      "text": "Ты, получается, новый сосед?",
+      "input": {
+        "var": "hero.name",
+        "hint": "Ваше имя",
+        "min": 2,
+        "max": 16
+      },
       "next": "l04"
     },
     "l04": {

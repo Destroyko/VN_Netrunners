@@ -42,6 +42,12 @@ func test_messenger_uses_the_same_caption() -> void:
 	assert_eq(MessagesApp.name_of(WHO), "Сосед снизу")
 
 
+func test_hero_is_you_until_the_name_is_entered() -> void:
+	assert_eq(CharacterNames.display("hero"), "Вы")
+	GameState.set_var("hero.name", "Макс")
+	assert_eq(CharacterNames.display("hero"), "Макс")
+
+
 func test_validator_knows_the_effect() -> void:
 	assert_true(Effects.is_known("reveal_name"))
 
