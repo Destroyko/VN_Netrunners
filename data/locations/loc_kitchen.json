@@ -2,7 +2,9 @@
   "_note": "Кухня-гостиная, вид с порога на кухню (камера frame_living_kitchen): стол, окно, гарнитур. Поворот налево — к дивану (loc_living). Плита и кофеварка — позже. Прямоугольники прикидочные — уточнить по фону.",
   "id": "loc_kitchen",
   "title": "Кухня",
-  "background": {"color": "#2a2620", "image": "res://assets/backgrounds/kitchen/bg_kitchen_{time}.png"},
+  "background": {"color": "#2a2620", "image": "res://assets/backgrounds/kitchen/bg_kitchen_{time}.png", "with": [
+    {"character": "roommate", "pose": "sitting", "image": "res://assets/backgrounds/kitchen/bg_kitchen_morning_sitting.png", "empty": "res://assets/backgrounds/kitchen/bg_kitchen_morning.png", "mask": "res://assets/masks/kitchen/loc_kitchen_chr_roommate_sitting.png"}
+  ]},
   "objects": [
     {"id": "fridge", "title": "Холодильник", "kind": "container", "container": "fridge", "rect": [0.5, 0.34, 0.07, 0.38], "mask": "res://assets/masks/kitchen/loc_kitchen_fridge.png"},
     {"id": "table", "title": "Стол", "kind": "look", "rect": [0.14, 0.58, 0.29, 0.34], "mask": "res://assets/masks/kitchen/loc_kitchen_table.png", "text": "Клеёнка в крошках. Чужая кружка."},
