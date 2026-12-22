@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byc2dvttto5jo"
-path="res://.godot/imported/bg_ward_bed_blur.png-5523068f1d15c681a35e8e59191d37b2.ctex"
+uid="uid://x5dxilpv2c7f"
+path="res://.godot/imported/bg_ward_exit.png-875d7bfdd153f26ea6be711a07ce8498.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/intro/bg_ward_bed_blur.png"
-dest_files=["res://.godot/imported/bg_ward_bed_blur.png-5523068f1d15c681a35e8e59191d37b2.ctex"]
+source_file="res://assets/backgrounds/intro/bg_ward_exit.png"
+dest_files=["res://.godot/imported/bg_ward_exit.png-875d7bfdd153f26ea6be711a07ce8498.ctex"]
 
 [params]
 

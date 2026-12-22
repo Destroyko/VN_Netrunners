@@ -4,7 +4,7 @@
   "start": "ward",
   "nodes": {
     "ward": {
-      "image": "res://assets/backgrounds/intro/bg_ward_bed_soft.png",
+      "image": "res://assets/backgrounds/intro/bg_ward_talk.png",
       "text": "Палата. Тихо пищит аппарат.",
       "next": "ask_name"
     },

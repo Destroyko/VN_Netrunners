@@ -15,7 +15,7 @@
       "speaker": "hero",
       "thought": true,
       "text": "…Где я?",
-      "image": "res://assets/backgrounds/intro/bg_ward_bed_blur.png",
+      "image": "res://assets/backgrounds/intro/bg_ward_wake.png",
       "next": "l03"
     },
     "l03": {
@@ -61,7 +61,7 @@
     "l10": {
       "speaker": "nurse",
       "text": "Доброе утро",
-      "image": "res://assets/backgrounds/intro/bg_ward_bed_soft.png",
+      "image": "res://assets/backgrounds/intro/bg_ward_talk.png",
       "next": "l11"
     },
     "l11": {
@@ -259,8 +259,8 @@
     "l47": {
       "speaker": "nurse",
       "text": "Ну вот и всё, {name_hero}.",
-      "image": "res://assets/backgrounds/intro/bg_ward_bed_soft.png",
-      "_note": "Кадра выписки (палата с медсестрой) ещё нет — стоит вид с койки.",
+      "image": "res://assets/backgrounds/intro/bg_ward_exit.png",
+      "_note": "Герой стоит у кровати и смотрит на двери. Картинка временная, новый кадр ляжет под тем же именем.",
       "next": "l48"
     },
     "l48": {

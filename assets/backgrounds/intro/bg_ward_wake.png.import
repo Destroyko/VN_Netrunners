@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mxki341dxjjm"
-path="res://.godot/imported/bg_ward_bed_soft.png-d20648e034bac88cc60a1cea31266821.ctex"
+uid="uid://hlkmf1tfvbwv"
+path="res://.godot/imported/bg_ward_wake.png-a6f2c9575d21de8648e8c26a4e89cbfe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/intro/bg_ward_bed_soft.png"
-dest_files=["res://.godot/imported/bg_ward_bed_soft.png-d20648e034bac88cc60a1cea31266821.ctex"]
+source_file="res://assets/backgrounds/intro/bg_ward_wake.png"
+dest_files=["res://.godot/imported/bg_ward_wake.png-a6f2c9575d21de8648e8c26a4e89cbfe.ctex"]
 
 [params]
 

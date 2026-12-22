@@ -176,7 +176,7 @@ func test_name_input_rules() -> void:
 func test_novel_dialogue_background_input_and_fade() -> void:
 	DialogueManager.request("dlg_test_novel")
 	var run: DialogueRun = DialogueManager.current
-	assert_eq(run.background, "res://assets/backgrounds/intro/bg_ward_bed_soft.png", "свой фон")
+	assert_eq(run.background, "res://assets/backgrounds/intro/bg_ward_talk.png", "свой фон")
 	DialogueManager.advance()
 	assert_true(run.has_input(), "узел ввода")
 	DialogueManager.advance()
@@ -186,7 +186,7 @@ func test_novel_dialogue_background_input_and_fade() -> void:
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "Вера")
 	assert_eq(run.node_id, "greet")
 	assert_eq(DialogueText.with_names("{name_hero}"), "Вера", "имя подставляется в тексты")
-	assert_eq(run.background, "res://assets/backgrounds/intro/bg_ward_bed_soft.png", "фон держится")
+	assert_eq(run.background, "res://assets/backgrounds/intro/bg_ward_talk.png", "фон держится")
 	var before: int = GameState.minute
 	DialogueManager.advance()
 	assert_eq(run.node_id, "later")
