@@ -1225,41 +1225,41 @@ msgstr ""
 msgid "Лицензии ассетов — в титрах (появятся к релизу)."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:64
+#: res://src/ui/boot/boot_overlay.gd:62
 msgid "установщик системы"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:65
+#: res://src/ui/boot/boot_overlay.gd:63
 msgid "разметка диска .......... ок"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:66
+#: res://src/ui/boot/boot_overlay.gd:64
 msgid "копирование файлов системы .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:67
+#: res://src/ui/boot/boot_overlay.gd:65
 msgid "восстановление /sys .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:68
+#: res://src/ui/boot/boot_overlay.gd:66
 msgid "настройка загрузчика .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:331
+#: res://src/ui/boot/boot_overlay.gd:322
 msgid "носитель: %s"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:335
+#: res://src/ui/boot/boot_overlay.gd:326
 msgid "загружена тема: %s"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:449
+#: res://src/ui/boot/boot_overlay.gd:440
 msgid "Выключить питание"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:455
-#: res://src/ui/desktop/desktop.gd:868
-#: res://src/ui/desktop/desktop.gd:892
+#: res://src/ui/boot/boot_overlay.gd:446
+#: res://src/ui/desktop/desktop.gd:946
+#: res://src/ui/desktop/desktop.gd:970
 msgid "Отойти от компьютера"
 msgstr ""
 
@@ -1345,7 +1345,7 @@ msgid "Файлы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:24
-#: res://src/ui/desktop/desktop.gd:417
+#: res://src/ui/desktop/desktop.gd:430
 #: res://src/ui/phone/phone_overlay.gd:39
 msgid "Почта"
 msgstr ""
@@ -1356,7 +1356,7 @@ msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:27
-#: res://src/ui/desktop/desktop.gd:408
+#: res://src/ui/desktop/desktop.gd:421
 #: res://src/ui/phone/phone_overlay.gd:41
 msgid "Новости"
 msgstr ""
@@ -1384,26 +1384,26 @@ msgstr ""
 msgid "Сайт группы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:242
+#: res://src/ui/desktop/desktop.gd:255
 #: res://src/ui/inventory/item_cell.gd:57
 #: res://src/ui/inventory/system_block_menu.gd:34
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:374
+#: res://src/ui/desktop/desktop.gd:387
 #: res://src/ui/desktop/remote_session.gd:190
 msgid "Блокнот — %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:408
+#: res://src/ui/desktop/desktop.gd:421
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:417
+#: res://src/ui/desktop/desktop.gd:430
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:533
+#: res://src/ui/desktop/desktop.gd:546
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
@@ -2138,7 +2138,7 @@ msgstr ""
 msgid "Пусто"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:321
+#: res://src/ui/location/location_view.gd:343
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
@@ -2250,15 +2250,15 @@ msgstr ""
 msgid "‹ Чаты"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:180
+#: res://src/ui/phone/messages_app.gd:181
 msgid "Сообщений нет."
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:226
+#: res://src/ui/phone/messages_app.gd:227
 msgid "печатает…"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:285
+#: res://src/ui/phone/messages_app.gd:286
 msgid "Вы: "
 msgstr ""
 
@@ -2553,55 +2553,63 @@ msgid "Хотя ещё не очень поздно. Может, посидет�
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Слушай, я тебя не отвлекаю?"
+msgid "Слушай, я тебя не сильно отвлекаю? Ты вроде читала."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Нет. Ты уже всё разобрал?"
+msgid "Да ничего. Я всё равно одну и ту же страницу уже третий раз перечитываю."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Ага. Правда, пока всё в коробках лежало, я хоть знал, где что искать."
+msgid "Ну как там твои коробки? Всё разобрал?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "А что ты ищешь?"
+msgid "Вроде да. Только пока они в коридоре стояли, я хотя бы знал, где что лежит."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Да нет, я по другому поводу."
+msgid "А теперь всё расставил по местам и полчаса искал зарядку от телефона."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Ты случайно в компьютерах не разбираешься?"
+msgid "Нашёл?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Смотря что у тебя случилось."
+msgid "Нашёл. В кармане."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Да вот, собрал комп, включаю, а он мне ошибку выдаёт. Может, подскажешь, что с ним делать?"
+msgid "Но я вообще-то по другому поводу. Ты случайно в компьютерах не разбираешься?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Сразу, как включаешь?"
+msgid "Смотря что ты с ним сделал."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Нет, когда уже система должна грузиться."
+msgid "Да в том-то и дело, что ничего! Собрал, включил, а он мне ошибку на весь экран."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "А до переезда нормально работал?"
+msgid "Прямо сразу? Или сначала вроде как грузится, а потом передумал?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Ну… В последний раз, когда я его включал, всё работало."
+msgid "Второе. Пошумел немного, я уже обрадовался, и тут он передумал."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "А когда ты его включал?"
+msgid "Может, в дороге что-нибудь отошло. До переезда он у тебя нормально работал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Ну… Когда я его в последний раз включал, всё было хорошо."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А в последний раз — это когда?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
@@ -2609,35 +2617,63 @@ msgid "Я тогда ещё в школе учился."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "А потом на ноут перешёл?"
+msgid "А потом что, на ноут перешёл?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Да нет, у меня и ноута-то нет."
+msgid "Да нет, у меня и ноута-то никогда не было."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Ты всё это время вообще без компа жил?"
+msgid "Подожди. То есть ты все эти годы вообще без компа жил?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Ну да. У меня просто… были кое-какие проблемы. Как-то не до этого было."
+msgid "Я бы, наверное, уже на второй день на стену полезла."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Раньше я бы, наверное, и сам разобрался. А сейчас я вообще не в курсе, что там в IT происходит."
+msgid "Вот так зайдёшь спросить про компьютер, а потом объясняй, где тебя восемь лет носило."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Я вот думаю систему переустановить, а какая сейчас последняя версия, даже не знаю."
+msgid "Да у меня просто… были кое-какие проблемы. Как-то не до компьютера было."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Слушай, а давай я тебе свою флешку дам? У меня на ней последняя версия."
+msgid "Джейн посмотрела на меня чуть внимательнее, но расспрашивать не стала."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "О, было бы здорово."
+msgid "Раньше я бы посидел с ним вечерок и, наверное, сам бы разобрался."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А сейчас даже не знаю, с какой стороны подойти. Там же за это время всё поменялось."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Да не так уж и всё. Скорее всего, у тебя просто система очень старая."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Она столько лет пролежала без дела, что теперь и просыпаться не хочет."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Как я её понимаю."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Я уже думал новую поставить. Только какая сейчас новая, понятия не имею."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Слушай, а давай я тебе свою флешку дам? На ней как раз последняя версия."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Серьёзно? Было бы здорово."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
@@ -2645,47 +2681,67 @@ msgid "Держи."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "А она у меня на таком старом компе пойдёт?"
+msgid "Ей даже искать не пришлось. Я зарядку полчаса искал, а у неё всё под рукой."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Должна. У меня на старом ноуте работает."
+msgid "А мой старичок её вообще потянет?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Может, у тебя сама система уже настолько старая, что и не запускается."
+msgid "Должен. Я её на свой старый ноут ставила, а он и в лучшие годы еле дышал."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "А файлы мои останутся?"
+msgid "А файлы мои не пропадут? Я уже и не помню, что там, но всё равно жалко."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Да, за них не переживай."
+msgid "Не пропадут, их она не трогает."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Выключи комп, вставь флешку и включи обратно. Дальше она всё сама сделает."
+msgid "Заодно посмотришь, что ты там в школе хранил."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Только потом вынуть не забудь, а то в следующий раз опять установка начнётся."
+msgid "Вот об этом я как-то не подумал."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Спасибо. А то я тут первый день, даже не знал, у кого спросить."
+msgid "В общем, выключи комп, вставь флешку и включи обратно. Дальше она всё сама сделает."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "Да без проблем. Если не получится, стучи."
+msgid "Только потом вынуть её не забудь. А то включишь в следующий раз, и всё по новой."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Я так однажды два раза подряд систему поставила, пока до меня дошло."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Понял. Выключить, вставить, включить, вынуть."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Спасибо! А то я тут первый день, мне, кроме тебя, и постучать-то не к кому."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Да без проблем. Если не получится, стучи ещё раз. Я всё равно поздно ложусь."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Ага, всё работает. Спасибо большое."
+msgid "Получилось! Я сидел и дышать на него боялся, а она и правда всё сама сделала."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Вот, держи свою флешку."
+msgid "Я же говорила. А вынуть её не забыл?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Не забыл. Вот, возвращаю в целости и сохранности. Спасибо тебе большое."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
@@ -2693,19 +2749,27 @@ msgid "Да оставь себе."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "В смысле? А тебе она не нужна?"
+msgid "В смысле? А ты как без неё?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "У меня ещё есть. А тебе пригодится, если опять что-нибудь случится с системой."
+msgid "У меня ещё есть. А тебе пригодится, вдруг с системой опять что-нибудь случится."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Как-то неудобно. Я только заселился, а ты мне уже подарки делаешь."
+msgid "Вставишь её, и всё. И среди ночи ко мне стучать не придётся."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Да ладно тебе, это всего лишь флешка."
+msgid "Даже как-то неудобно. Я тут и дня не прожил, а мне уже подарки дарят."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Тоже мне подарок. Это всего лишь флешка."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Сказала и почему-то отвела взгляд."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
@@ -2713,11 +2777,19 @@ msgid "Сегодня я тебе помогла, а завтра, может, �
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Ну, если так, то договорились."
+msgid "Договорились. Правда, пока я умею только флешки вставлять."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Ещё раз спасибо."
+msgid "Ну вот, уже что-то."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Ладно, не буду тебе мешать. Ещё раз спасибо. И спокойной ночи."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Спокойной ночи, сосед."
 msgstr ""
 
 #: res://data/dialogues/dlg_day5_caught.json
@@ -3286,11 +3358,19 @@ msgid "В коридор"
 msgstr ""
 
 #: res://data/locations/loc_kitchen.json
-msgid "Стол"
+msgid "Кофеварка"
 msgstr ""
 
 #: res://data/locations/loc_kitchen.json
-msgid "Клеёнка в крошках. Чужая кружка."
+msgid "Настоящая кофеварка, прямо как в кафе. Надо спросить, как ей пользоваться, а то ещё сломаю чужую вещь."
+msgstr ""
+
+#: res://data/locations/loc_kitchen.json
+msgid "Плита"
+msgstr ""
+
+#: res://data/locations/loc_kitchen.json
+msgid "Последний раз я готовил ещё в общежитии, макароны. Надо как-нибудь попробовать, вдруг не разучился."
 msgstr ""
 
 #: res://data/locations/loc_kitchen.json

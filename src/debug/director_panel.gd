@@ -140,7 +140,7 @@ func _fill_outfits(run: DialogueRun, portrait: String) -> void:
 	var list: PackedStringArray = DialogueDirector.outfits(portrait) if not portrait.is_empty() else PackedStringArray()
 	var wanted: String = run.preview_outfit
 	if wanted.is_empty():
-		wanted = str(CharacterSchedule.entry(run.stage).get("outfit", DialogueSprite.DEFAULT_OUTFIT))
+		wanted = str(CharacterSchedule.shown_entry(run.stage).get("outfit", DialogueSprite.DEFAULT_OUTFIT))
 	_outfit.clear()
 	for outfit: String in list:
 		_outfit.add_item(outfit)

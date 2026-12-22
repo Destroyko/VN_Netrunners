@@ -232,8 +232,8 @@ func minute_of_hour() -> int:
 
 ## Время суток: "night" / "morning" / "day" / "evening".
 ## Нужно системам, которые открывают и закрывают места и заказы (docs/gameplay/systems.md).
-func time_of_day() -> String:
-	var m: int = GameState.minute
+func time_of_day(minute: int = -1) -> String:
+	var m: int = GameState.minute if minute < 0 else minute
 	if m < int(_bounds["morning"]):
 		return "night"
 	if m < int(_bounds["day"]):

@@ -37,6 +37,8 @@ var _shown_ids: PackedStringArray = []
 var _shown_background: String = ""
 ## С кем шёл разговор, когда фон показали.
 var _shown_talking: String = ""
+## Какое время суток на показанном фоне.
+var _shown_time: String = ""
 ## Идёт затемнение «пора к себе»: второй раз не запускать.
 var _evicting: bool = false
 ## Сюжет перевёл героя в другое место: экран темнеет, прежний кадр ещё на месте.
@@ -46,6 +48,10 @@ var _moving: bool = false
 const BACK_FONT_SIZE: int = 16
 ## За сколько персонаж пропадает из кадра, пока выезжает его спрайт, с.
 const TALK_FADE_SECONDS: float = 0.3
+## За сколько меняется свет на границе времени суток, с: две игровые минуты, глаз успевает привыкнуть.
+const LIGHT_FADE_SECONDS: float = 8.0
+## Прошло больше минут разом (сон, ожидание) — это не «на глазах»: свет меняется сразу, персонажи расходятся.
+const ON_WATCH_MAX_STEP: int = 10
 const EVICT_THOUGHT: String = "room_closed"
 
 
@@ -66,14 +72,16 @@ func _ready() -> void:
 	EventBus.dialogue_started.connect(func(_id: String) -> void: _refresh_background())
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _refresh_background())
 	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _refresh_background())
-	EventBus.time_advanced.connect(func(_minute_now: int, _passed: int) -> void:
+	EventBus.time_advanced.connect(func(_minute_now: int, passed: int) -> void:
 		_refresh_clock()
 		# Закрылась чужая комната — выйти из неё. Пока экран темнеет, комната остаётся прежней.
 		_check_eviction()
 		if _evicting:
 			return
-		# Персонажи приходят и уходят по расписанию.
-		_refresh_scene())
+		if passed > ON_WATCH_MAX_STEP:
+			CharacterSchedule.look()
+		_refresh_background(passed <= ON_WATCH_MAX_STEP)
+		_refresh_objects())
 	EventBus.need_warned.connect(func(kind: String) -> void: _output.text = HeroThoughts.thought(kind))
 	# Герой дома — курьера слышит в любой комнате квартиры, а не только за ПК.
 	EventBus.order_delivered.connect(func(_id: String) -> void: _output.text = HeroThoughts.thought("delivered"))
@@ -113,6 +121,9 @@ func _refresh_scene() -> void:
 
 
 func _show_location() -> void:
+	# Кто где стоит — на этот момент и до выхода из кадра (`CharacterSchedule`).
+	CharacterSchedule.look()
+	_stop_fade()
 	var id: String = Locations.current()
 	var def: Dictionary = Locations.def_of(id)
 	_hud.place.show_place(str(def.get("title", id)))
@@ -125,8 +136,9 @@ func _show_location() -> void:
 	_refresh_objects()
 
 
-## Фон по времени суток. Картинки нет — остаётся цвет из данных.
-func _refresh_background() -> void:
+## Фон по времени суток. Картинки нет — остаётся цвет из данных. `on_watch` — часы идут на глазах
+## у игрока: на границе времени суток свет перетекает, а не щёлкает.
+func _refresh_background(on_watch: bool = false) -> void:
 	if _moving:
 		return
 	var image: String = Locations.background_image(Locations.current(), GameState.minute, PcPower.is_on(), _talking())
@@ -134,11 +146,16 @@ func _refresh_background() -> void:
 		return
 	# Та же комната в то же время, сменился только разговор.
 	var changed_by_talk: bool = _shown_background != "-" and _shown_talking != _talking()
+	var time: String = Clock.time_of_day()
+	var light_changed: bool = on_watch and _shown_background != "-" and _shown_time != time
 	_shown_talking = _talking()
 	_shown_background = image
+	_shown_time = time
 	var has_art: bool = not image.is_empty() and ResourceLoader.exists(image)
 	if changed_by_talk and has_art and _background_art.visible:
-		_fade_out(_background_art.texture)
+		_fade_out(_background_art.texture, TALK_FADE_SECONDS)
+	elif light_changed and has_art and _background_art.visible and not ScreenVeil.is_dark():
+		_fade_out(_background_art.texture, LIGHT_FADE_SECONDS)
 	_background_art.visible = has_art
 	_background_art.texture = load(image) as Texture2D if has_art else null
 
@@ -154,13 +171,18 @@ func _talking() -> String:
 	return run.stage if not run.stage.is_empty() else run.coming_on_stage()
 
 
-func _fade_out(texture: Texture2D) -> void:
+func _stop_fade() -> void:
 	if _art_tween != null:
 		_art_tween.kill()
+	_leaving_art.texture = null
+
+
+func _fade_out(texture: Texture2D, seconds: float) -> void:
+	_stop_fade()
 	_leaving_art.texture = texture
 	_leaving_art.modulate.a = 1.0
 	_art_tween = create_tween()
-	_art_tween.tween_property(_leaving_art, "modulate:a", 0.0, TALK_FADE_SECONDS)
+	_art_tween.tween_property(_leaving_art, "modulate:a", 0.0, seconds)
 	_art_tween.tween_callback(func() -> void: _leaving_art.texture = null)
 
 
@@ -352,10 +374,14 @@ func _on_sit() -> void:
 
 
 func _on_rested(_mode: String, _minutes: int, interrupted: String) -> void:
+	# Проснулся или дождался: за это время все разошлись по расписанию.
+	CharacterSchedule.look()
+	_refresh_scene()
 	_output.text = Clock.format_now() if interrupted.is_empty() else "%s — %s" % [Clock.format_now(), interrupted]
 
 
 func _exit_tree() -> void:
+	CharacterSchedule.look_away()
 	PhoneOverlay.detach(self)
 
 

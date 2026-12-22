@@ -9,6 +9,11 @@ const ROOM: String = "loc_roommate_room"
 
 func before_each() -> void:
 	GameState.reset()
+	CharacterSchedule.look_away()
+
+
+func after_each() -> void:
+	CharacterSchedule.look_away()
 
 
 func test_weekend_morning_in_the_kitchen() -> void:
@@ -52,7 +57,7 @@ func test_night_room_locked_even_when_home() -> void:
 	assert_true(CharacterSchedule.is_home(WHO))
 	assert_false(CharacterSchedule.room_open(WHO))
 	Clock.set_time(2, 3 * 60)
-	assert_eq(str(CharacterSchedule.entry(WHO).get("pose")), "at_pc", "ночью — за ПК")
+	assert_eq(str(CharacterSchedule.entry(WHO).get("pose")), "at_pc_leisure", "ночью — за ПК")
 	assert_false(CharacterSchedule.room_open(WHO))
 
 
@@ -62,3 +67,45 @@ func test_eviction_points_to_the_corridor() -> void:
 	Clock.set_time(1, 22 * 60)
 	assert_eq(CharacterSchedule.evict_to(ROOM), "loc_corridor")
 	assert_eq(CharacterSchedule.evict_to("loc_room"), "", "своя комната не выгоняет")
+
+
+## Ночь за ПК: сначала работает, последний час перед сном отдыхает; консоль видна только после раскрытия.
+func test_night_poses_by_hour_and_reveal() -> void:
+	for step: Array in [[0, "at_pc_leisure"], [4 * 60 + 59, "at_pc_leisure"], [5 * 60, "at_pc_knees"]]:
+		Clock.set_time(2, int(step[0]))
+		assert_eq(str(CharacterSchedule.entry(WHO)["pose"]), step[1])
+		_assert_frame_exists()
+	GameState.set_flag("story.roommate_revealed")
+	for step: Array in [[60, "at_pc"], [5 * 60, "at_pc_knees"]]:
+		Clock.set_time(2, int(step[0]))
+		assert_eq(str(CharacterSchedule.entry(WHO)["pose"]), step[1])
+		_assert_frame_exists()
+
+
+## У позы есть всё: кадр с персонажем, пустой на время разговора и силуэт.
+func _assert_frame_exists() -> void:
+	var frame: Dictionary = CharacterSchedule.frame_in(ROOM, WHO)
+	for field: String in ["image", "empty", "mask"]:
+		assert_true(ResourceLoader.exists(str(frame.get(field, ""))), "%s: %s" % [frame.get("pose"), field])
+
+
+func test_character_stays_put_while_watched() -> void:
+	Clock.set_time(3, 9 * 60 + 58)
+	CharacterSchedule.look()
+	Clock.set_time(3, 10 * 60 + 5)
+	assert_eq(CharacterSchedule.objects_in("loc_kitchen").size(), 1, "герой смотрит — стоит на месте")
+	assert_false(CharacterSchedule.is_home(WHO), "а по часам уже ушла: дверь заперта")
+	CharacterSchedule.look()
+	assert_true(CharacterSchedule.objects_in("loc_kitchen").is_empty(), "вернулся — её нет")
+
+
+## День 1: переустановка ОС около 21:30, свет меняется в 22:00 — соседка до сна героя на том же месте.
+func test_first_evening_roommate_does_not_jump() -> void:
+	GameState.set_flag("quest.main_settling.roommate_home")
+	for minute: int in range(21 * 60 + 30, 23 * 60 + 1):
+		Clock.set_time(1, minute)
+		var row: Dictionary = CharacterSchedule.entry(WHO)
+		if row["at"] != ROOM or row["pose"] != "bed" or not CharacterSchedule.room_open(WHO):
+			fail_test("%s: %s" % [Clock.format_now(), row])
+			return
+	pass_test("с 21:30 до 23:00 на кровати, дверь открыта")

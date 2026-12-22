@@ -99,3 +99,32 @@ func test_pose_without_a_frame_is_never_invisible() -> void:
 		assert_false(button is MaskButton)
 		assert_eq(button.text, CharacterNames.display("roommate"), "плашка с именем")
 	DataLoader.clear_cache()
+
+
+func test_nobody_jumps_while_hero_watches() -> void:
+	Clock.set_time(3, 9 * 60 + 58)
+	var room: Node = _room("loc_kitchen")
+	var before: String = str(room.call("background_path"))
+	for i: int in 5:
+		Clock.advance(1)
+	assert_not_null(room.call("object_button", "chr_roommate"), "10:03, но герой ещё на кухне")
+	assert_eq(str(room.call("background_path")), before)
+	Locations.enter("loc_corridor")
+	Locations.enter("loc_kitchen")
+	assert_null(room.call("object_button", "chr_roommate"), "вышел и вернулся — её уже нет")
+
+
+func test_light_flows_at_the_border_of_day() -> void:
+	Clock.set_time(1, 21 * 60 + 59)
+	var room: Node = _room("loc_room")
+	var leaving: TextureRect = room.find_child("LeavingArt", true, false) as TextureRect
+	assert_null(leaving.texture)
+	Clock.advance(1)
+	assert_string_contains(str(room.call("background_path")), "night")
+	assert_string_contains(leaving.texture.resource_path, "evening", "вечер ещё виден и тает")
+	Locations.enter("loc_corridor")
+	assert_null(leaving.texture, "вышел — прежний свет не тянется за ним")
+	Clock.set_time(2, 10 * 60)
+	Locations.enter("loc_room")
+	Clock.advance(5 * 60)
+	assert_null(leaving.texture, "прошло пять часов разом — свет меняется сразу")

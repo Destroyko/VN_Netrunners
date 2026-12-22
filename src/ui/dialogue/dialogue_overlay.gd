@@ -615,7 +615,7 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 	shown = shown and not who.is_empty()
 	var pose: String = str(look.get("pose", DialogueRun.DEFAULT_POSE))
 	var emotion: String = str(look.get("emotion", DialogueRun.DEFAULT_EMOTION))
-	var outfit: String = str(CharacterSchedule.entry(who).get("outfit", "")) if shown else ""
+	var outfit: String = str(CharacterSchedule.shown_entry(who).get("outfit", "")) if shown else ""
 	# Режиссёр смотрит спрайты в выбранном наряде, а не по расписанию.
 	if shown and DialogueManager.current != null and not DialogueManager.current.preview_outfit.is_empty():
 		outfit = DialogueManager.current.preview_outfit

@@ -1,5 +1,5 @@
 {
-  "_note": "Кухня-гостиная, вид с порога на кухню (камера frame_living_kitchen): стол, окно, гарнитур. Поворот налево — к дивану (loc_living). Плита и кофеварка — позже. Прямоугольники прикидочные — уточнить по фону.",
+  "_note": "Кухня-гостиная, вид с порога на кухню (камера frame_living_kitchen): стол, окно, гарнитур. Поворот налево — к дивану (loc_living). Плита и кофеварка — пока только мысль героя (docs/story/script/room-thoughts.md). Прямоугольники прикидочные — уточнить по фону.",
   "id": "loc_kitchen",
   "title": "Кухня",
   "background": {"color": "#2a2620", "image": "res://assets/backgrounds/kitchen/bg_kitchen_{time}.png", "with": [
@@ -7,7 +7,8 @@
   ]},
   "objects": [
     {"id": "fridge", "title": "Холодильник", "kind": "container", "container": "fridge", "rect": [0.5, 0.34, 0.07, 0.38], "mask": "res://assets/masks/kitchen/loc_kitchen_fridge.png"},
-    {"id": "table", "title": "Стол", "kind": "look", "rect": [0.14, 0.58, 0.29, 0.34], "mask": "res://assets/masks/kitchen/loc_kitchen_table.png", "text": "Клеёнка в крошках. Чужая кружка."},
+    {"id": "coffee", "title": "Кофеварка", "kind": "look", "rect": [0.62, 0.45, 0.07, 0.1], "mask": "res://assets/masks/kitchen/loc_kitchen_coffee.png", "text": "Настоящая кофеварка, прямо как в кафе. Надо спросить, как ей пользоваться, а то ещё сломаю чужую вещь."},
+    {"id": "stove", "title": "Плита", "kind": "look", "rect": [0.555, 0.475, 0.085, 0.06], "mask": "res://assets/masks/kitchen/loc_kitchen_stove.png", "text": "Последний раз я готовил ещё в общежитии, макароны. Надо как-нибудь попробовать, вдруг не разучился."},
     {"id": "turn_living", "title": "Гостиная", "kind": "turn", "rect": [0.0, 0.3, 0.05, 0.4], "to": "loc_living"},
     {"id": "back", "title": "В коридор", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "to": "loc_corridor"}
   ]

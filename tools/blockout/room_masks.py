@@ -69,12 +69,13 @@ GROUPS = {
     },
     "living_kitchen": {
         "fridge": ["Simple Top Freezer Fridge (Lesser Poly)"],
-        "table": ["Oslo Dining Table Set.012", "скатерть", "chair_1", "chair_1.001", "chair_1.002", "Flower in a vase",
-                  "Napkin Holder", "Плоскость", "Плоскость.001", "Плоскость.002", "Плоскость.003"],
+        "coffee": ["Coffe machine"],
+        # Плита — варочная панель и посуда на ней: сама панель в кадре — узкая полоска
+        "stove": ["cooking stove", "Plane.002", "8 Liters Stainless Steel Cooking Pot", "Cast Iron Pot"],
     },
 }
 # Силуэт без щелей и дыр: у двери щель между полотном и наличником, на боку холодильника висят полотенца
-SOLID = {"door_neighbor", "door_hall", "fridge"}
+SOLID = {"door_neighbor", "door_hall", "fridge", "coffee"}
 
 # Персонаж в кадре: поза (tools/blockout/poses) → камера, папка, имя файла. Одна маска на позу, от времени суток не
 # зависит; вещи в руках (`wear` позы) входят в силуэт. Имя — <локация>_chr_<персонаж>_<поза расписания>.

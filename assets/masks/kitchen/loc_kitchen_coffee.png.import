@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbu1kl4b7q73a"
-path="res://.godot/imported/loc_kitchen_table.png-6bae0694d6fa5495dc98a7406e90e474.ctex"
+uid="uid://7k8lkxydubu3"
+path="res://.godot/imported/loc_kitchen_coffee.png-f764bfdd564d9f4823fc84137a0c18d0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/masks/kitchen/loc_kitchen_table.png"
-dest_files=["res://.godot/imported/loc_kitchen_table.png-6bae0694d6fa5495dc98a7406e90e474.ctex"]
+source_file="res://assets/masks/kitchen/loc_kitchen_coffee.png"
+dest_files=["res://.godot/imported/loc_kitchen_coffee.png-f764bfdd564d9f4823fc84137a0c18d0.ctex"]
 
 [params]
 

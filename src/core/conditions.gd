@@ -41,6 +41,10 @@ const VAR_EPISODE: String = "progress.episode"
 ## Навыки: skill.hacking и далее (docs/gameplay/skills.md).
 const VAR_SKILL_PREFIX: String = "skill."
 
+## Момент, на который проверяются условия времени: (день, минута). NOW — текущие часы.
+const NOW: Vector2i = Vector2i(-1, -1)
+static var _at: Vector2i = NOW
+
 
 ## Проверить одно условие.
 static func check(condition: Dictionary) -> bool:
@@ -56,6 +60,23 @@ static func check_all(conditions: Array) -> bool:
 		if condition is Dictionary and not check(condition as Dictionary):
 			return false
 	return true
+
+
+## То же, но часы и дата — на заданный момент, а флаги и всё остальное — как сейчас
+## (`CharacterSchedule`: персонаж в кадре не перескакивает, пока герой смотрит).
+static func check_all_at(conditions: Array, moment: Vector2i) -> bool:
+	_at = moment
+	var ok: bool = check_all(conditions)
+	_at = NOW
+	return ok
+
+
+static func _day() -> int:
+	return GameState.day if _at == NOW else _at.x
+
+
+static func _minute() -> int:
+	return GameState.minute if _at == NOW else _at.y
 
 
 ## Хотя бы одно условие из списка (ИЛИ). Пустой список — ложь.
@@ -86,9 +107,9 @@ static func _check_one(type: String, value: Variant) -> bool:
 		"heat_at_most":
 			return GameState.heat <= int(value)
 		"time_of_day":
-			return Clock.time_of_day() == str(value)
+			return Clock.time_of_day(_minute()) == str(value)
 		"day_at_least":
-			return GameState.day >= int(value)
+			return _day() >= int(value)
 		"rank_at_least":
 			return int(GameState.get_var_or(VAR_RANK, 0)) >= int(value)
 		"episode_at_least":
@@ -120,7 +141,7 @@ static func _check_one(type: String, value: Variant) -> bool:
 		"weekday":
 			# Формат: {"weekday": "сб"} или {"weekday": ["сб", "вс"]} — как в дате у игрока.
 			# День недели в данных переведён при чтении — сравниваем с переведённым.
-			var today: String = Loc.t(Clock.WEEKDAYS[int(Clock.date_of(GameState.day)["weekday"])])
+			var today: String = Loc.t(Clock.WEEKDAYS[int(Clock.date_of(_day())["weekday"])])
 			return (value as Array).has(today) if value is Array else today == str(value)
 		"time_between":
 			# Формат: {"time_between": ["12:00", "16:00"]} — с 12:00 включительно до 16:00.
@@ -130,7 +151,7 @@ static func _check_one(type: String, value: Variant) -> bool:
 				return false
 			var from: int = Rest.parse_clock(str(span[0]))
 			var to: int = Rest.parse_clock(str(span[1]))
-			var now: int = GameState.minute
+			var now: int = _minute()
 			return now >= from and now < to if from <= to else (now >= from or now < to)
 		"var_at_least":
 			# Формат: {"var_at_least": ["stats.jogs", 4]} — числовая переменная состояния (счётчик).

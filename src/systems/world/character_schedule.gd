@@ -12,15 +12,39 @@ const DOOR_LOCKED: String = "locked"
 const DEFAULT_RECT: Array = [0.42, 0.3, 0.16, 0.5]
 const OBJECT_PREFIX: String = "chr_"
 
+## Момент, на который герой увидел кадр (день, минута). Пока он в кадре, персонажи стоят так, как стояли,
+## когда он вошёл: на глазах никто не меняет место и позу. Двери и вывод из комнаты живут по часам.
+## Не в сейве: после загрузки герой видит кадр заново.
+static var _seen_at: Vector2i = Conditions.NOW
+
+
+## Герой увидел кадр: вошёл, вернулся из-за ПК, проснулся.
+static func look() -> void:
+	_seen_at = Vector2i(GameState.day, GameState.minute)
+
+
+## Кадра больше нет — считать по часам.
+static func look_away() -> void:
+	_seen_at = Conditions.NOW
+
 
 ## Текущая строка расписания ({} — ни одна не подходит).
 static func entry(character: String) -> Dictionary:
+	return _entry_at(character, Conditions.NOW)
+
+
+## Строка, по которой персонаж стоит в кадре на глазах у героя. Флаги действуют сразу, часы — нет.
+static func shown_entry(character: String) -> Dictionary:
+	return _entry_at(character, _seen_at)
+
+
+static func _entry_at(character: String, moment: Vector2i) -> Dictionary:
 	var def: Variant = DataLoader.characters().get(character, {})
 	if not (def is Dictionary):
 		return {}
 	for row_variant: Variant in (def as Dictionary).get("schedule", []) as Array:
 		var row: Dictionary = row_variant as Dictionary
-		if row != null and Conditions.check_all(row.get("when", []) as Array):
+		if row != null and Conditions.check_all_at(row.get("when", []) as Array, moment):
 			return row
 	return {}
 
@@ -45,9 +69,9 @@ static func objects_in(location: String) -> Array:
 	var found: Array = []
 	for character: Variant in DataLoader.characters().keys():
 		var id: String = str(character)
-		if location_of(id) != location:
+		var row: Dictionary = shown_entry(id)
+		if str(row.get("at", "")) != location:
 			continue
-		var row: Dictionary = entry(id)
 		found.append({
 			"id": OBJECT_PREFIX + id, "kind": "character", "character": id,
 			"title": CharacterNames.display(id),
@@ -65,7 +89,8 @@ static func frame_in(location: String, character: String = "") -> Dictionary:
 		var who: String = str(variant.get("character", ""))
 		if not character.is_empty() and who != character:
 			continue
-		if location_of(who) == location and str(entry(who).get("pose", "")) == str(variant.get("pose", "")):
+		var row: Dictionary = shown_entry(who)
+		if str(row.get("at", "")) == location and str(row.get("pose", "")) == str(variant.get("pose", "")):
 			return variant
 	return {}
 
