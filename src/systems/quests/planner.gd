@@ -118,6 +118,8 @@ static func objective_text(objective: Dictionary) -> String:
 			return Loc.t("Прочитать %s на %s") % [file, at]
 		"hack_node":
 			return Loc.t("Подключиться к %s") % at
+		"pc_off":
+			return Loc.t("Выключить компьютер")
 		"disconnect":
 			return Loc.t("Отключиться от %s") % at if objective.has("node") else Loc.t("Отключиться")
 		"wipe_logs":

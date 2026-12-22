@@ -1,5 +1,5 @@
 {
-  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки. Выбора нет (разработчик, 17.11.2026): закрыть заказ можно, только удалив корпоративные данные. Скачать их себе — скрытая необязательная цель: видна в чекпоинтах только после выполнения. Намёк — мысль героя вслух при первом входе на ноутбук. Мини-квест недели подработки (parent: side_first_job): следующий заказ запускает родитель, не исход.",
+  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты письма и файлов — заглушки. Ловушка (docs/story/script/act1-day5-night-talk.md): открыл или забрал документ либо удалил базу — приходит предупреждение, на отключение 30 секунд. Успел — выключить ПК, дальше разговор на кухне (его в данных пока нет, заказ кончается здесь, без письма об оплате). Не успел — провал и конец игры. Скачать базу себе до этого — скрытая необязательная цель. Мини-квест недели (parent: side_first_job).",
   "id": "side_job_6",
   "title": "Заказ: возврат ноутбука",
   "type": "side",
@@ -60,15 +60,86 @@
             }
           ]
         }
+      ],
+      "interrupts": [
+        {
+          "on": "file_read",
+          "match": {
+            "node": "node_job6_laptop",
+            "path": "/home/work/proekt_itog.doc"
+          },
+          "effects": [
+            {
+              "send_text": "msg_job6_warn"
+            },
+            {
+              "send_text": "msg_job6_warn_who"
+            }
+          ],
+          "to": "leave"
+        },
+        {
+          "on": "file_downloaded",
+          "match": {
+            "node": "node_job6_laptop",
+            "path": "/home/work/proekt_itog.doc"
+          },
+          "effects": [
+            {
+              "send_text": "msg_job6_warn"
+            },
+            {
+              "send_text": "msg_job6_warn_who"
+            }
+          ],
+          "to": "leave"
+        },
+        {
+          "on": "file_deleted",
+          "match": {
+            "node": "node_job6_laptop",
+            "path": "/home/corp/baza_klientov.db"
+          },
+          "effects": [
+            {
+              "send_text": "msg_job6_warn"
+            },
+            {
+              "send_text": "msg_job6_warn_who"
+            }
+          ],
+          "to": "leave"
+        }
       ]
     },
     {
-      "id": "report",
+      "id": "leave",
       "objectives": [
         {
-          "type": "deliver",
-          "to": "dispatch@autsors.local",
-          "title": "Отписаться диспетчеру"
+          "type": "disconnect",
+          "node": "node_job6_laptop",
+          "title": "Отключиться от ноутбука"
+        }
+      ],
+      "time_limit": {
+        "seconds": 30,
+        "outcome": "failed"
+      }
+    },
+    {
+      "id": "pc_off",
+      "effects": [
+        {
+          "send_text": "msg_job6_pc_off"
+        },
+        {
+          "send_text": "msg_job6_kitchen"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "pc_off",
+          "title": "Выключить компьютер"
         }
       ]
     }
@@ -77,13 +148,20 @@
     "done": {
       "effects": [
         {
-          "send_message": "mail_job_6_done"
-        },
-        {
-          "money": 150
-        },
-        {
           "set_flag": "story.first_job_done"
+        }
+      ]
+    },
+    "failed": {
+      "effects": [
+        {
+          "send_text": "msg_job6_caught"
+        },
+        {
+          "end_game": {
+            "dialogue": "dlg_day5_caught",
+            "after_minutes": 2
+          }
         }
       ]
     }

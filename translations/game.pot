@@ -134,7 +134,7 @@ msgstr ""
 msgid "Сразу"
 msgstr ""
 
-#: res://src/core/effects.gd:109
+#: res://src/core/effects.gd:110
 msgid "Перевод"
 msgstr ""
 
@@ -396,46 +396,51 @@ msgid "Подключиться к %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:122
-msgid "Отключиться от %s"
-msgstr ""
-
-#: res://src/systems/quests/planner.gd:122
-msgid "Отключиться"
+#: res://data/quests/side/side_job_6.json
+msgid "Выключить компьютер"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:124
-msgid "Почистить логи на %s"
+msgid "Отключиться от %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:124
+msgid "Отключиться"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:126
+msgid "Почистить логи на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:128
 msgid "Поговорить"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:129
+#: res://src/systems/quests/planner.gd:131
 msgid "Прийти: %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:133
+#: res://src/systems/quests/planner.gd:135
 msgid "Дождаться"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:162
+#: res://src/systems/quests/planner.gd:164
 msgid "Срок: "
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:171
+#: res://src/systems/quests/planner.gd:173
 msgid " (просрочен)"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:172
+#: res://src/systems/quests/planner.gd:174
 msgid "%s — %s, до %s%s"
 msgstr ""
 
-#: res://src/systems/quests/quests.gd:168
+#: res://src/systems/quests/quests.gd:170
 msgid "время этапа вышло: %s"
 msgstr ""
 
-#: res://src/systems/quests/quests.gd:273
+#: res://src/systems/quests/quests.gd:277
 msgid "цель сменилась: %s"
 msgstr ""
 
@@ -562,47 +567,47 @@ msgstr ""
 msgid "идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:38
+#: res://src/systems/save/save_system.gd:39
 msgid "идёт отсчёт"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:44
+#: res://src/systems/save/save_system.gd:45
 msgid "игра сохранена"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:46
+#: res://src/systems/save/save_system.gd:47
 msgid "сохранить нельзя: идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:48
+#: res://src/systems/save/save_system.gd:49
 msgid "сохранить нельзя: время на исходе"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:49
+#: res://src/systems/save/save_system.gd:50
 msgid "ошибка сохранения: "
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:69
+#: res://src/systems/save/save_system.gd:70
 msgid "не удалось создать каталог сейвов (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:85
+#: res://src/systems/save/save_system.gd:86
 msgid "не удалось записать сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:92
+#: res://src/systems/save/save_system.gd:93
 msgid "не удалось сохранить сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:100
+#: res://src/systems/save/save_system.gd:101
 msgid "сейва нет"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:104
+#: res://src/systems/save/save_system.gd:105
 msgid "сейв повреждён"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:107
+#: res://src/systems/save/save_system.gd:108
 msgid "в сейве нет состояния игры"
 msgstr ""
 
@@ -1271,8 +1276,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:796
-#: res://src/ui/dialogue/dialogue_overlay.gd:860
+#: res://src/ui/dialogue/dialogue_overlay.gd:798
+#: res://src/ui/dialogue/dialogue_overlay.gd:862
 msgid "История"
 msgstr ""
 
@@ -2044,11 +2049,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:531
+#: res://src/ui/dialogue/dialogue_overlay.gd:533
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:578
+#: res://src/ui/dialogue/dialogue_overlay.gd:580
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2057,11 +2062,11 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:797
+#: res://src/ui/dialogue/dialogue_overlay.gd:799
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:867
+#: res://src/ui/dialogue/dialogue_overlay.gd:869
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2299,10 +2304,6 @@ msgstr ""
 
 #: res://src/ui/quests/quest_tracker.gd:55
 msgid "Открыть «Задачи»"
-msgstr ""
-
-#: res://src/ui/quests/quest_tracker.gd:176
-msgid "время вышло"
 msgstr ""
 
 #: res://src/ui/quests/quest_tracker.gd:176
@@ -2717,6 +2718,39 @@ msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
 msgid "Ещё раз спасибо."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_caught.json
+msgid "На следующее утро к нам постучали.\nМы как раз собирались идти по своим делам."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_caught.json
+msgid "Джейн посмотрела на меня печальным взглядом.\nОтчего мне стало как-то не по себе."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_caught.json
+#: res://data/dialogues/dlg_day5_caught.json
+msgid "После чего открыла дверь, где уже стояли странные люди в полицейской форме и с оружием."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_caught.json
+#: res://data/dialogues/dlg_day5_caught.json
+msgid "Нам предъявили обвинения во взломе корпоративных сетей и краже закрытых данных."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_caught.json
+#: res://data/dialogues/dlg_day5_caught.json
+msgid "Естественно, слушать нас они не стали, так как все доказательства были на наших ПК."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_caught.json
+#: res://data/dialogues/dlg_day5_caught.json
+msgid "На этом моя история подошла к концу."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_caught.json
+#: res://data/dialogues/dlg_day5_caught.json
+msgid "Возможно, мне вчера всё-таки стоило обратить внимание на странное сообщение в углу экрана."
 msgstr ""
 
 #: res://data/dialogues/dlg_intro.json
@@ -3422,6 +3456,26 @@ msgstr ""
 
 #: res://data/mail/mail_test_order.json
 msgid "Отказаться"
+msgstr ""
+
+#: res://data/messages/msg_job6_caught.json
+msgid "Думаю, это конец"
+msgstr ""
+
+#: res://data/messages/msg_job6_kitchen.json
+msgid "и приходи на кухню"
+msgstr ""
+
+#: res://data/messages/msg_job6_pc_off.json
+msgid "теперь выключи свой комп"
+msgstr ""
+
+#: res://data/messages/msg_job6_warn.json
+msgid "срочно отключайся от ноутбука"
+msgstr ""
+
+#: res://data/messages/msg_job6_warn_who.json
+msgid "это Джейн, тебя отслеживают"
 msgstr ""
 
 #: res://data/messages/msg_test.json
@@ -6504,7 +6558,6 @@ msgstr ""
 #: res://data/quests/side/side_job_2.json
 #: res://data/quests/side/side_job_3.json
 #: res://data/quests/side/side_job_5.json
-#: res://data/quests/side/side_job_6.json
 msgid "Отписаться диспетчеру"
 msgstr ""
 
@@ -6530,6 +6583,10 @@ msgstr ""
 
 #: res://data/quests/side/side_job_6.json
 msgid "Скачать корпоративную базу себе"
+msgstr ""
+
+#: res://data/quests/side/side_job_6.json
+msgid "Отключиться от ноутбука"
 msgstr ""
 
 #: res://data/quests/side/side_test_urgent.json

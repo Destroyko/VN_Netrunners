@@ -31,6 +31,9 @@ func _connect_ends() -> void:
 	Clock.fast_forward_dropped.connect(_retry)
 	EventBus.quest_stage_changed.connect(_retry.unbind(2))
 	EventBus.quest_completed.connect(_retry.unbind(2))
+	# Другая игра: ждать нечего, иначе прежнее ожидание записало бы её поверх автосейва.
+	EventBus.game_started.connect(func() -> void: _waiting = false)
+	EventBus.game_loaded.connect(func(_slot: String) -> void: _waiting = false)
 
 
 func autosave() -> String:

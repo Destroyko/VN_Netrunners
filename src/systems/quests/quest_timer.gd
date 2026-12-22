@@ -41,12 +41,6 @@ static func is_running(id: String) -> bool:
 	return left(id) >= 0.0
 
 
-## Последний отсчёт квеста дошёл до конца (квест мог на этом закончиться).
-static func ran_out(id: String) -> bool:
-	var timer: Dictionary = GameState.quest_entry(id).get(KEY, {}) as Dictionary
-	return not timer.is_empty() and float(timer["left"]) <= 0.0
-
-
 static func any_running() -> bool:
 	return Quests.active().any(is_running)
 

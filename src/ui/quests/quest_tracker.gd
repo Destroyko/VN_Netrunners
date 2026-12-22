@@ -168,12 +168,12 @@ func _gui_input(event: InputEvent) -> void:
 
 
 ## Закончилась задача из строки — показать «выполнено» (мини-квесты внутри неё — нет: их итог виден
-## по следующей цели).
-func _on_completed(id: String, _outcome: String) -> void:
-	if Quests.definition(id).has("parent") or _title.text != Planner.title_of(id):
+## по следующей цели). Провал — строка пропадает сразу.
+func _on_completed(id: String, outcome: String) -> void:
+	if outcome == Quests.OUTCOME_FAILED or Quests.definition(id).has("parent") or _title.text != Planner.title_of(id):
 		refresh()
 		return
-	_goal.text = Loc.t("время вышло") if QuestTimer.ran_out(id) else Loc.t("выполнено")
+	_goal.text = Loc.t("выполнено")
 	_urgent = false
 	_time.visible = false
 	_style.border_color = _border

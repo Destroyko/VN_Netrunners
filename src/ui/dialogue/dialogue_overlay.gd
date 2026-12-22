@@ -126,7 +126,9 @@ func _ready() -> void:
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _on_node_changed())
 	# Следующий разговор ждёт в очереди или уже начат двигателем сюжета (он слышит конец раньше окна) —
 	# окно остаётся.
-	EventBus.dialogue_ended.connect(func(_id: String) -> void:
+	EventBus.dialogue_ended.connect(func(id: String) -> void:
+		if GameEnding.ends_with(id):
+			get_tree().change_scene_to_file(Screens.MAIN_MENU)
 		if not DialogueManager.is_continuing():
 			_exit())
 	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _close())

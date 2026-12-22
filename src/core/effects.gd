@@ -37,6 +37,7 @@ const KNOWN_TYPES: PackedStringArray = [
 	"move_to",
 	"log_entry",
 	"reveal_name",
+	"end_game",
 ]
 
 ## Типы из документации, которым нужны системы следующих этапов.
@@ -224,6 +225,9 @@ static func _apply_one(type: String, value: Variant) -> bool:
 		"move_to":
 			# Формат: {"move_to": "loc_x"} — перевести героя в локацию (сцена, после диалога).
 			return Locations.enter(str(value))
+		"end_game":
+			# Формат: {"end_game": {"dialogue": "dlg_x", "after_minutes": 2}} — последний диалог и главное меню.
+			return GameEnding.begin(value as Dictionary if value is Dictionary else {})
 		"forget_contact":
 			Mailbox.forget_contact(str(value))
 			return true

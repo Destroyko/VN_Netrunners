@@ -7,7 +7,7 @@ extends Node
 const QUEST_EVENTS: PackedStringArray = [
 	"node_connected", "node_disconnected", "file_read", "file_copied", "file_downloaded", "file_uploaded", "file_deleted", "file_edited",
 	"file_moved", "attachment_saved", "mail_sent", "mail_read", "dialogue_ended", "quest_completed",
-	"location_entered", "inventory_changed",
+	"location_entered", "inventory_changed", "pc_power_changed",
 ]
 ## Имена аргументов сигналов, которые цели квестов читают короче.
 const ARG_ALIASES: Dictionary = {"node_id": "node", "location_id": "location", "dialogue_id": "dialogue"}

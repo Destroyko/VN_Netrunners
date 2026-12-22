@@ -19,6 +19,8 @@ extends RefCounted
 
 const OUTCOME_DONE: String = "done"
 const OUTCOME_EXPIRED: String = "expired"
+## Провал: задача молча пропадает с экрана, квест-родитель проваливается вместе с мини-квестом.
+const OUTCOME_FAILED: String = "failed"
 
 
 ## Определение квеста. У экземпляра шаблона (`<шаблон>#<номер>`) — данные шаблона с подставленными
@@ -211,6 +213,8 @@ static func finish(id: String, outcome: String) -> void:
 		return
 	StoryQueue.hold()
 	GameState.set_quest_completed(id, outcome)
+	if outcome == OUTCOME_FAILED and definition(id).has("parent"):
+		finish(str(definition(id)["parent"]), OUTCOME_FAILED)
 	var result: Dictionary = (definition(id).get("outcomes", {}) as Dictionary).get(outcome, {}) as Dictionary
 	Effects.apply_all(result.get("effects", []) as Array)
 	for news: Dictionary in result.get("news", []) as Array:

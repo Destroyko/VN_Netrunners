@@ -35,6 +35,7 @@ static func exists(slot: String) -> bool:
 ## попадает, а мир посреди неё был бы несогласован. Долгие программы — фоновые задачи с сейвом.
 const BUSY_ERROR: String = "идёт программа"
 ## Нельзя и посреди отсчёта срочной цели: загрузка рвёт соединение, и сейв стал бы выходом из неё.
+## Так же, пока наступает конец игры (`GameEnding`).
 const URGENT_ERROR: String = "идёт отсчёт"
 
 
@@ -57,7 +58,7 @@ static func can_save() -> bool:
 static func block_reason() -> String:
 	if Clock.is_fast_forwarding():
 		return BUSY_ERROR
-	return URGENT_ERROR if QuestTimer.any_running() else ""
+	return URGENT_ERROR if QuestTimer.any_running() or GameEnding.is_running() else ""
 
 
 static func save(slot: String) -> String:

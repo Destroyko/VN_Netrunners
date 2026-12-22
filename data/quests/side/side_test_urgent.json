@@ -25,11 +25,11 @@
     {
       "id": "leave",
       "objectives": [{ "type": "disconnect", "node": "node_training_pc", "title": "Отключиться от учебного ПК" }],
-      "time_limit": { "seconds": 30, "outcome": "caught" }
+      "time_limit": { "seconds": 30, "outcome": "failed" }
     }
   ],
   "outcomes": {
     "done": { "effects": [{ "hero_thought": "Успел." }] },
-    "caught": { "effects": [{ "set_flag": "world.test_urgent_caught" }, { "hero_thought": "Не успел." }] }
+    "failed": { "effects": [{ "set_flag": "world.test_urgent_caught" }, { "hero_thought": "Не успел." }] }
   }
 }

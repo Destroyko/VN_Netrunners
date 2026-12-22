@@ -39,7 +39,7 @@ def main():
         for node in data.get("nodes", {}).values():
             # _twin — та же реплика ещё раз, для другой ветки (поле ввода имени под ней).
             if "speaker" in node and "text" in node and "_twin" not in node:
-                game[node["speaker"], bool(node.get("thought")), node["text"]] += 1
+                game[node["speaker"], bool(node.get("thought")), " ".join(node["text"].split())] += 1
     script = collections.Counter(line for name in sorted(sources) for line in script_lines(name))
     for title, extra in (("Есть в сценарии, нет в игре", script - game), ("Есть в игре, нет в сценарии", game - script)):
         for who, thought, text in extra.elements():

@@ -93,7 +93,7 @@ func test_time_runs_out() -> void:
 	assert_almost_eq(QuestTimer.left(QUEST), 0.5, 0.001)
 	assert_true(Quests.is_active(QUEST))
 	StoryEngine.tick(1.0)
-	assert_eq(_outcome(), "caught")
+	assert_eq(_outcome(), "failed")
 	assert_true(GameState.has_flag("world.test_urgent_caught"))
 
 
@@ -111,7 +111,7 @@ func test_pause_and_menu_stop_the_countdown() -> void:
 func test_sleep_does_not_dodge_the_countdown() -> void:
 	_interrupted()
 	Rest.pass_time(60, Rest.MODE_WAIT)
-	assert_eq(_outcome(), "caught")
+	assert_eq(_outcome(), "failed")
 
 
 func test_abandon_and_save_are_closed_during_countdown() -> void:
@@ -156,13 +156,14 @@ func test_goal_line_shows_urgent_goal_first() -> void:
 	assert_eq(line.time_text(), "")
 
 
-func test_goal_line_says_time_is_up() -> void:
+## Провал: задача пропадает с экрана молча.
+func test_failed_goal_line_just_disappears() -> void:
 	var line := QuestTracker.new()
 	add_child_autofree(line)
 	_interrupted()
+	assert_true(line.visible)
 	StoryEngine.tick(LIMIT + 10.0)
-	assert_eq(line.goal_text(), "время вышло")
-	assert_eq(line.time_text(), "")
+	assert_false(line.visible)
 
 
 # --- Данные ---------------------------------------------------------------------

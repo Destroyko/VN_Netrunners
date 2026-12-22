@@ -22,7 +22,7 @@ const BY_EVENT: Dictionary = {
 ## `read_mail` — тоже по состоянию: письмо могли прочитать раньше, чем начался этап.
 ## `disconnect` — соединения с узлом нет: `dc`, закрытый сеанс, выключенный ПК и обрыв годятся одинаково.
 ## `edit_file` — в файле на узле есть нужный текст (исправил отчёт, подменил цифру).
-const BY_STATE: PackedStringArray = ["file_at", "wait_until", "complete_quest", "read_mail", "edit_file", "disconnect"]
+const BY_STATE: PackedStringArray = ["file_at", "wait_until", "complete_quest", "read_mail", "edit_file", "disconnect", "pc_off"]
 ## Цели следующих этапов: валидатор их пропускает, но пока они не закрываются (`archmask` ещё нет).
 const NOT_YET: PackedStringArray = ["mask_backup"]
 
@@ -68,6 +68,8 @@ static func satisfied(objective: Dictionary, stage_day: int = 0) -> bool:
 			return Conditions.check_all(objective.get("until", []) as Array)
 		"complete_quest":
 			return GameState.is_quest_completed(str(objective.get("quest", "")))
+		"pc_off":
+			return not PcPower.is_on()
 		"disconnect":
 			var session := HackSession.new(Network.for_game())
 			var node: String = str(objective.get("node", session.target_id()))

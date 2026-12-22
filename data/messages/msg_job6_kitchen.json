@@ -1,0 +1,6 @@
+{
+  "_note": "Ловушка заказа 6, эталон — docs/story/script/act1-day5-night-talk.md.",
+  "id": "msg_job6_kitchen",
+  "from": "roommate",
+  "text": "и приходи на кухню"
+}

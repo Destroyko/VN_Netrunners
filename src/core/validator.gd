@@ -23,6 +23,7 @@ const OBJECTIVE_TYPES: PackedStringArray = [
 	"complete_quest",
 	"edit_file",
 	"disconnect",
+	"pc_off",
 ]
 
 const QUEST_TYPES: PackedStringArray = ["main", "side", "radiant"]
@@ -487,6 +488,10 @@ func _validate_effects(where: String, effects: Array, quests: Dictionary) -> voi
 				errors.append("%s: reveal_name — нет персонажа '%s' в characters.json" % [where, effect[type]])
 			if type == "start_dialogue" and not _dialogues.is_empty() and not _dialogues.has(str(effect[type])):
 				errors.append("%s: start_dialogue ссылается на несуществующий диалог '%s'" % [where, effect[type]])
+			if type == "end_game":
+				var last: String = str((effect[type] as Dictionary).get("dialogue", "")) if effect[type] is Dictionary else ""
+				if last.is_empty() or (not _dialogues.is_empty() and not _dialogues.has(last)):
+					errors.append("%s: end_game ссылается на несуществующий диалог '%s'" % [where, last])
 			if type == "send_text" and not _messages.is_empty():
 				var text_id: String = str((effect[type] as Dictionary).get("id", "")) if effect[type] is Dictionary else str(effect[type])
 				if not _messages.has(text_id):

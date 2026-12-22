@@ -163,16 +163,69 @@ func test_job6_hidden_copy_shows_only_after_done() -> void:
 	assert_true(GameState.has_flag("world.job6_kept"))
 
 
-func test_job6_closes_by_deleting_without_choice() -> void:
+const JOB6_DOC: String = "/home/work/proekt_itog.doc"
+const JOB6_BASE: String = "/home/corp/baza_klientov.db"
+
+
+func _enter_job6() -> void:
 	_start_job_chain()
+	# Неделя дошла до шестого заказа.
+	Quests._enter_stage("side_first_job", "job_6")
 	_unlock("side_job_6")
 	run("connect 203.0.113.61")
-	run("get /home/work/proekt_itog.doc")
-	run("rm /home/corp/baza_klientov.db")
-	_report()
-	assert_true(GameState.is_quest_completed("side_job_6"), "выбора нет: удалил и отписался — заказ закрыт")
-	assert_false(GameState.has_flag("world.job6_kept"), "не копировал — скрытая цель не сделана")
+
+
+func _texts() -> Array:
+	return Messenger.thread("roommate").map(func(e: Dictionary) -> String: return Messenger.text_of(e))
+
+
+## Предупреждение — на первое из действий: прочитал, забрал документ или удалил базу.
+func test_job6_warning_comes_on_any_first_step() -> void:
+	for command: String in ["cat " + JOB6_DOC, "get " + JOB6_DOC, "rm " + JOB6_BASE]:
+		before_each()
+		_enter_job6()
+		assert_eq(GameState.get_quest_stage("side_job_6"), "do")
+		run(command)
+		assert_eq(GameState.get_quest_stage("side_job_6"), "leave", command)
+		assert_eq(_texts(), ["срочно отключайся от ноутбука", "это Джейн, тебя отслеживают"])
+		assert_eq(Planner.tracked(), "side_first_job")
+		assert_eq(Planner.urgent_seconds("side_first_job"), 30.0, "отсчёт виден у недели")
+
+
+func test_job6_in_time_then_turn_the_pc_off() -> void:
+	_enter_job6()
+	run("get " + JOB6_DOC)
+	run("dc")
+	assert_eq(GameState.get_quest_stage("side_job_6"), "pc_off")
+	assert_eq(_texts().back(), "и приходи на кухню")
+	PcPower.shut_down()
 	assert_true(GameState.has_flag("story.first_job_done"))
+	assert_false(GameEnding.is_running())
+
+
+## Выключил сразу ПК — оба шага закрыты, тупика нет.
+func test_job6_pc_off_at_once() -> void:
+	_enter_job6()
+	run("get " + JOB6_DOC)
+	PcPower.shut_down()
+	assert_true(GameState.has_flag("story.first_job_done"))
+
+
+func test_job6_too_late_ends_the_game() -> void:
+	_enter_job6()
+	run("get " + JOB6_DOC)
+	QuestTimer.tick(60.0)
+	assert_eq(str(GameState.quest_entry("side_job_6")["outcome"]), "failed")
+	assert_eq(str(GameState.quest_entry("side_first_job")["outcome"]), "failed", "неделя провалена вместе с заказом")
+	assert_eq(Planner.tracked(), "", "с экрана пропало")
+	assert_eq(_texts().back(), "Думаю, это конец")
+	assert_false(GameState.has_flag("story.first_job_done"))
+	assert_eq(SaveSystem.block_reason(), SaveSystem.URGENT_ERROR, "проигранную игру не записать")
+	assert_false(DialogueManager.is_active(), "сообщение успевают прочитать")
+	Clock.advance(2)
+	assert_true(DialogueManager.is_active())
+	assert_true(GameEnding.ends_with(DialogueManager.current.id))
+	DialogueManager.drop()
 
 
 func test_job_machines_keep_no_logs_under_cover() -> void:
