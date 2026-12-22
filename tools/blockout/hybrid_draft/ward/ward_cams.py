@@ -16,7 +16,7 @@ def fix():
     me = bpy.data.meshes.new("ward_door_block")
     me.from_pydata(v, [], [(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]); me.materials.append(w)
     o = bpy.data.objects.new("ward_door_block", me); bpy.context.scene.collection.objects.link(o)
-    pulse(); door_wall()
+    pulse(); door_wall(); tap()
     fl = bpy.data.objects["ward_floor"]                     # пол заходит под дверь
     for vv in fl.data.vertices:
         if vv.co.x > 1.0: vv.co.x += 0.10
@@ -38,6 +38,11 @@ def door_wall():
     for name, lim, side in (("ward_skirting_right_a", d0 - 0.07, 1), ("ward_skirting_right_b", d1 + 0.07, -1)):
         for v in bpy.data.objects[name].data.vertices:
             if (v.co.y - lim) * side > 0: v.co.y = lim
+def tap():
+    """Кран ниже: излив проходил сквозь полку под зеркалом (низ полки — 1,06 м), разработчик 22.12.2026."""
+    for sp in bpy.data.objects["ward_tap_spout"].data.splines:
+        for q in sp.points: q.co.z = 0.92 + (q.co.z - 0.92) * 0.55
+    bpy.data.objects["ward_tap_lever"].location.z -= 0.04
 def glow(name, rgb):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
     e = t.nodes.new("ShaderNodeEmission"); e.inputs["Color"].default_value = (*rgb, 1)
