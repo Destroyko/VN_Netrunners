@@ -192,6 +192,18 @@ func test_hero_thought_appears_on_warning() -> void:
 
 
 
+func test_goal_and_thoughts_keep_game_style_on_any_os() -> void:
+	for theme_id: String in ["standard", "hacker"]:
+		GameState.set_var(GameTheme.VAR_PC_THEME, theme_id)
+		var desk: Desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+		add_child_autofree(desk)
+		for type: String in ["QuestTracker", "HeroThoughts"]:
+			var plate: PanelContainer = desk.find_child(type, true, false) as PanelContainer
+			var box: StyleBoxFlat = plate.get_theme_stylebox("panel") as StyleBoxFlat
+			assert_eq(Color(box.bg_color, 1.0), DialogueSkin.color("panel"), "%s, тема %s" % [type, theme_id])
+			assert_gt(box.corner_radius_top_left, 1, "плашка срезана")
+
+
 # --- Банк (gameplay/economy.md) ---------------------------------------------------
 
 func test_bank_shows_bill_and_pays_it() -> void:

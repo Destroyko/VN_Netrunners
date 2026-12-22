@@ -48,6 +48,14 @@ func _ready() -> void:
 	var desktop: Control = (load(Screens.DESKTOP) as PackedScene).instantiate() as Control
 	add_child(desktop)
 	await get_tree().process_frame
+	# Вступительный разговор новой игры закрыл бы стол.
+	DialogueManager.clear()
+	await get_tree().process_frame
+	# SHOT_THOUGHT="текст" — мысль героя внизу стола и строка цели: интерфейс игры поверх ОС.
+	if not OS.get_environment("SHOT_THOUGHT").is_empty():
+		Effects.apply({"unlock_quest": "side_first_job"})
+		await get_tree().create_timer(3.0).timeout
+		EventBus.hero_thought.emit(OS.get_environment("SHOT_THOUGHT"))
 	if not each:
 		for app: String in apps:
 			_open(desktop, app)

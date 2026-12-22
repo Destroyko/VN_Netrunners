@@ -14,6 +14,9 @@ func _init() -> void:
 	name = "HeroThoughts"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Мысль — интерфейс игры, а не окно ОС: вид один при любой теме ПК.
+	theme = DialogueSkin.theme()
+	add_theme_stylebox_override("panel", DialogueSkin.caption_box(1.0))
 	_label = Label.new()
 	add_child(_label)
 	_timer = Timer.new()

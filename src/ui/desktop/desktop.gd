@@ -175,9 +175,9 @@ func _build() -> void:
 	_area.add_child(_windows)
 
 	# Строка цели — поверх окон (её не закрывает ни одно окно), под затемнением, которое добавляется
-	# к столу позже. В теме ОС; клик открывает «Задачи» окном стола.
+	# к столу позже. Это интерфейс игры: вид один при любой теме ПК; клик открывает «Задачи» окном стола.
 	var tracker := QuestTracker.new()
-	tracker.use_theme(theme_id)
+	tracker.use_theme(DialogueSkin.THEME_ID)
 	tracker.place_top_right()
 	tracker.open_requested.connect(func() -> void: open_app("tasks"))
 	_area.add_child(tracker)
