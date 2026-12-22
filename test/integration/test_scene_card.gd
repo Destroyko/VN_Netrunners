@@ -57,6 +57,16 @@ func test_card_shows_energy_hunger_and_money() -> void:
 	assert_eq(card.vitals.money_text(), "%d ₽" % GameState.money)
 
 
+## Полоски — во всю ширину карточки, на любом размере экрана (разработчик, 22.12.2026).
+func test_bars_take_the_whole_card_width() -> void:
+	for unit: float in [1.0, 2.0]:
+		var card: SceneCard = _card()
+		card.show_place("Комната")
+		card.fit(unit)
+		await wait_process_frames(2)
+		assert_gt(card.vitals.bar_width(), card.size.x * 0.75, "масштаб %s" % unit)
+
+
 ## Голод — заглушка: убирается одной настройкой, но открытые ворота показывают шкалу всегда.
 func test_hunger_bar_is_switched_by_balance() -> void:
 	var hud: Dictionary = DataLoader.balance()["hud"] as Dictionary

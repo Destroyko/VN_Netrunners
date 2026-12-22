@@ -1,7 +1,7 @@
 class_name SceneCard
 extends PanelContainer
 ## Карточка сцены, как в визуальных новеллах: слева вверху значок времени суток, фаза и время,
-## под ними — где герой, его бодрость, голод и деньги. На экране всегда, кроме разговоров: прячет и
+## под ними — где герой и деньги, ниже во всю ширину полоски бодрости и голода. На экране всегда, кроме разговоров: прячет и
 ## возвращает её `RoomHud` вместе с остальным интерфейсом (разработчик, 22.12.2026).
 ##
 ## Правил здесь нет: фаза — `Clock.time_of_day()`, место — из данных локации.
@@ -18,7 +18,9 @@ const TIME_FONT_SIZE: int = 16
 const PLACE_FONT_SIZE: int = 20
 
 var vitals: VitalsRow
+var _rows: VBoxContainer
 var _row: HBoxContainer
+var _place_row: HBoxContainer
 var _column: VBoxContainer
 var _icon: TextureRect
 var _time: Label
@@ -32,7 +34,10 @@ func _init() -> void:
 	var row := HBoxContainer.new()
 	_row = row
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
+	_rows = VBoxContainer.new()
+	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_rows)
+	_rows.add_child(row)
 	_icon = TextureRect.new()
 	_icon.name = "Icon"
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -42,6 +47,7 @@ func _init() -> void:
 	row.add_child(_icon)
 	var column := VBoxContainer.new()
 	_column = column
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(column)
 	_time = Label.new()
@@ -52,9 +58,14 @@ func _init() -> void:
 	_place.name = "Title"
 	_place.add_theme_font_override("font", GameTheme.font("heading"))
 	_place.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_place)
+	_place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_place_row = HBoxContainer.new()
+	_place_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_place_row)
+	_place_row.add_child(_place)
 	vitals = VitalsRow.new()
-	column.add_child(vitals)
+	_place_row.add_child(vitals.money)
+	_rows.add_child(vitals)
 	_time.add_theme_color_override("font_color", DialogueSkin.color("text_dim"))
 	_place.add_theme_color_override("font_color", DialogueSkin.color("text"))
 	fit(1.0)
@@ -63,6 +74,8 @@ func _init() -> void:
 ## Размеры под экран: `unit` — во сколько раз экран больше 1280×720.
 func fit(unit: float) -> void:
 	add_theme_stylebox_override("panel", DialogueSkin.hud_box(unit))
+	_rows.add_theme_constant_override("separation", roundi(6 * unit))
+	_place_row.add_theme_constant_override("separation", roundi(16 * unit))
 	_row.add_theme_constant_override("separation", roundi(12 * unit))
 	_column.add_theme_constant_override("separation", roundi(2 * unit))
 	_icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE) * unit
