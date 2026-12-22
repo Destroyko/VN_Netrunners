@@ -113,6 +113,38 @@ func test_escape_opens_menu_over_dialogue_and_closes_it() -> void:
 	assert_false(menu.visible, "второй Esc закрывает меню")
 
 
+func test_settings_open_from_pause_and_apply_at_once() -> void:
+	# Настройки пишутся в настоящий файл — вернём его как был.
+	var kept: PackedByteArray = FileAccess.get_file_as_bytes(AppSettings.PATH)
+	DialogueManager.request("dlg_test")
+	var menu: PauseMenu = DialogueOverlay.pause_menu()
+	var scene: Node = get_tree().current_scene
+	menu.open()
+	(menu.find_child("Settings", true, false) as Button).pressed.emit()
+	var screen: Control = menu.get_node("SettingsScreen") as Control
+	var toggle: CheckButton = screen.get_node("Rows/TextSound") as CheckButton
+	var was: bool = DialogueOverlay.typing_sound().enabled
+	toggle.button_pressed = not was
+	assert_eq(DialogueOverlay.typing_sound().enabled, not was, "стук переключился посреди разговора")
+	(screen.get_node("Rows/Back") as Button).pressed.emit()
+	assert_true(menu.visible, "«Назад» — в паузу")
+	assert_true(menu.get_node("Rows").visible)
+	assert_true(Clock.is_paused_by(PauseMenu.PAUSE_REASON))
+	assert_eq(get_tree().current_scene, scene, "сцена на месте")
+	assert_not_null(DialogueManager.current, "разговор на месте")
+	menu.open_settings()
+	_press_escape()
+	assert_true(menu.visible, "Esc из настроек — в паузу")
+	_press_escape()
+	assert_false(menu.visible, "второй Esc — в игру")
+
+	if kept.is_empty():
+		DirAccess.remove_absolute(AppSettings.PATH)
+	else:
+		FileAccess.open(AppSettings.PATH, FileAccess.WRITE).store_buffer(kept)
+	EventBus.settings_changed.emit()
+
+
 func test_menu_load_button_disabled_without_saves() -> void:
 	DialogueManager.request("dlg_test")
 	var menu: PauseMenu = DialogueOverlay.pause_menu()

@@ -6,6 +6,8 @@ extends Node
 
 # --- Состояние игры (шлёт GameState) ----------------------------------------
 
+## Игрок поменял настройку: кто держит её у себя, перечитывает.
+signal settings_changed
 signal flag_changed(flag: String, value: bool)
 signal var_changed(key: String, value: Variant)
 signal money_changed(money: int, delta: int)

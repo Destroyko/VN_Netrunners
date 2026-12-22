@@ -11,12 +11,17 @@ const PAUSE_REASON: String = "menu"
 signal main_menu_requested
 
 var _status: Label
+var _rows: VBoxContainer
+var _panel: MenuPanel
+var _settings: Control
 
 
 func _init() -> void:
 	name = "PauseMenu"
 	# Меню паузы накрывает экран: строка цели под ним не нужна.
 	add_to_group(QuestTracker.COVER_GROUP)
+	# Выше подписи предмета под курсором (`MaskButton`, z 10): она оставалась поверх меню.
+	z_index = 20
 	visible = false
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -35,6 +40,7 @@ func _init() -> void:
 	_button(box, "Continue", Loc.t("Продолжить"), close)
 	_button(box, "Save", Loc.t("Сохранить игру"), save)
 	_button(box, "Load", Loc.t("Загрузить"), load_latest)
+	_button(box, "Settings", Loc.t("Настройки"), open_settings)
 	_button(box, "MainMenu", Loc.t("В главное меню"), func() -> void:
 		close()
 		main_menu_requested.emit())
@@ -42,7 +48,8 @@ func _init() -> void:
 	_status.name = "Status"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status)
-	MenuPanel.attach(self, box, false, true)
+	_rows = box
+	_panel = MenuPanel.attach(self, box, false, true)
 
 
 func open() -> void:
@@ -54,13 +61,45 @@ func open() -> void:
 
 
 func close() -> void:
+	close_settings()
 	hide()
 	Clock.resume(PAUSE_REASON)
 
 
+## Esc: из настроек — в паузу, из паузы — в игру.
+func back() -> void:
+	if _settings != null:
+		close_settings()
+	else:
+		close()
+
+
+## Настройки поверх паузы: сцену не меняем, иначе игра за меню пропала бы.
+func open_settings() -> void:
+	if _settings != null:
+		return
+	_settings = (load(Screens.SETTINGS) as PackedScene).instantiate() as Control
+	_settings.set("in_game", true)
+	_settings.connect("closed", close_settings)
+	add_child(_settings)
+	_rows.hide()
+	_panel.hide()
+
+
+func close_settings() -> void:
+	if _settings == null:
+		return
+	_settings.queue_free()
+	_settings = null
+	_rows.show()
+	_panel.show()
+	if visible:
+		(find_child("Settings", true, false) as Button).grab_focus()
+
+
 func toggle() -> void:
 	if visible:
-		close()
+		back()
 	else:
 		open()
 

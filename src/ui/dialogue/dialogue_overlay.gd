@@ -122,6 +122,7 @@ func _ready() -> void:
 	_set_shown(false)
 	_show_journal(false)
 	EventBus.dialogue_started.connect(func(_id: String) -> void: _on_started())
+	EventBus.settings_changed.connect(_read_settings)
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _on_node_changed())
 	# Следующий разговор ждёт в очереди или уже начат двигателем сюжета (он слышит конец раньше окна) —
 	# окно остаётся.
@@ -200,11 +201,16 @@ func _close_panels() -> void:
 		_pause.close()
 
 
-func _on_started() -> void:
+## Скорость и стук текста. Зовётся и посреди разговора: настройки открываются из паузы.
+func _read_settings() -> void:
 	var settings := AppSettings.new()
 	settings.load_from()
 	_chars_per_second = settings.text_speed
 	_typing_sound.enabled = settings.text_sound
+
+
+func _on_started() -> void:
+	_read_settings()
 	_apply_theme()
 	# Консоль под окном держит фокус — пробел уходил бы в неё, а не в разговор.
 	get_viewport().gui_release_focus()
@@ -358,7 +364,8 @@ func _process(delta: float) -> void:
 		and not DialogueManager.current.has_choices() and not DialogueManager.current.has_input()
 	if not box.visible or not is_typing():
 		return
-	_typing += delta * _chars_per_second
+	# Скорость «сразу» могли выбрать посреди реплики — остаток показываем целиком.
+	_typing += delta * _chars_per_second if _chars_per_second > 0.0 else float(_text.get_total_character_count())
 	var before: int = _text.visible_characters
 	_text.visible_characters = int(_typing)
 	# Под меню игры текст допечатывается молча.
@@ -475,7 +482,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _pause.visible:
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
-			_pause.close()
+			_pause.back()
 		return
 	# Esc во время разговора — меню игры поверх окна (комната и стол Esc в разговоре пропускают).
 	if DialogueManager.is_active() and event.is_action_pressed("ui_cancel"):

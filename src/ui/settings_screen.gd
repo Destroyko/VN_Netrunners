@@ -5,6 +5,11 @@ extends Control
 ## Сохраняем сразу при изменении: отдельная кнопка «Применить» на двух настройках —
 ## лишний шаг, на котором игрок теряет изменения, если уйдёт назад.
 
+signal closed
+
+## Открыты поверх игры из паузы: позади сцена, «Назад» возвращает в паузу, а не в главное меню.
+var in_game: bool = false
+
 var _settings := AppSettings.new()
 
 @onready var _volume: HSlider = $Rows/VolumeRow/Volume
@@ -34,7 +39,7 @@ func _ready() -> void:
 	_add_text_sound()
 	_add_language()
 	$Rows/Back.pressed.connect(_on_back)
-	MenuPanel.attach(self, $Rows)
+	MenuPanel.attach(self, $Rows, not in_game)
 
 
 ## Скорость текста в диалогах (docs/tech/dialogue-format.md): строка собирается кодом, чтобы не
@@ -170,7 +175,11 @@ func _apply_and_save() -> void:
 	var err: Error = _settings.save_to()
 	if err != OK:
 		push_error("Настройки не сохранились: ошибка %d" % err)
+	EventBus.settings_changed.emit()
 
 
 func _on_back() -> void:
+	if in_game:
+		closed.emit()
+		return
 	get_tree().change_scene_to_file(Screens.MAIN_MENU)
