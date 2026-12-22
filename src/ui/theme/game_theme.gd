@@ -224,6 +224,10 @@ static func _make(id: String) -> Theme:
 		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 			var none := StyleBoxEmpty.new()
 			none.set_content_margin_all(4)
+			if kind == "CheckButton":
+				# Подпись переключателя — вровень с подписями соседних строк.
+				none.content_margin_left = 0
+				none.content_margin_right = 0
 			theme.set_stylebox(state, kind, none)
 	var tick: int = mini(3, corner_radius(id))
 	theme.set_icon("unchecked", "CheckBox", _svg_icon(
@@ -239,6 +243,29 @@ static func _make(id: String) -> Theme:
 	theme.set_icon("checked_disabled", "CheckBox", theme.get_icon("checked", "CheckBox"))
 	theme.set_icon("arrow", "OptionButton", _svg_icon(
 		'<path d="M5 7 L9 11 L13 7" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' % _hex(dim)))
+
+	# Переключатель и ползунок — той же формы, что и всё внутри окна.
+	for on: bool in [false, true]:
+		var knob: Texture2D = _svg_icon('<rect x="1" y="7" width="38" height="20" rx="%d" fill="%s" stroke="%s" stroke-width="1.5"/><rect x="%d" y="11" width="12" height="12" rx="%d" fill="%s"/>' % [
+			tick * 3, _hex(accent if on else background), _hex(accent if on else border), 23 if on else 5, tick * 2, _hex(on_accent if on else dim)], 40)
+		var state_name: String = "checked" if on else "unchecked"
+		for suffix: String in ["", "_disabled", "_mirrored", "_disabled_mirrored"]:
+			theme.set_icon(state_name + suffix, "CheckButton", knob)
+	var rail := StyleBoxFlat.new()
+	rail.bg_color = background
+	rail.border_color = border
+	rail.set_border_width_all(1)
+	rail.set_corner_radius_all(tick)
+	rail.content_margin_top = 4
+	rail.content_margin_bottom = 4
+	var filled := rail.duplicate() as StyleBoxFlat
+	filled.bg_color = accent
+	filled.border_color = accent
+	theme.set_stylebox("slider", "HSlider", rail)
+	theme.set_stylebox("grabber_area", "HSlider", filled)
+	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	for grabber: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		theme.set_icon(grabber, "HSlider", _svg_icon('<rect x="4" y="0" width="10" height="18" rx="%d" fill="%s"/>' % [tick, _hex(text)]))
 
 	# Полосы прокрутки — тонкие, ползунок цвета рамки, под мышью темнее, при перетаскивании акцент.
 	for kind: String in ["VScrollBar", "HScrollBar"]:

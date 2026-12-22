@@ -34,6 +34,7 @@ func _ready() -> void:
 	_add_text_sound()
 	_add_language()
 	$Rows/Back.pressed.connect(_on_back)
+	MenuPanel.attach(self, $Rows)
 
 
 ## Скорость текста в диалогах (docs/tech/dialogue-format.md): строка собирается кодом, чтобы не
@@ -43,7 +44,7 @@ func _add_text_speed() -> void:
 	row.name = "TextSpeedRow"
 	var label := Label.new()
 	label.text = Loc.t("Скорость текста")
-	label.custom_minimum_size = Vector2(160, 0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	var speed := OptionButton.new()
 	speed.name = "TextSpeed"
@@ -82,7 +83,7 @@ func _add_language() -> void:
 	row.name = "LanguageRow"
 	var label := Label.new()
 	label.text = Loc.t("Язык")
-	label.custom_minimum_size = Vector2(160, 0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	var choice := OptionButton.new()
 	choice.name = "Language"

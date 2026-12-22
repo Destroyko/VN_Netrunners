@@ -24,7 +24,8 @@ func _ready() -> void:
 	$Rows/Settings.pressed.connect(_on_settings)
 	$Rows/About.pressed.connect(_on_about)
 	$Rows/Quit.pressed.connect(_on_quit)
-	$Rows/NewGame.grab_focus()
+	MenuPanel.attach(self, $Rows)
+	(_continue_button if not _continue_button.disabled else $Rows/NewGame as Button).grab_focus()
 	if settings.language.is_empty() and Loc.available().size() > 1:
 		_ask_language(settings)
 

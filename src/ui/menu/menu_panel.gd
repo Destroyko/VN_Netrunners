@@ -1,0 +1,117 @@
+class_name MenuPanel
+extends Panel
+## Панель меню игры у левого края: главное меню, пауза, настройки, «Об игре» (docs/art/themes.md,
+## «Меню игры»). Пункты — простым текстом, выбранный цветом акцента и с чертой слева. Тон и линия — как у
+## панели реплики (`DialogueSkin`). Содержимое — столбец `rows` экрана; здесь только вид и размеры.
+
+const WIDTH: float = 624.0
+const WIDTH_NARROW: float = 440.0
+const INSET: float = 90.0
+const INSET_NARROW: float = 60.0
+const TOP: float = 150.0
+const TOP_LOW: float = 90.0
+const ITEM_HEIGHT: float = 54.0
+const TITLE_SIZE: float = 34.0
+const GAME_TITLE_SIZE: float = 55.0
+const ITEM_SIZE: float = 26.0
+const TEXT_SIZE: float = 18.0
+
+var _rows: VBoxContainer
+var _narrow: bool = false
+## Своя копия темы: размер шрифта меню свой, а тема диалога меняет его под себя.
+var _theme_copy: Theme
+
+
+## Поставить столбец `rows` экрана на панель. `backdrop` — залить экран позади (за паузой видна комната).
+static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, narrow: bool = false) -> MenuPanel:
+	var panel := MenuPanel.new()
+	panel.name = "MenuPanel"
+	panel._rows = rows
+	panel._narrow = narrow
+	screen.add_child(panel)
+	screen.move_child(panel, rows.get_index())
+	if backdrop:
+		var back := ColorRect.new()
+		back.name = "Backdrop"
+		back.color = DialogueSkin.color("background")
+		back.set_anchors_preset(Control.PRESET_FULL_RECT)
+		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		screen.add_child(back)
+		screen.move_child(back, 0)
+	return panel
+
+
+func _ready() -> void:
+	_theme_copy = DialogueSkin.theme().duplicate() as Theme
+	_rows.theme = _theme_copy
+	set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	_rows.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_rows.grow_horizontal = Control.GROW_DIRECTION_END
+	_rows.grow_vertical = Control.GROW_DIRECTION_END
+	for child: Node in _rows.get_children():
+		if _is_item(child):
+			_wire(child as Button)
+	get_viewport().size_changed.connect(fit)
+	fit()
+
+
+func fit() -> void:
+	var unit: float = RoomHud.unit_for(get_viewport_rect().size)
+	var width: float = roundf((WIDTH_NARROW if _narrow else WIDTH) * unit)
+	var inset: float = roundf((INSET_NARROW if _narrow else INSET) * unit)
+	offset_right = width
+	var style: StyleBoxFlat = DialogueSkin.panel_box(unit)
+	# Панель во всю высоту: линия только справа, срезать нечего.
+	style.border_width_top = 0
+	style.corner_radius_top_right = 0
+	add_theme_stylebox_override("panel", style)
+	_theme_copy.default_font_size = roundi(TEXT_SIZE * unit)
+	var game_title: bool = _rows.has_node("Subtitle")
+	_rows.position = Vector2(inset, roundf((TOP if game_title or _narrow else TOP_LOW) * unit))
+	_rows.size = Vector2(width - inset * 1.7, 0)
+	_rows.add_theme_constant_override("separation", roundi((6.0 if game_title or _narrow else 12.0) * unit))
+	for child: Node in _rows.get_children():
+		if _is_item(child):
+			_style_item(child as Button, unit)
+		elif child.name == "Title":
+			var title: Label = child as Label
+			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			title.add_theme_font_override("font", GameTheme.font("heading"))
+			title.add_theme_font_size_override("font_size", roundi((GAME_TITLE_SIZE if game_title else TITLE_SIZE) * unit))
+			# Под заголовком экрана — воздух; у названия игры его даёт подпись и отступ.
+			title.custom_minimum_size.y = 0.0 if game_title else roundf(66 * unit)
+		elif child.name == "Subtitle":
+			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			(child as Label).add_theme_color_override("font_color", DialogueSkin.color("text_dim"))
+		elif child.name == "Spacer":
+			(child as Control).custom_minimum_size.y = roundf(28 * unit)
+
+
+## Пункт меню — обычная кнопка; выпадающие списки и переключатели остаются собой.
+func _is_item(node: Node) -> bool:
+	return node.get_class() == "Button"
+
+
+## Мышь и клавиатура ведут один и тот же выбор: подсвечен всегда один пункт.
+func _wire(button: Button) -> void:
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.mouse_entered.connect(func() -> void:
+		if not button.disabled:
+			button.grab_focus())
+
+
+func _style_item(button: Button, unit: float) -> void:
+	button.custom_minimum_size.y = roundf(ITEM_HEIGHT * unit)
+	button.add_theme_font_size_override("font_size", roundi(ITEM_SIZE * unit))
+	var accent: Color = DialogueSkin.color("accent")
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.draw_center = false
+		box.border_width_left = roundi(3 * unit)
+		box.border_color = accent if state == "focus" else Color(accent, 0.0)
+		box.content_margin_left = roundf(20 * unit)
+		button.add_theme_stylebox_override(state, box)
+	button.add_theme_color_override("font_color", DialogueSkin.color("text"))
+	for role: String in ["font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(role, accent)
+	button.add_theme_color_override("font_disabled_color", DialogueSkin.color("text_dim").lerp(DialogueSkin.color("panel"), 0.4))

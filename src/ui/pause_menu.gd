@@ -26,11 +26,12 @@ func _init() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.custom_minimum_size = Vector2(240, 0)
+	box.name = "Rows"
 	add_child(box)
+	var title := Label.new()
+	title.name = "Title"
+	title.text = Loc.t("Пауза")
+	box.add_child(title)
 	_button(box, "Continue", Loc.t("Продолжить"), close)
 	_button(box, "Save", Loc.t("Сохранить игру"), save)
 	_button(box, "Load", Loc.t("Загрузить"), load_latest)
@@ -39,8 +40,9 @@ func _init() -> void:
 		main_menu_requested.emit())
 	_status = Label.new()
 	_status.name = "Status"
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status)
+	MenuPanel.attach(self, box, false, true)
 
 
 func open() -> void:

@@ -27,7 +27,7 @@ func _run() -> void:
 	GameState.reset()
 	Clock.reset_pauses()
 	GameState.minute = 21 * 60
-	for screen: Array in [[Screens.MAIN_MENU, "main_menu"], ["res://src/ui/settings_screen.tscn", "settings"], ["res://src/ui/new_game.tscn", "new_game"]]:
+	for screen: Array in [[Screens.MAIN_MENU, "main_menu"], ["res://src/ui/settings_screen.tscn", "settings"], ["res://src/ui/new_game.tscn", "new_game"], [Screens.ABOUT, "about"]]:
 		get_tree().change_scene_to_file(str(screen[0]))
 		await _wait(0.4)
 		await _shot(str(screen[1]))

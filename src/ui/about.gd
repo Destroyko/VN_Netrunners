@@ -11,6 +11,8 @@ extends Control
 
 func _ready() -> void:
 	$Rows/Back.pressed.connect(_on_back)
+	MenuPanel.attach(self, $Rows)
+	$Rows/Back.grab_focus()
 	_text.text = "\n".join([
 		Loc.t("Версия: %s") % ProjectSettings.get_setting("application/config/version", "0.0.0"),
 		Loc.t("Движок: Godot %s") % Engine.get_version_info().get("string", "?"),

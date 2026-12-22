@@ -21,6 +21,28 @@ func test_main_menu_has_all_buttons() -> void:
 		assert_not_null(button, "кнопка на месте: " + button_name)
 
 
+func test_continue_is_first_and_one_item_is_lit() -> void:
+	var menu: Node = _open(Screens.MAIN_MENU)
+	var items: Array = menu.get_node("Rows").get_children().filter(func(n: Node) -> bool: return n is Button)
+	assert_eq((items[0] as Button).name, &"Continue")
+	(menu.get_node("Rows/Settings") as Button).mouse_entered.emit()
+	assert_true((menu.get_node("Rows/Settings") as Button).has_focus(), "мышь переносит выбор")
+	assert_false((menu.get_node("Rows/NewGame") as Button).has_focus())
+
+
+func test_menu_panel_fills_left_side_and_holds_rows() -> void:
+	for path: String in [Screens.MAIN_MENU, Screens.SETTINGS, Screens.ABOUT]:
+		var screen: Control = _open(path) as Control
+		await wait_process_frames(2)
+		var panel: Rect2 = (screen.get_node("MenuPanel") as Control).get_global_rect()
+		assert_eq(panel.position, Vector2.ZERO, path)
+		assert_almost_eq(panel.size.y, screen.get_viewport_rect().size.y, 1.0, path)
+		# Экран теста крошечный, поэтому по высоте сверяем с наименьшим окном игры (720).
+		var rows: Rect2 = (screen.get_node("Rows") as Control).get_global_rect()
+		assert_lt(rows.end.x, panel.end.x, "по ширине помещается: " + path)
+		assert_lt(rows.end.y, 720.0, "по высоте помещается: " + path)
+
+
 func test_continue_is_disabled_until_saves_exist() -> void:
 	# Свой пустой каталог: настоящие сохранения разработчика тест не видит и не трогает.
 	SaveSystem.dir = "user://test_saves_menu"
@@ -225,6 +247,7 @@ func test_usb_window_inserts_flash_and_ejects() -> void:
 	assert_eq(Inventory.count("item_flash_backup", Inventory.HERO), 0)
 	assert_false(usb.can_insert({"inventory_uid": uid}), "гнездо занято")
 	InventoryOverlay.open_usb()
+	InventoryOverlay.select(str(Room.inserted()["uid"]))
 	InventoryOverlay.detail("Eject").emit_signal("pressed")
 	assert_eq(Inventory.count("item_flash_backup", Inventory.HERO), 1, "вынул — снова в инвентаре")
 	InventoryOverlay.close()
@@ -237,6 +260,7 @@ func test_flash_stays_in_the_pc_when_the_inventory_is_full() -> void:
 	for i: int in Inventory.capacity(Inventory.HERO):
 		Inventory.add(Inventory.HERO, "food_noodles")
 	InventoryOverlay.open_usb()
+	InventoryOverlay.select(str(Room.inserted()["uid"]))
 	InventoryOverlay.detail("Eject").emit_signal("pressed")
 	assert_false(Room.inserted().is_empty())
 	assert_string_contains(InventoryOverlay.status_text(), "заполнен")
