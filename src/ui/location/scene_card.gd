@@ -1,15 +1,15 @@
 class_name SceneCard
 extends PanelContainer
-## Карточка сцены, как в визуальных новеллах, сверху вниз: значок и слово фазы суток, крупное время с датой
-## и деньги; место — своей строкой; полоски бодрости и голода. На экране всегда, кроме разговоров: прячет и
+## Карточка сцены, как в визуальных новеллах, сверху вниз: значок и слово фазы суток, крупное время с датой;
+## место — своей строкой; полоски бодрости и голода. На экране всегда, кроме разговоров: прячет и
 ## возвращает её `RoomHud` вместе с остальным интерфейсом (разработчик, 22.12.2026).
 ##
 ## Правил здесь нет: фаза — `Clock.time_of_day()`, место — из данных локации.
 
-## Ширина постоянная: карточка не прыгает от времени, суммы и названия места.
-const WIDTH: float = 310.0
-const PHASE_WIDTH: float = 58.0
-const ICON_SIZE: float = 42.0
+## Ширина постоянная: карточка не прыгает от времени и названия места.
+const WIDTH: float = 216.0
+const PHASE_WIDTH: float = 46.0
+const ICON_SIZE: float = 30.0
 ## Фаза суток → слово и значок (`assets/_source/icons/glyphs/time_*.svg`).
 const PHASES: Dictionary = {
 	"morning": {"word": "Утро", "icon": "time_morning"},
@@ -17,10 +17,10 @@ const PHASES: Dictionary = {
 	"evening": {"word": "Вечер", "icon": "time_evening"},
 	"night": {"word": "Ночь", "icon": "time_night"},
 }
-const PHASE_FONT_SIZE: int = 15
-const TIME_FONT_SIZE: int = 34
-const DATE_FONT_SIZE: int = 16
-const PLACE_FONT_SIZE: int = 22
+const PHASE_FONT_SIZE: int = 13
+const TIME_FONT_SIZE: int = 26
+const DATE_FONT_SIZE: int = 14
+const PLACE_FONT_SIZE: int = 17
 
 var vitals: VitalsRow
 var _rows: VBoxContainer
@@ -60,8 +60,6 @@ func _init() -> void:
 	_time.add_theme_font_override("font", GameTheme.font("heading"))
 	_date = _label("Date", "text_dim", _clock_box)
 	vitals = VitalsRow.new()
-	vitals.money.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_head.add_child(vitals.money)
 	_line = ColorRect.new()
 	_line.color = DialogueSkin.color("border")
 	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -97,8 +95,8 @@ func _label(node_name: String, tone: String, parent: Control) -> Label:
 func fit(unit: float) -> void:
 	add_theme_stylebox_override("panel", DialogueSkin.hud_box(unit))
 	custom_minimum_size.x = roundf(WIDTH * unit)
-	_rows.add_theme_constant_override("separation", roundi(6 * unit))
-	_head.add_theme_constant_override("separation", roundi(14 * unit))
+	_rows.add_theme_constant_override("separation", roundi(4 * unit))
+	_head.add_theme_constant_override("separation", roundi(12 * unit))
 	_phase_box.add_theme_constant_override("separation", 0)
 	_phase_box.custom_minimum_size.x = roundf(PHASE_WIDTH * unit)
 	_clock_box.add_theme_constant_override("separation", roundi(-4 * unit))

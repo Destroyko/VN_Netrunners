@@ -57,6 +57,26 @@ func test_icons_do_what_their_keys_do() -> void:
 	(room.call("pause_menu") as PauseMenu).close()
 
 
+## Деньги — плашкой под значками; под открытым телефоном её нет, сумма видна в нём самом.
+func test_money_plate_follows_the_account_and_hides_under_the_phone() -> void:
+	GameState.add_money(50)
+	await wait_process_frames(2)
+	assert_eq(_hud().money.money_text(), Money.text(GameState.money))
+	assert_true(_hud().money.visible)
+	var right: float = _hud().money.get_rect().end.x
+	GameState.add_money(125000)
+	await wait_process_frames(2)
+	assert_almost_eq(_hud().money.get_rect().end.x, right, 1.0, "длинная сумма растёт влево")
+	assert_almost_eq(_hud().money.offset_right, _hud().icons.offset_right, 1.0, "вровень со значками")
+	assert_gt(_hud().tracker.offset_top, _hud().money.offset_top, "строка цели — ниже денег")
+	_icon("phone")
+	await wait_process_frames(2)
+	assert_false(_hud().money.visible)
+	_icon("phone")
+	await wait_process_frames(2)
+	assert_true(_hud().money.visible)
+
+
 func test_caption_with_key_under_mouse() -> void:
 	_hud().icons.button("phone").mouse_entered.emit()
 	assert_eq(_hud().icons.caption_text(), "Телефон · Q")

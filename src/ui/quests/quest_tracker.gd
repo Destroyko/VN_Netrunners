@@ -192,15 +192,16 @@ func _fit_width() -> void:
 
 
 func _apply_visibility() -> void:
-	var shown: bool = _has_goal and not _in_dialogue and not _covered()
+	var shown: bool = _has_goal and not _in_dialogue and not is_covered(self)
 	if visible != shown:
 		visible = shown
 
 
-func _covered() -> bool:
-	if not is_inside_tree():
+## Поверх комнаты что-то открыто (телефон, меню паузы, чтение, затемнение).
+static func is_covered(from: Node) -> bool:
+	if not from.is_inside_tree():
 		return false
-	for node: Node in get_tree().get_nodes_in_group(COVER_GROUP):
+	for node: Node in from.get_tree().get_nodes_in_group(COVER_GROUP):
 		var item: CanvasItem = node as CanvasItem
 		if item != null and item.is_visible_in_tree():
 			return true

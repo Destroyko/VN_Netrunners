@@ -1,5 +1,5 @@
 extends GutTest
-## Карточка сцены (как в новеллах): значок и слово фазы суток, время, место, бодрость, голод, деньги.
+## Карточка сцены (как в новеллах): значок и слово фазы суток, время, место, бодрость, голод.
 
 
 func before_each() -> void:
@@ -48,13 +48,11 @@ func test_room_scene_has_card_top_left() -> void:
 	assert_string_contains(str(room.call("clock_text")), "День")
 
 
-func test_card_shows_energy_hunger_and_money() -> void:
+func test_card_shows_energy() -> void:
 	var card: SceneCard = _card()
 	Needs.set_energy(33.0)
 	EventBus.needs_changed.emit()
 	assert_almost_eq(card.vitals.energy_value(), 33.0, 0.6, "настоящая бодрость")
-	GameState.add_money(50)
-	assert_eq(card.vitals.money_text(), Money.text(GameState.money))
 
 
 ## Полоски — во всю ширину карточки, на любом размере экрана (разработчик, 22.12.2026).

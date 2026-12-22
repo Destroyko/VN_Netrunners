@@ -2,17 +2,14 @@ class_name VitalsRow
 extends VBoxContainer
 ## Самочувствие в карточке сцены: бодрость и голод, каждая полоска своей строкой во всю ширину карточки
 ## (docs/gameplay/locations.md, «Интерфейс комнаты»). Точное число — во всплывающей подсказке.
-## Деньги считает тоже он, но надпись `money` карточка ставит в верхнюю строку, справа от времени.
-## Только читает `Needs` и `GameState` и слушает шину.
+## Только читает `Needs` и слушает шину.
 ##
 ## Голод до ворот `gate.hunger` — заглушка: шкала стоит на месте. Убрать её — `hud.show_hunger` в balance.json.
 
 ## Ширину полоске даёт карточка, здесь только высота.
-const BAR_HEIGHT: float = 10.0
-const ICON_SIZE: float = 18.0
-const MONEY_FONT_SIZE: int = 18
+const BAR_HEIGHT: float = 7.0
+const ICON_SIZE: float = 15.0
 
-var money: Label
 var _energy: ProgressBar
 var _hunger: ProgressBar
 var _icons: Array[TextureRect] = []
@@ -23,18 +20,11 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_energy = _bar("Energy", "energy", DialogueSkin.color("ok"))
 	_hunger = _bar("Hunger", "food", DialogueSkin.color("warn"))
-	money = Label.new()
-	money.name = "Money"
-	money.add_theme_font_override("font", GameTheme.font("heading"))
-	money.add_theme_color_override("font_color", DialogueSkin.color("text"))
-	money.tooltip_text = Loc.t("Деньги на счету")
-	money.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 func _ready() -> void:
 	EventBus.time_advanced.connect(func(_m: int, _p: int) -> void: refresh())
 	EventBus.needs_changed.connect(refresh)
-	EventBus.money_changed.connect(func(_now: int, _delta: int) -> void: refresh())
 	EventBus.flag_changed.connect(func(flag: String, _value: bool) -> void:
 		if flag == Gates.HUNGER:
 			refresh())
@@ -49,7 +39,6 @@ func refresh() -> void:
 	_hunger.max_value = Needs.satiety_max()
 	_hunger.value = Needs.satiety()
 	_tip(_hunger, Loc.t("Сытость: %d / %d") % [int(Needs.satiety()), int(Needs.satiety_max())])
-	money.text = Money.text(GameState.money)
 
 
 static func hunger_shown() -> bool:
@@ -65,7 +54,6 @@ func fit(unit: float) -> void:
 		(icon.get_parent() as Control).add_theme_constant_override("separation", roundi(8 * unit))
 	for bar: ProgressBar in [_energy, _hunger]:
 		bar.custom_minimum_size = Vector2(0, roundf(BAR_HEIGHT * unit))
-	money.add_theme_font_size_override("font_size", roundi(MONEY_FONT_SIZE * unit))
 
 
 ## Подсказка — на всей паре «значок и полоска»: сама полоска тонкая, мышью в неё не попасть.
@@ -112,7 +100,3 @@ func bar_width() -> float:
 
 func hunger_visible() -> bool:
 	return (_hunger.get_parent() as Control).visible
-
-
-func money_text() -> String:
-	return money.text
