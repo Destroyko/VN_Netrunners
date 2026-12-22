@@ -204,6 +204,22 @@ if E("MASK") and JOBJS:
     pc = sc.render.use_compositing; sc.render.use_compositing = False
     sc.render.filepath = out + "/janemask_h.exr"
     bpy.ops.render.render(write_still=True)
+    # вещи в руках с soft_light в позе (телефон): своя маска — recomp даёт им смягчённый свет персонажа
+    import json as js_
+    with open(CH.POSES_DIR + "/" + E("JANE") + ".json", encoding="utf-8") as f_:
+        soft_ = [k for k, v in js_.load(f_).get("wear", {}).items() if v.get("soft_light")]
+    worn_ = set()
+    for k in soft_:
+        if k in bpy.data.objects:
+            worn_ |= {p.name + ".worn" for p in [bpy.data.objects[k]] + list(bpy.data.objects[k].children_recursive)}
+    if worn_:
+        for o in sc.objects:
+            if o.type in ("MESH", "CURVE", "CURVES") and not o.hide_render:
+                if o not in held:
+                    held.append(o)
+                o.is_holdout = o.name not in worn_
+        sc.render.filepath = out + "/wornmask.exr"
+        bpy.ops.render.render(write_still=True)
     for o in held:
         o.is_holdout = False
     sc.render.film_transparent = ft; sc.render.use_compositing = pc
