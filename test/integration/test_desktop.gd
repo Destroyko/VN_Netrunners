@@ -200,12 +200,15 @@ func test_bank_shows_bill_and_pays_it() -> void:
 	var window: DesktopWindow = desktop.open_app("bank")
 	var bank: BankApp = window.find_child("BankApp", true, false) as BankApp
 	assert_string_contains((bank.find_child("Balance", true, false) as Label).text, "300")
+	var history: ItemList = bank.find_child("History", true, false) as ItemList
+	assert_false(history.visible, "операций нет — рамки нет")
 	var pay: Button = bank.find_child("Pay", true, false) as Button
 	assert_false(pay.disabled)
 	pay.emit_signal("pressed")
 	assert_eq(GameState.money, 100)
 	assert_null(bank.find_child("Pay", true, false), "оплаченный счёт ушёл из списка")
-	assert_eq((bank.find_child("History", true, false) as ItemList).item_count, 1)
+	assert_eq(history.item_count, 1)
+	assert_true(history.visible)
 
 
 func test_bank_pay_button_disabled_without_money() -> void:

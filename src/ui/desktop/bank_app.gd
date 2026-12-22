@@ -58,6 +58,8 @@ func refresh() -> void:
 		_bills.add_child(_bill_row(b))
 	_history.clear()
 	var list: Array = Economy.history()
+	# Пустой список — голая рамка на пол-экрана; пока операций нет, стоит один заголовок.
+	_history.visible = not list.is_empty()
 	for i: int in range(list.size() - 1, -1, -1):
 		var h: Dictionary = list[i]
 		_history.add_item("%s %02d:%02d   %s   %s" % [
