@@ -114,10 +114,17 @@ if JM:
     if os.environ.get("JRIM") == "1":
         # пиксель края — смесь цветов персонажа и фона. Общий свет на всю смесь зажигал светлую стену за тёмными
         # волосами светом персонажа (он ярче угла) — кромка в 1 px. Здесь каждая доля берёт свой свет (22.12.2026)
-        ja_ = bx(al[..., :3] * core, 1) / np.maximum(bx(core, 1), 1e-3)
+        # свет фона — от соседей без персонажа: в самом пикселе края деление Cycles / цвет уже смешано и завышено
+        # (светлая линия у шеи и между прядями хвоста). Цвет персонажа — по соседям с большим покрытием: у тонких
+        # прядей полностью закрытых пикселей нет
+        cw_ = wj ** 4
+        ja_ = bx(al[..., :3] * cw_, 2) / np.maximum(bx(cw_, 2), 1e-3)
         own_ = np.minimum(ja_ * wj, al[..., :3])
-        mix_ = (own_ * lj + (al[..., :3] - own_) * light) / np.maximum(al[..., :3], 1e-4)
-        rim_ = (wj > 0) & (wj < 0.99) & (bx(core, 1) > 0)
+        bw_ = (wj < 0.01).astype(np.float32)
+        nb_ = bx(bw_, 2)
+        bl_ = np.where(nb_ > 0.01, bx(light * bw_, 2) / np.maximum(nb_, 1e-3), light)
+        mix_ = (own_ * lj + (al[..., :3] - own_) * np.minimum(bl_, light)) / np.maximum(al[..., :3], 1e-4)
+        rim_ = (wj > 0) & (wj < 0.99) & (bx(cw_, 2) > 0.02)
         light = np.where(rim_, mix_, light * (1 - wj) + lj * wj)
     else:
         light = light * (1 - wj) + lj * wj

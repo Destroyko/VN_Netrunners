@@ -14,13 +14,16 @@ CAM=$1; PHASE=$2; OUT=$3; POSE=${4:-}
 cd "$(dirname "$0")/../../.."
 H=tools/blockout/hybrid_draft; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; F=${BLEND:-assets/_source/blockout/apartment_lit.blend}
 export RES=${RES:-1920,1080}
+export ALBS=${ALBS:-128}   # выборки прохода цветов: при 32 днём на полу и шторах видно зерно (22.12.2026)
 [ "${DRESS:-}" = empty ] && export PCOFF=1   # компьютера ещё нет: от монитора не идёт свет
 RX=${RES%,*}; RY=${RES#*,}
 case $CAM in
-  frame_living_kitchen) LAROOM="room=living cam=kitchen";;
+  frame_living_kitchen) LAROOM="room=living cam=kitchen"
+    case $PHASE in day|morning) CS=${CS:-2048};; esac;;
   # торшер в кадре: абажур светится зелёным, как его ткань (GLOWCOL — для всех светящихся в кадре; на кухне ленту
   # и подвес он перекрасил бы, поэтому только здесь). Разработчик 17.12.2026
-  frame_living_sofa) LAROOM="room=living cam=sofa"; GLOW_ENV="GLOWCOL=0.28,0.36,0.14 GLOWCORE=1 BLOOM=0.3";;
+  # углы дивана освещены только отражённым светом: при 1024 выборках денойзер оставляет тёмные крапины
+  frame_living_sofa) LAROOM="room=living cam=sofa"; CS=${CS:-2048}; GLOW_ENV="GLOWCOL=0.28,0.36,0.14 GLOWCORE=1 BLOOM=0.3";;
   # дверь Джейн открыта: днём и утром её шторы просвечивают, как в её кадрах (иначе за Джейн чёрная комната)
   frame_corridor_entry) LAROOM="room=corridor cam=entry"
     export CURTSHEER=${CURTSHEER:-$(case $PHASE in day|morning) echo 0.1;; esac)}
@@ -61,6 +64,8 @@ esac
 # торшер (вечер, ночь): спад 1/r и малое пропускание абажура — комната темнее прежнего рецепта, яркость ×1.44
 [ "$PHASE" = evening ] && [ "$CAM" = frame_living_sofa ] && G=3.6
 [ "$PHASE" = night ] && [ "$CAM" = frame_living_sofa ] && G=1.7
+# ночь кухни принята 22.12.2026 вариантом Б: с новым светом при 1.2 холодильник и угол уходили в чёрное
+[ "$PHASE" = night ] && [ "$CAM" = frame_living_kitchen ] && G=1.7
 G=${GAIN:-$G}
 # диван днём с Джейн: щель между бедром и пледом уходила в чёрное — самые тёмные места чуть приподняты (22.12.2026)
 [ "$PHASE" = day ] && [ "$CAM" = frame_living_sofa ] && [ -n "$POSE" ] && export SHLIFT=${SHLIFT:-0.04}

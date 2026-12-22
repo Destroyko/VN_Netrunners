@@ -79,7 +79,9 @@ if "knees" in E("JANE", ""):
 # мониторы Джейн горят только в кадре, где она за компьютером (characters-in-scenes.md)
 # в комнате Джейн ПК горит, только когда она за ним (поза _pc_); пустая комната днём — экраны тёмные
 pc_on = not (A.room_of(sc.camera) == "jane" and "_pc_" not in E("JANE", "")) and not E("PCOFF")   # PCOFF=1 — кадр «ПК выключен»
-A.setup(phase, A.room_of(sc.camera), 32, pc_on)
+# ALBS — выборки EEVEE прохода цветов: при 32 мягкие тени ламп оставляли в цвете материалов мелкое зерно, днём оно
+# видно на полу, стенах и шторах; выборки Cycles его не убирают (22.12.2026)
+A.setup(phase, A.room_of(sc.camera), int(E("ALBS", "32")), pc_on)
 if E("CASEK") and bpy.data.objects.get("rf_case_light"):
     # свет кулеров сквозь сетку корпуса: мощность подобрана под EEVEE, в Cycles пятно на столе ярче самой
     # сетки (разработчик, 21.12.2026) — множитель CASEK
