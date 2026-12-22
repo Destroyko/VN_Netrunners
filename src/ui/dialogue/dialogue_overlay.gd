@@ -18,7 +18,7 @@ extends CanvasLayer
 ## (SPRITE_CENTER) — посередине между краем панели и краем экрана (разработчик, 14.12.2026).
 const BOX_RIGHT: float = 0.58
 ## Две строки реплики и строка кнопок; размер один для всех реплик, чтобы окно не прыгало.
-const BOX_HEIGHT: float = 120.0
+const BOX_HEIGHT: float = 114.0
 const BOX_MARGIN: float = 12.0
 ## Варианты ответа — столбиком прямо над панелью у её правого края, снизу вверх (разработчик,
 ## 17.12.2026): ближе к тексту реплики, ярлык имени слева не задевают. Зазор до панели, px.
@@ -33,15 +33,15 @@ const SPRITE_CENTER: float = 0.79
 const PLAQUE_SIZE: Vector2 = Vector2(240, 320)
 const CHOICES_WIDTH: float = 420.0
 ## Имя крупнее реплики (разработчик, 22.12.2026).
-const SPEAKER_FONT_SIZE: int = 26
+const SPEAKER_FONT_SIZE: int = 24
 ## Реплика: предел длины — docs/story/voice.md, «Длина реплики».
-const TEXT_FONT_SIZE: int = 22
+const TEXT_FONT_SIZE: int = 20
 const CHOICE_FONT_SIZE: int = 18
 const QUICK_FONT_SIZE: int = 15
 const BASE_FONT_SIZE: int = 16
 const JOURNAL_SIZE: Vector2 = Vector2(640, 420)
 ## Чёрный экран: кроме строк на нём ничего нет, поэтому крупнее реплики в окне (разработчик, 22.12.2026).
-const BLACK_FONT_SIZE: int = 31
+const BLACK_FONT_SIZE: int = 29
 ## Все размеры окна — для экрана такого размера; на другом они растут вместе с экраном (tech/resolution.md,
 ## «Окно диалога»): реплика — часть картинки, а не рабочего стола.
 const DESIGN_SIZE: Vector2 = Vector2(1280, 720)
