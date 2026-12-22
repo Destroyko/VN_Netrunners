@@ -1247,8 +1247,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:789
-#: res://src/ui/dialogue/dialogue_overlay.gd:853
+#: res://src/ui/dialogue/dialogue_overlay.gd:796
+#: res://src/ui/dialogue/dialogue_overlay.gd:860
 msgid "История"
 msgstr ""
 
@@ -2020,11 +2020,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:524
+#: res://src/ui/dialogue/dialogue_overlay.gd:531
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:571
+#: res://src/ui/dialogue/dialogue_overlay.gd:578
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2033,11 +2033,11 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:790
+#: res://src/ui/dialogue/dialogue_overlay.gd:797
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:860
+#: res://src/ui/dialogue/dialogue_overlay.gd:867
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2109,7 +2109,7 @@ msgstr ""
 msgid "Пусто"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:320
+#: res://src/ui/location/location_view.gd:321
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
@@ -2169,23 +2169,27 @@ msgstr ""
 msgid "Каждый шаг надо продумывать заранее. Арест — конец игры."
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:33
+#: res://src/ui/pause_menu.gd:38
 msgid "Пауза"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:35
+#: res://src/ui/pause_menu.gd:40
 msgid "Продолжить"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:36
+#: res://src/ui/pause_menu.gd:41
 msgid "Сохранить игру"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:37
+#: res://src/ui/pause_menu.gd:42
 msgid "Загрузить"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:38
+#: res://src/ui/pause_menu.gd:43
+msgid "Настройки"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:44
 msgid "В главное меню"
 msgstr ""
 
@@ -2313,23 +2317,23 @@ msgstr ""
 msgid "Пока хватит. «%s» — прочитано %d %%."
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:46
+#: res://src/ui/settings_screen.gd:71
 msgid "Скорость текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:68
+#: res://src/ui/settings_screen.gd:93
 msgid "Звук набора текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:85
+#: res://src/ui/settings_screen.gd:110
 msgid "Язык"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:108
+#: res://src/ui/settings_screen.gd:133
 msgid "По размеру окна"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:136
+#: res://src/ui/settings_screen.gd:161
 msgid "Авто"
 msgstr ""
 
@@ -3174,7 +3178,7 @@ msgid "Флешка-резерв"
 msgstr ""
 
 #: res://data/items.json
-msgid "Образ обычной ОС и системных файлов. Ставит ОС, если её нет, и возвращает недостающее в /sys. Пользовательские файлы не трогает. Остаётся у героя навсегда."
+msgid "Образ обычной ОС и системных файлов. Ставит ОС, если её нет, и возвращает недостающее в /sys. Пользовательские файлы не трогает."
 msgstr ""
 
 #: res://data/locations/loc_corridor.json

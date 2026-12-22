@@ -362,8 +362,9 @@ static func _make(id: String) -> Theme:
 	theme.set_color("font_disabled_color", "PopupMenu", dim)
 	theme.set_constant("v_separation", "PopupMenu", 8)
 
-	# Подсказка — тёмная плашка на светлой теме и наоборот, как в привычных ОС.
-	var tip: StyleBoxFlat = cut_corners(_box(background if dark else text, background if dark else text, id), id)
+	# Подсказка — тёмная плашка на светлой теме. На тёмной — приподнятая, с рамкой: иначе сливается
+	# с ячейками и полями под ней.
+	var tip: StyleBoxFlat = cut_corners(_box(raised if dark else text, border if dark else text, id), id)
 	tip.content_margin_left = 8
 	tip.content_margin_right = 8
 	tip.content_margin_top = 4
