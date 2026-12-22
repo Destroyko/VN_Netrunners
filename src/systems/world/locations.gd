@@ -34,8 +34,8 @@ static func home() -> String:
 
 
 ## Время суток для фона: ночь, утро, день, вечер, ночь — по тем же границам, что у `Clock`
-## (`balance.json`, `clock.time_of_day_bounds`). Картинки на утро ещё нет — `background_alias`
-## в данных подставляет вместо него день, для каждого кадра отдельно.
+## (`balance.json`, `clock.time_of_day_bounds`). Картинки на какое-то время ещё нет —
+## `background_alias` в данных подставит вместо неё другое время, для каждого кадра отдельно.
 static func time_of_day(minute_of_day: int) -> String:
 	var clock: Dictionary = DataLoader.balance().get("clock", {}) as Dictionary
 	var bounds: Dictionary = clock.get("time_of_day_bounds", DEFAULT_BOUNDS) as Dictionary

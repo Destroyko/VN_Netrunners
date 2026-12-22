@@ -6,7 +6,8 @@
     "color": "#2b2230",
     "image": "res://assets/backgrounds/roommate_room/bg_roommate_room_{time}.png",
     "with": [
-      {"character": "roommate", "pose": "bed", "image": "res://assets/backgrounds/roommate_room/bg_roommate_room_evening_bed.png", "empty": "res://assets/backgrounds/roommate_room/bg_roommate_room_evening.png", "mask": "res://assets/masks/roommate_room/loc_roommate_room_chr_roommate_bed.png"}
+      {"character": "roommate", "pose": "bed", "image": "res://assets/backgrounds/roommate_room/bg_roommate_room_evening_bed.png", "empty": "res://assets/backgrounds/roommate_room/bg_roommate_room_evening.png", "mask": "res://assets/masks/roommate_room/loc_roommate_room_chr_roommate_bed.png"},
+      {"character": "roommate", "pose": "at_pc", "image": "res://assets/backgrounds/roommate_room/bg_roommate_room_night_at_pc.png", "empty": "res://assets/backgrounds/roommate_room/bg_roommate_room_night.png", "mask": "res://assets/masks/roommate_room/loc_roommate_room_chr_roommate_at_pc.png"}
     ]
   },
   "objects": [

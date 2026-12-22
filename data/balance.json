@@ -226,8 +226,7 @@
   "locations": {
     "_note": "Локации (docs/gameplay/locations.md). home — где герой начинает игру и просыпается после вырубания (кадр с кроватью).",
     "home": "loc_room",
-    "_note_time": "Фон по времени суток из clock.time_of_day_bounds: bg_<кадр>_morning / _day / _evening / _night. background_alias — чем заменить время, для которого картинки нет: утро пока рисуется как день.",
-    "background_alias": {"morning": "day"}
+    "_note_time": "Фон по времени суток из clock.time_of_day_bounds: bg_<кадр>_morning / _day / _evening / _night. Есть все четыре. background_alias (необязательно) — чем заменить время, для которого картинки ещё нет: {\"morning\": \"day\"}."
   },
   "dialogue_sprite_tone": {
     "_note": "Тон времени суток на спрайте в окне диалога (docs/art/characters-in-scenes.md): цвет фазы, смешанный с белым на долю strength. Фазы без строки — без тона.",

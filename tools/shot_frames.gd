@@ -1,7 +1,8 @@
 extends Node
 ## Фоны локаций в настоящем окне: кадр, обводка каждого объекта под мышью и рамка экрана монитора.
 ##   godot --path . res://tools/shot_frames.tscn -- loc_corridor@1290 loc_room@1290@on …
-## Аргумент — локация@минута_суток[@on|off] (питание ПК). Снимки 1920×1080 — tools/out/frames/, по листу на
+## Аргумент — локация@минута_суток[@on|off[@поза]] (питание ПК; поза — из `background.with`: персонаж встаёт
+## в неё с открытой дверью, что бы ни говорило расписание, — ночью чужая комната заперта). Снимки 1920×1080 — tools/out/frames/, по листу на
 ## аргумент: сверху чистый кадр, дальше по одному на объект. Проверка после рендера (docs/art/render-list.md).
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
 
@@ -29,6 +30,8 @@ func _location(parts: PackedStringArray) -> void:
 	GameState.minute = int(parts[1])
 	GameState.set_var(PcPower.VAR_POWER, parts[2] if parts.size() > 2 else PcPower.OFF)
 	GameState.set_var(Locations.VAR_LOCATION, parts[0])
+	if parts.size() > 3:
+		_force_pose(parts[0], parts[3])
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(0.6)
 	DialogueManager.drop()
@@ -57,6 +60,13 @@ func _location(parts: PackedStringArray) -> void:
 		await _move(_point_of(button))
 		_save("%s_%s" % [file, object["id"]])
 		print("  %s: %s, наведено %s" % [object["id"], "маска" if button is MaskButton else "прямоугольник", button.is_hovered()])
+
+
+func _force_pose(location: String, pose: String) -> void:
+	for variant: Dictionary in (Locations.def_of(location)["background"] as Dictionary).get("with", []) as Array:
+		if str(variant["pose"]) == pose:
+			var who: Dictionary = DataLoader.characters()[variant["character"]] as Dictionary
+			(who["schedule"] as Array).push_front({"when": [], "at": location, "pose": pose})
 
 
 func _point_of(button: Button) -> Vector2:
