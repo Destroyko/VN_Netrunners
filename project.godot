@@ -17,6 +17,8 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 GameState="*res://src/autoload/game_state.gd"
 EventBus="*res://src/autoload/event_bus.gd"
 Rng="*res://src/autoload/rng.gd"
+; Щелчок на все кнопки игры: раньше окон-автозагрузок, чтобы застать и их кнопки.
+UiSound="*res://src/autoload/ui_sound.gd"
 Clock="*res://src/autoload/clock.gd"
 HeatManager="*res://src/autoload/heat_manager.gd"
 HackManager="*res://src/autoload/hack_manager.gd"

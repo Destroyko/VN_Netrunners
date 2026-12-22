@@ -135,6 +135,7 @@ func _gui_input(event: InputEvent) -> void:
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
+		UiSound.click()
 		open_requested.emit()
 
 

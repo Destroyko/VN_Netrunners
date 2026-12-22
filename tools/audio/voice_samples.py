@@ -204,14 +204,30 @@ def tap(f, rng, seconds=0.04):
     return out
 
 
+def ui_click():
+    """Щелчок интерфейса: суше и вдвое с лишним выше стука, в два касания — «тк-тик», как кнопка мыши."""
+    rng = random.Random(11)
+    out = array.array("d", bytes(8 * int(0.09 * SR)))
+    for begin, f, loud, fade in ((0.0, 820, 1.0, 0.0055), (0.03, 1230, 0.55, 0.0045)):
+        first = int(begin * SR)
+        for q in range(len(out) - first):
+            t = q / SR
+            env = min(1.0, t / 0.0012) * math.exp(-t / fade)
+            out[first + q] += loud * env * (math.sin(2 * math.pi * f * t) + 0.35 * rng.uniform(-1, 1))
+    return lowpass(out, 4200)
+
+
 def save_game_tap():
     """Один стук для игры (DialogueTypingSound): высоту и громкость меняет уже игра."""
-    GAME.mkdir(parents=True, exist_ok=True)
-    x = lowpass(tap(330, random.Random(7), 0.07), 1400)
-    top = max(map(abs, x))
     # Пик 0,26 — как у образца, который выбрал разработчик.
-    pcm = array.array("h", (int(32767 * 0.26 * v / top) for v in x))
-    with wave.open(str(GAME / "sfx_text_tick.wav"), "wb") as f:
+    save_game("sfx_text_tick.wav", lowpass(tap(330, random.Random(7), 0.07), 1400), 0.26)
+
+
+def save_game(name, x, peak):
+    GAME.mkdir(parents=True, exist_ok=True)
+    top = max(map(abs, x))
+    pcm = array.array("h", (int(32767 * peak * v / top) for v in x))
+    with wave.open(str(GAME / name), "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(SR)
@@ -256,6 +272,7 @@ def save(name, parts):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     save_game_tap()
+    save_game("sfx_ui_click.wav", ui_click(), 0.3)
     kinds = {
         "voice_1_beeps.wav": beeps,
         "voice_2_syllables.wav": speak,

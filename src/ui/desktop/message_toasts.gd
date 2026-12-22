@@ -119,6 +119,7 @@ func _toast(contact: String, title: String, text: String) -> PanelContainer:
 	panel.gui_input.connect(func(event: InputEvent) -> void:
 		var mouse: InputEventMouseButton = event as InputEventMouseButton
 		if mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
+			UiSound.click()
 			if contact.is_empty():
 				panel.queue_free()
 			else:

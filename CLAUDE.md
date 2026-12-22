@@ -45,7 +45,7 @@ docs/            — дизайн-документы (.gdignore — Godot их �
 ideas/           — входящие идеи (.gdignore)
 src/
   autoload/      — синглтоны: GameState, EventBus, Clock, Rng, HeatManager, HackManager, StoryEngine (квесты и триггеры, docs/tech/story-engine.md), NewsManager, SaveManager
-                   плюс инфраструктурные (не игровые системы): WindowGuard — пропорции окна
+                   плюс инфраструктурные (не игровые системы): WindowGuard — пропорции окна, UiSound — щелчок на все кнопки
   core/          — общая логика: Conditions, Effects, DataLoader, Validator
   systems/       — игровые системы (чистая логика): terminal, filesystem, network, puzzles, economy, needs, heat
   ui/            — сцены и скрипты интерфейса: desktop, windows, apps
