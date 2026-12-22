@@ -5,7 +5,7 @@
   "background": {"color": "#1d2130", "image": "res://assets/backgrounds/room/bg_room_main_{time}_pc_{pc}.png"},
   "objects": [
     {"id": "bed", "title": "Кровать", "kind": "bed", "rect": [0.0, 0.62, 0.39, 0.38], "mask": "res://assets/masks/room/loc_room_bed.png"},
-    {"id": "to_desk", "title": "К ПК", "kind": "door", "rect": [0.41, 0.45, 0.22, 0.17], "mask": "res://assets/masks/room/loc_room_to_desk.png", "screen": [[0.432, 0.4507], [0.5457, 0.4458], [0.5484, 0.5597], [0.4344, 0.5681]], "to": "loc_room_desk"},
+    {"id": "to_desk", "title": "К ПК", "kind": "door", "rect": [0.41, 0.45, 0.22, 0.17], "mask": "res://assets/masks/room/loc_room_to_desk.png", "screen": [[0.4348, 0.4562], [0.5428, 0.4513], [0.5454, 0.5565], [0.4372, 0.5661]], "to": "loc_room_desk"},
     {"id": "rack", "title": "Стеллаж", "kind": "container", "container": "room_storage", "rect": [0.65, 0.17, 0.18, 0.71], "mask": "res://assets/masks/room/loc_room_rack.png"},
     {"id": "back", "title": "В коридор", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "to": "loc_corridor"}
   ]
