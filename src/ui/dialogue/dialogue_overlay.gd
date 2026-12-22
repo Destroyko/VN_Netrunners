@@ -17,7 +17,8 @@ extends CanvasLayer
 ## Панель: правый край — доля ширины экрана, высота — на три строки реплики и строку кнопок. Талия спрайта
 ## (SPRITE_CENTER) — посередине между краем панели и краем экрана (разработчик, 14.12.2026).
 const BOX_RIGHT: float = 0.58
-const BOX_HEIGHT: float = 190.0
+## Две строки реплики и строка кнопок; размер один для всех реплик, чтобы окно не прыгало.
+const BOX_HEIGHT: float = 128.0
 const BOX_MARGIN: float = 12.0
 ## Варианты ответа — столбиком прямо над панелью у её правого края, снизу вверх (разработчик,
 ## 17.12.2026): ближе к тексту реплики, ярлык имени слева не задевают. Зазор до панели, px.
@@ -32,7 +33,10 @@ const SPRITE_CENTER: float = 0.79
 const PLAQUE_SIZE: Vector2 = Vector2(240, 320)
 const CHOICES_WIDTH: float = 420.0
 const BLUR_SHADER: String = "res://src/ui/dialogue/dialogue_blur.gdshader"
-const SPEAKER_FONT_SIZE: int = 20
+const SPEAKER_FONT_SIZE: int = 22
+## Реплика: предел длины — docs/story/voice.md, «Длина реплики».
+const TEXT_FONT_SIZE: int = 22
+const CHOICE_FONT_SIZE: int = 18
 ## Телефон у уха на время звонка: картинка и её место в кадре 2560×1440 (art/blender-scenes.md).
 const PHONE_IMAGE: String = "res://assets/ui/phone/phone_call.png"
 const PHONE_LAYOUT: String = "res://assets/ui/phone/phone_call.json"
@@ -371,6 +375,7 @@ func _fill_choices(run: DialogueRun) -> void:
 		var button := DialogueChoiceButton.new()
 		button.name = "Choice_%d" % i
 		button.theme_type_variation = "DialogueChoice"
+		button.add_theme_font_size_override("font_size", CHOICE_FONT_SIZE)
 		button.chevron_color = DialogueSkin.color("text_dim")
 		button.chevron_hover = DialogueSkin.color("accent")
 		button.chevron_pressed = DialogueSkin.color("panel")
@@ -388,6 +393,7 @@ func _add_input(run: DialogueRun) -> void:
 	row.add_theme_constant_override("separation", 8)
 	_input = LineEdit.new()
 	_input.name = "Input"
+	_input.add_theme_font_size_override("font_size", CHOICE_FONT_SIZE)
 	_input.max_length = int(spec.get("max", DialogueInput.DEFAULT_MAX))
 	_input.placeholder_text = str(spec.get("hint", ""))
 	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -610,6 +616,8 @@ func _build() -> void:
 	_text = RichTextLabel.new()
 	# Мысли героя в `[i]` — настоящим курсивом Plex Sans, без искусственного наклона.
 	_text.add_theme_font_override("italics_font", GameTheme.font("italic"))
+	for role: String in ["normal_font_size", "italics_font_size", "bold_font_size"]:
+		_text.add_theme_font_size_override(role, TEXT_FONT_SIZE)
 	_text.name = "Text"
 	_text.bbcode_enabled = true
 	_text.scroll_active = false
