@@ -44,6 +44,17 @@ func test_pose_change_crossfades_old_frame() -> void:
 	assert_almost_eq(swap.current.self_modulate.a, 1.0, 0.01)
 
 
+func test_person_stays_opaque_while_pose_changes() -> void:
+	swap.change("roommate", a, Color.WHITE, RECT)
+	swap.finish()
+	swap.change("roommate", b, Color.WHITE, RECT)
+	while swap.is_changing():
+		assert_true(is_equal_approx(maxf(swap.ghost.self_modulate.a, swap.current.self_modulate.a), 1.0),
+			"один из кадров всегда непрозрачен")
+		await get_tree().process_frame
+	assert_false(swap.ghost.visible)
+
+
 func test_other_person_takes_longer() -> void:
 	swap.change("roommate", a, Color.WHITE, RECT)
 	swap.finish()

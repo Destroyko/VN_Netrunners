@@ -1,7 +1,8 @@
 class_name DialogueSpriteSwap
 extends Control
 ## Спрайт собеседника с плавными переходами (docs/tech/dialogue-format.md, «Спрайт меняется плавно»):
-## поза или эмоция — старый кадр растворяется, новый проявляется; другой персонаж — так же, дольше;
+## поза или эмоция — новый кадр проявляется поверх старого, старый непрозрачен и гаснет последним: будь
+## оба полупрозрачны, сквозь персонажа мелькал бы фон; другой персонаж — растворение одного в другого;
 ## первое появление — выезд сбоку. Новая смена посреди перехода сначала доводит прежний до конца —
 ## быстрый клик не ждёт анимации.
 ##
@@ -10,6 +11,8 @@ extends Control
 ## выезд целиком за один шаг.
 
 const SWAP_SECONDS: float = 0.2
+## Старый кадр того же персонажа убирается, когда новый уже закрыл его: виден только там, где торчит силуэт.
+const LEAVE_SECONDS: float = 0.1
 const SWAP_OTHER_SECONDS: float = 0.35
 const SLIDE_SECONDS: float = 0.3
 ## На сколько (доля ширины экрана) спрайт сдвинут вправо перед выездом.
@@ -26,6 +29,8 @@ var _target: Rect2
 var _elapsed: float = 0.0
 var _duration: float = 0.0
 var _sliding: bool = false
+## Тот же персонаж: старый кадр ждёт под новым.
+var _covering: bool = false
 var _slide_from: float = 0.0
 
 
@@ -76,6 +81,7 @@ func change(who: String, texture: Texture2D, tone: Color, rect: Rect2) -> void:
 	current.visible = true
 	_elapsed = 0.0
 	_sliding = not was_shown
+	_covering = was_shown and same_person
 	if _sliding:
 		_duration = SLIDE_SECONDS
 		_slide_from = rect.position.x + get_viewport_rect().size.x * SLIDE_SHIFT
@@ -92,6 +98,10 @@ func _process(delta: float) -> void:
 	current.self_modulate.a = t
 	if _sliding:
 		current.position.x = lerpf(_slide_from, _target.position.x, 1.0 - pow(1.0 - t, 3.0))
+	elif _covering:
+		ghost.self_modulate.a = 1.0 - clampf((_elapsed - _duration) / LEAVE_SECONDS, 0.0, 1.0)
+		if _elapsed < _duration + LEAVE_SECONDS:
+			return
 	else:
 		ghost.self_modulate.a = 1.0 - t
 	if t >= 1.0:
