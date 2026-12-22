@@ -99,7 +99,7 @@ static func _debt() -> int:
 
 static func _summary(rows: Array) -> PackedStringArray:
 	var lines: PackedStringArray = []
-	lines.append("День | Дата           | Утро ₽ | Заказ      | +Доход | −Еда | −Аренда | Вечер ₽ | Долг | Сыт  | Энерг")
+	lines.append("День | Дата           | Утро $ | Заказ      | +Доход | −Еда | −Аренда | Вечер $ | Долг | Сыт  | Энерг")
 	var income: int = 0
 	var food: int = 0
 	var rent: int = 0

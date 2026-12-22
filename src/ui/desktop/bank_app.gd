@@ -44,7 +44,7 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	_balance.text = "%d ₽" % GameState.money
+	_balance.text = Money.text(GameState.money)
 	for child: Node in _bills.get_children():
 		_bills.remove_child(child)
 		child.queue_free()
@@ -60,9 +60,9 @@ func refresh() -> void:
 	var list: Array = Economy.history()
 	for i: int in range(list.size() - 1, -1, -1):
 		var h: Dictionary = list[i]
-		_history.add_item("%s %02d:%02d   %+d ₽   %s" % [
+		_history.add_item("%s %02d:%02d   %s   %s" % [
 			Clock.format_date(int(h["day"])), int(h["minute"]) / 60, int(h["minute"]) % 60,
-			int(h["amount"]), str(h["label"])])
+			Money.delta(int(h["amount"])), str(h["label"])])
 
 
 ## Счёт — карточка: что и до какого числа, справа «Оплатить».
@@ -74,9 +74,9 @@ func _bill_row(b: Dictionary) -> PanelContainer:
 	card.add_child(row)
 	var text := Label.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var line: String = Loc.t("%s — %d ₽, до %s") % [str(b["title"]), Economy.total_of(b), Clock.format_date(int(b["due_day"]))]
+	var line: String = Loc.t("%s — %s, до %s") % [str(b["title"]), Money.text(Economy.total_of(b)), Clock.format_date(int(b["due_day"]))]
 	if Economy.is_overdue(b):
-		line += Loc.t(" — просрочено, пеня %d ₽") % int(b["penalty"])
+		line += Loc.t(" — просрочено, пеня %s") % Money.text(int(b["penalty"]))
 	text.text = line
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(text)

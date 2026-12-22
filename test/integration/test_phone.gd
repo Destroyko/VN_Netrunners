@@ -32,7 +32,7 @@ func test_closed_phone_is_not_on_screen() -> void:
 	PhoneOverlay.open()
 	assert_true(PhoneOverlay.frame.visible)
 	GameState.add_money(150)
-	assert_eq(PhoneOverlay.status().money_text(), "%d ₽" % GameState.money, "деньги в строке состояния")
+	assert_eq(PhoneOverlay.status().money_text(), Money.text(GameState.money), "деньги в строке состояния")
 
 
 func test_q_opens_and_closes() -> void:

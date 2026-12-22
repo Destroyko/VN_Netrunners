@@ -31,7 +31,7 @@ func _ready() -> void:
 
 func refresh() -> void:
 	_time.text = "%02d:%02d" % [Clock.hour(), Clock.minute_of_hour()]
-	_money.text = "%d ₽" % GameState.money
+	_money.text = Money.text(GameState.money)
 	var unread: int = unread_total()
 	_unread.text = "● %d" % unread if unread > 0 else ""
 

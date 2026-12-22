@@ -224,7 +224,7 @@ msgstr ""
 #: res://src/systems/filesystem/fs_result.gd:86
 #: res://src/systems/terminal/file_commands.gd:469
 #: res://src/systems/terminal/program_commands.gd:222
-#: res://src/systems/terminal/terminal.gd:369
+#: res://src/systems/terminal/terminal.gd:372
 #: res://src/ui/desktop/remote_windows.gd:54
 msgid "доступ запрещён"
 msgstr ""
@@ -338,13 +338,13 @@ msgid "ошибка: %s не подходит к защите этого пор�
 msgstr ""
 
 #: res://src/systems/puzzles/password_puzzle.gd:174
-#: res://src/systems/terminal/terminal.gd:368
+#: res://src/systems/terminal/terminal.gd:371
 #: res://src/ui/desktop/password_panel.gd:202
 msgid "ё"
 msgstr ""
 
 #: res://src/systems/puzzles/password_puzzle.gd:174
-#: res://src/systems/terminal/terminal.gd:368
+#: res://src/systems/terminal/terminal.gd:371
 #: res://src/ui/desktop/password_panel.gd:202
 msgid "е"
 msgstr ""
@@ -420,7 +420,7 @@ msgid " (просрочен)"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:161
-msgid "%s — %d ₽, до %s%s"
+msgid "%s — %s, до %s%s"
 msgstr ""
 
 #: res://src/systems/quests/story_queue.gd:61
@@ -444,6 +444,7 @@ msgid "прочитано %d %%"
 msgstr ""
 
 #: res://src/systems/room/inventory.gd:22
+#: res://src/ui/hud/hud_icons.gd:16
 msgid "Инвентарь"
 msgstr ""
 
@@ -491,45 +492,45 @@ msgstr ""
 msgid "пароли не совпадают"
 msgstr ""
 
-#: res://src/systems/room/room.gd:33
+#: res://src/systems/room/room.gd:48
 msgid "системный блок: обычное железо, без апгрейдов"
 msgstr ""
 
-#: res://src/systems/room/room.gd:34
+#: res://src/systems/room/room.gd:49
 msgid "ОС: "
 msgstr ""
 
-#: res://src/systems/room/room.gd:45
-#: res://src/systems/room/room.gd:76
+#: res://src/systems/room/room.gd:60
+#: res://src/systems/room/room.gd:91
 msgid "этого предмета у тебя нет"
 msgstr ""
 
-#: res://src/systems/room/room.gd:47
-#: res://src/systems/room/room.gd:79
+#: res://src/systems/room/room.gd:62
+#: res://src/systems/room/room.gd:94
 msgid "%s: к системному блоку это не подключить"
 msgstr ""
 
-#: res://src/systems/room/room.gd:49
+#: res://src/systems/room/room.gd:64
 msgid "в системном блоке уже стоит флешка"
 msgstr ""
 
-#: res://src/systems/room/room.gd:53
+#: res://src/systems/room/room.gd:68
 msgid "вставлено: %s"
 msgstr ""
 
-#: res://src/systems/room/room.gd:60
+#: res://src/systems/room/room.gd:75
 msgid "в системном блоке ничего нет"
 msgstr ""
 
-#: res://src/systems/room/room.gd:86
+#: res://src/systems/room/room.gd:101
 msgid "установлена обычная ОС"
 msgstr ""
 
-#: res://src/systems/room/room.gd:90
+#: res://src/systems/room/room.gd:105
 msgid "восстановлено: %s"
 msgstr ""
 
-#: res://src/systems/room/room.gd:92
+#: res://src/systems/room/room.gd:107
 msgid "системные файлы на месте, чинить нечего"
 msgstr ""
 
@@ -582,7 +583,7 @@ msgid "в сейве нет состояния игры"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:42
-#: res://src/systems/terminal/terminal.gd:621
+#: res://src/systems/terminal/terminal.gd:624
 #: res://src/ui/desktop/terminal_highlight.gd:22
 msgid "пусто"
 msgstr ""
@@ -956,7 +957,7 @@ msgid "терминал занят"
 msgstr ""
 
 #: res://src/systems/terminal/terminal.gd:188
-#: res://src/systems/terminal/terminal.gd:327
+#: res://src/systems/terminal/terminal.gd:330
 #: res://src/ui/desktop/terminal_highlight.gd:22
 msgid "отменено"
 msgstr ""
@@ -965,76 +966,76 @@ msgstr ""
 msgid "пароль: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:362
+#: res://src/systems/terminal/terminal.gd:365
 msgid "вход отменён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:395
+#: res://src/systems/terminal/terminal.gd:398
 msgid "вход не выполнен"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:425
-#: res://src/systems/terminal/terminal.gd:430
+#: res://src/systems/terminal/terminal.gd:428
+#: res://src/systems/terminal/terminal.gd:433
 #: res://src/systems/terminal/terminal_help.gd:56
 msgid "команда не найдена: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:482
+#: res://src/systems/terminal/terminal.gd:485
 #: res://src/ui/desktop/terminal_highlight.gd:13
 msgid "прервано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:530
+#: res://src/systems/terminal/terminal.gd:533
 msgid "трейс: осталась половина (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:532
+#: res://src/systems/terminal/terminal.gd:535
 msgid "трейс: осталась последняя четверть (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:534
+#: res://src/systems/terminal/terminal.gd:537
 msgid "соединение разорвано: узел не в сети"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:537
+#: res://src/systems/terminal/terminal.gd:540
 msgid "трейс завершён: соединение с узлом разорвано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:603
+#: res://src/systems/terminal/terminal.gd:606
 msgid "сейчас нет открытой головоломки"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:633
+#: res://src/systems/terminal/terminal.gd:636
 msgid "ошибка: decrypt на удалённом узле запрещён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:642
+#: res://src/systems/terminal/terminal.gd:645
 #: res://src/systems/terminal/terminal_help.gd:27
 msgid "decrypt <файл> [ключ]"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:645
+#: res://src/systems/terminal/terminal.gd:648
 msgid "выполняется расшифровка: %s, осталось %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:663
+#: res://src/systems/terminal/terminal.gd:666
 msgid "расшифровка запущена: оставшееся время %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:670
+#: res://src/systems/terminal/terminal.gd:673
 msgid "расшифровано: %s → %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:671
+#: res://src/systems/terminal/terminal.gd:674
 msgid "ключ: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:679
-#: res://src/systems/terminal/terminal.gd:686
+#: res://src/systems/terminal/terminal.gd:682
+#: res://src/systems/terminal/terminal.gd:689
 msgid "перезагрузка..."
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:690
+#: res://src/systems/terminal/terminal.gd:693
 msgid "прервано фоновых задач: %d"
 msgstr ""
 
@@ -1194,36 +1195,42 @@ msgstr ""
 msgid "Лицензии ассетов — в титрах (появятся к релизу)."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:54
+#: res://src/ui/boot/boot_overlay.gd:64
 msgid "установщик системы"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:55
+#: res://src/ui/boot/boot_overlay.gd:65
 msgid "разметка диска .......... ок"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:56
+#: res://src/ui/boot/boot_overlay.gd:66
 msgid "копирование файлов системы .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:57
+#: res://src/ui/boot/boot_overlay.gd:67
 msgid "восстановление /sys .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:58
+#: res://src/ui/boot/boot_overlay.gd:68
 msgid "настройка загрузчика .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:219
+#: res://src/ui/boot/boot_overlay.gd:331
 msgid "носитель: %s"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:223
+#: res://src/ui/boot/boot_overlay.gd:335
 msgid "загружена тема: %s"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:333
+#: res://src/ui/boot/boot_overlay.gd:449
 msgid "Выключить питание"
+msgstr ""
+
+#: res://src/ui/boot/boot_overlay.gd:455
+#: res://src/ui/desktop/desktop.gd:868
+#: res://src/ui/desktop/desktop.gd:892
+msgid "Отойти от компьютера"
 msgstr ""
 
 #: res://src/ui/boot/boot_screen.gd:76
@@ -1239,8 +1246,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:571
-#: res://src/ui/dialogue/dialogue_overlay.gd:634
+#: res://src/ui/dialogue/dialogue_overlay.gd:756
+#: res://src/ui/dialogue/dialogue_overlay.gd:820
 msgid "История"
 msgstr ""
 
@@ -1249,11 +1256,11 @@ msgid "Неоплаченных счетов нет"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:77
-msgid "%s — %d ₽, до %s"
+msgid "%s — %s, до %s"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:79
-msgid " — просрочено, пеня %d ₽"
+msgid " — просрочено, пеня %s"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:85
@@ -1309,33 +1316,33 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:24
 #: res://src/ui/desktop/desktop.gd:417
-#: res://src/ui/phone/phone_overlay.gd:30
+#: res://src/ui/phone/phone_overlay.gd:38
 msgid "Почта"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:25
-#: res://src/ui/phone/phone_overlay.gd:31
+#: res://src/ui/phone/phone_overlay.gd:39
 msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:27
 #: res://src/ui/desktop/desktop.gd:408
-#: res://src/ui/phone/phone_overlay.gd:32
+#: res://src/ui/phone/phone_overlay.gd:40
 msgid "Новости"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:29
-#: res://src/ui/phone/phone_overlay.gd:33
+#: res://src/ui/phone/phone_overlay.gd:41
 msgid "Магазин"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:31
-#: res://src/ui/phone/phone_overlay.gd:35
+#: res://src/ui/phone/phone_overlay.gd:43
 msgid "Задачи"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:32
-#: res://src/ui/phone/phone_overlay.gd:29
+#: res://src/ui/phone/phone_overlay.gd:37
 msgid "Сообщения"
 msgstr ""
 
@@ -1366,10 +1373,6 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:533
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
-msgstr ""
-
-#: res://src/ui/desktop/desktop.gd:875
-msgid "Отойти от компьютера"
 msgstr ""
 
 #: res://src/ui/desktop/desktop_puzzles.gd:46
@@ -1443,7 +1446,7 @@ msgstr ""
 #: res://src/ui/desktop/file_browser.gd:82
 #: res://src/ui/desktop/remote_windows.gd:89
 #: res://src/ui/inventory/inventory_overlay.gd:291
-#: res://src/ui/inventory/inventory_overlay.gd:448
+#: res://src/ui/inventory/inventory_overlay.gd:450
 msgid "Вставить"
 msgstr ""
 
@@ -1647,6 +1650,7 @@ msgid "Сервер"
 msgstr ""
 
 #: res://src/ui/desktop/map_view.gd:24
+#: res://src/ui/hud/hud_icons.gd:15
 #: res://data/themes/phone/theme.json
 msgid "Телефон"
 msgstr ""
@@ -1842,12 +1846,10 @@ msgid "Пуск"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:96
-#: res://src/ui/phone/phone_status.gd:20
 msgid "Энергия"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:99
-#: res://src/ui/phone/phone_status.gd:21
 msgid "Сытость"
 msgstr ""
 
@@ -1860,12 +1862,11 @@ msgid "Отойти"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:219
-#: res://src/ui/phone/phone_status.gd:47
 msgid "Энергия: %d / %d"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:225
-#: res://src/ui/phone/phone_status.gd:51
+#: res://src/ui/hud/vitals_row.gd:51
 msgid "Сытость: %d / %d"
 msgstr ""
 
@@ -2009,11 +2010,11 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:302
+#: res://src/ui/dialogue/dialogue_overlay.gd:498
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:340
+#: res://src/ui/dialogue/dialogue_overlay.gd:540
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2022,8 +2023,36 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:642
+#: res://src/ui/dialogue/dialogue_overlay.gd:757
+msgid "Меню"
+msgstr ""
+
+#: res://src/ui/dialogue/dialogue_overlay.gd:827
 msgid "Закрыть (H)"
+msgstr ""
+
+#: res://src/ui/hud/hud_icons.gd:13
+msgid "Карта города"
+msgstr ""
+
+#: res://src/ui/hud/hud_icons.gd:14
+msgid "Журнал"
+msgstr ""
+
+#: res://src/ui/hud/hud_icons.gd:17
+msgid "Меню игры"
+msgstr ""
+
+#: res://src/ui/hud/hud_icons.gd:130
+msgid "%s — пока недоступна"
+msgstr ""
+
+#: res://src/ui/hud/vitals_row.gd:30
+msgid "Деньги на счету"
+msgstr ""
+
+#: res://src/ui/hud/vitals_row.gd:47
+msgid "Бодрость: %d / %d"
 msgstr ""
 
 #: res://src/ui/inventory/inventory_overlay.gd:256
@@ -2050,11 +2079,11 @@ msgstr ""
 msgid "Выбросить насовсем?"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:412
+#: res://src/ui/inventory/inventory_overlay.gd:414
 msgid "Инвентарь (I)"
 msgstr ""
 
-#: res://src/ui/inventory/inventory_overlay.gd:420
+#: res://src/ui/inventory/inventory_overlay.gd:422
 #: res://src/ui/inventory/pc_case_panel.gd:173
 msgid "Закрыть (Esc)"
 msgstr ""
@@ -2122,16 +2151,12 @@ msgstr ""
 msgid "%s: пока недоступно"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:254
+#: res://src/ui/location/location_view.gd:268
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:291
+#: res://src/ui/location/location_view.gd:314
 msgid "Сейчас не о чем говорить"
-msgstr ""
-
-#: res://src/ui/location/location_view.gd:470
-msgid "Меню (Esc)"
 msgstr ""
 
 #: res://src/ui/location/scene_card.gd:15
@@ -2246,19 +2271,19 @@ msgstr ""
 msgid "Вы: "
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:34
+#: res://src/ui/phone/phone_overlay.gd:42
 msgid "Будильник"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:36
+#: res://src/ui/phone/phone_overlay.gd:44
 msgid "Карта"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:379
+#: res://src/ui/phone/phone_overlay.gd:410
 msgid "Телефон (Q)"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:400
+#: res://src/ui/phone/phone_overlay.gd:431
 msgid "Домой. На главном экране — убрать телефон (Q)"
 msgstr ""
 
@@ -2282,11 +2307,11 @@ msgstr ""
 msgid " (необязательно)"
 msgstr ""
 
-#: res://src/ui/quests/quest_tracker.gd:36
+#: res://src/ui/quests/quest_tracker.gd:42
 msgid "Открыть «Задачи»"
 msgstr ""
 
-#: res://src/ui/quests/quest_tracker.gd:132
+#: res://src/ui/quests/quest_tracker.gd:147
 msgid "выполнено"
 msgstr ""
 
@@ -2351,6 +2376,10 @@ msgid "ТРЕЙС"
 msgstr ""
 
 #: res://data/characters.json
+msgid "Вы"
+msgstr ""
+
+#: res://data/characters.json
 msgid "Ты дома?"
 msgstr ""
 
@@ -2359,11 +2388,675 @@ msgid "Поболтать"
 msgstr ""
 
 #: res://data/characters.json
+msgid "Вернуть флешку"
+msgstr ""
+
+#: res://data/characters.json
 msgid "О совместной пробежке"
 msgstr ""
 
 #: res://data/characters.json
 msgid "Сосед снизу"
+msgstr ""
+
+#: res://data/characters.json
+msgid "Медсестра"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_bedtime.json
+msgid "Блин, что-то я сегодня совсем вымотался."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_bedtime.json
+msgid "Ладно, компьютер и завтра никуда не денется."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_bedtime.json
+msgid "Пойду спать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_ejected.json
+msgid "Пойду верну Джейн, пока не забыл."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_installed.json
+msgid "О, заработало!"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_installed.json
+msgid "Так, она там что-то говорила про флешку…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_installed.json
+msgid "А, точно. Надо её вынуть."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_knock.json
+msgid "[ стук в дверь ]"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_knock.json
+msgid "Входи."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Привет."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Ты, получается, новый сосед?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Ваше имя"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Ага. Я {name_hero}."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Джейн. Приятно познакомиться."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Взаимно."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Твоя комната дальше по коридору, справа."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Ага, спасибо."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Кухня и гостиная слева. Ванная в самом конце коридора."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Если что понадобится, обращайся. Я обычно или у себя, или в гостиной."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Хорошо. Спасибо."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_pc_error.json
+msgid "Да блин…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_pc_error.json
+msgid "И что мне теперь с тобой делать?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_pc_error.json
+msgid "Может, у Джейн спросить?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_pc_error.json
+msgid "Сама же сказала, если что — обращайся."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_pc_error.json
+msgid "Надеюсь, она ещё не спит."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_room.json
+msgid "А вот и моя комната."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_room.json
+msgid "Вроде места хватает. Теперь бы ещё вещи разобрать…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_room.json
+msgid "спустя несколько часов"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_room.json
+msgid "Фух… Вроде всё."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_room.json
+msgid "М-да… Это заняло больше времени, чем я думал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_room.json
+msgid "Хотя ещё не очень поздно. Может, посидеть часик за компьютером?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Слушай, я тебя не отвлекаю?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Нет. Ты уже всё разобрал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Ага. Правда, пока всё в коробках лежало, я хоть знал, где что искать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А что ты ищешь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Да нет, я по другому поводу."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Ты случайно в компьютерах не разбираешься?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Смотря что у тебя случилось."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Да вот, собрал комп, включаю, а он мне ошибку выдаёт. Может, подскажешь, что с ним делать?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Сразу, как включаешь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Нет, когда уже система должна грузиться."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А до переезда нормально работал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Ну… В последний раз, когда я его включал, всё работало."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А когда ты его включал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Я тогда ещё в школе учился."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А потом на ноут перешёл?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Да нет, у меня и ноута-то нет."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Ты всё это время вообще без компа жил?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Ну да. У меня просто… были кое-какие проблемы. Как-то не до этого было."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Раньше я бы, наверное, и сам разобрался. А сейчас я вообще не в курсе, что там в IT происходит."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Я вот думаю систему переустановить, а какая сейчас последняя версия, даже не знаю."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Слушай, а давай я тебе свою флешку дам? У меня на ней последняя версия."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "О, было бы здорово."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Держи."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А она у меня на таком старом компе пойдёт?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Должна. У меня на старом ноуте работает."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Может, у тебя сама система уже настолько старая, что и не запускается."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "А файлы мои останутся?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Да, за них не переживай."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Выключи комп, вставь флешку и включи обратно. Дальше она всё сама сделает."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Только потом вынуть не забудь, а то в следующий раз опять установка начнётся."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Спасибо. А то я тут первый день, даже не знал, у кого спросить."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb.json
+msgid "Да без проблем. Если не получится, стучи."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Ну что, получилось?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Ага, всё работает. Спасибо большое."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Вот, держи свою флешку."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Да оставь себе."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "В смысле? А тебе она не нужна?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "У меня ещё есть. А тебе пригодится, если опять что-нибудь случится с системой."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Как-то неудобно. Я только заселился, а ты мне уже подарки делаешь."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Да ладно тебе, это всего лишь флешка."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Сегодня я тебе помогла, а завтра, может, ты мне поможешь."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Ну, если так, то договорились."
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_usb_return.json
+msgid "Ещё раз спасибо."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "[ шум улицы · скрежет тормозов · глухой удар · сирена скорой ]"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "…Где я?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Медицинское оборудование, я в больнице?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Скорее всего."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вроде, я возвращался в общагу..."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Не могу вспомнить что было дальше."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Блин, голова болит и тело как будто ватное."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Наверное надо поспать ещё немного."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Спустя какое-то время"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Доброе утро"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вы меня слышите? Если да, можете просто кивнуть."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+#: res://data/dialogues/dlg_intro.json
+msgid "*кивает*"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Хорошо. Я задам вам несколько простых вопросов."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Это обычная проверка в такой ситуации."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+#: res://data/dialogues/dlg_test_novel.json
+msgid "Как вас зовут?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "{name_hero}. Хорошо."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Что последнее вы помните?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Я... Я возвращался в общежитие..."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Хорошо, не спешите."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Да, я возвращался в общежитие после выпускного..."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вы помните какой сейчас год?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Две тысячи восемнадцатый."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "{name_hero}, сейчас я вам расскажу, что с вами произошло."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вы попали в аварию когда переходили дорогу."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "К счастью, обошлось без переломов, но.."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вы сильно ударились головой и провалились в кому."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "И пролежали в коме почти восемь лет."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Сейчас две тысячи двадцать шестой год."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Бессмысленно."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Ощущения как будто это было вчера."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вчера.."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вчера, мне шестнадцать. А сегодня выходит сколько?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "24? Бред!"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "{name_hero}, вам нужно будет время чтобы это осознать."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Ничего страшного, это происходит со всеми."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Продолжим."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вы в городской больнице, в {name_city}. Ваши родственники уже знают о вашем пробуждении."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вам предстоит много работы. Впереди у вас реабилитация, но вы справитесь."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "А на сегодня этого достаточно. Память будет возвращаться кусками — это нормально."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Отдыхайте и собирайтесь с мыслями."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Хорошо..."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Я устал..."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Спустя несколько месяцев реабилитации"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Ну вот и всё, {name_hero}."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Как вы себя чувствуете?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Более-менее"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Хорошо, хоть реабилитация и завершена, но это ещё не конец."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Чтобы вернуть себя в форму, вам нужно продолжать развивать своё тело."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Сейчас вы скорее всего будете быстро уставать при выполнении обычных действий.."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "..Это нормально."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Процесс будет не быстрый, но это единственный выход."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Меня наконец выписывают?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Да, документы у вас, таблетки принимайте по рецепту. И не геройствуйте первое время: ноги ещё вспоминают, как ходить."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Постараюсь. С физкультурой у меня и до комы не ладилось."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Вам есть где жить?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Да, вчера я договорился о съёмной комнате на первое время."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "А родственники?"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Мама сказала что не сможет меня встретить. Но всё хорошо, я знаю что она постоянно в разъездах, и уже привык."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Понимаю. Вы хорошо потрудились за эти месяцы. Думаю, вам уже не терпится поскорее выписаться и вернуться к обычной жизни."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Да уж. Даже немного непривычно."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Это понятно. Но не забывайте, что выписка ещё не значит, что восстановление закончилось."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Хорошо. Как будете готовы, выходите, и не забудьте отметиться на стойке регистрации."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Если вдруг что-то случится, сразу же приезжайте или звоните."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "И не забывайте хорошо питаться."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Удачи вам, {name_hero}!"
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Восемь лет. Интересно, чем закончился тот сериал... Как буду \"дома\" надо посмотреть."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro.json
+msgid "Ну вот я и здесь."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "И как я вообще до такого докатился?.."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "А, ну да."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Мне было шестнадцать. Я заканчивал школу и думал, что вот-вот стану взрослым."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Поступлю в университет, найду девушку, буду жить как все."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Строить своё будущее..."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Но будущее наступило неожиданно."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Оказалось, я попал в аварию и на восемь лет впал в кому."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Ни того, ни другого я, естественно, не помню."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Помню, как очнулся и первым делом спросил, есть ли тут вайфай."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "О том, что в коме смартфон под рукой не держат, я как-то не подумал."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Следующие несколько месяцев я заново учился ходить и делать вещи, о которых раньше даже не задумывался."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "И потихоньку навёрстывал всё, что пропустил."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Если честно, от будущего я ожидал большего. Ни летающих машин, ни андроидов на улицах, как в кино."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Мир как мир. Даже телефоны те же. Только теперь в них залипают при любом удобном случае."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "А потом меня выписали, и надо было куда-то возвращаться."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "До аварии я жил в общежитии."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Но там вышла небольшая заминка. Восемь лет прогулов мне почему-то не простили."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Пришлось искать съёмное жильё. Спасибо родителям, подсобили деньгами на первое время."
+msgstr ""
+
+#: res://data/dialogues/dlg_intro_short.json
+msgid "Ну вот. Так я здесь и оказался."
 msgstr ""
 
 #: res://data/dialogues/dlg_test.json
@@ -2404,10 +3097,6 @@ msgstr ""
 
 #: res://data/dialogues/dlg_test_novel.json
 msgid "Палата. Тихо пищит аппарат."
-msgstr ""
-
-#: res://data/dialogues/dlg_test_novel.json
-msgid "Как вас зовут?"
 msgstr ""
 
 #: res://data/dialogues/dlg_test_novel.json
@@ -5698,6 +6387,50 @@ msgstr ""
 msgid "анапест"
 msgstr ""
 
+#: res://data/quests/main/main_settling.json
+msgid "Заселение"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Познакомиться с соседкой"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Пройти в свою комнату"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Разобрать вещи"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Включить ПК"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Спросить Джейн про ПК"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Установить систему с флешки"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Вынуть флешку"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Вернуть флешку Джейн"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Вернуться в свою комнату"
+msgstr ""
+
+#: res://data/quests/main/main_settling.json
+msgid "Лечь спать"
+msgstr ""
+
 #: res://data/quests/side/side_first_job.json
 msgid "Подработка: первая неделя"
 msgstr ""
@@ -5774,17 +6507,16 @@ msgid "ядро 2.6.32-71 i686"
 msgstr ""
 
 #: res://data/terminal.json
-#: res://data/terminal.json
-#: res://data/terminal.json
-msgid " * справка: help или help <команда>"
-msgstr ""
-
-#: res://data/terminal.json
 msgid "ядро 5.4.0-148-generic x86_64"
 msgstr ""
 
 #: res://data/terminal.json
 msgid "обновлений безопасности: 0"
+msgstr ""
+
+#: res://data/terminal.json
+#: res://data/terminal.json
+msgid " * справка: help или help <команда>"
 msgstr ""
 
 #: res://data/terminal.json
@@ -5805,6 +6537,14 @@ msgstr ""
 
 #: res://data/themes/standard/theme.json
 msgid "Стандартная"
+msgstr ""
+
+#: res://data/triggers/trigger_day1_no_pc.json
+msgid "Не, на сегодня хватит. Глаза уже слипаются."
+msgstr ""
+
+#: res://data/triggers/trigger_day1_no_sleep.json
+msgid "Рано ещё спать."
 msgstr ""
 
 #: res://data/triggers/trigger_job_start.json

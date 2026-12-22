@@ -49,7 +49,7 @@ func refresh() -> void:
 	_hunger.max_value = Needs.satiety_max()
 	_hunger.value = Needs.satiety()
 	_tip(_hunger, Loc.t("Сытость: %d / %d") % [int(Needs.satiety()), int(Needs.satiety_max())])
-	money.text = "%d ₽" % GameState.money
+	money.text = Money.text(GameState.money)
 
 
 static func hunger_shown() -> bool:

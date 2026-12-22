@@ -213,7 +213,7 @@ func _ready() -> void:
 func refresh() -> void:
 	_time.text = "%02d:%02d" % [Clock.hour(), Clock.minute_of_hour()]
 	_date.text = Clock.format_date()
-	_money.text = "%d ₽" % GameState.money
+	_money.text = Money.text(GameState.money)
 	_energy.max_value = Needs.energy_max()
 	_energy.value = Needs.energy()
 	_energy.tooltip_text = Loc.t("Энергия: %d / %d") % [int(Needs.energy()), int(Needs.energy_max())]

@@ -38,7 +38,7 @@ func refresh() -> void:
 		var def: Dictionary = catalog[id]
 		var price: int = int(def.get("price", 0))
 		var error: String = Shop.order_error(id)
-		var row: HBoxContainer = _row("Item_" + id, "%s — %d ₽" % [Shop.title_of(id), price], Loc.t("Заказать"),
+		var row: HBoxContainer = _row("Item_" + id, "%s — %s" % [Shop.title_of(id), Money.text(price)], Loc.t("Заказать"),
 			not error.is_empty(), func() -> void: Shop.order(id))
 		row.get_node("Action").tooltip_text = error
 		_items.add_child(row)
