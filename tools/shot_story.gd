@@ -1,7 +1,7 @@
 extends Node
 ## Проход пролога и первого дня в настоящем окне, со снимком каждой реплики:
-##   godot --path . res://tools/shot_story.tscn [-- short]
-## `short` — короткий пролог (dlg_intro_short) и только до своей комнаты.
+##   godot --path . res://tools/shot_story.tscn [-- old]
+## `old` — с прежним прологом (dlg_intro).
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
 ## чего не видят тесты: перекрытия, фокус, фоны. Кладёт PNG и список реплик в tools/out/story/.
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
@@ -27,17 +27,14 @@ func _run() -> void:
 	GameStart.begin()
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(0.5)
-	var short: bool = OS.get_cmdline_user_args().has("short")
-	await _wait(1.5)  # варианты появляются, когда вопрос напечатан
-	await _shot("pick")
-	await _press("Choice_0" if short else "Choice_1")
-	await _read("dlg_intro_short" if short else "dlg_intro")
+	var old: bool = OS.get_cmdline_user_args().has("old")
+	if old:
+		DialogueManager.drop()
+		DialogueManager.request("dlg_intro")
+	await _read("dlg_intro" if old else "dlg_intro_short")
 	await _read("dlg_day1_meet")
 	await _shot("corridor")
 	await _door("loc_room")
-	if short:
-		_finish()
-		return
 	await _read("dlg_day1_room")
 	await _shot("room")
 	await _object("bed")

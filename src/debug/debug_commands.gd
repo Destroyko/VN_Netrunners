@@ -60,6 +60,9 @@ static func run(line: String) -> String:
 		"dialogue":
 			if args.is_empty():
 				return "dialogue: " + str(HELP["dialogue"])
+			# Сразу, а не в очередь за идущим: разговор на экране обрывается без последствий.
+			if DialogueRun.exists(args[0]):
+				DialogueManager.drop()
 			return "диалог: %s" % args[0] if DialogueManager.request(args[0]) else "нет такого диалога: %s" % args[0]
 		"direct":
 			if args.is_empty():

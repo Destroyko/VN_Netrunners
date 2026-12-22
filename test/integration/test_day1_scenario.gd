@@ -57,8 +57,13 @@ func _go(to: String) -> void:
 	fail_test("из %s нет двери в %s" % [Locations.current(), to])
 
 
+## Прежний пролог с медсестрой — как его запускает разработчик: консолью на первом экране.
+func _old_prologue() -> void:
+	DebugCommands.run("dialogue dlg_intro")
+
+
 func _until_pc_error() -> void:
-	DialogueManager.choose(1)
+	_old_prologue()
 	_read("dlg_intro")
 	_open_room()
 	_read("dlg_day1_meet")
@@ -70,7 +75,6 @@ func _until_pc_error() -> void:
 
 
 func test_short_prologue_asks_the_name_at_the_door() -> void:
-	DialogueManager.choose(0)
 	_read("dlg_intro_short")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "", "в прологе имя не спрашивают")
 	assert_eq(Locations.current(), "loc_corridor")
@@ -87,7 +91,7 @@ func test_short_prologue_asks_the_name_at_the_door() -> void:
 
 
 func test_prologue_and_first_day() -> void:
-	DialogueManager.choose(1)
+	_old_prologue()
 	_read("dlg_intro")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
 	assert_eq(Locations.current(), "loc_corridor")
@@ -152,7 +156,7 @@ func test_prologue_and_first_day() -> void:
 
 
 func test_nurse_is_heard_but_not_shown() -> void:
-	DialogueManager.choose(1)
+	_old_prologue()
 	var heard: int = 0
 	for i: int in 200:
 		if _playing() != "dlg_intro":
