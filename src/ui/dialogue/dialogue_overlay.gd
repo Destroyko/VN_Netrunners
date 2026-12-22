@@ -48,10 +48,18 @@ const DESIGN_SIZE: Vector2 = Vector2(1280, 720)
 ## Телефон у уха на время звонка: картинка и её место в кадре 2560×1440 (art/blender-scenes.md).
 const PHONE_IMAGE: String = "res://assets/ui/phone/phone_call.png"
 const PHONE_LAYOUT: String = "res://assets/ui/phone/phone_call.json"
+## Последним был чёрный экран: он проясняется, с.
+const BLACK_EXIT_SECONDS: float = 0.5
 ## Смена кадра через чёрное (`through_black`): сколько держится полная темнота.
 const BLACK_SECONDS: float = 0.25
 
 var box: PanelContainer
+## Панель, рамка, имя и варианты ответа вместе — чтобы уходили одним движением.
+var _window: Control
+## Разговор закончен, окно уходит (`_exit_begun` — уже началось); `_presence` — насколько ещё видно, 1…0.
+var _exiting: bool = false
+var _exit_begun: bool = false
+var _presence: float = 1.0
 ## Спрайт с плавными переходами; `_sprite` — тот, что сейчас на экране.
 var _swap: DialogueSpriteSwap
 var _sprite: TextureRect
@@ -112,7 +120,7 @@ func _ready() -> void:
 	# Двигатель сюжета слышит конец разговора раньше окна и мог уже начать следующий — его не прячем.
 	EventBus.dialogue_ended.connect(func(_id: String) -> void:
 		if not DialogueManager.is_active():
-			_close())
+			_exit())
 	EventBus.dialogue_dropped.connect(func(_id: String) -> void: _close())
 	_fit()
 	get_viewport().size_changed.connect(_fit)
@@ -120,8 +128,64 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_place_sprite)
 
 
+## Конец разговора: окно, спрайт и размытие уходят плавно. Начинается со следующего кадра: диалог,
+## начатый сразу следом, застаёт всё на месте. Подложка до конца ухода ловит клики.
+func _exit() -> void:
+	_exiting = true
+	_exit_begun = false
+	_close_panels()
+
+
+func _begin_exit() -> void:
+	_exit_begun = true
+	_stop_crossing()
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	if focus != null and _window.is_ancestor_of(focus):
+		focus.release_focus()
+	_speaking = false
+	_update_mouth()
+	if _black.visible:
+		# Под чёрным ничего не видно — убрать сразу, проясняется сама темнота.
+		_set_box(false)
+		_swap.hide_sprite()
+		_plaque.visible = false
+		_phone.visible = false
+		_backdrop.reset()
+		return
+	_swap.leave()
+	_backdrop.change("", false, false, DialogueSpriteSwap.EXIT_SECONDS)
+
+
+## Уход и возврат с полпути (новый разговор начался, пока окно уходило).
+func _animate_exit(delta: float) -> void:
+	if not _exiting and _presence >= 1.0:
+		return
+	if _exiting and not _exit_begun:
+		_begin_exit()
+	var seconds: float = BLACK_EXIT_SECONDS if _exiting and _black.visible else DialogueSpriteSwap.EXIT_SECONDS
+	_set_presence(move_toward(_presence, 0.0 if _exiting else 1.0, minf(delta, DialogueSpriteSwap.MAX_STEP) / seconds))
+	if _exiting and _presence <= 0.0:
+		_set_shown(false)
+
+
+func _set_presence(value: float) -> void:
+	_presence = value
+	# Панель стоит у нижнего края — туда и уходит, тем же ходом, что спрайт вбок.
+	var shift: float = pow(1.0 - value, 3.0) * get_viewport().get_visible_rect().size.x * DialogueSpriteSwap.SLIDE_SHIFT
+	_window.offset_top = shift
+	_window.offset_bottom = shift
+	for part: Control in [_window, _phone, _plaque]:
+		part.modulate.a = value
+	if _exiting and _black.visible:
+		_black.modulate.a = value
+
+
 func _close() -> void:
 	_set_shown(false)
+	_close_panels()
+
+
+func _close_panels() -> void:
 	_tooltip.visible = false
 	_journal.visible = false
 	if _pause.visible:
@@ -136,7 +200,9 @@ func _on_started() -> void:
 	# Консоль под окном держит фокус — пробел уходил бы в неё, а не в разговор.
 	get_viewport().gui_release_focus()
 	_set_shown(true)
-	show_node()
+	# С чёрного экрана прежнего разговора кадр проявляется — это сделает `_on_node_changed`.
+	if not _black.visible:
+		show_node()
 
 
 func _on_node_changed() -> void:
@@ -251,6 +317,7 @@ func proceed() -> void:
 
 
 func _process(delta: float) -> void:
+	_animate_exit(delta)
 	_frame.ready_mark = box.visible and not is_typing() and DialogueManager.current != null \
 		and not DialogueManager.current.has_choices() and not DialogueManager.current.has_input()
 	if not box.visible or not is_typing():
@@ -264,9 +331,11 @@ func _process(delta: float) -> void:
 
 func _set_shown(on: bool) -> void:
 	_stop_crossing()
+	_exiting = false
 	_set_box(on)
 	_blocker.visible = on
 	if not on:
+		_set_presence(1.0)
 		_backdrop.reset()
 		_swap.hide_sprite()
 		_plaque.visible = false
@@ -481,7 +550,14 @@ func _show_sprite(who: String, look: Dictionary, shown: bool) -> void:
 		_talk_texture = load(talk) as Texture2D if not talk.is_empty() else null
 		_swap.change(who, texture, DialogueSprite.tone(Clock.time_of_day(), DataLoader.balance()), _sprite_rect(texture))
 		return
-	_swap.hide_sprite()
+	# Собеседник прежнего разговора вот-вот снова заговорит — ждёт на месте, иначе уходит плавно.
+	var run: DialogueRun = DialogueManager.current
+	if shown or run == null or run.is_call():
+		_swap.hide_sprite()
+	elif _swap.who() == run.coming_on_stage():
+		_swap.stay()
+	else:
+		_swap.leave()
 	if shown:
 		_plaque_style.bg_color = _character_color(character, "panel_raised").darkened(0.4)
 		_plaque_label.text = "%s\n(%s, %s)" % [CharacterNames.display(who), pose, emotion]
@@ -595,14 +671,19 @@ func _build() -> void:
 	_black = DialogueBlackScreen.new()
 	add_child(_black)
 
+	_window = Control.new()
+	_window.name = "Window"
+	_window.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_window)
 	box = PanelContainer.new()
 	box.name = "DialogueBox"
 	_anchor_box(box)
 	box.gui_input.connect(_on_click)
-	add_child(box)
+	_window.add_child(box)
 	_frame = DialogueFrame.new()
 	_anchor_box(_frame)
-	add_child(_frame)
+	_window.add_child(_frame)
 	# Клик по любому месту панели — дальше: всё внутри пропускает мышь к панели. Иначе текст и
 	# плашка «съедали» клик (плейтест M3).
 	var column := VBoxContainer.new()
@@ -646,7 +727,7 @@ func _build() -> void:
 	_name_tab.offset_bottom = -BOX_HEIGHT
 	_name_tab.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_name_tab.visible = false
-	add_child(_name_tab)
+	_window.add_child(_name_tab)
 	_name = Label.new()
 	_name.name = "Speaker"
 	# Имя — шрифтом заголовков (IBM Plex Mono SemiBold), реплика — обычным.
@@ -661,7 +742,7 @@ func _build() -> void:
 	_choices_area.anchor_bottom = 1.0
 	_choices_area.offset_bottom = -BOX_HEIGHT - CHOICES_GAP
 	_choices_area.visible = false
-	add_child(_choices_area)
+	_window.add_child(_choices_area)
 	_choices = VBoxContainer.new()
 	_choices.name = "Choices"
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -777,6 +858,11 @@ func backdrop_visible() -> bool:
 	return not _backdrop.path().is_empty()
 
 
+## Разговор закончен, окно ещё уходит.
+func is_exiting() -> bool:
+	return _exiting
+
+
 func phone_visible() -> bool:
 	return _phone.visible
 
@@ -803,7 +889,7 @@ func is_crossing() -> bool:
 
 ## Переходы закончены: следующий клик листает.
 func is_settled() -> bool:
-	return not is_crossing() and _black.is_settled() and not _backdrop.is_changing()
+	return not is_crossing() and not _exiting and _presence >= 1.0 and _black.is_settled() and not _backdrop.is_changing()
 
 
 ## Насколько темно сейчас: 0 — кадр виден целиком, 1 — чёрный экран.

@@ -97,3 +97,32 @@ func test_showing_the_same_frame_again_keeps_the_slide() -> void:
 	swap.change("roommate", a, Color.WHITE, RECT)
 	assert_true(swap.is_changing(), "повторный показ той же реплики не обрывает выезд")
 	assert_gt(swap.current.position.x, RECT.position.x)
+
+
+func test_leaves_the_way_it_came() -> void:
+	swap.change("roommate", a, Color.WHITE, RECT)
+	swap.finish()
+	swap.leave()
+	assert_eq(swap.current.position, RECT.position, "трогается с места, без скачка")
+	var x: float = RECT.position.x
+	while swap.is_changing():
+		assert_true(swap.current.position.x >= x, "едет только вправо")
+		x = swap.current.position.x
+		await get_tree().process_frame
+	assert_false(swap.current.visible)
+
+
+func test_same_person_comes_back_from_halfway() -> void:
+	swap.change("roommate", a, Color.WHITE, RECT)
+	swap.finish()
+	swap.leave()
+	await wait_seconds(DialogueSpriteSwap.EXIT_SECONDS * 0.4)
+	var x: float = swap.current.position.x
+	var alpha: float = swap.current.self_modulate.a
+	swap.change("roommate", b, Color.WHITE, RECT)
+	assert_almost_eq(swap.current.position.x, x, 1.0, "без рывка")
+	assert_almost_eq(swap.current.self_modulate.a, alpha, 0.05)
+	assert_false(swap.ghost.visible)
+	await wait_seconds(DialogueSpriteSwap.SLIDE_SECONDS + 0.3)
+	assert_true(swap.current.visible)
+	assert_eq(swap.current.position, RECT.position)

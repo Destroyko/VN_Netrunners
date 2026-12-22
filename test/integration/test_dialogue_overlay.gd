@@ -56,6 +56,7 @@ func test_choices_are_buttons() -> void:
 func test_box_hides_when_dialogue_ends() -> void:
 	DialogueManager.request("dlg_test")
 	DialogueManager.clear()
+	await _settle()
 	assert_false(overlay.box.visible)
 
 
@@ -161,6 +162,7 @@ func test_call_shows_phone_instead_of_portrait() -> void:
 	assert_true(bool(overlay.call("phone_visible")), "телефон у уха")
 	assert_false(bool(overlay.call("portrait_shown")), "собеседника не видно")
 	DialogueManager.clear()
+	await _settle()
 	assert_false(bool(overlay.call("phone_visible")), "диалог кончился — телефон убран")
 
 

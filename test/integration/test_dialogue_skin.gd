@@ -8,6 +8,8 @@ var overlay: CanvasLayer = DialogueOverlay
 func before_each() -> void:
 	GameState.reset()
 	DialogueManager.clear()
+	while not DialogueOverlay.is_settled():
+		await get_tree().process_frame
 
 
 func after_each() -> void:

@@ -20,6 +20,7 @@ var _blurred: bool = false
 var _blur_from: float = 0.0
 var _strength: float = 0.0
 var _elapsed: float = 0.0
+var _seconds: float = CHANGE_SECONDS
 var _running: bool = false
 
 
@@ -53,11 +54,14 @@ func _make(node_name: String) -> TextureRect:
 
 ## Показать картинку `path` ("" или нет файла — сцена). `blur` null — как обычно: сцена размыта, своя
 ## картинка резкая. `instant` — без перетекания (кадр меняется под чёрным).
-func change(path: String, blur: Variant, instant: bool = false) -> void:
+func change(path: String, blur: Variant, instant: bool = false, seconds: float = CHANGE_SECONDS) -> void:
 	var shown: String = path if not path.is_empty() and ResourceLoader.exists(path) else ""
 	var blurred: bool = shown.is_empty() if blur == null else bool(blur)
 	if shown != _path or blurred != _blurred:
+		# Размытие идёт с того места, где сейчас, даже если прежний переход не закончен.
+		var strength: float = _strength
 		_finish()
+		_set_strength(strength)
 		if shown != _path:
 			_old.texture = _current.texture
 			_old.modulate.a = 1.0
@@ -67,6 +71,7 @@ func change(path: String, blur: Variant, instant: bool = false) -> void:
 		_blurred = blurred
 		_blur_from = _strength
 		_elapsed = 0.0
+		_seconds = seconds
 		_running = true
 		_blur.visible = blurred or _strength > 0.0
 	if instant:
@@ -100,8 +105,8 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	_elapsed += minf(delta, MAX_STEP)
-	var t: float = smoothstep(0.0, 1.0, _elapsed / CHANGE_SECONDS)
-	if _elapsed >= CHANGE_SECONDS:
+	var t: float = smoothstep(0.0, 1.0, _elapsed / _seconds)
+	if _elapsed >= _seconds:
 		_finish()
 		return
 	if _current.modulate.a < 1.0:

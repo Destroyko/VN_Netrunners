@@ -132,6 +132,22 @@ static func _black_before(nodes: Dictionary, id: String) -> String:
 	return ""
 
 
+## Кто первым войдёт в кадр, если сейчас там никого: дальше по `next` до выбора, развилки или
+## чёрного экрана. "" — никто.
+func coming_on_stage() -> String:
+	var nodes: Dictionary = _def.get("nodes", {}) as Dictionary
+	var at: String = node_id
+	for i: int in nodes.size():
+		var step: Dictionary = nodes.get(at, {}) as Dictionary
+		var speaker: String = str(step.get("speaker", ""))
+		if step.is_empty() or step.has("fade"):
+			return ""
+		if not speaker.is_empty() and speaker != HERO and not _voice_only(speaker, step):
+			return speaker
+		at = str(step.get("next", ""))
+	return ""
+
+
 func is_finished() -> bool:
 	return _finished
 
