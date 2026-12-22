@@ -1246,8 +1246,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:768
-#: res://src/ui/dialogue/dialogue_overlay.gd:832
+#: res://src/ui/dialogue/dialogue_overlay.gd:773
+#: res://src/ui/dialogue/dialogue_overlay.gd:837
 msgid "История"
 msgstr ""
 
@@ -1522,12 +1522,16 @@ msgstr ""
 #: res://src/ui/desktop/home_files.gd:78
 #: res://src/ui/desktop/remote_windows.gd:68
 #: res://src/ui/inventory/inventory_overlay.gd:319
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_day1_meet.json
 msgid "Да"
 msgstr ""
 
 #: res://src/ui/desktop/home_files.gd:79
 #: res://src/ui/desktop/remote_windows.gd:69
 #: res://src/ui/inventory/inventory_overlay.gd:321
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_day1_meet.json
 msgid "Нет"
 msgstr ""
 
@@ -1822,6 +1826,9 @@ msgid "%s — через %d мин"
 msgstr ""
 
 #: res://src/ui/desktop/shop_app.gd:50
+#: res://data/dialogues/dlg_talk_roommate.json
+#: res://data/dialogues/dlg_talk_roommate.json
+#: res://data/dialogues/dlg_talk_roommate.json
 msgid "Ничего"
 msgstr ""
 
@@ -2014,7 +2021,7 @@ msgstr ""
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:550
+#: res://src/ui/dialogue/dialogue_overlay.gd:555
 #: res://data/mail/mail_job_1.json
 #: res://data/mail/mail_job_2.json
 #: res://data/mail/mail_job_3.json
@@ -2023,11 +2030,11 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:769
+#: res://src/ui/dialogue/dialogue_overlay.gd:774
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:839
+#: res://src/ui/dialogue/dialogue_overlay.gd:844
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2155,12 +2162,8 @@ msgstr ""
 msgid "%s: пока недоступно"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:269
+#: res://src/ui/location/location_view.gd:281
 msgid "Экран чёрный: компьютер выключен."
-msgstr ""
-
-#: res://src/ui/location/location_view.gd:315
-msgid "Сейчас не о чем говорить"
 msgstr ""
 
 #: res://src/ui/location/scene_card.gd:15
@@ -2275,7 +2278,7 @@ msgstr ""
 msgid "Вы: "
 msgstr ""
 
-#: res://src/ui/phone/phone_banner.gd:87
+#: res://src/ui/phone/phone_banner.gd:88
 msgid "Новое сообщение"
 msgstr ""
 
@@ -2319,7 +2322,7 @@ msgstr ""
 msgid "Открыть «Задачи»"
 msgstr ""
 
-#: res://src/ui/quests/quest_tracker.gd:147
+#: res://src/ui/quests/quest_tracker.gd:148
 msgid "выполнено"
 msgstr ""
 
@@ -2400,6 +2403,10 @@ msgid "Поболтать"
 msgstr ""
 
 #: res://data/characters.json
+msgid "Сломанный ПК"
+msgstr ""
+
+#: res://data/characters.json
 msgid "Вернуть флешку"
 msgstr ""
 
@@ -2457,12 +2464,28 @@ msgid "Привет."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_meet.json
-#: res://data/dialogues/dlg_day1_meet.json
 msgid "Ты, получается, новый сосед?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_meet.json
+msgid "Да. Меня зовут…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_day1_meet.json
 msgid "Ваше имя"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "{name_hero}, верно?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Нет. Меня зовут…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "А, {name_hero}. Теперь правильно?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_meet.json
@@ -2667,10 +2690,6 @@ msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
 msgid "Да без проблем. Если не получится, стучи."
-msgstr ""
-
-#: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Ну что, получилось?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
@@ -3081,6 +3100,18 @@ msgstr ""
 
 #: res://data/dialogues/dlg_intro_short.json
 msgid "Ну вот. Так я здесь и оказался."
+msgstr ""
+
+#: res://data/dialogues/dlg_talk_roommate.json
+msgid "Ну что, получилось?"
+msgstr ""
+
+#: res://data/dialogues/dlg_talk_roommate.json
+msgid "Что-то ещё?"
+msgstr ""
+
+#: res://data/dialogues/dlg_talk_roommate.json
+msgid "Да? Что-то хотел?"
 msgstr ""
 
 #: res://data/dialogues/dlg_test.json

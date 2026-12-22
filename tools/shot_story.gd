@@ -189,6 +189,8 @@ func _read(id: String) -> void:
 		if shown.has("input"):
 			DialogueOverlay.input_field().text = "Макс"
 			DialogueOverlay.submit_input()
+		elif shown.has("choices") and not shown.has("topics"):
+			DialogueManager.choose(0)
 		else:
 			await _click(Vector2(640, 250))
 		for i: int in 60:

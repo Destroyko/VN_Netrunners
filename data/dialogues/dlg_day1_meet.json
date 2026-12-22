@@ -17,10 +17,10 @@
     "l02": {
       "speaker": "hero",
       "text": "Привет.",
-      "next": "named"
+      "next": "l03"
     },
     "named": {
-      "_note": "Имя уже введено в прологе с медсестрой — просто реплика; иначе поле ввода под ней.",
+      "_note": "Имя уже введено в прологе с медсестрой — герой просто называет его; иначе ввод и переспрос.",
       "branch": [
         {
           "requires": [
@@ -28,7 +28,7 @@
               "flag": "quest.main_settling.name_asked"
             }
           ],
-          "next": "l03"
+          "next": "l04"
         },
         {
           "next": "l03_name"
@@ -41,24 +41,72 @@
       "text": "Ты, получается, новый сосед?",
       "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
       "blur": true,
-      "next": "l04"
+      "next": "named"
     },
     "l03_name": {
-      "_twin": "l03",
-      "speaker": "roommate",
-      "emotion": "neutral",
-      "text": "Ты, получается, новый сосед?",
-      "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
-      "blur": true,
+      "speaker": "hero",
+      "text": "Да. Меня зовут…",
       "input": {
         "var": "hero.name",
         "hint": "Ваше имя",
         "min": 2,
         "max": 16
       },
-      "next": "l04"
+      "next": "said"
+    },
+    "said": {
+      "speaker": "hero",
+      "text": "{name_hero}.",
+      "next": "check"
+    },
+    "check": {
+      "speaker": "roommate",
+      "emotion": "neutral",
+      "text": "{name_hero}, верно?",
+      "choices": [
+        {
+          "text": "Да",
+          "next": "l05"
+        },
+        {
+          "text": "Нет",
+          "next": "again"
+        }
+      ]
+    },
+    "again": {
+      "speaker": "hero",
+      "text": "Нет. Меня зовут…",
+      "input": {
+        "var": "hero.name",
+        "hint": "Ваше имя",
+        "min": 2,
+        "max": 16
+      },
+      "next": "said_again"
+    },
+    "said_again": {
+      "speaker": "hero",
+      "text": "{name_hero}.",
+      "next": "check_again"
+    },
+    "check_again": {
+      "speaker": "roommate",
+      "emotion": "smile",
+      "text": "А, {name_hero}. Теперь правильно?",
+      "choices": [
+        {
+          "text": "Да",
+          "next": "l05"
+        },
+        {
+          "text": "Нет",
+          "next": "again"
+        }
+      ]
     },
     "l04": {
+      "_twin": "Только после прежнего пролога (имя уже введено); в сценарии — в заметках к вычитке.",
       "speaker": "hero",
       "text": "Ага. Я {name_hero}.",
       "next": "l05"

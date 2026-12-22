@@ -38,6 +38,8 @@ func _read(id: String) -> void:
 			return
 		if DialogueManager.current.node().has("input"):
 			DialogueManager.submit("Макс")
+		elif DialogueManager.current.has_choices():
+			DialogueManager.choose(0)
 		else:
 			DialogueManager.advance()
 	fail_test("диалог %s не кончается" % id)
@@ -102,9 +104,36 @@ func test_short_prologue_asks_the_name_at_the_door() -> void:
 	DialogueManager.advance()
 	assert_eq(CharacterNames.display("hero"), "Вы")
 	DialogueManager.advance()
-	assert_true(DialogueManager.current.has_input(), "имя — на вопрос Джейн")
+	assert_false(DialogueManager.current.has_input(), "на самом вопросе Джейн поля нет")
+	DialogueManager.advance()
+	assert_true(DialogueManager.current.has_input(), "имя — на ответе героя")
 	_read("dlg_day1_meet")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
+	assert_eq(_stage(), "to_room")
+
+
+func test_jane_asks_again_until_the_name_is_right() -> void:
+	_read("dlg_intro_short")
+	while not DialogueManager.current.has_input():
+		DialogueManager.advance()
+	assert_eq(DialogueOverlay.input_field().text, "", "первый раз поле пустое")
+	assert_ne(DialogueManager.submit("  "), "", "пустое имя не проходит")
+	assert_true(DialogueOverlay.input_field().keep_editing_on_text_submit, "после отказа по Enter поле печатает дальше")
+	assert_eq(CharacterNames.display("hero"), "Вы")
+	DialogueManager.submit("Андрй")
+	for wrong: String in ["Андрй", "Андей"]:
+		assert_eq(CharacterNames.display("hero"), wrong, "герой уже подписан")
+		DialogueManager.advance()
+		assert_string_contains(DialogueText.with_names(_said()), wrong)
+		DialogueManager.choose(1)
+		assert_eq(DialogueOverlay.input_field().text, wrong, "«Нет» — поле с тем, что ввели")
+		DialogueManager.submit("Андей" if wrong == "Андрй" else "Андрей")
+	DialogueManager.advance()
+	assert_eq(DialogueText.with_names(_said()), "А, Андрей. Теперь правильно?")
+	DialogueManager.choose(0)
+	assert_eq(_said(), "Джейн. Приятно познакомиться.")
+	_read("dlg_day1_meet")
+	assert_eq(str(GameState.get_var_or("hero.name", "")), "Андрей")
 	assert_eq(_stage(), "to_room")
 
 
@@ -118,7 +147,9 @@ func test_prologue_and_first_day() -> void:
 	assert_eq(CharacterNames.display("roommate"), "???", "ещё не знакомы")
 	DialogueManager.advance()
 	DialogueManager.advance()
+	DialogueManager.advance()
 	assert_false(DialogueManager.current.has_input(), "имя уже ввели медсестре")
+	assert_eq(_said(), "Ага. Я {name_hero}.")
 	_read("dlg_day1_meet")
 	assert_true(CharacterNames.is_known("roommate"))
 	assert_eq(_stage(), "to_room")
@@ -243,6 +274,12 @@ func test_roommate_is_drawn_in_her_room() -> void:
 	_go("loc_roommate_room")
 	_read("dlg_day1_knock")
 	assert_string_ends_with(str(room.call("background_path")), "bg_roommate_room_evening_bed.png")
+	room.call("click", "chr_roommate")
+	assert_string_ends_with(str(room.call("background_path")), "bg_roommate_room_evening.png", "в разговоре она спрайтом, в кадре её нет")
+	_choose("Сломанный ПК")
+	assert_string_ends_with(str(room.call("background_path")), "bg_roommate_room_evening.png", "и на реплике героя")
+	_read("dlg_day1_usb")
+	assert_string_ends_with(str(room.call("background_path")), "bg_roommate_room_evening_bed.png", "договорили — снова на кровати")
 	Clock.advance(60)
 	assert_string_ends_with(str(room.call("background_path")), "bg_roommate_room_evening_bed.png", "в 22:30 она ещё с книгой")
 	var button: MaskButton = room.call("object_button", "chr_roommate") as MaskButton

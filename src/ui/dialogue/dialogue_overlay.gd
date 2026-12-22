@@ -542,6 +542,11 @@ func _add_input(run: DialogueRun) -> void:
 	_field.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
 	_field.max_length = int(spec.get("max", DialogueInput.DEFAULT_MAX))
 	_field.placeholder_text = str(spec.get("hint", ""))
+	# Введено раньше (собеседник переспросил) — стоит в поле: поправить букву, а не писать заново.
+	_field.text = str(GameState.get_var_or(str(spec.get("var", "")), ""))
+	_field.caret_column = _field.text.length()
+	# Enter с отказом («слишком коротко») не должен отбирать у поля курсор: игрок печатает дальше.
+	_field.keep_editing_on_text_submit = true
 	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_field)
 	_input_done = Button.new()
@@ -549,7 +554,7 @@ func _add_input(run: DialogueRun) -> void:
 	_input_done.add_theme_font_size_override("font_size", _font(CHOICE_FONT_SIZE))
 	_input_done.text = Loc.t("Готово")
 	_input_done.theme_type_variation = "AccentButton"
-	_input_done.disabled = true
+	_input_done.disabled = _field.text.length() < min_len
 	row.add_child(_input_done)
 	_choices.add_child(row)
 	_input_error = Label.new()
