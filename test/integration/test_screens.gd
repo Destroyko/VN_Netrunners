@@ -420,3 +420,11 @@ func test_room_pause_menu_saves_and_stops_time() -> void:
 	assert_false(Clock.is_paused())
 	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
+
+
+func test_menu_panel_fades_over_the_city_only() -> void:
+	assert_true(_open(Screens.MAIN_MENU).has_node("MenuPanel/Veil"), "за меню город — панель уходит в прозрачность")
+	var paused: Node = (load(Screens.SETTINGS) as PackedScene).instantiate()
+	paused.set("in_game", true)
+	add_child_autofree(paused)
+	assert_false(paused.has_node("MenuPanel/Veil"), "поверх игры панель прежняя, глухая")
