@@ -74,6 +74,7 @@ class Atmosphere:
         x, y, z = (origin[i] + direction[..., i] * dist for i in range(3))
         big, small = cloud_tile(11), cloud_tile(12)
         districts = soft_mask(mask)
+        self.camera, self.x, self.y = camera, x, y
 
         # Расстояние до края данных, изломанное шумом: прямая граница превращается в клочья.
         ragged = (sample(big, x, y, 5200) - 0.5) * 1500

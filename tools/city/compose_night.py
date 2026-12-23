@@ -16,6 +16,7 @@ from PIL import Image, ImageFilter
 
 from atmosphere import Atmosphere, over
 from compose_city import DEPTH_SCALE, HERE, draw_labels, edges
+from water import Water
 
 SKY_TOP, SKY_LOW = np.array([9, 12, 28.0]), np.array([66, 54, 84.0])
 FOG_START, FOG_END = 5200, 12500
@@ -31,6 +32,7 @@ LAMPS = {
 }
 HIGHWAY = ((255, 170, 75), 0.6)
 CAR_TO_US, CAR_AWAY = (255, 240, 215), (255, 60, 40)
+WATER = (11, 15, 32)
 BEACON = (255, 45, 35)
 MIST, CLOUDS = (58, 60, 92), (44, 47, 74)
 HOVER_GAIN, HOVER_OTHERS = 1.9, 0.5
@@ -79,22 +81,20 @@ def visible(points, depth):
     return points[(seen <= 0) | (points[:, 2] < seen + OCCLUSION_GAP)]
 
 
-def reflect(light, water):
-    """Свет тянется по воде вертикальными полосами к зрителю."""
-    streak = np.zeros_like(light)
-    for step in range(2, 60, 3):
-        streak[step:] += light[:-step] * (1 - step / 60)
-    return streak * 0.16 * water[..., None]
+def water_mask(ident):
+    """Вода в служебном проходе: синий канал 0.05, у домов красный больше нуля."""
+    return (ident[::2, ::2, 2] == 13) & (ident[::2, ::2, 0] == 0)
 
 
-def light_layers(folder, view, depth, ident, base, districts, mask, air):
+def light_layers(folder, view, depth, ident, base, districts, mask, air, water):
     """Свет каждого квартала и остального города; порядок — остальной, затем districts.json."""
     windows = np.asarray(Image.open(folder / f"{view}_windows.png").convert("RGB")).astype(np.float32)
     points = json.loads((folder / f"{view}_points.json").read_text(encoding="utf-8"))
     lamps = visible(np.array(points["lamps"], np.float32), depth)
     cars = visible(np.array(points["cars"], np.float32), depth)
     h, w = depth.shape
-    water = (ident[::2, ::2, 2] == 13) & (ident[::2, ::2, 0] == 0)
+    # Свет фонарей на воду не ложится пятном, а воздух над ней светится слабее.
+    dry = np.where(water.mask, 0.0, 1.0)[..., None]
     fade = (1 - np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1) * 0.85)[..., None] * (1 - air.edge)[..., None]
     albedo = 0.25 + base / 110
 
@@ -113,11 +113,12 @@ def light_layers(folder, view, depth, ident, base, districts, mask, air):
             colors = np.where(cars[:, 3:4] > 0, CAR_TO_US, CAR_AWAY) * 0.75
             splat(street, cars[:, 0], cars[:, 1], colors * (4300 / cars[:, 2:3]))
         # Лужи света на земле и стенах, потом общее зарево над кварталом.
-        ground = blur(street * 3, 9) * 2.4 * albedo
+        ground = blur(street * 3, 9) * 2.4 * albedo * dry
         sharp = compress(soften(light, 0.45)) + soften(street)
-        glow = (blur(sharp, 6) * 0.75 + blur(sharp, 60) * 1.1) * haze
+        glow = (blur(sharp, 6) * 0.75 + blur(sharp, 60) * 1.1) * haze * (0.3 + 0.7 * dry)
         total = (sharp + ground + glow) * fade
-        layers.append(total + reflect(total, water))
+        shine = water.reflections(i - 1, windows * (mask == i)[..., None], np.array(color) * power)
+        layers.append(total + soften(shine, 0.6) * fade)
     red = np.zeros((h, w, 3), np.float32)
     beacons = visible(np.array(points["beacons"], np.float32), depth)
     splat(red, beacons[:, 0], beacons[:, 1], np.tile(np.array(BEACON, np.float32) * 7, (len(beacons), 1)))
@@ -126,10 +127,12 @@ def light_layers(folder, view, depth, ident, base, districts, mask, air):
     return layers
 
 
-def night_base(folder, view, ident, depth, air):
+def night_base(folder, view, ident, depth, air, water):
     color = np.asarray(Image.open(folder / f"{view}_night.png").convert("RGB")).astype(np.float32)
     line = edges(ident)[..., None] * 0.35
     image = color * np.array([0.34, 0.40, 0.54]) * (1 - line)
+    # Вода темнее берега: сверху она отражает почти чёрное ночное небо.
+    image = np.where(water.mask[..., None], (image * 0.45 + np.array(WATER) * 0.55) * water.ripples(), image)
     # Дымка и небо — один градиент: горизонт светлее, край модели и земли не виден.
     rows = np.linspace(0, 1, len(depth))
     k = np.clip(rows / HORIZON, 0, 1)[:, None, None] ** 1.8
@@ -165,8 +168,9 @@ def main():
     h, w = depth.shape
     mask = np.rint(ident[..., 1] / 255 * 8).astype(np.uint8).reshape(h, 2, w, 2).max(axis=(1, 3))
     air = Atmosphere(args.folder / f"{args.view}_camera.json", depth, mask, args.drift)
-    base = night_base(args.folder, args.view, ident, depth, air)
-    layers = light_layers(args.folder, args.view, depth, ident, base, districts, mask, air)
+    water = Water(air, water_mask(ident))
+    base = night_base(args.folder, args.view, ident, depth, air, water)
+    layers = light_layers(args.folder, args.view, depth, ident, base, districts, mask, air, water)
     image = base.copy()
     names = ["rest"] + [d["id"] for d in districts] + ["beacons"]
     for name, layer in zip(names, layers):
