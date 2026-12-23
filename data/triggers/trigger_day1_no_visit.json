@@ -1,0 +1,17 @@
+{
+  "_note": "День 1: пока ПК не показал ошибку, повода идти к соседке нет. Реплика — черновик, утверждает разработчик.",
+  "id": "trigger_day1_no_visit",
+  "sources": [
+    "act1-day1-jane-usb.md"
+  ],
+  "on": "attempt.enter_location",
+  "match": {
+    "location": "loc_roommate_room"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_settling.no_visit"
+    }
+  ],
+  "block": "Там комната Джейн. Как-то неудобно заходить к ней без повода."
+}

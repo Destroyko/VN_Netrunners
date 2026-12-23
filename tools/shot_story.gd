@@ -65,9 +65,16 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("arrival"):
 		_finish()
 		return
+	await _door("loc_corridor")
+	await _door("loc_roommate_room")
+	await _wait(2.5)
+	await _shot("no_visit")
+	await _close_thought()
+	await _door("loc_room")
 	await _object("bed")
 	await _press("Sleep")
 	await _shot("sleep_refused")
+	await _close_thought()
 	PhoneOverlay.close()
 	await _power(true)
 	await _door("loc_room_desk")
@@ -98,6 +105,7 @@ func _run() -> void:
 	await _door("loc_room_desk")
 	await _object("monitor")
 	await _shot("no_pc")
+	await _close_thought()
 	await _door("loc_room")
 	await _object("bed")
 	await _press("Sleep")
@@ -337,6 +345,13 @@ func _door(to: String) -> void:
 	await _wait(0.3)
 	_note("дверь %s → %s, этап %s, %s, энергия %.1f" % [to, Locations.current(),
 		GameState.get_quest_stage("main_settling"), Clock.format_now(), Needs.energy()])
+
+
+## Мысль героя в окне диалога — закрыть, чтобы кликать дальше. Нет её — ничего.
+func _close_thought() -> void:
+	if DialogueManager.is_active():
+		DialogueManager.advance()
+	await _wait(0.6)
 
 
 func _press(node_name: String) -> void:

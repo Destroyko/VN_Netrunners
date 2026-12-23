@@ -285,6 +285,31 @@ func test_voice_from_behind_the_door_has_no_sprite() -> void:
 	assert_eq(DialogueManager.current.stage, "")
 
 
+## Пока ПК не показал ошибку, повода нет: дверь соседки не пускает (разработчик, 23.12.2026).
+func test_no_visit_without_a_reason() -> void:
+	_read("dlg_intro_short")
+	_open_room()
+	_read("dlg_day1_meet")
+	_go("loc_room")
+	_read("dlg_day1_room")
+	_go("loc_corridor")
+	for i: int in 2:
+		_go("loc_roommate_room")
+		assert_eq(Locations.current(), "loc_corridor", "без повода не заходит")
+		DialogueManager.drop()
+	assert_string_contains(str(StoryEngine.attempt("attempt.enter_location", {"location": "loc_roommate_room"})["text"]), "без повода")
+	_go("loc_room")
+	PcPower.power_on()
+	EventBus.emergency_console_shown.emit()
+	_read("dlg_day1_pc_error")
+	_go("loc_corridor")
+	_go("loc_roommate_room")
+	assert_eq(_playing(), "dlg_day1_knock", "повод есть — стучит")
+	assert_eq(Locations.current(), "loc_corridor", "входит только после ответа")
+	_read("dlg_day1_knock")
+	assert_eq(Locations.current(), "loc_roommate_room")
+
+
 func test_window_stays_when_one_dialogue_starts_the_next() -> void:
 	_until_pc_error()
 	_go("loc_corridor")
