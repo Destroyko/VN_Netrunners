@@ -42,5 +42,7 @@ void fragment() {
 	float across = (UV.y - 0.5) * max(width, 6.0) / glow;
 	float dot_light = exp(-(along * along + across * across)) * step(0.35, chance) * (0.5 + 0.5 * chance);
 	vec3 tint = away ? vec3(1.0, 0.24, 0.16) : vec3(1.0, 0.90, 0.72);
-	COLOR = vec4(tint * dot_light * smoothstep(0.0, 0.8, levels[district]), 1.0);
+	// В тёмном квартале остаются редкие машины: фары светят сами.
+	float seen = max(step(0.8, chance), smoothstep(0.0, 0.8, levels[district]));
+	COLOR = vec4(tint * dot_light * seen, 1.0);
 }

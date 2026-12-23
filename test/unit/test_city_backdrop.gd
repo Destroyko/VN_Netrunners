@@ -43,6 +43,24 @@ func test_districts_go_dark_in_turn() -> void:
 	assert_eq(power.level("center"), 1.0)
 
 
+func test_failing_district_blinks_and_stays_dark() -> void:
+	var power := CityPower.new(["home"])
+	power.set_lit("home", false)
+	var seen: Array[float] = []
+	for i: int in 25:
+		power.advance(0.05)
+		seen.append(power.brightness("home"))
+	var dips: int = 0
+	for i: int in range(1, seen.size() - 1):
+		if seen[i] < seen[i - 1] and seen[i] < 0.5 and seen[i + 1] > seen[i]:
+			dips += 1
+	assert_between(dips, 1, 2, "моргнул, но не мельтешит")
+	assert_eq(seen.back(), 0.0)
+	power.set_lit("home", true)
+	power.advance(0.2)
+	assert_almost_eq(power.brightness("home"), 0.125, 0.001, "загорается плавно")
+
+
 func test_lane_pieces_of_one_road_share_the_path() -> void:
 	var first: Dictionary = {"points": [[0, 0], [100, 0]], "width": 4, "district": 1}
 	var second: Dictionary = {"points": [[100, 0], [150, 0]], "width": 4, "district": 2}
@@ -54,11 +72,19 @@ func test_lane_pieces_of_one_road_share_the_path() -> void:
 	assert_null(CityLanes.build([]))
 
 
-func test_backdrop_builds_and_blacks_out_when_still() -> void:
-	if not FileAccess.file_exists(CityBackdrop.FOLDER_MENU.path_join("scene.json")):
-		pending("слоёв города ещё нет в репозитории")
+func test_menu_set_builds_and_blacks_out_when_still() -> void:
+	_check_set(CityBackdrop.FOLDER_MENU)
+
+
+func test_night_set_builds_and_blacks_out_when_still() -> void:
+	_check_set(CityBackdrop.FOLDER_NIGHT)
+
+
+func _check_set(folder: String) -> void:
+	if not CityBackdrop.has_set(folder):
+		pending("слоёв ещё нет: " + folder)
 		return
-	var city := CityBackdrop.new()
+	var city: CityBackdrop = CityBackdrop.create(folder)
 	city.animated = false
 	add_child_autofree(city)
 	assert_eq(city.districts().size(), 5)
@@ -72,8 +98,7 @@ func test_backdrop_builds_and_blacks_out_when_still() -> void:
 
 
 func test_menu_stays_plain_without_pictures() -> void:
-	var city := CityBackdrop.new()
-	city.folder = "res://assets/backgrounds/city/no_such_set/"
+	var city: CityBackdrop = CityBackdrop.create("res://assets/backgrounds/city/no_such_set/")
 	CityBackdrop.request(city.folder)
 	add_child_autofree(city)
 	await wait_process_frames(3)

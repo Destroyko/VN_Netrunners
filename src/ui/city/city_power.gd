@@ -1,9 +1,13 @@
 class_name CityPower
 extends RefCounted
-## Свет кварталов: у каждого уровень 0..1, меняется плавно. Умеет гасить кварталы по очереди.
+## Свет кварталов: у каждого уровень 0..1. Зажигается плавно, гаснет как при аварии: моргнул и пропал. Умеет гасить кварталы по очереди.
 ## Кто и зачем гасит, класс не знает.
 
 const FADE_SECONDS: float = 1.6
+const FAIL_SECONDS: float = 1.0
+## Авария: доля пути и яркость. Два провала за секунду — чаще моргать нельзя, это опасно для глаз.
+const FAIL_CURVE: PackedVector2Array = [Vector2(0.0, 1.0), Vector2(0.08, 0.25), Vector2(0.22, 0.95), Vector2(0.32, 0.12),
+	Vector2(0.45, 0.12), Vector2(0.55, 0.7), Vector2(0.68, 0.0), Vector2(1.0, 0.0)]
 
 var _levels: Dictionary[String, float] = {}
 var _targets: Dictionary[String, float] = {}
@@ -19,6 +23,18 @@ func _init(districts: PackedStringArray = []) -> void:
 
 func level(id: String) -> float:
 	return _levels.get(id, 1.0)
+
+
+## Яркость для картинки: уровень вместе с морганием.
+func brightness(id: String) -> float:
+	var left: float = level(id)
+	if _targets.get(id, 1.0) > 0.0:
+		return left
+	var path: float = 1.0 - left
+	for i: int in range(1, FAIL_CURVE.size()):
+		if path <= FAIL_CURVE[i].x:
+			return remap(path, FAIL_CURVE[i - 1].x, FAIL_CURVE[i].x, FAIL_CURVE[i - 1].y, FAIL_CURVE[i].y)
+	return 0.0
 
 
 func set_lit(id: String, lit: bool) -> void:
@@ -62,7 +78,8 @@ func advance(delta: float) -> PackedStringArray:
 	var went_dark: PackedStringArray = []
 	for id: String in _levels:
 		var before: float = _levels[id]
-		_levels[id] = move_toward(before, _targets[id], delta / FADE_SECONDS)
+		var seconds: float = FADE_SECONDS if _targets[id] > before else FAIL_SECONDS
+		_levels[id] = move_toward(before, _targets[id], delta / seconds)
 		if before > 0.0 and _levels[id] == 0.0:
 			went_dark.append(id)
 	return went_dark

@@ -1,7 +1,7 @@
 class_name CityBackdrop
 extends Control
 ## Живой фон с городом: планы едут вбок с разной скоростью, горят огни, кварталы можно гасить по одному.
-## Нужен меню, позже финалу. Картинки и числа — `scene.json` и файлы рядом с ним (docs/art/city-scene.md).
+## Наборов слоёв два: закат для меню и ночь для финала, выбирает `create()`. Картинки и числа — `scene.json` и файлы рядом с ним (docs/art/city-scene.md).
 ##
 ## Видеокарту бережём так: город рисуется в свой буфер не выше 1080 точек и не чаще 30 раз в секунду, на экран
 ## идёт готовая картинка. Анимация выключена — буфер рисуется один раз. Свой буфер нужен и для плавности:
@@ -11,6 +11,7 @@ extends Control
 signal district_went_dark(id: String)
 
 const FOLDER_MENU: String = "res://assets/backgrounds/city/dusk/"
+const FOLDER_NIGHT: String = "res://assets/backgrounds/city/night/"
 const MAX_HEIGHT: float = 1080.0
 const FRAME_SECONDS: float = 1.0 / 30.0
 ## Билборд: сколько висит картинка и сколько длится переход, секунды.
@@ -40,6 +41,21 @@ var _planes: Array[Dictionary] = []
 var _screens: Array[Dictionary] = []
 var _materials: Array[ShaderMaterial] = []
 var _since_frame: float = 0.0
+## Цвет дымки и какая доля её света — от города: ночью дымка гаснет вместе с ним.
+var _haze_color := Color(0.47, 0.33, 0.42)
+var _haze_from_city: float = 0.0
+
+
+## Фон с нужным набором слоёв. Набор выбирается до добавления в сцену: планы собираются один раз.
+static func create(from: String = FOLDER_MENU) -> CityBackdrop:
+	var city := CityBackdrop.new()
+	city.folder = from
+	return city
+
+
+## Набор лежит на месте и его можно показать.
+static func has_set(from: String) -> bool:
+	return FileAccess.file_exists(from.path_join("scene.json"))
 
 
 ## Начать грузить картинки заранее, в фоне (экран загрузки игры).
@@ -150,7 +166,7 @@ func _advance_power(delta: float) -> void:
 
 func _build() -> void:
 	# Папки может не быть: картинки черновые и в репозиторий ещё не положены.
-	if not FileAccess.file_exists(folder.path_join("scene.json")):
+	if not has_set(folder):
 		return
 	var about: Variant = DataLoader.load_json(folder.path_join("scene.json"))
 	if not about is Dictionary:
@@ -160,6 +176,8 @@ func _build() -> void:
 	_districts = PackedStringArray(scene.get("districts", []) as Array)
 	_power = CityPower.new(_districts)
 	var image_scale: float = float(scene.get("scale", 1.0))
+	_haze_color = Color(str(scene.get("haze_color", _haze_color.to_html(false))))
+	_haze_from_city = float(scene.get("haze_from_city", 0.0))
 	for data: Dictionary in scene.get("layers", []) as Array:
 		_add_plane(data, image_scale)
 
@@ -246,6 +264,8 @@ func _add_haze(amount: float) -> void:
 	paint.shader = load("res://src/ui/city/city_haze.gdshader") as Shader
 	paint.set_shader_parameter("noise", _haze_noise())
 	paint.set_shader_parameter("amount", amount)
+	paint.set_shader_parameter("tint", _haze_color)
+	paint.set_shader_parameter("from_city", _haze_from_city)
 	veil.material = paint
 	_materials.append(paint)
 	_world.add_child(veil)
@@ -297,7 +317,7 @@ func _render() -> void:
 	levels.resize(MAX_LEVELS)
 	levels.fill(_rest_level())
 	for i: int in mini(_districts.size(), MAX_LEVELS - 1):
-		levels[i + 1] = _power.level(_districts[i])
+		levels[i + 1] = _power.brightness(_districts[i])
 	for paint: ShaderMaterial in _materials:
 		paint.set_shader_parameter("clock", _clock)
 		paint.set_shader_parameter("levels", levels)
@@ -312,7 +332,7 @@ func _rest_level() -> float:
 		return 1.0
 	var total: float = 0.0
 	for id: String in _districts:
-		total += _power.level(id)
+		total += _power.brightness(id)
 	return total / _districts.size()
 
 

@@ -1,7 +1,7 @@
 extends Node
 ## Живой фон главного меню в настоящем окне. Свои сейвы и настройки не трогать: запускать с другой папкой APPDATA.
 ##   godot --path . --write-movie tools/out/city/menu.avi --fixed-fps 30 res://tools/shot_city.tscn -- menu
-## `menu` — меню с середины пролёта, 24 секунды; `blackout` — кварталы гаснут по одному, без меню;
+## `menu` — меню с середины пролёта, 24 секунды; `blackout` — кварталы гаснут по одному на ночных слоях (`blackout dusk` — на закате), без меню;
 ## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта.
 
 const OUT: String = "res://tools/out/city/"
@@ -27,11 +27,22 @@ func _run() -> void:
 		"menu":
 			await _wait(24.0)
 		"blackout":
-			for part: String in ["MenuPanel", "Rows"]:
-				(get_tree().current_scene.get_node(part) as Control).hide()
+			var args: PackedStringArray = OS.get_cmdline_user_args()
+			var folder: String = CityBackdrop.FOLDER_MENU if args.has("dusk") else CityBackdrop.FOLDER_NIGHT
+			if not CityBackdrop.has_set(folder):
+				push_error("Слоёв ещё нет: " + folder)
+				get_tree().quit(1)
+				return
+			get_tree().current_scene.queue_free()
+			CityBackdrop.release()
+			city = CityBackdrop.create(folder)
+			root.add_child(city)
+			city.seek(40.0)
 			await _wait(3.0)
-			city.black_out(["home", "trade", "slums", "study", "center"], 3.5)
-			await _wait(20.0)
+			# Центр с башнями последним.
+			var order: Array = Array(city.districts()).filter(func(id: String) -> bool: return id != "center")
+			city.black_out(PackedStringArray(order + ["center"]), 3.5)
+			await _wait(order.size() * 3.5 + 4.0)
 		"load":
 			await _measure(city)
 		_:
