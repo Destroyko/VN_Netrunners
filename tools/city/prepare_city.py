@@ -31,6 +31,12 @@ ROADS = {"motorway": 16, "trunk": 14, "primary": 13, "secondary": 11, "tertiary"
 LAMP_STEP = {"motorway": 45, "trunk": 45, "primary": 38, "secondary": 38}
 LAMP_STEP_SMALL = 48
 CAR_STEP = {"motorway": 42, "trunk": 46, "primary": 60, "secondary": 90}
+# Главные ленты света: сквозь весь город, от переднего плана до горизонта.
+ARTERIES = {"Penn-Lincoln Parkway East", "Penn-Lincoln Parkway West", "Parkway North", "Veterans Bridge",
+            "Crosstown Boulevard", "Fort Pitt Bridge", "East Carson Street", "West Carson Street"}
+ARTERY_STEP = 11
+# На какой полосе у границы (в обе стороны) свет квартала смешивается с остальным городом.
+BORDER = 230
 GREEN = {"park", "cemetery", "recreation_ground", "grass", "nature_reserve", "golf_course", "garden"}
 
 
@@ -90,8 +96,29 @@ def along(line, step, offset, rng):
         at += step * rng.uniform(0.85, 1.15)
 
 
+def light_look(point, districts, rng):
+    """Чьим светом светит точка (-1 — остальной город). У границы — жребий: контур квартала не читается."""
+    gaps = [(d.exterior.distance(point) * (1 if d.contains(point) else -1), i) for i, d in enumerate(districts)]
+    gap, index = max(gaps)
+    return index if rng.random() < (gap + BORDER) / (2 * BORDER) else -1
+
+
+def arteries(geoms, names, frame):
+    """Точки главных магистралей [x, y, dx, dy]: направление движения отличает фары от габаритов."""
+    points = []
+    # Тоннели не вырезаем: холмов в модели нет, дорога там лежит на виду.
+    for line, name in zip(geoms, names):
+        if not name or name["primary"] not in ARTERIES or not frame.intersects(line):
+            continue
+        for k in range(int(line.length / ARTERY_STEP)):
+            p, q = line.interpolate(k * ARTERY_STEP), line.interpolate(k * ARTERY_STEP + 2)
+            size = math.hypot(q.x - p.x, q.y - p.y) or 1
+            points.append([round(p.x, 1), round(p.y, 1), round((q.x - p.x) / size, 2), round((q.y - p.y) / size, 2)])
+    return points
+
+
 def street_lights(geoms, classes, frame, districts, rng):
-    """Фонари [x, y, квартал, шоссе ли] и машины [x, y, едет к нам (1) или от нас (0)]."""
+    """Фонари [x, y, квартал, шоссе ли, чьим светом] и машины [x, y, едет к нам (1) или от нас (0)]."""
     lamps, cars = [], []
     for line, kind in zip(geoms, classes):
         if kind not in ROADS or not frame.intersects(line):
@@ -99,7 +126,8 @@ def street_lights(geoms, classes, frame, districts, rng):
         big = int(kind in ("motorway", "trunk"))
         for x, y, _ in along(line, LAMP_STEP.get(kind, LAMP_STEP_SMALL), ROADS[kind] / 2, rng):
             district = next((i for i, d in enumerate(districts) if d.contains(Point(x, y))), -1)
-            lamps.append([round(x, 1), round(y, 1), district, big])
+            lamps.append([round(x, 1), round(y, 1), district, big,
+                          light_look(Point(x, y), districts, rng)])
         if kind in CAR_STEP:
             for x, y, side in along(line, CAR_STEP[kind], ROADS[kind] / 4, rng):
                 cars.append([round(x, 1), round(y, 1), int(side > 0)])
@@ -133,14 +161,15 @@ def main():
             height = min(base, 30) * rng.uniform(0.85, 1.2)
         center = Point(poly.centroid)
         district = next((i for i, d in enumerate(districts) if d.contains(center)), -1)
-        buildings.append({"r": rings(poly), "h": round(height, 1), "d": district, "g": int(guessed)})
+        buildings.append({"r": rings(poly), "h": round(height, 1), "d": district,
+                          "k": light_look(center, districts, rng), "g": int(guessed)})
 
     geoms, _ = load(folder, "water", [])
     water = unary_union([p for g in geoms for p in polygons(g)]).intersection(frame).simplify(1.5)
     geoms, (classes,) = load(folder, "land_use", ["class"])
     green = unary_union([p.buffer(0) for g, c in zip(geoms, classes) if c in GREEN for p in polygons(g)])
     green = green.intersection(frame).difference(water).simplify(1.5)
-    geoms, (classes,) = load(folder, "segment", ["class"])
+    geoms, (classes, names) = load(folder, "segment", ["class", "names"])
     roads = unary_union([g.buffer(ROADS[c] / 2, cap_style="flat", quad_segs=2)
                          for g, c in zip(geoms, classes) if c in ROADS])
     lamps, cars = street_lights(geoms, classes, frame, districts, rng)
@@ -156,6 +185,7 @@ def main():
         "slabs": slabs,
         "lamps": lamps,
         "cars": cars,
+        "arteries": arteries(geoms, names, frame),
     }
     with gzip.open(HERE / "city.json.gz", "wt", encoding="utf-8", compresslevel=9) as f:
         json.dump(city, f, separators=(",", ":"), ensure_ascii=False)

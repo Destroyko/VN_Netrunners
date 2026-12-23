@@ -40,17 +40,19 @@ LOW_H, LOW_SCALE, KEEP_H = 15, 1.8, 50
 SMALL_AREA, SMALL_SCALE = 700, 1.22
 # Свет окон: цвета и доля горящих. Ключ — id квартала, None — остальной город.
 WINDOWS = {
-    "home": dict(colors=[(1.0, 0.66, 0.30), (1.0, 0.74, 0.42)], lit=0.34, power=0.9),
-    "center": dict(colors=[(0.62, 0.82, 1.0), (0.80, 0.92, 1.0), (1.0, 0.84, 0.60)], lit=0.64, power=1.25),
+    "home": dict(colors=[(1.0, 0.66, 0.30), (1.0, 0.74, 0.42)], lit=0.32, power=0.85),
+    "center": dict(colors=[(0.62, 0.82, 1.0), (0.80, 0.92, 1.0), (1.0, 0.84, 0.60)], lit=0.40, power=1.25),
     "trade": dict(colors=[(1.0, 0.62, 0.25), (1.0, 0.30, 0.55), (0.30, 0.85, 0.95), (1.0, 0.85, 0.45)],
-                  lit=0.50, power=1.15),
+                  lit=0.42, power=1.0),
     "study": dict(colors=[(0.86, 0.95, 0.88), (0.95, 0.92, 0.78)], lit=0.40, power=1.0),
     "slums": dict(colors=[(1.0, 0.50, 0.20), (0.90, 0.60, 0.35)], lit=0.22, power=0.75),
-    None: dict(colors=[(1.0, 0.70, 0.40), (0.95, 0.80, 0.60)], lit=0.17, power=0.55),
+    None: dict(colors=[(1.0, 0.70, 0.40), (0.95, 0.80, 0.60)], lit=0.27, power=0.75),
 }
-# Башни выше — ярче, с вывеской под крышей; кромка крыши светится у части из них, на крыше красный огонь.
-SIGN_FROM_H, BEACON_FROM_H, CROWN_SHARE = 75, 85, 0.6
-LOW_CENTER_POWER = 0.55
+# Башни: у нескольких вывеска под крышей и светлая кромка, у высоких красный огонь на крыше.
+TALL_H, BEACON_FROM_H = 75, 85
+# Номера башен центра по росту: на ночных фото светящихся крыш и вывесок единицы, корпуса тёмные.
+CROWNS, SIGNED = (0, 3, 6, 11), (0, 3, 5, 6, 9, 11, 14)
+LOW_CENTER_POWER = 0.6
 SIGNS = [(0.20, 0.75, 1.0), (1.0, 0.25, 0.30), (0.35, 1.0, 0.65), (1.0, 0.72, 0.20), (0.80, 0.45, 1.0), (1.0, 1.0, 1.0)]
 WINDOW_W, WINDOW_H = 8.0, 7.5
 
@@ -276,12 +278,12 @@ def sign_wall(ring, toward):
     return best
 
 
-def dress_tower(houses, rng, ring, height, toward):
+def dress_tower(houses, rng, ring, height, toward, rank):
     color = rng.choice(SIGNS)
-    if rng.random() < CROWN_SHARE:
+    if rank in CROWNS:
         houses.glow_band(list(zip(ring, ring[1:] + ring[:1])), height, height + 5, color)
     wall = sign_wall(ring, toward)
-    if wall:
+    if wall and rank in SIGNED:
         houses.glow_band([wall], height - 22, height - 8, color)
 
 
@@ -290,7 +292,7 @@ def window_light(rng, district, center, tall):
     lit = spec["lit"] * rng.uniform(0.5, 1.4)
     dim = 1.0
     if tall:
-        lit = rng.uniform(0.62, 0.92)
+        lit = rng.choice((0.12, 0.2, 0.3, 0.42, 0.55))
     elif district == "center":
         dim = LOW_CENTER_POWER
     if district == "slums" and blackout(*center):
@@ -312,6 +314,9 @@ def build_city(city, districts, variants, toward):
     ground.build("ground", mat)
 
     houses = MeshBuilder(keys)
+    center = next(i for i, d in enumerate(districts) if d["id"] == "center")
+    tallest = sorted((b for b in city["buildings"] if b["d"] == center), key=lambda b: -b["h"])[:max(SIGNED) + 1]
+    ranks = {id(b): i for i, b in enumerate(tallest)}
     for b in city["buildings"]:
         tower = b["h"] >= TOWER_H
         rings, height = enlarge(b)
@@ -319,13 +324,13 @@ def build_city(city, districts, variants, toward):
         wall = tint(base, variants, b["d"], districts)
         roof = tint(mix(base, (0.36, 0.35, 0.37), 0.45), variants, b["d"], districts)
         ident = (rng.uniform(0.1, 1), (b["d"] + 1) / 8, 0.95)
-        window = window_light(rng, districts[b["d"]]["id"] if b["d"] >= 0 else None, rings[0][0],
-                              height >= SIGN_FROM_H)
+        window = window_light(rng, districts[b["k"]]["id"] if b["k"] >= 0 else None, rings[0][0],
+                              height >= TALL_H)
         houses.walls(rings, 0, height, wall, ident, 1.0 if tower else 0.0, window)
         houses.cap(rings, height, roof, ident)
-        if height >= SIGN_FROM_H:
+        if id(b) in ranks:
             houses.code = ident[1]
-            dress_tower(houses, rng, rings[0], height, toward)
+            dress_tower(houses, rng, rings[0], height, toward, ranks[id(b)])
     houses.build("houses", mat)
     return mat
 
@@ -338,13 +343,21 @@ def save_points(scene, city, districts, path):
     for name, z in (("lamps", 9), ("cars", 3)):
         rows = []
         for x, y, *rest in city[name]:
-            if name == "lamps" and rest[0] == slums and blackout(x, y):
+            if name == "lamps" and rest[2] == slums and blackout(x, y):
                 continue
             point = Vector((x, y, z))
             u, v, ahead = world_to_camera_view(scene, cam, point)
             if ahead > 0 and 0 <= u < 1 and 0 <= v < 1:
                 rows.append([round(u, 5), round(1 - v, 5), round((point - cam.location).length), *rest])
         result[name] = rows
+    rows = []
+    for x, y, dx, dy in city["arteries"]:
+        point = Vector((x, y, 6))
+        u, v, ahead = world_to_camera_view(scene, cam, point)
+        if ahead > 0 and 0 <= u < 1 and 0 <= v < 1:
+            to_us = (cam.location.x - x) * dx + (cam.location.y - y) * dy > 0
+            rows.append([round(u, 5), round(1 - v, 5), round((point - cam.location).length), int(to_us)])
+    result["arteries"] = rows
     rows = []
     for b in city["buildings"]:
         if b["h"] >= BEACON_FROM_H:

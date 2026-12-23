@@ -21,21 +21,24 @@ from water import Water
 SKY_TOP, SKY_LOW = np.array([9, 12, 28.0]), np.array([66, 54, 84.0])
 FOG_START, FOG_END = 5200, 12500
 HORIZON = 0.24
-# Фонари: цвет, сила и зарево над кварталом. В низких районах светится улица, в центре — окна. None — остальной город.
+# Фонари: цвет, сила и зарево над кварталом. Светится улица, башни над ней тёмные. None — остальной город.
 LAMPS = {
-    "home": ((255, 178, 92), 0.95, 2.0),
-    "center": ((190, 220, 255), 0.9, 0.5),
-    "trade": ((255, 176, 84), 1.2, 2.0),
-    "study": ((235, 240, 215), 0.85, 1.0),
-    "slums": ((255, 128, 48), 0.8, 2.0),
-    None: ((255, 172, 96), 0.42, 1.0),
+    "home": ((255, 184, 104), 0.72, 1.35),
+    "center": ((255, 200, 140), 0.85, 0.8),
+    "trade": ((255, 170, 88), 0.85, 1.35),
+    "study": ((240, 226, 190), 0.68, 1.0),
+    "slums": ((255, 142, 66), 0.62, 1.3),
+    None: ((255, 178, 104), 0.58, 1.15),
 }
-HIGHWAY = ((255, 170, 75), 0.6)
+HIGHWAY = ((255, 164, 62), 0.42)
+# Главные магистрали — сплошные ленты: к нам фары, от нас габариты и фонари.
+ARTERY_TO_US, ARTERY_AWAY = np.array([255, 200, 112.0]), np.array([255, 118, 36.0])
+ARTERY_POWER = 1.25
 CAR_TO_US, CAR_AWAY = (255, 240, 215), (255, 60, 40)
 WATER = (11, 15, 32)
 BEACON = (255, 45, 35)
 MIST, CLOUDS = (58, 60, 92), (44, 47, 74)
-HOVER_GAIN, HOVER_OTHERS = 1.9, 0.5
+HOVER_GAIN, HOVER_OTHERS = 2.6, 0.5
 OCCLUSION_GAP = 25
 
 
@@ -98,20 +101,25 @@ def light_layers(folder, view, depth, ident, base, districts, mask, air, water):
     fade = (1 - np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1) * 0.85)[..., None] * (1 - air.edge)[..., None]
     albedo = 0.25 + base / 110
 
+    looks = np.array([np.array(LAMPS[n][0]) * LAMPS[n][1] for n in [None] + [d["id"] for d in districts]])
+    roads = visible(np.array(points["arteries"], np.float32), depth)
+
     layers = []
     for i in range(len(districts) + 1):
         name = districts[i - 1]["id"] if i else None
         light = np.zeros((h, w, 3), np.float32)
-        light += windows * (mask == i)[..., None] * (2.1 if name == "center" else 1.9)
+        light += windows * (mask == i)[..., None] * 1.8
         street = np.zeros_like(light)
         own = lamps[lamps[:, 3] == i - 1]
         color, power, haze = LAMPS[name]
-        colors = np.where(own[:, 4:5] > 0, np.array(HIGHWAY[0]) * HIGHWAY[1], np.array(color) * power)
+        colors = np.where(own[:, 4:5] > 0, np.array(HIGHWAY[0]) * HIGHWAY[1], looks[own[:, 5].astype(int) + 1])
         # Ближние фонари крупнее: иначе передний план и горизонт светят одинаково.
         splat(street, own[:, 0], own[:, 1], colors * (4300 / own[:, 2:3]) ** 1.3 * 1.7)
         if i == 0:
-            colors = np.where(cars[:, 3:4] > 0, CAR_TO_US, CAR_AWAY) * 0.75
+            colors = np.where(cars[:, 3:4] > 0, CAR_TO_US, CAR_AWAY) * 0.35
             splat(street, cars[:, 0], cars[:, 1], colors * (4300 / cars[:, 2:3]))
+            colors = np.where(roads[:, 3:4] > 0, ARTERY_TO_US, ARTERY_AWAY) * ARTERY_POWER
+            splat(street, roads[:, 0], roads[:, 1], colors * (4300 / roads[:, 2:3]))
         # Лужи света на земле и стенах, потом общее зарево над кварталом.
         ground = blur(street * 3, 9) * 2.4 * albedo * dry
         sharp = compress(soften(light, 0.45)) + soften(street)
