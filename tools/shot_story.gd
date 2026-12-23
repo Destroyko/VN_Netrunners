@@ -53,6 +53,8 @@ func _run() -> void:
 		return
 	await _read("dlg_day1_meet")
 	await _shot("corridor")
+	await _hover("door_room")
+	await _shot("corridor_hover")
 	await _door("loc_room")
 	await _read("dlg_day1_room")
 	await _shot("room")

@@ -1,0 +1,9 @@
+{
+  "_note": "Коридор в день заселения: кадр от входной двери (камера frame_corridor_entry), коробки у ног. Герой стоит здесь от входа в квартиру до своей комнаты, поэтому камера не прыгает после знакомства. Активна только своя дверь: за остальными — общий кадр loc_corridor, уже без коробок. Маска обведена по кадру вручную.",
+  "id": "loc_corridor_arrival",
+  "title": "Коридор",
+  "background": {"color": "#24262b", "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png"},
+  "objects": [
+    {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.59, 0.25, 0.03, 0.56], "mask": "res://assets/masks/corridor/loc_corridor_arrival_door_room.png", "to": "loc_room"}
+  ]
+}

@@ -166,7 +166,7 @@
       "text": "Ну вот. Так я здесь и оказался.",
       "effects": [
         {
-          "move_to": "loc_corridor"
+          "move_to": "loc_corridor_arrival"
         },
         {
           "set_energy": 80

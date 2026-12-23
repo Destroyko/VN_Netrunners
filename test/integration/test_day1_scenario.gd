@@ -97,7 +97,7 @@ func _until_pc_error() -> void:
 func test_short_prologue_asks_the_name_at_the_door() -> void:
 	_read("dlg_intro_short")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "", "в прологе имя не спрашивают")
-	assert_eq(Locations.current(), "loc_corridor")
+	assert_eq(Locations.current(), "loc_corridor_arrival")
 	assert_eq([GameState.day, GameState.minute], [1, 16 * 60])
 	assert_eq(int(Needs.energy()), 80)
 	assert_eq(_playing(), "dlg_day1_meet")
@@ -110,6 +110,28 @@ func test_short_prologue_asks_the_name_at_the_door() -> void:
 	_read("dlg_day1_meet")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
 	assert_eq(_stage(), "to_room")
+
+
+## После знакомства камера не прыгает: герой стоит там же, где говорил, — у входной двери (баг 23.12.2026).
+func test_the_corridor_after_the_meeting_keeps_the_camera() -> void:
+	_read("dlg_intro_short")
+	_open_room()
+	var last: String = ""
+	while _playing() == "dlg_day1_meet":
+		last = DialogueManager.current.background
+		if DialogueManager.current.node().has("input"):
+			DialogueManager.submit("Макс")
+		elif DialogueManager.current.has_choices():
+			DialogueManager.choose(0)
+		else:
+			DialogueManager.advance()
+	assert_eq(_stage(), "to_room")
+	assert_eq(str(room.call("background_path")), last)
+	_go("loc_room")
+	assert_eq(_playing(), "dlg_day1_room")
+	_read("dlg_day1_room")
+	_go("loc_corridor")
+	assert_eq(Locations.current(), "loc_corridor", "дальше — обычный кадр коридора")
 
 
 func test_jane_asks_again_until_the_name_is_right() -> void:
@@ -165,7 +187,7 @@ func test_prologue_and_first_day() -> void:
 	_old_prologue()
 	_read("dlg_intro")
 	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
-	assert_eq(Locations.current(), "loc_corridor")
+	assert_eq(Locations.current(), "loc_corridor_arrival")
 	assert_eq([GameState.day, GameState.minute], [1, 16 * 60], "приехал в четыре часа дня")
 	_open_room()
 	assert_eq(CharacterNames.display("roommate"), "???", "ещё не знакомы")
