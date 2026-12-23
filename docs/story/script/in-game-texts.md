@@ -7,7 +7,7 @@
 
 ## Диалоги: реплики совпадают с исходником
 
-Проверено 23.12.2026 скриптом `tools/check_script.py`: 188 реплик, расхождений нет.
+Проверено 23.12.2026 скриптом `tools/check_script.py`: 293 реплики, расхождений нет.
 
 | Сцена | Исходник | Файлы игры (`data/dialogues/`) |
 | --- | --- | --- |
@@ -15,12 +15,16 @@
 | Пролог прежний, с медсестрой. Запускается только из консоли разработчика | [act0-intro.md](act0-intro.md) | `dlg_intro` |
 | Знакомство с Джейн, ввод имени, пустая комната | [act1-jane-introduction.md](act1-jane-introduction.md) | `dlg_day1_meet`, начало `dlg_day1_room` |
 | Вечер первого дня: ПК, флешка, возврат, сон, разговор по клику на Джейн | [act1-day1-jane-usb.md](act1-day1-jane-usb.md) | остальные `dlg_day1_*`, `dlg_talk_roommate` |
+| День 2: звонок мамы | [act1-day2-mom-call.md](act1-day2-mom-call.md) | `dlg_day2_mom_call` |
+| День 2: кухня | [act1-day2-jane-kitchen.md](act1-day2-jane-kitchen.md) | `dlg_day2_kitchen` |
+| День 2: поиск работы | [act1-day2-job-search.md](act1-day2-job-search.md) | `dlg_day2_job_search` |
+| День 2: пробежка | [act1-day2-jogging.md](act1-day2-jogging.md) | `dlg_day2_jog_idea`, `dlg_day2_jogging` |
 
 Файлы `dlg_test*` — технические пробы, к сюжету не относятся.
 
 ## Сценарий есть, в игру ещё не перенесён
 
-Дни 2–5: `act1-day2-*`, `act1-day3-first-shift.md`, `act1-day4-favour.md`, `act1-day5-last-shift.md`,
+Дни 3–5: `act1-day3-first-shift.md`, `act1-day4-favour.md`, `act1-day5-last-shift.md`,
 `act1-day5-night-talk.md`, а также `jane-optional-topics.md`.
 
 ## В игре заглушки

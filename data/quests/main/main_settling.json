@@ -175,6 +175,9 @@
       "effects": [
         {
           "clear_flag": "quest.main_settling.bedtime"
+        },
+        {
+          "unlock_quest": "main_second_day"
         }
       ]
     }

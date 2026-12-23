@@ -2,7 +2,8 @@ extends Node
 ## Проход пролога и первого дня в настоящем окне, со снимком каждой реплики:
 ##   godot --path . res://tools/shot_story.tscn [-- old]
 ## `old` — с прежним прологом (dlg_intro); `intro` — только пролог, до первой реплики в квартире;
-## `arrival` — пролог и заселение, до обжитой комнаты; `visit` — сразу визит к соседке за флешкой.
+## `arrival` — пролог и заселение, до обжитой комнаты; `visit` — сразу визит к соседке за флешкой;
+## `day2` — сразу второй день, от звонка мамы до сна.
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
 ## чего не видят тесты: перекрытия, фокус, фоны. Кладёт PNG и список реплик в tools/out/story/.
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
@@ -28,8 +29,14 @@ func _run() -> void:
 	GameStart.begin()
 	if OS.get_cmdline_user_args().has("visit"):
 		_skip_to_visit()
+	if OS.get_cmdline_user_args().has("day2"):
+		_skip_to_day2()
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(0.5)
+	if OS.get_cmdline_user_args().has("day2"):
+		await _day2()
+		_finish()
+		return
 	if OS.get_cmdline_user_args().has("visit"):
 		await _visit()
 		_finish()
@@ -121,6 +128,52 @@ func _skip_to_visit() -> void:
 	DialogueManager.request("dlg_day1_pc_error")
 	_drain()
 	_note("этап %s, %s" % [GameState.get_quest_stage("main_settling"), Clock.format_now()])
+
+
+## Сразу к утру второго дня.
+func _skip_to_day2() -> void:
+	DialogueManager.clear()
+	GameState.reset()
+	GameState.day = 2
+	GameState.minute = 8 * 60
+	GameState.set_flag("gate.room_settled", true)
+	GameState.set_var("pc.os", "normal")
+	CharacterNames.reveal("roommate")
+	GameState.set_var("hero.name", "Макс")
+	Locations.enter("loc_room")
+	PcPower.power_on()
+	Clock.advance(5)
+	Effects.apply({"unlock_quest": "main_second_day"})
+
+
+func _day2() -> void:
+	await _read("dlg_day2_mom_call")
+	await _door("loc_corridor")
+	await _door("loc_kitchen")
+	await _read("dlg_day2_kitchen")
+	await _wait(0.6)
+	await _shot("kitchen_after")
+	await _door("loc_corridor")
+	await _door("loc_room")
+	await _door("loc_room_desk")
+	await _object("monitor")
+	await _read("dlg_day2_job_search")
+	await _read("dlg_day2_jog_idea")
+	await _door("loc_room")
+	await _door("loc_corridor")
+	await _shot("jog_door")
+	await _object("dialogue")
+	await _read("dlg_jog_door")
+	await _read("dlg_day2_jogging")
+	await _wait(0.6)
+	await _shot("corridor_after")
+	await _door("loc_room")
+	await _object("bed")
+	await _press("Sleep")
+	await _wait(1.0)
+	await _shot("day3")
+	_note("итог: закончен %s, день %d, %s, энергия %d" % [GameState.is_quest_completed("main_second_day"),
+		GameState.day, Clock.format_now(), int(Needs.energy())])
 
 
 ## Дочитать всё, что идёт, без снимков.
@@ -215,7 +268,8 @@ func _read(id: String) -> void:
 			if i == 40:
 				_note("ОШИБКА: клик не двигает %s/%s" % [id, at])
 				DialogueManager.advance()
-	await _wait(0.2)
+	# Пока окно уезжает, подложка ловит клики.
+	await _wait(0.6)
 
 
 func _click(at: Vector2) -> void:
@@ -255,13 +309,14 @@ func _hover(object_id: String) -> void:
 
 
 func _point_of(button: Button) -> Vector2:
-	# У объектов по маске середина прямоугольника бывает пустой — ищем точку, которая ловит клик.
+	# У объектов по маске середина прямоугольника бывает пустой — ищем точку, которая ловит клик,
+	# сначала в нижней половине: наверху лежат значки интерфейса.
 	var rect: Rect2 = button.get_global_rect()
 	var at: Vector2 = rect.get_center()
-	for i: int in 100:
+	for i: int in 1600:
 		if button._has_point(at - rect.position) if button.has_method("_has_point") else true:
 			break
-		at = rect.position + rect.size * Vector2((i % 10 + 0.5) / 10.0, (i / 10 + 0.5) / 10.0)
+		at = rect.position + rect.size * Vector2((i % 40 + 0.5) / 40.0, ((i / 40 + 20) % 40 + 0.5) / 40.0)
 	return at
 
 

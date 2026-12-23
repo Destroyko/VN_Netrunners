@@ -1,0 +1,152 @@
+extends GutTest
+## День 2 целиком, на настоящих данных: звонок мамы → кухня → поиск работы → пробежка → сон
+## (docs/story/script/act1-day2-*.md). Утро ставится сразу, день 1 — в test_day1_scenario.gd.
+
+const QUEST: String = "main_second_day"
+
+var room: Node
+
+
+func before_each() -> void:
+	DialogueManager.clear()
+	GameState.reset()
+	Clock.reset_pauses()
+	GameState.day = 2
+	GameState.minute = 8 * 60
+	Locations.enter("loc_room")
+	PcPower.power_on()
+	GameState.set_flag("gate.room_settled", true)
+	Effects.apply({"unlock_quest": QUEST})
+	room = (load(Screens.ROOM) as PackedScene).instantiate()
+	add_child_autofree(room)
+	Clock.stop()
+
+
+func after_each() -> void:
+	DialogueManager.clear()
+	GameState.reset()
+	Clock.reset_pauses()
+
+
+func _stage() -> String:
+	return GameState.get_quest_stage(QUEST)
+
+
+func _playing() -> String:
+	return DialogueManager.current.id if DialogueManager.is_active() else ""
+
+
+func _read(id: String) -> void:
+	assert_eq(_playing(), id)
+	for i: int in 200:
+		if _playing() != id:
+			return
+		DialogueManager.advance()
+	fail_test("диалог %s не кончается" % id)
+
+
+func _go(to: String) -> void:
+	for object: Dictionary in Locations.objects(Locations.current()):
+		if str(object.get("to", "")) == to:
+			room.call("click", str(object["id"]))
+			return
+	fail_test("из %s нет двери в %s" % [Locations.current(), to])
+
+
+func _until_job() -> void:
+	_read("dlg_day2_mom_call")
+	_go("loc_corridor")
+	_go("loc_kitchen")
+	_read("dlg_day2_kitchen")
+
+
+func _until_jog() -> void:
+	_until_job()
+	_go("loc_corridor")
+	_go("loc_room")
+	_go("loc_room_desk")
+	room.call("click", "monitor")
+	_read("dlg_day2_job_search")
+	_read("dlg_day2_jog_idea")
+
+
+func _to_door() -> void:
+	_go("loc_room")
+	_go("loc_corridor")
+
+
+func test_second_day() -> void:
+	assert_true(DialogueManager.current.is_call(), "мама звонит")
+	_until_job()
+	assert_eq(_stage(), "job")
+	assert_true(Inventory.has("drink_coffee"), "Джейн налила кофе")
+	_go("loc_corridor")
+	_go("loc_hall")
+	room.call("click", "door_street")
+	assert_false(DialogueManager.is_active(), "до пробежки дверь никуда не ведёт")
+	_go("loc_corridor")
+	_go("loc_room")
+	_go("loc_room_desk")
+	room.call("click", "monitor")
+	assert_eq(_playing(), "dlg_day2_job_search", "вместо стола — поиск работы")
+	_read("dlg_day2_job_search")
+	_read("dlg_day2_jog_idea")
+	assert_eq(_stage(), "jog")
+	assert_eq(GameState.minute, 16 * 60 + 30, "полтора часа резюме и семь часов у почты")
+	_to_door()
+	assert_gt((room.call("object_button", "door_jog") as Button).get_index(),
+		(room.call("object_button", "door_hall") as Button).get_index(), "клик ловит верхняя")
+	room.call("click", "door_jog")
+	DialogueManager.choose(1)
+	assert_eq(_stage(), "jog", "передумал — цель на месте")
+	room.call("click", "door_jog")
+	DialogueManager.choose(0)
+	_read("dlg_day2_jogging")
+	assert_eq(_stage(), "sleep")
+	assert_eq(Locations.current(), "loc_corridor")
+	assert_eq(GameState.minute, 18 * 60, "дома к вечеру")
+	assert_eq(int(Needs.energy()), 8, "сил почти не осталось")
+	assert_false(GameState.has_flag("gate.jogging"), "второй раз за день не выйти")
+	Rest.sleep_until(8 * 60)
+	assert_true(GameState.is_quest_completed(QUEST))
+	assert_eq(GameState.day, 3)
+	assert_true(GameState.has_flag("story.first_job_started"))
+	assert_false(GameState.quest_entry("side_first_job").is_empty(), "подработка началась")
+
+
+func test_nap_does_not_end_the_day() -> void:
+	_until_jog()
+	_to_door()
+	room.call("click", "door_jog")
+	DialogueManager.choose(0)
+	_read("dlg_day2_jogging")
+	Rest.sleep_until(22 * 60)
+	assert_eq(_stage(), "sleep")
+
+
+func test_no_jogging_at_night() -> void:
+	_until_jog()
+	_to_door()
+	Clock.advance(22 * 60 - GameState.minute)
+	assert_true(Locations.object("door_jog").is_empty())
+
+
+func test_late_riser_still_meets_her_in_the_kitchen() -> void:
+	_read("dlg_day2_mom_call")
+	Clock.advance(6 * 60)
+	assert_eq(str(CharacterSchedule.frame_in("loc_kitchen").get("character", "")), "roommate")
+	_go("loc_corridor")
+	_go("loc_kitchen")
+	assert_eq(_playing(), "dlg_day2_kitchen")
+
+
+func test_no_job_search_on_a_dark_screen() -> void:
+	_until_job()
+	PcPower.shut_down()
+	Clock.advance(5)
+	_go("loc_corridor")
+	_go("loc_room")
+	_go("loc_room_desk")
+	room.call("click", "monitor")
+	assert_false(DialogueManager.is_active())
+	assert_eq(_stage(), "job")

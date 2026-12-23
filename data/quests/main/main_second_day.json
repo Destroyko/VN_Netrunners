@@ -1,0 +1,124 @@
+{
+  "_note": "День 2 (docs/story/main-arc.md, «День 2»; тексты — docs/story/script/act1-day2-*.md). Начинается исходом main_settling. Флаги квеста: kitchen — соседка ждёт на кухне, job — клик по монитору начинает поиск работы, bedtime — день кончится сном. Исход ставит story.first_job_started: дальше идут прежние письма подработки, заглушки до переноса дня 3.",
+  "id": "main_second_day",
+  "title": "Второй день",
+  "type": "main",
+  "abandon": false,
+  "stages": [
+    {
+      "id": "call",
+      "effects": [
+        {
+          "start_dialogue": "dlg_day2_mom_call"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day2_mom_call",
+          "title": "Ответить на звонок"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "effects": [
+        {
+          "set_flag": "quest.main_second_day.kitchen"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day2_kitchen",
+          "title": "Зайти на кухню"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "effects": [
+        {
+          "clear_flag": "quest.main_second_day.kitchen"
+        },
+        {
+          "set_flag": "quest.main_second_day.job"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day2_job_search",
+          "title": "Поискать подработку"
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "effects": [
+        {
+          "clear_flag": "quest.main_second_day.job"
+        },
+        {
+          "start_dialogue": "dlg_day2_jog_idea"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day2_jog_idea",
+          "title": "Дождаться ответа"
+        }
+      ]
+    },
+    {
+      "id": "jog",
+      "effects": [
+        {
+          "set_flag": "gate.jogging"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day2_jogging",
+          "title": "Выйти на пробежку"
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "effects": [
+        {
+          "clear_flag": "gate.jogging"
+        },
+        {
+          "set_flag": "quest.main_second_day.bedtime"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait_until",
+          "until": [
+            {
+              "flag": "quest.main_second_day.slept"
+            }
+          ],
+          "title": "Лечь спать"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "done": {
+      "effects": [
+        {
+          "clear_flag": "quest.main_second_day.bedtime"
+        },
+        {
+          "set_flag": "story.first_job_started"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_note": "День 2: вместо рабочего стола — поиск работы.",
+  "id": "trigger_day2_job_search",
+  "on": "attempt.open_pc",
+  "requires": [
+    {
+      "flag": "quest.main_second_day.job"
+    }
+  ],
+  "block": "",
+  "effects": [
+    {
+      "start_dialogue": "dlg_day2_job_search"
+    }
+  ]
+}

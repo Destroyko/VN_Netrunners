@@ -1556,6 +1556,7 @@ msgstr ""
 #: res://src/ui/inventory/item_menu.gd:45
 #: res://data/dialogues/dlg_day1_meet.json
 #: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_jog_door.json
 msgid "Да"
 msgstr ""
 
@@ -2142,7 +2143,7 @@ msgstr ""
 msgid "Пусто"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:343
+#: res://src/ui/location/location_view.gd:333
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
@@ -2772,6 +2773,435 @@ msgstr ""
 msgid "Спокойной ночи, {name_hero}."
 msgstr ""
 
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Так, для начала посмотрю, что там есть на удалёнке."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Без опыта… Неполный день…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "О, а вот это я вроде умею."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Надо резюме отправить."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Интересно, а «опыт работы» можно вообще убрать? Чего он у меня пустой будет висеть…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+#: res://data/dialogues/dlg_day2_jogging.json
+msgid "Спустя полтора часа"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Ну вот. Вроде даже ничего получилось."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Нашёл пару неплохих вариантов. На всякий случай ещё на раздачу листовок откликнулся."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Надеюсь, хоть кто-нибудь ответит…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Спустя несколько часов"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Так… А я чего сижу, почту проверяю? Сегодня же воскресенье."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Вряд ли мне кто-то до завтра ответит."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Ох, ноги до сих пор гудят. А я вчера всего-то коробки из коридора в комнату перетащил."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Врачи ведь говорили, что и после выписки надо заниматься."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Может, в зал записаться?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Хотя для начала я бы хоть до парка добежал…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "А что, времени у меня сейчас полно. Пойду пробегусь."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jogging.json
+msgid "Так, потихоньку. Мне ещё обратно бежать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jogging.json
+msgid "Хорошо, что обратно я пешком пошёл…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Доброе утро."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Доброе. Я тут кофе варю. Тебе налить?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "А можно?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "А зачем я, по-твоему, спрашиваю?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Тогда давай. Меня мама звонком разбудила, я ещё толком не проснулся."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "А я тебя вчера хоть не разбудил, когда с флешкой вернулся?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Да какое там. Я потом ещё полночи за компом просидела."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Работала?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Играла. Думала, ещё один разок, и спать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "И как?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "И вот теперь варю кофе."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Слушай, вкусно. Прямо как в кафе."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Ну так я в кафе и работаю. Было бы обидно, если бы дома получалось хуже."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Да? А я думал, ты учишься."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "И учусь тоже. На юрфаке. А после пар бегу другим кофе варить."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "На юрфаке? А я вчера почему-то решил, что ты на программиста учишься."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Это из-за флешки, что ли?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Ну… Да."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Я тебе её просто дала. Ставил-то всё ты сам."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Ага. Нажал на кнопку и сидел с умным видом."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "А ты сам на кого учишься?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Я? Да пока ни на кого."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Собирался поступать, уже и планов настроил. А потом заболел, как раз когда школу заканчивал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "И болел долго… В общем, как-то не до учёбы стало."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Сейчас спросит, чем болел. И что я ей скажу?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "А сейчас как?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Сейчас уже нормально. Только устаю быстро."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Вчера вот коробки разобрал, а чувство такое, будто вагон разгрузил."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Хотел ещё сериал перед сном посмотреть. Даже не начал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Подожди. Так ты вчера ради сериала столько с компом возился?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Когда ты это вслух говоришь, звучит не очень."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Да нормально звучит. Я бы ради игры тоже возилась."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Зато сегодня он мне уже для дела нужен. Хочу работу поискать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Родители на первое время помогли, но не вечно же мне на их деньги жить."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "А какую ищешь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Да любую, куда возьмут. У меня в резюме, кроме имени, и написать-то нечего."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Ну, с чего-то все начинают. Удачи."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Спасибо. И за кофе тоже."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_kitchen.json
+msgid "Кружку только за собой помой."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Алло…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Доброе утро, соня. Я тебя разбудила?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Нет, я уже…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "А сколько сейчас времени?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Понятно, разбудила."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Доброе утро, мам."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ну, рассказывай. Как ты там устроился? Комната тебе нравится?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ага. Я думал, она поменьше будет."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Вчера даже вещи все разобрал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "А я весь вечер думала, как ты там один с этими коробками."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ты уж извини, что я так и не смогла приехать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Мам, ну ты же в командировке. Всё нормально, я справился."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Правда, к вечеру так устал, что даже серию посмотреть не осилил."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Так ты и компьютер уже собрал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ну да. А он не включается."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ой… И что теперь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Да уже всё работает. Мне Джейн помогла."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "А Джейн это кто?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Соседка моя. Она во второй комнате живёт."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ну и как тебе соседка?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Приятная вроде. Немного странная, правда."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "А что с ней не так?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Да вот, зашёл к ней спросить, что с компом делать. Она мне флешку дала."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Через полчаса опять к ней захожу, а она говорит, мол, оставь себе. Вдруг пригодится."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "А, ну теперь понятно."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Что тебе понятно?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Она просто побоялась, что ты и в третий раз придёшь."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Мам!"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ладно, чем сегодня займёшься?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Я как раз думал поискать какую-нибудь подработку."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "А что хочешь найти?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Хорошо бы из дома за компьютером работать. Хоть по несколько часов в день."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Только я вчера прикинул, что мне в резюме писать…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "И что придумал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Почти закончил школу."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "В общем, посмотрю, куда без опыта берут."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Слушай, а как ты насчёт вечерней школы?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Мам, мне двадцать четыре. Меня там за парту-то посадят?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Посадят. Там все взрослые. Доучишь то, что тогда не успел."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Вечером бы учился, а днём мог бы работать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ну да… Тогда хоть «почти» из резюме можно будет убрать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "А у нас такие школы есть?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Вот я и поспрашиваю у девочек. Может, кто знает, где поближе к твоему дому."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ты пока работу посмотри, а я узнаю, когда там занятия и сколько это стоит."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Давай. Только ты меня сразу никуда не записывай, ладно?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Я тебе сначала позвоню."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Хорошо. Спасибо, мам."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Ну всё, вставай. Целую."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "И я тебя."
+msgstr ""
+
 #: res://data/dialogues/dlg_day5_caught.json
 msgid "На следующее утро к нам постучали.\nМы как раз собирались идти по своим делам."
 msgstr ""
@@ -3175,6 +3605,14 @@ msgstr ""
 msgid "Ну вот. Так я здесь и оказался."
 msgstr ""
 
+#: res://data/dialogues/dlg_jog_door.json
+msgid "Выйти на пробежку?"
+msgstr ""
+
+#: res://data/dialogues/dlg_jog_door.json
+msgid "Не сейчас"
+msgstr ""
+
 #: res://data/dialogues/dlg_talk_roommate.json
 msgid "Ну что, получилось?"
 msgstr ""
@@ -3317,12 +3755,13 @@ msgid "Прихожая"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
-#: res://data/locations/loc_kitchen.json
-msgid "Кухня"
-msgstr ""
-
 #: res://data/locations/loc_hall.json
 msgid "Входная дверь"
+msgstr ""
+
+#: res://data/locations/loc_corridor.json
+#: res://data/locations/loc_kitchen.json
+msgid "Кухня"
 msgstr ""
 
 #: res://data/locations/loc_hall.json
@@ -6547,6 +6986,35 @@ msgstr ""
 msgid "анапест"
 msgstr ""
 
+#: res://data/quests/main/main_second_day.json
+msgid "Второй день"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Ответить на звонок"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Зайти на кухню"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Поискать подработку"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Дождаться ответа"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Выйти на пробежку"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+#: res://data/quests/main/main_settling.json
+msgid "Лечь спать"
+msgstr ""
+
 #: res://data/quests/main/main_settling.json
 msgid "Заселение"
 msgstr ""
@@ -6585,10 +7053,6 @@ msgstr ""
 
 #: res://data/quests/main/main_settling.json
 msgid "Вернуться в свою комнату"
-msgstr ""
-
-#: res://data/quests/main/main_settling.json
-msgid "Лечь спать"
 msgstr ""
 
 #: res://data/quests/side/side_first_job.json

@@ -1,0 +1,24 @@
+{
+  "_note": "День 2: герой зашёл на кухню, соседка там.",
+  "id": "trigger_day2_kitchen",
+  "on": "location_entered",
+  "match": {
+    "location": "loc_kitchen"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_second_day.kitchen"
+    },
+    {
+      "time_between": [
+        "06:00",
+        "18:00"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "start_dialogue": "dlg_day2_kitchen"
+    }
+  ]
+}

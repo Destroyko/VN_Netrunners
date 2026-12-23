@@ -1,0 +1,63 @@
+{
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 2: поиск работы вместо рабочего стола (docs/story/main-arc.md, «Поиск работы»).",
+  "id": "dlg_day2_job_search",
+  "sources": [
+    "act1-day2-job-search.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Так, для начала посмотрю, что там есть на удалёнке.",
+      "next": "l02"
+    },
+    "l02": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Без опыта… Неполный день…",
+      "next": "l03"
+    },
+    "l03": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "О, а вот это я вроде умею.",
+      "next": "l04"
+    },
+    "l04": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Надо резюме отправить.",
+      "next": "l05"
+    },
+    "l05": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Интересно, а «опыт работы» можно вообще убрать? Чего он у меня пустой будет висеть…",
+      "next": "l06"
+    },
+    "l06": {
+      "fade": "Спустя полтора часа",
+      "minutes": 90,
+      "next": "l07"
+    },
+    "l07": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Ну вот. Вроде даже ничего получилось.",
+      "next": "l08"
+    },
+    "l08": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Нашёл пару неплохих вариантов. На всякий случай ещё на раздачу листовок откликнулся.",
+      "next": "l09"
+    },
+    "l09": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Надеюсь, хоть кто-нибудь ответит…",
+      "end": true
+    }
+  }
+}

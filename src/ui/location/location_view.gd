@@ -328,6 +328,10 @@ func click(object_id: String) -> void:
 		"character":
 			CharacterTopics.talk(str(object.get("character", "")))
 		"monitor":
+			# Чёрный экран — раньше сюжета: искать работу на выключенном ПК нельзя.
+			if not PcPower.is_on() and not PcPower.is_booting():
+				_output.text = Loc.t("Экран чёрный: компьютер выключен.")
+				return
 			# Сценарная реакция (docs/tech/story-engine.md): на этапе сюжета вместо стола — диалог
 			# героя (поиск работы, решено 12.12.2026).
 			var allowed: Dictionary = StoryEngine.attempt("attempt.open_pc")
@@ -337,10 +341,8 @@ func click(object_id: String) -> void:
 				return
 			if PcPower.is_on():
 				_on_sit()
-			elif PcPower.is_booting():
-				BootOverlay.sit_down()
 			else:
-				_output.text = Loc.t("Экран чёрный: компьютер выключен.")
+				BootOverlay.sit_down()
 		"door", "turn", "back":
 			# Сценарная реакция: на этапе сюжета за дверью — разговор (стук), а не сразу комната.
 			var entering: Dictionary = StoryEngine.attempt("attempt.enter_location", {"location": str(object.get("to", ""))})

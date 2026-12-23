@@ -1,0 +1,27 @@
+{
+  "_note": "День 2: герой проспал до утра (или вырубился) — день кончился. Поспал среди ночи — цель остаётся.",
+  "id": "trigger_day2_slept",
+  "on": "rested",
+  "match": {
+    "mode": "sleep"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_second_day.bedtime"
+    },
+    {
+      "day_at_least": 3
+    },
+    {
+      "time_between": [
+        "06:00",
+        "18:00"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "set_flag": "quest.main_second_day.slept"
+    }
+  ]
+}
