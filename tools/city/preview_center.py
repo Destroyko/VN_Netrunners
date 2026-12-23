@@ -1,18 +1,15 @@
-"""Проба: дома центра из dress.py в кадре меню и карты, поверх копии готовой сцены. Сцену не сохраняет.
+"""Проба: дома центра из dress.py в кадре меню и карты, поверх готовой сцены без её пересборки. Сцену не сохраняет.
 
 Запуск:  blender -b assets/_source/blockout/city_scene.blend -P tools/city/preview_center.py -- --out <папка>
                  [--views low,map] [--look dusk] [--stretch 1.4,1.2] [--lens 0] [--before]
-Карту снимать отдельным запуском: у неё низкие дома увеличены. --lens — длиннофокусный кадр того же вида, --before — нынешние коробки для сравнения.
+Карту снимать отдельным запуском: у неё низкие дома увеличены. --lens — длиннофокусный кадр того же вида, --before — дома, как они сейчас в сцене.
 """
 import argparse
-import gzip
-import json
 import sys
 import time
 from pathlib import Path
 
 import bpy
-import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -20,37 +17,20 @@ import build_scene  # noqa: E402
 import city_look  # noqa: E402
 import city_materials  # noqa: E402
 import dress  # noqa: E402
-import relief as R  # noqa: E402
 import render_scene  # noqa: E402
 
 
 def swap_center(stretch, honest):
-    """Коробки центра убираем, на их места ставим проработанные дома."""
-    folder = build_scene.BLEND.with_suffix("")
-    with np.load(max(folder.glob("ground_*.npz"), key=lambda p: p.stat().st_mtime)) as data:
-        relief = R.Relief(data["outer_water"], data["inner_water"])
-    districts = json.loads((HERE / "districts.json").read_text(encoding="utf-8"))["districts"]
-    build_scene.DISTRICTS, build_scene.SLUMS = districts, next(i for i, d in enumerate(districts) if d["id"] == "slums")
-    center = next(i for i, d in enumerate(districts) if d["id"] == "center")
-    with gzip.open(HERE / "city.json.gz", "rt", encoding="utf-8") as f:
-        city = json.load(f)
-    city["buildings"] = [b for b in city["buildings"] if b["d"] != center]
-    name = "houses" if honest else "houses_map"
-    old = bpy.data.objects[name]
-    mat = old.data.materials[0]
-    bpy.data.objects.remove(old)
-    build_scene.build_houses(city, districts, relief, (1240, -1180), honest)[0].build(name, mat, bpy.data.collections[name])
-    for n in ("houses", "houses_map"):
-        bpy.data.collections[n].hide_render = n != name
-    old = bpy.data.objects.get("beacons")
-    if old:
-        bpy.data.objects.remove(old)
+    """Дома центра в открытой сцене получают свежую форму из dress.py, места и всё остальное прежние."""
     mats = city_materials.make(build_scene.BLEND.parent / "city_ads.png")
-    faces = 0
-    for _, house, (x, y), _ in dress.center_houses(honest, stretch):
-        obj = house.build(mats, bpy.data.collections[name])
-        obj.location = (x, y, float(relief.at(x, y)))
-        faces += len(obj.data.polygons)
+    faces, spare = 0, bpy.data.collections.new("spare")
+    for _, house, _, _ in dress.center_houses(honest, stretch):
+        old, new = bpy.data.objects[house.name], house.build(mats, spare)
+        old.data = new.data
+        faces += len(new.data.polygons)
+        bpy.data.objects.remove(new)
+    for n in ("houses", "houses_map"):
+        bpy.data.collections[n].hide_render = n != ("houses" if honest else "houses_map")
     print("граней в центре:", faces)
 
 

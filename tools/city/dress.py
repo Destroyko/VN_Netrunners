@@ -278,8 +278,8 @@ def crown(k, ring, z, color, rng, kind):
         return
     if big < 160:
         return
-    if z > 34 or rng.random() < 0.5:
-        top = k.penthouse(ring, z, color, rng, max(3.5, math.sqrt(big) * 0.16), rng.uniform(4.5, 8))
+    if z > 34 or (rng.random() < 0.5 and z > 12):          # на одно-трёхэтажном доме лифтовая надстройка выше самого дома
+        top = k.penthouse(ring, z, color, rng, max(3.5, math.sqrt(big) * 0.16), min(rng.uniform(4.5, 8), z * 0.3))
     else:
         top = z
     k.machines(ring, z, rng, min(9, 2 + int(big / 350)))
@@ -335,7 +335,7 @@ def sign(k, ring, z, row, cell):
 def billboard(k, ring, z, rng):
     """Щит на крыше, лицом к камере."""
     p, size, turn, n = facing(ring)
-    w = min(size * 0.8, 26)
+    w = min(size * 0.8, 26, z * 0.6)                       # щит вместе с опорами не выше половины дома
     x, y = p[0] - n[0] * 3, p[1] - n[1] * 3
     k.ad(rng.choice(("wide_a", "wide_b")), rng.randrange(4), w, w / 2, x, y, z + w / 4 + 3.5, turn)
     for t in (-0.4, 0, 0.4):
@@ -405,6 +405,9 @@ def check(house, height, roof=0):
         out.append(f"этаж {floor} м, окно {window} м")
     if height > 8 and not 0.85 <= (house.roof() + roof) / height <= 1.03:
         out.append(f"стены {house.roof():.0f} м, на карте {height:.0f} м")
+    top = max(v[2] for v in house.verts)
+    if top > height * 1.35 + 8:                             # надстройки, баки, щиты и мачты
+        out.append(f"верх {top:.0f} м, на карте {height:.0f} м")
     return out
 
 
