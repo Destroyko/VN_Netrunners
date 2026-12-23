@@ -112,3 +112,5 @@
 | `name_company_2` | сеть фастфуда (фоновая новость) | `world/world-facts.md` | не выбрано |
 | `name_corp_1` | корпорация медтехнологий (фоновая новость «выходит на мировой рынок») | `world/world-facts.md` | не выбрано |
 | `name_curator` | «куратор» первой подработки, человек группы | `story/side-quests/first-job.md` | не выбрано |
+| — | башни города в меню и финале, просто корпорации фона (названия предложены 24.12.2026, ждут взгляда разработчика) | `art/city-models.md` | Meridiane (самая высокая), Castellane, Orvane, Halvorsen, Halcyra, Aster & Vane, Tessium, Gildstone |
+| — | бренды на билбордах города (предложены 24.12.2026) | `art/city-models.md` | Spoonrunner, Steam Owl, Skylark, Vitalyne, Northpaw, Solvane, Pixel Moth, Ostra |
