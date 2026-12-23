@@ -7,7 +7,8 @@ extends Control
 ## - `monitor` — сразу за компьютер (если включён), без лишнего шага (плейтест M2);
 ## - `system_block` — меню: питание, гнездо USB, детали; флешку можно и перетащить из инвентаря
 ##   прямо на системный блок (inventory.md);
-## - `bed` — телефон с будильником: «спать» или «подождать» (docs/gameplay/time.md);
+## - `bed` — телефон с будильником: «спать» или «подождать» (docs/gameplay/time.md); открыты
+##   ворота `gate.sleep_now` — герой сразу ложится;
 ## - `container` — инвентарь и рядом содержимое контейнера (холодильник, стеллаж);
 ## - `door` — сразу в другую локацию (или «заперто»); `turn` — то же, но это поворот к другому
 ##   кадру комнаты: плашка у края экрана; `back` — то же, плашка внизу по центру
@@ -357,6 +358,10 @@ func click(object_id: String) -> void:
 		"dialogue":
 			DialogueManager.request(str(object.get("dialogue", "")))
 		"bed":
+			# Ворота: спать сразу, до будильника по умолчанию, без телефона.
+			if Gates.is_open(Gates.SLEEP_NOW):
+				SleepClock.fall_asleep(get_tree(), Rest.default_alarm(), PhoneOverlay.close)
+				return
 			PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP, Rest.MODE_WAIT, AlarmApp.MODE_READ]))
 		"container":
 			InventoryOverlay.open(str(object.get("container", "")))

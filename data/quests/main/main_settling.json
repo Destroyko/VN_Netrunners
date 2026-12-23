@@ -160,6 +160,9 @@
           "set_flag": "quest.main_settling.bedtime"
         },
         {
+          "set_flag": "gate.sleep_now"
+        },
+        {
           "start_dialogue": "dlg_day1_bedtime"
         }
       ],
@@ -181,6 +184,9 @@
       "effects": [
         {
           "clear_flag": "quest.main_settling.bedtime"
+        },
+        {
+          "clear_flag": "gate.sleep_now"
         },
         {
           "unlock_quest": "main_second_day"

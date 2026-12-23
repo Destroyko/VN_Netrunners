@@ -11,15 +11,12 @@ extends CanvasLayer
 
 const DOOR_SECONDS: float = 0.2
 const EVICT_SECONDS: float = 0.4
-const SLEEP_SECONDS: float = 0.6
-## Сколько держится полная темнота, когда герой спит.
-const SLEEP_HOLD_SECONDS: float = 0.4
 const MAX_STEP: float = 1.0 / 30.0
 const PAUSE_REASON: String = "screen_veil"
 ## Над телефоном и инвентарём, под окном диалога.
 const LAYER: int = 48
 
-enum Phase { DARKENING, HOLDING, CLEARING }
+enum Phase { DARKENING, INTERLUDE, HOLDING, CLEARING }
 
 ## Без экрана (тесты) — сразу действие; тест самого затемнения включает анимацию.
 static var animate: bool = DisplayServer.get_name() != "headless"
@@ -28,20 +25,26 @@ static var _active: ScreenVeil = null
 var _black: ColorRect
 var _phase: Phase = Phase.DARKENING
 var _seconds: float = DOOR_SECONDS
+var _clear_seconds: float = DOOR_SECONDS
 var _hold: float = 0.0
 var _action: Callable
+## Показ на чёрном до действия (часы сна): сперва — как его создать, потом — он сам.
+var _make_interlude: Callable
+var _interlude: SleepClock = null
 var _acting: bool = false
 
 
 ## Погасить экран, выполнить `action`, прояснить. false — экран уже гаснет, просьба не принята.
-static func cover(tree: SceneTree, seconds: float, action: Callable, hold: float = 0.0) -> bool:
+## `clear_seconds` — проясняться не так, как гаснуть; `interlude` создаёт показ на чёрном перед действием.
+static func cover(tree: SceneTree, seconds: float, action: Callable, hold: float = 0.0,
+		clear_seconds: float = -1.0, interlude: Callable = Callable()) -> bool:
 	if not animate:
 		action.call()
 		return true
 	if not is_instance_valid(_active):
 		_active = ScreenVeil.new()
 		tree.root.add_child(_active)
-	return _active._start(seconds, action, hold)
+	return _active._start(seconds, action, hold, clear_seconds, interlude)
 
 
 ## Экран гаснет или чёрный: ввод не действует.
@@ -72,7 +75,7 @@ func _init() -> void:
 	_phase = Phase.CLEARING
 
 
-func _start(seconds: float, action: Callable, hold: float) -> bool:
+func _start(seconds: float, action: Callable, hold: float, clear_seconds: float, interlude: Callable) -> bool:
 	if _acting:
 		# Действие само попросило сменить кадр (во сне комната закрылась): уже темно.
 		action.call()
@@ -81,6 +84,8 @@ func _start(seconds: float, action: Callable, hold: float) -> bool:
 		return false
 	_phase = Phase.DARKENING
 	_seconds = seconds
+	_clear_seconds = clear_seconds if clear_seconds > 0.0 else seconds
+	_make_interlude = interlude
 	_hold = hold
 	_action = action
 	# Условия, проверенные по клику, не меняются, пока экран гаснет.
@@ -88,9 +93,18 @@ func _start(seconds: float, action: Callable, hold: float) -> bool:
 	return true
 
 
-func _input(_event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	if _phase == Phase.INTERLUDE and _interlude != null and _is_skip(event):
+		_interlude.skip()
 	if _phase != Phase.CLEARING:
 		get_viewport().set_input_as_handled()
+
+
+static func _is_skip(event: InputEvent) -> bool:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click != null:
+		return click.pressed and click.button_index == MOUSE_BUTTON_LEFT
+	return event.is_action_pressed("ui_accept")
 
 
 func _process(delta: float) -> void:
@@ -99,6 +113,16 @@ func _process(delta: float) -> void:
 		Phase.DARKENING:
 			_black.color.a = minf(1.0, _black.color.a + step / _seconds)
 			if _black.color.a >= 1.0:
+				_phase = Phase.INTERLUDE if _make_interlude.is_valid() else Phase.HOLDING
+		Phase.INTERLUDE:
+			if _interlude == null:
+				_interlude = _make_interlude.call() as SleepClock
+				add_child(_interlude)
+			_interlude.advance(step)
+			if _interlude.is_done():
+				_interlude.queue_free()
+				_interlude = null
+				_make_interlude = Callable()
 				_phase = Phase.HOLDING
 		Phase.HOLDING:
 			# Полностью чёрный кадр уже нарисован — теперь можно менять.
@@ -112,7 +136,7 @@ func _process(delta: float) -> void:
 				_phase = Phase.CLEARING
 				Clock.resume(PAUSE_REASON)
 		Phase.CLEARING:
-			_black.color.a -= step / _seconds
+			_black.color.a -= step / _clear_seconds
 			if _black.color.a <= 0.0:
 				queue_free()
 				_active = null

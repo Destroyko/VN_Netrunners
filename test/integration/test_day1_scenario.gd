@@ -252,10 +252,13 @@ func test_prologue_and_first_day() -> void:
 	assert_string_contains(_said(), "на сегодня хватит")
 	_read(DialogueRun.THOUGHT_ID)
 	_go("loc_room")
-	assert_true(bool(StoryEngine.attempt("attempt.sleep")["ok"]))
-	Rest.sleep_until(8 * 60)
+	room.call("click", "bed")
+	assert_false(PhoneOverlay.is_open(), "первая ночь — без будильника")
 	assert_true(GameState.is_quest_completed(QUEST))
 	assert_eq(GameState.day, 2)
+	assert_eq(GameState.minute, 8 * 60)
+	assert_eq(_playing(), "dlg_day2_mom_call", "утром звонит мама")
+	assert_false(GameState.has_flag(Gates.SLEEP_NOW), "дальше кровать снова с будильником")
 	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "утром стол открыт")
 
 
@@ -478,3 +481,4 @@ func test_passing_out_that_evening_is_not_a_dead_end(at: String = use_parameters
 		assert_eq(_stage(), "sleep")
 		Rest.sleep_until(8 * 60)
 	assert_true(GameState.is_quest_completed(QUEST), "после «%s» день закончен" % at)
+	assert_false(GameState.has_flag(Gates.SLEEP_NOW), "ворота первой ночи закрылись и так")
