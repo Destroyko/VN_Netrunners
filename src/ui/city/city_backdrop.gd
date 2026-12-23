@@ -56,6 +56,8 @@ static func release() -> void:
 
 static func _files(from: String) -> PackedStringArray:
 	var found: PackedStringArray = []
+	if not DirAccess.dir_exists_absolute(from):
+		return found
 	for file: String in ResourceLoader.list_directory(from):
 		if file.ends_with(".png"):
 			found.append(from.path_join(file))
@@ -147,6 +149,9 @@ func _advance_power(delta: float) -> void:
 
 
 func _build() -> void:
+	# Папки может не быть: картинки черновые и в репозиторий ещё не положены.
+	if not FileAccess.file_exists(folder.path_join("scene.json")):
+		return
 	var about: Variant = DataLoader.load_json(folder.path_join("scene.json"))
 	if not about is Dictionary:
 		return

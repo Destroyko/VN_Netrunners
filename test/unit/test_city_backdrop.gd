@@ -69,3 +69,15 @@ func test_backdrop_builds_and_blacks_out_when_still() -> void:
 	assert_signal_emit_count(city, "district_went_dark", 2)
 	city.restore_lights()
 	assert_eq(city.district_level("trade"), 1.0)
+
+
+func test_menu_stays_plain_without_pictures() -> void:
+	var city := CityBackdrop.new()
+	city.folder = "res://assets/backgrounds/city/no_such_set/"
+	CityBackdrop.request(city.folder)
+	add_child_autofree(city)
+	await wait_process_frames(3)
+	assert_eq(city.districts().size(), 0)
+	assert_false((city.get_node("Picture") as Control).visible, "виден ровный цвет меню")
+	city.black_out()
+	city.restore_lights()
