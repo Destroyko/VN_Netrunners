@@ -17,7 +17,7 @@ import city_look  # noqa: E402
 from render_layers import claim_glow, shot, widen_beacons, write  # noqa: E402
 from render_scene import camera  # noqa: E402
 
-HOVER, OTHERS = 1.7, 0.45
+HOVER, OTHERS = 1.35, 0.45
 
 
 def main():
