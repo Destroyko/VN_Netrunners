@@ -38,6 +38,7 @@
     ],
     "topics": [
       {"id": "smalltalk", "title": "Поболтать", "dialogue": "dlg_test", "requires": [{"flag": "world.test_topics"}]},
+      {"id": "morning_coffee", "title": "Поздороваться", "dialogue": "dlg_day2_kitchen", "direct": true, "requires": [{"flag": "quest.main_second_day.kitchen"}, {"at_location": "loc_kitchen"}]},
       {"id": "broken_pc", "title": "Сломанный ПК", "dialogue": "dlg_day1_usb", "requires": [{"flag": "quest.main_settling.knock"}]},
       {"id": "return_usb", "title": "Вернуть флешку", "dialogue": "dlg_day1_usb_return", "requires": [{"flag": "quest.main_settling.return_usb"}], "once": true},
       {"id": "run", "title": "О совместной пробежке", "dialogue": "dlg_test", "requires": [{"flag": "quest.example.ask_run"}], "once": true}

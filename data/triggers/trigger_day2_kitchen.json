@@ -1,5 +1,5 @@
 {
-  "_note": "День 2: герой зашёл на кухню, соседка там.",
+  "_note": "День 2: герой зашёл на кухню, соседка там. Разговор начинает игрок, кликом по ней; до него кухня закрыта воротами gate.kitchen_greet.",
   "id": "trigger_day2_kitchen",
   "on": "location_entered",
   "match": {
@@ -18,7 +18,10 @@
   ],
   "effects": [
     {
-      "start_dialogue": "dlg_day2_kitchen"
+      "set_flag": "gate.kitchen_greet"
+    },
+    {
+      "set_flag": "quest.main_second_day.met"
     }
   ]
 }

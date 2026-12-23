@@ -1,0 +1,23 @@
+{
+  "_note": "День 2: уйти с кухни, не поздоровавшись, нельзя. Часы — те же, что у соседки на кухне: ушла — путь свободен.",
+  "id": "trigger_day2_kitchen_leave",
+  "sources": [
+    "act1-day2-jane-kitchen.md"
+  ],
+  "on": "attempt.enter_location",
+  "requires": [
+    {
+      "flag": "gate.kitchen_greet"
+    },
+    {
+      "at_location": "loc_kitchen"
+    },
+    {
+      "time_between": [
+        "06:00",
+        "18:00"
+      ]
+    }
+  ],
+  "block": "Неудобно уйти молча. Надо хоть поздороваться."
+}

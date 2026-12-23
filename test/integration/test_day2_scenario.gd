@@ -53,11 +53,19 @@ func _go(to: String) -> void:
 	fail_test("из %s нет двери в %s" % [Locations.current(), to])
 
 
+## Разговор на кухне начинает игрок: клик по соседке, сразу сцена.
+func _talk() -> void:
+	assert_false(DialogueManager.is_active(), "сам разговор не начинается")
+	assert_eq(_stage(), "greet")
+	room.call("click", "chr_roommate")
+	_read("dlg_day2_kitchen")
+
+
 func _until_job() -> void:
 	_read("dlg_day2_mom_call")
 	_go("loc_corridor")
 	_go("loc_kitchen")
-	_read("dlg_day2_kitchen")
+	_talk()
 	assert_eq(_stage(), "breakfast")
 	room.call("click", "fridge_breakfast")
 	_read("dlg_day2_fridge")
@@ -119,14 +127,54 @@ func test_second_day() -> void:
 	assert_false(GameState.quest_entry("side_first_job").is_empty(), "подработка началась")
 
 
+## До разговора на кухне можно только поздороваться: холодильник и выход — мысль, остальное не нажать.
+func test_greet_her_first() -> void:
+	_read("dlg_day2_mom_call")
+	_go("loc_corridor")
+	_go("loc_kitchen")
+	for id: String in ["coffee", "stove", "turn_living"]:
+		assert_true(Locations.object(id).is_empty(), id)
+	assert_gt((room.call("object_button", "fridge_shy") as Button).get_index(),
+		(room.call("object_button", "fridge") as Button).get_index(), "клик ловит верхний")
+	room.call("click", "fridge_shy")
+	_read("dlg_day2_fridge_shy")
+	_go("loc_corridor")
+	_read(DialogueRun.THOUGHT_ID)
+	assert_eq(Locations.current(), "loc_kitchen", "молча не уйти")
+	_talk()
+	for id: String in ["coffee", "stove", "turn_living"]:
+		assert_false(Locations.object(id).is_empty(), id)
+	assert_true(Locations.object("fridge_shy").is_empty())
+	_go("loc_corridor")
+	assert_eq(Locations.current(), "loc_corridor")
+
+
+## Она ушла, а герой так и не заговорил: из кухни можно выйти, цель ждёт до утра.
+func test_no_dead_end_when_she_leaves() -> void:
+	_read("dlg_day2_mom_call")
+	_go("loc_corridor")
+	_go("loc_kitchen")
+	Clock.advance(18 * 60 - GameState.minute)
+	_go("loc_corridor")
+	assert_eq(Locations.current(), "loc_corridor")
+	assert_false(GameState.has_flag("gate.kitchen_greet"))
+	_go("loc_kitchen")
+	assert_false(Locations.object("coffee").is_empty(), "без неё кухня обычная")
+	assert_eq(_stage(), "greet")
+	_go("loc_corridor")
+	Clock.advance(14 * 60)
+	_go("loc_kitchen")
+	_talk()
+
+
 ## Герой голоден: после разговора холодильник кормит один раз, потом это снова обычный контейнер.
 func test_breakfast_from_the_fridge() -> void:
 	_read("dlg_day2_mom_call")
 	_go("loc_corridor")
 	assert_true(Locations.object("fridge_breakfast").is_empty())
 	_go("loc_kitchen")
-	assert_true(Locations.object("fridge_breakfast").is_empty(), "до разговора — обычный холодильник")
-	_read("dlg_day2_kitchen")
+	assert_true(Locations.object("fridge_breakfast").is_empty(), "до разговора еды нет")
+	_talk()
 	_go("loc_corridor")
 	_go("loc_kitchen")
 	assert_false(DialogueManager.is_active(), "разговор не повторяется")
@@ -184,7 +232,7 @@ func test_late_riser_still_meets_her_in_the_kitchen() -> void:
 	assert_eq(str(CharacterSchedule.frame_in("loc_kitchen").get("character", "")), "roommate")
 	_go("loc_corridor")
 	_go("loc_kitchen")
-	assert_eq(_playing(), "dlg_day2_kitchen")
+	_talk()
 
 
 func test_no_job_search_on_a_dark_screen() -> void:

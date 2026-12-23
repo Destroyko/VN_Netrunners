@@ -1,0 +1,16 @@
+{
+  "_note": "Эталон текста — docs/story/script/ (сверка — tools/check_script.py). День 2: герой ещё не поздоровался с соседкой и лезет в холодильник. Клик по холодильнику, пока открыты ворота gate.kitchen_greet.",
+  "id": "dlg_day2_fridge_shy",
+  "sources": [
+    "act1-day2-jane-kitchen.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Неудобно лезть в холодильник молча. Надо хоть поздороваться.",
+      "end": true
+    }
+  }
+}

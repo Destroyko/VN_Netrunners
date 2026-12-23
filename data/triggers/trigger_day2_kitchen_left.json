@@ -1,0 +1,18 @@
+{
+  "_note": "День 2: герой вышел с кухни, так и не поговорив (соседка ушла, вырубился) — кухня снова обычная; застанет её — ворота откроются опять.",
+  "id": "trigger_day2_kitchen_left",
+  "on": "location_entered",
+  "match": {
+    "location": "loc_corridor"
+  },
+  "requires": [
+    {
+      "flag": "gate.kitchen_greet"
+    }
+  ],
+  "effects": [
+    {
+      "clear_flag": "gate.kitchen_greet"
+    }
+  ]
+}

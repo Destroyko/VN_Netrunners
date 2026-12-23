@@ -46,6 +46,9 @@ func test_topic_follows_the_talk_without_a_break() -> void:
 	var window: Control = DialogueOverlay.find_child("Window", true, false) as Control
 	for who: String in DataLoader.characters().keys().filter(func(id: String) -> bool: return not id.begins_with("_")):
 		for topic: Dictionary in CharacterTopics.all(who):
+			# Тема с direct начинается без приветствия — перехода к ней нет.
+			if bool(topic.get("direct", false)):
+				continue
 			GameState.reset()
 			DialogueManager.drop()
 			# Вечер в её комнате: персонаж нарисован в кадре — там разрыв и видно.

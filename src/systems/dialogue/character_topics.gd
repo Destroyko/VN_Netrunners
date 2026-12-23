@@ -3,7 +3,7 @@ extends RefCounted
 ## Темы разговора с персонажем (docs/tech/dialogue-format.md, «Взаимодействие с персонажами»):
 ## клик по персонажу — его разговор (`talk`: приветствие и список тем, доступных сейчас, последним —
 ## «Ничего»). Тема — диалог + условия, когда она видна,
-## + `once` (одноразовая). Квест открывает нужную тему флагом; цель `talk` закрывается, когда
+## + `once` (одноразовая), `direct` (клик начинает её сразу). Квест открывает нужную тему флагом; цель `talk` закрывается, когда
 ## диалог темы кончился.
 ##
 ## Данные — `data/characters.json`, у персонажа поле `topics`:
@@ -20,7 +20,11 @@ static func all(character: String) -> Array:
 
 
 ## Начать разговор по клику: диалог из поля `talk`. Нет такого — false, персонаж не разговаривает.
+## Видна тема с `direct` — сразу она, без приветствия и списка: сюжетная сцена, где выбирать не из чего.
 static func talk(character: String) -> bool:
+	for topic: Dictionary in available(character):
+		if bool(topic.get("direct", false)):
+			return choose(character, str(topic["id"]))
 	var dialogue: String = str((DataLoader.characters().get(character, {}) as Dictionary).get("talk", ""))
 	return not dialogue.is_empty() and DialogueManager.request(dialogue)
 

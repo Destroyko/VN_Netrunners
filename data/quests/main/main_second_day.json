@@ -1,5 +1,5 @@
 {
-  "_note": "День 2 (docs/story/main-arc.md, «День 2»; тексты — docs/story/script/act1-day2-*.md). Начинается исходом main_settling. Флаги квеста: kitchen — соседка ждёт на кухне, job — клик по монитору начинает поиск работы, bedtime — день кончится сном. Исход ставит story.first_job_started: дальше идут прежние письма подработки, заглушки до переноса дня 3.",
+  "_note": "День 2 (docs/story/main-arc.md, «День 2»; тексты — docs/story/script/act1-day2-*.md). Начинается исходом main_settling. Флаги квеста: kitchen — соседка ждёт на кухне, met — герой её там увидел, job — клик по монитору начинает поиск работы, bedtime — день кончится сном. Исход ставит story.first_job_started: дальше идут прежние письма подработки, заглушки до переноса дня 3.",
   "id": "main_second_day",
   "title": "Второй день",
   "type": "main",
@@ -33,9 +33,24 @@
       ],
       "objectives": [
         {
+          "type": "wait_until",
+          "until": [
+            {
+              "flag": "quest.main_second_day.met"
+            }
+          ],
+          "title": "Поискать что-нибудь поесть"
+        }
+      ]
+    },
+    {
+      "id": "greet",
+      "_note": "Игрок видит общий кадр и сам начинает разговор кликом по соседке (тема с direct в characters.json).",
+      "objectives": [
+        {
           "type": "talk",
           "dialogue": "dlg_day2_kitchen",
-          "title": "Поискать что-нибудь поесть"
+          "title": "Поговорить с Джейн"
         }
       ]
     },
@@ -44,6 +59,9 @@
       "effects": [
         {
           "clear_flag": "quest.main_second_day.kitchen"
+        },
+        {
+          "clear_flag": "gate.kitchen_greet"
         },
         {
           "set_flag": "gate.breakfast"

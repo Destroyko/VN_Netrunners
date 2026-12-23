@@ -16,7 +16,7 @@
 | Знакомство с Джейн, ввод имени, пустая комната | [act1-jane-introduction.md](act1-jane-introduction.md) | `dlg_day1_meet`, начало `dlg_day1_room` |
 | Вечер первого дня: ПК, флешка, возврат, сон, разговор по клику на Джейн | [act1-day1-jane-usb.md](act1-day1-jane-usb.md) | остальные `dlg_day1_*`, `dlg_talk_roommate` |
 | День 2: звонок мамы | [act1-day2-mom-call.md](act1-day2-mom-call.md) | `dlg_day2_mom_call` |
-| День 2: кухня | [act1-day2-jane-kitchen.md](act1-day2-jane-kitchen.md) | `dlg_day2_kitchen`, `dlg_day2_fridge` |
+| День 2: кухня | [act1-day2-jane-kitchen.md](act1-day2-jane-kitchen.md) | `dlg_day2_kitchen`, `dlg_day2_fridge_shy`, `dlg_day2_fridge`, `trigger_day2_kitchen_leave` |
 | День 2: поиск работы | [act1-day2-job-search.md](act1-day2-job-search.md) | `dlg_day2_job_search` |
 | День 2: пробежка | [act1-day2-jogging.md](act1-day2-jogging.md) | `dlg_day2_jog_idea`, `dlg_day2_jogging` |
 
