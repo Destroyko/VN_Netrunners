@@ -38,7 +38,7 @@ func test_page_follows_nodes_and_holds_between_them() -> void:
 
 func test_screen_leaves_after_the_dialogue() -> void:
 	DialogueManager.request(DIALOGUE)
-	_go_to("l20")
+	_go_to("l22")
 	DialogueManager.advance()
 	await wait_seconds(DialogueSpriteSwap.EXIT_SECONDS + 0.2)
 	assert_false(PcView.visible)
