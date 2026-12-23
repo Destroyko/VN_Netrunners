@@ -14,6 +14,8 @@ LOOKS = {
                   sky=[(0.0, (0.085, 0.060, 0.100)), (0.08, (0.050, 0.045, 0.090)), (0.3, (0.018, 0.022, 0.055)),
                        (0.6, (0.008, 0.011, 0.032))]),
 }
+# Карта снята с пяти километров: воздух прозрачнее, огни ярче, иначе город сливается в серое поле.
+LOOKS["map"] = dict(LOOKS["night"], haze=(0.040, 0.036, 0.075), reach=26000, light=2.6)
 SUNSET_AZ = math.radians(-62)     # куда село солнце: слева за башнями в кадре меню
 CELL_W, CELL_H = 4.0, 3.6
 
@@ -243,4 +245,4 @@ def apply_look(scene, name):
     # Низко и сбоку: одна грань домов тёплая, другая в холодной тени.
     sun.rotation_euler = (math.radians(74), 0, math.radians(180) - SUNSET_AZ - math.radians(35))
     scene.view_settings.view_transform = "Standard"
-    scene["city_pass"] = 0.0
+    scene["city_pass"], scene["city_light"] = 0.0, look.get("light", 1.0)

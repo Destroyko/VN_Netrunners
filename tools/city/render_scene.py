@@ -54,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--view", default="low")
-    ap.add_argument("--look", default="dusk", choices=city_look.LOOKS)
+    ap.add_argument("--look", default="dusk", choices=city_look.LOOKS, help="dusk — меню, night — финал, map — карта")
     ap.add_argument("--at", type=float, default=0)
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--part", default="0/1")

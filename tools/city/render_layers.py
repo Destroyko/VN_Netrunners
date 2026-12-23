@@ -28,6 +28,9 @@ LAYERS = {
     "near": (5, 720, 520),
 }
 
+# Для игры: дымка поверх плана и доля живых окон. Вдали группа окон мельче точки, мерцание там дало бы рябь.
+AIR = {"far": {"haze": 0.10, "twinkle": 0}, "mid": {"haze": 0.12, "twinkle": 0.15}, "towers": {"haze": 0.06}}
+
 
 def read(path):
     source = oiio.ImageInput.open(str(path))
@@ -148,7 +151,7 @@ def main():
         write(args.out / f"{name}_base.png", base)
         write(args.out / f"{name}_light.png", (lit[..., :3] * lit[..., 3:] - base[..., :3] * base[..., 3:]))
         write(args.out / f"{name}_id.png", ident[..., :3] * (ident[..., 3:] > 0.5))
-        layers.append({"id": name, "y": 0, "travel": travel, "haze": 0})
+        layers.append({"id": name, "y": 0, "travel": travel, "haze": 0, **AIR.get(name, {})})
         print("план", name, "ход", travel, flush=True)
     cam.clip_start, cam.clip_end = 5, 200000
     roads = lanes(scene, {row["id"]: row["travel"] for row in layers}, Path(bpy.data.filepath))
