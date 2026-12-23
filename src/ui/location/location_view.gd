@@ -9,6 +9,7 @@ extends Control
 ##   прямо на системный блок (inventory.md);
 ## - `bed` — телефон с будильником: «спать» или «подождать» (docs/gameplay/time.md); открыты
 ##   ворота `gate.sleep_now` — герой сразу ложится;
+## - `bench` — тот же телефон, но спать здесь нельзя: «подождать» или «почитать»;
 ## - `container` — инвентарь и рядом содержимое контейнера (холодильник, стеллаж);
 ## - `door` — сразу в другую локацию (или «заперто»); `turn` — то же, но это поворот к другому
 ##   кадру комнаты: плашка у края экрана; `back` — то же, плашка внизу по центру
@@ -363,6 +364,8 @@ func click(object_id: String) -> void:
 				SleepClock.fall_asleep(get_tree(), Rest.default_alarm(), PhoneOverlay.close)
 				return
 			PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP, Rest.MODE_WAIT, AlarmApp.MODE_READ]))
+		"bench":
+			PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_WAIT, AlarmApp.MODE_READ]))
 		"container":
 			InventoryOverlay.open(str(object.get("container", "")))
 

@@ -1,5 +1,5 @@
 {
-  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 2: парк (фон — заглушка до рендера) и возвращение. Энергия почти в ноль — docs/story/main-arc.md, «День 2».",
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/, правка сначала там (сверка — tools/check_script.py). День 2: парк (герой уже в нём, фон — кадр локации по времени суток) и возвращение. Энергия почти в ноль — docs/story/main-arc.md, «День 2».",
   "id": "dlg_day2_jogging",
   "sources": [
     "act1-day2-jogging.md"
@@ -10,7 +10,6 @@
       "speaker": "hero",
       "thought": true,
       "text": "Так, потихоньку. Мне ещё обратно бежать.",
-      "image": "res://assets/backgrounds/park/bg_park_day.png",
       "next": "l02"
     },
     "l02": {
@@ -27,7 +26,6 @@
       "speaker": "hero",
       "thought": true,
       "text": "Хорошо, что обратно я пешком пошёл…",
-      "image": "",
       "effects": [
         {
           "set_energy": 8

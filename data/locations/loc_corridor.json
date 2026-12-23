@@ -7,7 +7,7 @@
     {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.0, 0.1, 0.07, 0.85], "mask": "res://assets/masks/corridor/loc_corridor_door_room.png", "to": "loc_room"},
     {"id": "door_neighbor", "title": "Соседняя дверь", "kind": "door", "rect": [0.29, 0.08, 0.06, 0.82], "mask": "res://assets/masks/corridor/loc_corridor_door_neighbor.png", "to": "loc_roommate_room", "owner": "roommate"},
     {"id": "door_hall", "title": "Прихожая", "kind": "door", "rect": [0.415, 0.27, 0.17, 0.53], "mask": "res://assets/masks/corridor/loc_corridor_door_hall.png", "to": "loc_hall"},
-    {"_note": "Та же входная дверь поверх door_hall, пока открыта пробежка: порядок важен, клик ловит верхняя.", "id": "door_jog", "title": "Входная дверь", "kind": "dialogue", "rect": [0.415, 0.27, 0.17, 0.53], "mask": "res://assets/masks/corridor/loc_corridor_door_hall.png", "dialogue": "dlg_jog_door", "requires": [{"flag": "gate.jogging"}, {"time_between": ["06:00", "22:00"]}]},
+    {"_note": "Та же входная дверь поверх door_hall, пока открыта пробежка: ведёт в парк, позже — на карту. Порядок важен, клик ловит верхняя.", "id": "door_jog", "title": "Выйти в парк", "kind": "door", "rect": [0.415, 0.27, 0.17, 0.53], "mask": "res://assets/masks/corridor/loc_corridor_door_hall.png", "to": "loc_park", "requires": [{"flag": "gate.jogging"}, {"time_between": ["06:00", "22:00"]}]},
     {"id": "door_kitchen", "title": "Кухня", "kind": "door", "rect": [0.88, 0.0, 0.1, 1.0], "mask": "res://assets/masks/corridor/loc_corridor_door_kitchen.png", "to": "loc_kitchen"}
   ]
 }

@@ -9,7 +9,7 @@ extends RefCounted
 
 const VAR_LOCATION: String = "location.current"
 ## Что умеет объект. Новый тип — сюда, в окно сцены и в locations.md.
-const KINDS: PackedStringArray = ["monitor", "system_block", "bed", "container", "door", "turn", "back", "look", "dialogue"]
+const KINDS: PackedStringArray = ["monitor", "system_block", "bed", "bench", "container", "door", "turn", "back", "look", "dialogue"]
 ## Переходы: `door` — дверь в другую комнату, `turn` — повернуться к другому кадру той же
 ## комнаты (стрелка у края экрана), `back` — «назад» полосой внизу экрана (из комнаты в коридор,
 ## от ПК в комнату). Правило у них одно, разница — только в том, как нарисованы.

@@ -1,0 +1,23 @@
+{
+  "_note": "Дорожка в парке, пока открыты ворота gate.jogging (docs/gameplay/needs.md, «Пробежка»). Сцену пробежки ставит сюжет; пока она одна — день 2.",
+  "id": "dlg_park_jog",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "text": "Начать пробежку?",
+      "choices": [
+        {
+          "text": "Да",
+          "effects": [
+            {
+              "start_dialogue": "dlg_day2_jogging"
+            }
+          ]
+        },
+        {
+          "text": "Не сейчас"
+        }
+      ]
+    }
+  }
+}
