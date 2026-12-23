@@ -26,6 +26,7 @@
     "usb":       {"title": "Флешка",       "tile": "graphite"},
     "book":      {"title": "Книга",        "tile": "graphite"},
     "drink":     {"title": "Напиток",      "tile": "graphite"},
+    "coffee":    {"title": "Кофе",         "tile": "graphite"},
     "chip":      {"title": "Детали ПК",    "tile": "graphite"},
     "energy":    {"title": "Энергия",      "tile": "graphite"},
     "food":      {"title": "Сытость",      "tile": "graphite"},
