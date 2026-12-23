@@ -101,6 +101,14 @@ func test_pose_without_a_frame_is_never_invisible() -> void:
 	DataLoader.clear_cache()
 
 
+func test_kitchen_outfit_matches_the_frame() -> void:
+	# На кадре кухни она в уличном — и в разговоре, кадр один на будни, выходные и сюжет.
+	for row: Variant in DataLoader.characters()["roommate"]["schedule"]:
+		var entry: Dictionary = row as Dictionary
+		if str(entry.get("at", "")) == "loc_kitchen" and str(entry.get("pose", "")) == "sitting":
+			assert_eq(str(entry.get("outfit", "")), "outdoor", str(entry["when"]))
+
+
 func test_nobody_jumps_while_hero_watches() -> void:
 	Clock.set_time(3, 9 * 60 + 58)
 	var room: Node = _room("loc_kitchen")
