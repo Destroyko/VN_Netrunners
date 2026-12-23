@@ -225,6 +225,7 @@ TRUNKS = {
         "path": [(0, 0, 0), (0.008, 0.0, 0.10), (0.0, 0.0, 0.20), (-0.045, 0.0, 0.34), (-0.075, 0.01, 0.50), (-0.08, 0.0, 0.68)],
         "limbs": [(-1, 0.26, 5, 33, 0.50, 0.80), (-1, 0.60, 185, 48, 0.24, 0.55), (0, 0.42, 330, 55, 0.24, 0.55),
                   (0, 0.62, 80, 20, 0.20, 0.6), (-1, 0.74, 80, 30, 0.2, 0.5)],
+        "cut": 0.485,
         "crown": (0.33, 0.25)},
     "tall": {                                                # длинный чистый ствол с изгибом, развилка высоко
         "path": [(0, 0, 0), (-0.02, 0.0, 0.14), (-0.012, 0.0, 0.28), (0.025, 0.0, 0.42), (0.035, 0.0, 0.56), (0.02, 0.0, 0.74)],
@@ -300,6 +301,12 @@ def tree(at=(0, 0, 0), height=8.0, seed=1, color="green_mid", shape="leader"):
         tips.append(path[-1])
     trunk_ob = add("park_tree_trunk", wood, [material("fabric", "brown_dark")], at)
     _solid(trunk_ob, height * 0.0042)
+    if "cut" in spec:                                        # выше среза дерево всё равно в листве, а кора протыкает её
+        bm = bmesh.new()
+        bm.from_mesh(trunk_ob.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > spec["cut"] * height], context="VERTS")
+        bm.to_mesh(trunk_ob.data)
+        bm.free()
     # крона — приплюснутый овал: крупный комок в середине и мелкие по поверхности, внизу их нет
     wide, tall = (k * height for k in spec["crown"])
     centre = Vector((trunk[-1].x * 0.6, trunk[-1].y * 0.6, height * 0.69))

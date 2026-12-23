@@ -86,6 +86,15 @@ func _to_door() -> void:
 	_go("loc_corridor")
 
 
+## Дверь ведёт в парк, пробежку начинает клик по дорожке.
+func _jog() -> void:
+	_go("loc_park")
+	assert_eq(_stage(), "run")
+	room.call("click", "path")
+	DialogueManager.choose(0)
+	_read("dlg_day2_jogging")
+
+
 func test_second_day() -> void:
 	assert_true(DialogueManager.current.is_call(), "мама звонит")
 	_until_job()
@@ -109,12 +118,13 @@ func test_second_day() -> void:
 	_to_door()
 	assert_gt((room.call("object_button", "door_jog") as Button).get_index(),
 		(room.call("object_button", "door_hall") as Button).get_index(), "клик ловит верхняя")
-	room.call("click", "door_jog")
+	_go("loc_park")
+	assert_eq(_stage(), "run")
+	room.call("click", "path")
 	DialogueManager.choose(1)
-	assert_eq(_stage(), "jog", "передумал — цель на месте")
-	room.call("click", "door_jog")
-	DialogueManager.choose(0)
-	_read("dlg_day2_jogging")
+	assert_eq(_stage(), "run", "передумал — цель на месте")
+	_go("loc_corridor")
+	_jog()
 	assert_eq(_stage(), "sleep")
 	assert_eq(Locations.current(), "loc_corridor")
 	assert_eq(GameState.minute, 18 * 60, "дома к вечеру")
@@ -202,9 +212,7 @@ func test_energy_through_the_day() -> void:
 	gut.p("перед пробежкой: %.1f" % Needs.energy())
 	assert_gt(Needs.energy(), 50.0, "после поиска работы силы есть")
 	_to_door()
-	room.call("click", "door_jog")
-	DialogueManager.choose(0)
-	_read("dlg_day2_jogging")
+	_jog()
 	assert_eq(_stage(), "sleep", "на пробежку сил хватило")
 	NeedsManager.always_on = false
 
@@ -212,9 +220,7 @@ func test_energy_through_the_day() -> void:
 func test_nap_does_not_end_the_day() -> void:
 	_until_jog()
 	_to_door()
-	room.call("click", "door_jog")
-	DialogueManager.choose(0)
-	_read("dlg_day2_jogging")
+	_jog()
 	Rest.sleep_until(22 * 60)
 	assert_eq(_stage(), "sleep")
 
@@ -224,6 +230,35 @@ func test_no_jogging_at_night() -> void:
 	_to_door()
 	Clock.advance(22 * 60 - GameState.minute)
 	assert_true(Locations.object("door_jog").is_empty())
+
+
+## В парке можно досидеть до ночи: домой пускает в любой час, и пробежка не теряется.
+func test_night_in_the_park() -> void:
+	_until_jog()
+	_to_door()
+	_go("loc_park")
+	Rest.wait_until(23 * 60)
+	assert_true(Locations.background_image("loc_park", GameState.minute).ends_with("bg_park_night.png"))
+	assert_false(Locations.object("path").is_empty())
+	_go("loc_corridor")
+	assert_eq(Locations.current(), "loc_corridor")
+	assert_eq(_stage(), "run", "цель ждёт")
+	Rest.sleep_until(8 * 60)
+	_jog()
+	assert_eq(_stage(), "sleep")
+
+
+## Скамейка — как кровать, но без сна.
+func test_bench_has_no_sleep() -> void:
+	GameState.set_flag("gate.jogging")
+	Locations.enter("loc_park")
+	room.call("click", "bench")
+	assert_true(PhoneOverlay.is_open())
+	var alarm: Node = PhoneOverlay.app_node()
+	assert_false((alarm.get_node("Sleep") as Button).visible)
+	assert_true((alarm.get_node("Wait") as Button).visible)
+	assert_true((alarm.get_node("Read") as Button).visible)
+	PhoneOverlay.close()
 
 
 func test_late_riser_still_meets_her_in_the_kitchen() -> void:

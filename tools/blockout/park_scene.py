@@ -25,6 +25,7 @@ import cel_shader as C  # noqa: E402
 import park_models as M  # noqa: E402
 
 BLEND = "assets/_source/blockout/park.blend"
+MASKS = "assets/masks/park"
 EYE = 1.6
 LENS = 26.0
 HORIZON_SHIFT = 0.075               # горизонт ниже середины сдвигом, а не наклоном: столбы остаются прямыми
@@ -35,14 +36,39 @@ HALF = 1.9                          # половина ширины плитки
 SIDE_L, SIDE_R = 3.7, 1.9           # боковые полосы, где стоят скамейки
 
 # Время суток: ракурс и расстановка общие, меняются только свет, небо и фонари — маска кликов одна на все.
-# Вечер — как за окном кухни (living_frames, room_exterior.PHASES). Утро, день и ночь — после приёма композиции.
+# Стороны света: запад сзади слева, юг сзади справа, восток впереди справа — солнце за день проходит по кругу.
+# Вечер — как за окном кухни (living_frames, room_exterior.PHASES).
 PHASES = {
+    "morning": {
+        "sky": ((1.0, 0.80, 0.58), (0.72, 0.78, 0.86), (0.30, 0.50, 0.80)), "cloud": (1.0, 0.88, 0.76),
+        "ambient": ((0.60, 0.68, 0.88), 0.50),
+        "sun": {"from": (0.88, 0.30, 0.44), "power": 4.0, "color": (1.0, 0.86, 0.64)},
+        "haze": ((0.82, 0.76, 0.70), 60.0, 0.72),
+        "lamps": 0.0,
+        "response": {"floor": 0.5, "tint": 0.45, "shadow": 0.25, "night": (0.62, 0.70, 0.95), "grad": 0.0},
+    },
+    "day": {                                                 # приглушён: первый вышел ярким и пёстрым (разработчик, 23.12.2026)
+        "sky": ((0.62, 0.72, 0.78), (0.40, 0.55, 0.70), (0.19, 0.33, 0.54)), "cloud": (0.86, 0.88, 0.90),
+        "ambient": ((0.66, 0.75, 0.92), 0.40),
+        "sun": {"from": (0.52, -0.40, 0.76), "power": 1.75, "color": (1.0, 0.95, 0.86)},
+        "haze": ((0.50, 0.60, 0.66), 85.0, 0.66),
+        "lamps": 0.0, "saturation": 1.0,
+        "response": {"floor": 0.45, "tint": 0.35, "shadow": 0.28, "night": (0.60, 0.70, 0.95), "grad": 0.0},
+    },
+    "night": {
+        "sky": ((0.055, 0.085, 0.19), (0.024, 0.042, 0.12), (0.008, 0.014, 0.05)), "cloud": (0.07, 0.10, 0.20),
+        "ambient": ((0.22, 0.34, 0.80), 0.16),
+        "sun": {"from": (0.55, -0.35, 0.72), "power": 0.45, "color": (0.55, 0.70, 1.0)},      # луна
+        "haze": ((0.030, 0.050, 0.12), 70.0, 0.75),
+        "lamps": 650.0, "halo": 0.55, "stars": True,
+        "response": {"floor": 0.12, "tint": 0.8, "shadow": 0.6, "night": (0.25, 0.42, 1.0), "grad": 0.0},
+    },
     "evening": {
         "sky": ((1.0, 0.56, 0.36), (0.80, 0.42, 0.42), (0.24, 0.24, 0.46)), "cloud": (1.0, 0.66, 0.52),
         "ambient": ((0.62, 0.52, 0.74), 0.42),
         "sun": {"from": (-0.50, -0.78, 0.36), "power": 4.2, "color": (1.0, 0.70, 0.46)},
         "haze": ((0.70, 0.40, 0.42), 80.0, 0.70),          # цвет, дальность, предел
-        "lamps": 45.0,                                       # 0 — фонари не горят
+        "lamps": 45.0, "halo": 0.35,                                       # 0 — фонари не горят
         "response": {"floor": 0.5, "tint": 0.6, "shadow": 0.35, "night": (0.55, 0.5, 0.95), "grad": 0.0},
     },
 }
@@ -152,6 +178,8 @@ class Stamp:
             c.location = (x, y, z)
             c.rotation_euler.z = yaw
             c.scale = (scale, scale, scale * flat)
+            if "unlit" in o:
+                c["unlit"] = True
             bpy.context.scene.collection.objects.link(c)
 
 
@@ -192,6 +220,9 @@ def plant(rng):
     trees = [Stamp(M.tree(height=9.0, seed=n, color=c, shape=k)) for n, c, k in (
         (5, "lime_dark", "twin"), (11, "lime_dark", "leader"), (1, "green_mid", "low"),
         (4, "green_mid", "tall"), (9, "lime_dark", "spread"))]
+    fir = Stamp(M.fir(height=12.0, seed=2))
+    for o in [o for t in (*trees, fir) for o in t.obs]:
+        o["unlit"] = True                                    # до расстановки: копии берут метку; см. spare_trees
     bushes = [Stamp(M.bush(width=1.6, seed=3)), Stamp(M.bush(width=1.6, seed=8)),
               Stamp(M.bush(width=1.6, seed=6, color="green_mid"))]
 
@@ -235,7 +266,6 @@ def plant(rng):
     for i in range(len(arc) - 1):
         bm.faces.new((low[i], low[i + 1], high[i + 1], high[i]))
     M.add("park_thicket", bm, [M.material("fabric", "green_dark")], (0, 0, 0))
-    fir = Stamp(M.fir(height=12.0, seed=2))
     far = random.Random(21)                                  # свой генератор: правки ближнего плана не сдвигают даль
     for row, y in enumerate((40, 46, 53, 62)):
         x = -58.0 - row * 6
@@ -291,8 +321,23 @@ def sky(sc, ph):
     link(cut.outputs[0], mix.inputs[0])
     link(ramp.outputs[0], mix.inputs[6])
     mix.inputs[7].default_value = (*ph["cloud"], 1)
+    shown = mix.outputs[2]
+    if ph.get("stars"):                                      # редкие точки: ячейки Вороного с близким центром
+        vor = new("ShaderNodeTexVoronoi")
+        vor.inputs["Scale"].default_value = 70.0
+        link(co.outputs["Generated"], vor.inputs["Vector"])
+        dot = new("ShaderNodeMapRange")
+        dot.inputs["From Min"].default_value, dot.inputs["From Max"].default_value = 0.075, 0.03
+        dot.inputs["To Max"].default_value = 0.8
+        link(vor.outputs["Distance"], dot.inputs["Value"])
+        star = new("ShaderNodeMix")
+        star.data_type, star.blend_type = "RGBA", "ADD"
+        star.inputs[0].default_value = 1.0
+        link(shown, star.inputs[6])
+        link(dot.outputs[0], star.inputs[7])
+        shown = star.outputs[2]
     seen, amb = new("ShaderNodeBackground"), new("ShaderNodeBackground")
-    link(mix.outputs[2], seen.inputs[0])
+    link(shown, seen.inputs[0])
     amb.inputs[0].default_value, amb.inputs[1].default_value = (*ph["ambient"][0], 1), ph["ambient"][1]
     lp, sh, out = new("ShaderNodeLightPath"), new("ShaderNodeMixShader"), new("ShaderNodeOutputWorld")
     link(lp.outputs["Is Camera Ray"], sh.inputs[0])
@@ -345,14 +390,79 @@ def light(sc, ph):
 
 
 def lamp_at(x, y, power):
-    M.lamp((x, y, 0), lit=power > 0)
+    iron, glass = M.lamp((x, y, 0), lit=power > 0)
     if power <= 0:
         return
+    glass.visible_shadow = False                             # иначе плафон запирает свет внутри себя
     L = bpy.data.lights.new("park_lamp", "POINT")
     L.energy, L.color, L.shadow_soft_size = power, (1.0, 0.74, 0.42), 0.15
     o = bpy.data.objects.new("park_lamp", L)
     o.location = (x, y, 3.25)
     bpy.context.scene.collection.objects.link(o)
+
+
+def spare_trees(sc):
+    """Фонарь светит вниз, на плитку: пятно на стволе и снизу кроны выглядит чужим (разработчик, 23.12.2026)."""
+    col = bpy.data.collections.new("park_unlit")
+    for o in sc.objects:
+        if "unlit" in o:
+            col.objects.link(o)
+    for link in col.collection_objects:
+        link.light_linking.link_state = "EXCLUDE"
+    for o in sc.objects:
+        if o.type == "LIGHT" and o.name.startswith("park_lamp"):
+            o.light_linking.receiver_collection = col
+
+
+def grade(sc, saturation):
+    """Насыщенность всего кадра: палитра на ярком свету пестрит, а менять её ради одной фазы нельзя."""
+    if saturation == 1.0:
+        return
+    nt = bpy.data.node_groups.new("park_grade", "CompositorNodeTree")
+    sc.compositing_node_group = nt
+    nt.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    src, hsv, out = (nt.nodes.new(k) for k in ("CompositorNodeRLayers", "CompositorNodeHueSat", "NodeGroupOutput"))
+    hsv.inputs["Saturation"].default_value = saturation
+    nt.links.new(src.outputs["Image"], hsv.inputs["Image"])
+    nt.links.new(hsv.outputs[0], out.inputs[0])
+
+
+def halo(strength, color=(1.0, 0.72, 0.38), radius=1.5):
+    """Мягкое свечение вокруг горящих фонарей: диск в плоскости кадра, виден только камере. Ставится после дымки."""
+    mat = bpy.data.materials.new("park_halo")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    new, link = nt.nodes.new, nt.links.new
+    co, dist = new("ShaderNodeTexCoord"), new("ShaderNodeVectorMath")
+    dist.operation = "LENGTH"
+    link(co.outputs["Object"], dist.inputs[0])
+    fall = new("ShaderNodeMapRange")
+    fall.inputs["From Min"].default_value, fall.inputs["From Max"].default_value = radius, 0.0
+    link(dist.outputs["Value"], fall.inputs["Value"])
+    power = new("ShaderNodeMath")
+    power.operation, power.inputs[1].default_value = "POWER", 2.6
+    link(fall.outputs[0], power.inputs[0])
+    gain = new("ShaderNodeMath")
+    gain.operation, gain.inputs[1].default_value = "MULTIPLY", strength
+    link(power.outputs[0], gain.inputs[0])
+    em, clear, both, out = (new("ShaderNodeEmission"), new("ShaderNodeBsdfTransparent"), new("ShaderNodeAddShader"),
+                            new("ShaderNodeOutputMaterial"))
+    em.inputs[0].default_value = (*color, 1)
+    link(gain.outputs[0], em.inputs[1])
+    link(em.outputs[0], both.inputs[0])
+    link(clear.outputs[0], both.inputs[1])
+    link(both.outputs[0], out.inputs[0])
+    mat.surface_render_method = "BLENDED"
+    for lamp in [o for o in bpy.data.objects if o.name.startswith("park_lamp") and o.type == "LIGHT"]:
+        bm = bmesh.new()
+        bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=radius)
+        # центр — на луче из камеры в середину плафона, плоскость — как у кадра: иначе круг сползает и вытягивается
+        eye, glass = Vector((0, 0, EYE)), Vector((lamp.location.x, lamp.location.y, 3.335))
+        disc = M.add("park_halo", bm, [mat], glass + (eye - glass).normalized() * 0.4)
+        disc.rotation_euler = (math.radians(90), 0, 0)
+        for ray in ("diffuse", "glossy", "shadow", "transmission", "volume_scatter"):
+            setattr(disc, "visible_" + ray, False)
 
 
 # --- Сборка --------------------------------------------------------------------
@@ -385,7 +495,8 @@ def build(phase="evening"):
     def by_curb(s, side, gap):
         q = on_path(s, HALF + SIDE_R - gap if side > 0 else -HALF - SIDE_L + gap)
         return q.x, q.y, 0.012
-    M.bench(by_curb(3.8, -1, 0.56), 90 - heading(3.8))
+    for o in M.bench(by_curb(3.8, -1, 0.56), 90 - heading(3.8)):
+        o["click"] = "bench"
     M.bin_(by_curb(5.6, -1, 0.38), 0)
     lamp_at(*by_curb(7.2, -1, 0.24)[:2], ph["lamps"])
     for s in (11.6, 15.4):
@@ -404,6 +515,9 @@ def build(phase="evening"):
     sky(sc, ph)
     light(sc, ph)
     haze(ph)
+    if ph["lamps"] > 0:
+        spare_trees(sc)
+        halo(ph["halo"])
 
     cam = bpy.data.objects.new("frame_park", bpy.data.cameras.new("frame_park"))
     cam.location = (0, 0, EYE)
@@ -413,6 +527,32 @@ def build(phase="evening"):
     sc.camera = cam
 
 
+def masks(sc):
+    """Силуэты кликабельного: белое на прозрачном, что стоит впереди — вырезает. Как в room_masks.py."""
+    for o in sc.objects:
+        if o.name.startswith("park_path"):
+            o["click"] = "path"
+    white = bpy.data.materials.new("mask_white")
+    white.use_nodes = True
+    nt = white.node_tree
+    nt.nodes.clear()
+    em, out = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(em.outputs[0], out.inputs[0])
+    bpy.context.view_layer.material_override = white
+    sc.render.film_transparent = True
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+    for o in sc.objects:
+        if o.name.startswith("park_halo"):
+            o.hide_render = True
+    os.makedirs(MASKS, exist_ok=True)
+    for name in ("path", "bench"):
+        for o in sc.objects:
+            o.is_holdout = o.get("click") != name
+        sc.render.filepath = os.path.abspath(os.path.join(MASKS, "loc_park_%s.png" % name))
+        bpy.ops.render.render(write_still=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--phase", choices=list(PHASES), default="evening")
@@ -420,6 +560,8 @@ def main():
     p.add_argument("--res", default="960,540")
     p.add_argument("--samples", type=int, default=32)
     p.add_argument("--save", action="store_true")
+    p.add_argument("--saturation", type=float, default=0.0, help="проба насыщенности вместо числа фазы")
+    p.add_argument("--masks", action="store_true", help="маски дорожки и ближней скамейки в assets/masks/park")
     p.add_argument("--top", action="store_true", help="план сверху: проверить расстановку")
     a = p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     B.reset()
@@ -427,6 +569,10 @@ def main():
     build(a.phase)
     sc.render.resolution_x, sc.render.resolution_y = map(int, a.res.split(","))
     sc.eevee.taa_render_samples = a.samples
+    sc.eevee.shadow_pool_size = "1024"                       # листва не влезает в обычный запас теней
+    if a.masks:
+        return masks(sc)
+    grade(sc, a.saturation or PHASES[a.phase].get("saturation", 1.0))
     if a.top:
         cam = sc.camera
         cam.data.type, cam.data.ortho_scale, cam.data.shift_y = "ORTHO", 26, 0

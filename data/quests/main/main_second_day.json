@@ -120,9 +120,20 @@
       ],
       "objectives": [
         {
+          "type": "visit_location",
+          "location": "loc_park",
+          "title": "Выйти на пробежку"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "_note": "Герой в парке: пробежку начинает клик по дорожке. Ушёл домой — дверь по-прежнему ведёт в парк.",
+      "objectives": [
+        {
           "type": "talk",
           "dialogue": "dlg_day2_jogging",
-          "title": "Выйти на пробежку"
+          "title": "Пробежаться по дорожке в парке"
         }
       ]
     },
