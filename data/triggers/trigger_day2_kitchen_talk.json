@@ -1,0 +1,21 @@
+{
+  "_note": "День 2: герой уже стоял на кухне, когда соседка пришла (загрузка, долгое ожидание), и заговорил сразу — входа в кухню не было, а встреча состоялась. Без этого разговор прошёл бы впустую и повторялся.",
+  "id": "trigger_day2_kitchen_talk",
+  "on": "dialogue_started",
+  "match": {
+    "dialogue": "dlg_day2_kitchen"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_second_day.kitchen"
+    },
+    {
+      "not_flag": "quest.main_second_day.met"
+    }
+  ],
+  "effects": [
+    {
+      "set_flag": "quest.main_second_day.met"
+    }
+  ]
+}
