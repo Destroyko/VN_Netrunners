@@ -27,6 +27,10 @@ KY = 110950
 FLOOR_M = 3.6
 ROADS = {"motorway": 16, "trunk": 14, "primary": 13, "secondary": 11, "tertiary": 9,
          "residential": 6, "unclassified": 6}
+# Шаг фонарей и машин вдоль дороги, метры. Машин на жилых улицах нет: с такой высоты их не видно.
+LAMP_STEP = {"motorway": 45, "trunk": 45, "primary": 38, "secondary": 38}
+LAMP_STEP_SMALL = 48
+CAR_STEP = {"motorway": 42, "trunk": 46, "primary": 60, "secondary": 90}
 GREEN = {"park", "cemetery", "recreation_ground", "grass", "nature_reserve", "golf_course", "garden"}
 
 
@@ -72,6 +76,36 @@ def triangles(geom):
     return {"v": points, "t": tris}
 
 
+def along(line, step, offset, rng):
+    """Точки вдоль дороги со сдвигом вбок; сторона чередуется знаком offset."""
+    at = rng.uniform(0, step)
+    side = 1
+    while at < line.length:
+        p, q = line.interpolate(at), line.interpolate(at + 1)
+        dx, dy = q.x - p.x, q.y - p.y
+        size = math.hypot(dx, dy)
+        if size > 0:
+            yield p.x - dy / size * offset * side, p.y + dx / size * offset * side, side
+        side = -side
+        at += step * rng.uniform(0.85, 1.15)
+
+
+def street_lights(geoms, classes, frame, districts, rng):
+    """Фонари [x, y, квартал, шоссе ли] и машины [x, y, едет к нам (1) или от нас (0)]."""
+    lamps, cars = [], []
+    for line, kind in zip(geoms, classes):
+        if kind not in ROADS or not frame.intersects(line):
+            continue
+        big = int(kind in ("motorway", "trunk"))
+        for x, y, _ in along(line, LAMP_STEP.get(kind, LAMP_STEP_SMALL), ROADS[kind] / 2, rng):
+            district = next((i for i, d in enumerate(districts) if d.contains(Point(x, y))), -1)
+            lamps.append([round(x, 1), round(y, 1), district, big])
+        if kind in CAR_STEP:
+            for x, y, side in along(line, CAR_STEP[kind], ROADS[kind] / 4, rng):
+                cars.append([round(x, 1), round(y, 1), int(side > 0)])
+    return lamps, cars
+
+
 def main():
     folder = sys.argv[1]
     rng = random.Random(7)
@@ -109,6 +143,7 @@ def main():
     geoms, (classes,) = load(folder, "segment", ["class"])
     roads = unary_union([g.buffer(ROADS[c] / 2, cap_style="flat", quad_segs=2)
                          for g, c in zip(geoms, classes) if c in ROADS])
+    lamps, cars = street_lights(geoms, classes, frame, districts, rng)
     roads = roads.intersection(frame).simplify(0.8)
     slabs = [triangles(d.difference(water).difference(roads)) for d in districts]
 
@@ -119,9 +154,12 @@ def main():
         "green": triangles(green.difference(roads)),
         "roads": triangles(roads),
         "slabs": slabs,
+        "lamps": lamps,
+        "cars": cars,
     }
     with gzip.open(HERE / "city.json.gz", "wt", encoding="utf-8", compresslevel=9) as f:
         json.dump(city, f, separators=(",", ":"), ensure_ascii=False)
+    print("фонарей", len(lamps), "машин", len(cars))
     print("зданий", len(buildings), "высота угадана у", sum(b["g"] for b in buildings))
     for i, d in enumerate(CFG["districts"]):
         own = [b for b in buildings if b["d"] == i]

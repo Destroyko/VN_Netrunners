@@ -1,6 +1,6 @@
 """Сводит проходы render_city.py: линии по граням, дымка, небо, подписи кварталов, маска.
 
-Запуск:  python compose_city.py <папка_рендера> <view> <variant> <куда.png> [--labels]
+Запуск:  python compose_city.py <папка_рендера> <view> <variant> <куда.png> [--labels] [--mirror]
 Нужно:   pip install numpy pillow
 Рядом с картинкой кладёт <куда>_mask.png: номер квартала по порядку в districts.json (0 — ничего).
 """
@@ -16,6 +16,7 @@ FONT = HERE.parents[1] / "assets" / "fonts" / "IBMPlexSans-Variable.ttf"
 SKY_TOP, SKY_LOW = np.array([104, 140, 190.0]), np.array([232, 214, 196.0])
 DEPTH_SCALE = 30000
 FOG_START, FOG_END = 6300, 12500
+HORIZON = 0.2
 
 
 def edges(ident):
@@ -53,6 +54,7 @@ def main():
     ap.add_argument("variant")
     ap.add_argument("target", type=Path)
     ap.add_argument("--labels", action="store_true")
+    ap.add_argument("--mirror", action="store_true")
     args = ap.parse_args()
     districts = json.loads((HERE / "districts.json").read_text(encoding="utf-8"))["districts"]
 
@@ -64,14 +66,15 @@ def main():
     fog = np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1)[..., None]
     line = edges(ident)[..., None] * (1 - fog) ** 2 * 0.55
     image = color * (1 - line) + color * 0.35 * line
-    image = image * (1 - fog) + SKY_LOW * fog
-    sky = depth <= 0
-    if sky.any():
-        k = np.linspace(0, 1, max(int(np.nonzero(sky)[0].max()), 1) + 1)
-        k = np.pad(k, (0, h - len(k)), constant_values=1)[:, None, None]
-        image = np.where(sky[..., None], SKY_TOP * (1 - k) + SKY_LOW * k, image)
+    # Небо и дымка — один градиент, чтобы не было видно края модели и земли.
+    k = np.clip(np.linspace(0, 1, h) / HORIZON, 0, 1)[:, None, None]
+    haze = SKY_TOP * (1 - k) + SKY_LOW * k
+    fog = np.where(depth[..., None] <= 0, 1, fog)
+    image = image * (1 - fog) + haze * fog
 
     mask = np.rint(ident[::2, ::2, 1] / 255 * 8).astype(np.uint8)
+    if args.mirror:
+        image, mask = image[:, ::-1], mask[:, ::-1]
     result = Image.fromarray(image.clip(0, 255).astype(np.uint8))
     if args.labels:
         draw_labels(result, mask, districts, args.variant.partition(":")[2] or None)

@@ -25,6 +25,23 @@
 `trade` — складской и рыночный Strip District, `study` — Uptown с кампусом, `slums` — плотный район за рекой.
 «Трущобы» — роль для выдуманного города, к настоящему району она отношения не имеет.
 
+## Ночь и увеличенные дома
+
+- Низкие дома выше настоящих в 1,8 раза (до 15 м, дальше прибавка сходит на нет к 50 м), мелкие ещё и шире в 1,22 раза:
+  `enlarge()` в `render_city.py`. Башни в натуральную величину. Город на картинках отражён зеркально (`--mirror`).
+- Окна — сетка на стенах, у квартала свои цвета и доля горящих (`WINDOWS`). В низких районах светят в основном фонари
+  вдоль дорог и машины: их точки готовит `prepare_city.py`, рисует `compose_night.py` (`LAMPS`). Фонари расставлены по
+  дорогам с шагом, это не данные OpenStreetMap. В трущобах часть улиц тёмная (`blackout()`).
+- Свет каждого квартала — отдельный слой. `--hover home` разжигает один и приглушает остальные, `--off center,trade` гасит
+  выбранные, `--layers <папка>` кладёт основу, маску и слои PNG. Основа плюс слои сложением дают ту же ночь (расхождение до
+  3 из 255), поэтому в игре хватит режима сложения и яркости слоя.
+
+```
+blender -b -P tools/city/render_city.py -- --out tools/out/night --view close --night
+python tools/city/compose_night.py tools/out/night close tools/out/night.png --mirror --layers tools/out/layers
+python tools/city/compose_night.py tools/out/night close tools/out/night_hover.png --mirror --hover home --labels
+```
+
 ## Как пересобрать
 
 ```
