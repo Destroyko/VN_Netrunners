@@ -176,6 +176,8 @@ def ground_material(images, inner, outer):
         base, light = (n.new("ShaderNodeTexImage", at, image=im, extension="EXTEND") for im in images[name])
         picked.append((base, light))
         if name == "inner":
+            # Номер квартала — без сглаживания: между 5 и 0 на границе иначе появляются чужие 1…4.
+            exact = n.new("ShaderNodeTexImage", at, image=images[name][1], extension="EXTEND", interpolation="Closest")
             inside = n.math("MULTIPLY", n.math("COMPARE", u, 0.5, 0.498), n.math("COMPARE", v, 0.5, 0.498))
     (b1, l1), (b2, l2) = picked
     base, light = n.mix(inside, b2.outputs[0], b1.outputs[0]), n.mix(inside, l2.outputs[0], l1.outputs[0])
@@ -191,7 +193,7 @@ def ground_material(images, inner, outer):
     water.inputs["Roughness"].default_value = 0.16
     n.put(water.inputs["Normal"], bump.outputs[0])
     soil = n.new("ShaderNodeBsdfDiffuse", base)
-    zone = n.math("ROUND", n.math("MULTIPLY", n.math("MULTIPLY", l1.outputs[1], inside), 255.0))
+    zone = n.math("ROUND", n.math("MULTIPLY", n.math("MULTIPLY", exact.outputs[1], inside), 255.0))
     finish(n, n.new("ShaderNodeMixShader", land, water.outputs[0], soil.outputs[0]).outputs[0], light, zone)
     return mat
 
