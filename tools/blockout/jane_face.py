@@ -1,7 +1,7 @@
 """Лицо Джейн v2 и её мимика сверх стандартных ключей VRoid (принято разработчиком 21.12.2026).
 
-Перенесено из пробы Codex (assets/_source/codex-bed/checkpoint: jane_approved.py, smile.py, smirk_soft.py,
-doubt.py, away.py, soft_lids.py, surprise.py, blush.py; эталонные PNG там же, review.html). Лицо ближе к
+Перенесено из пробы Codex (19–20.12.2026, папка пробы удалена, последняя версия с эталонами — в истории git: jane_approved.py, smile.py, smirk_soft.py,
+doubt.py, away.py, soft_lids.py, surprise.py, blush.py; эталонные PNG, review.html). Лицо ближе к
 референсу: уже челюсть и скулы, компактнее уши, другие пропорции рта, приподнятые внешние уголки глаз, крылья
 носа, серо-голубые радужки с бликами, лёгкий румянец под глазами и оттенок губ.
 
