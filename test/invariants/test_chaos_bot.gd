@@ -178,6 +178,9 @@ func test_no_money_for_two_weeks() -> void:
 ## В наборе — два сида; больше — `CHAOS_SEEDS=3-20` в окружении (testing.md).
 func test_random_play_never_breaks_the_story(seed_value: int = use_parameters(_seeds())) -> void:
 	walker.rng.seed = seed_value
+	# Начинаем с разных этапов: наугад дальше первого вечера бот сам не уходит.
+	if not await _play_until(STAGES[seed_value * 5 % STAGES.size()]):
+		return
 	for i: int in STEPS:
 		walker.chaos()
 		await _settle()
