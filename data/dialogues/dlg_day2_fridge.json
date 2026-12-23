@@ -1,0 +1,28 @@
+{
+  "_note": "Черновик на пробу в игре: утверждает разработчик. Эталон текста — docs/story/script/ (сверка — tools/check_script.py). День 2: герой ест из холодильника. Предмета и сытости нет: голод закрыт воротами gate.hunger.",
+  "id": "dlg_day2_fridge",
+  "sources": [
+    "act1-day2-jane-kitchen.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Так, что тут у нас…",
+      "next": "l02"
+    },
+    "l02": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "О, сыр. И хлеб есть. Значит, будет бутерброд.",
+      "next": "l03"
+    },
+    "l03": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Надо же, какой вкусный. Или это я просто со вчерашнего дня не ел.",
+      "end": true
+    }
+  }
+}

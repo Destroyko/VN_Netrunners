@@ -58,6 +58,9 @@ func _until_job() -> void:
 	_go("loc_corridor")
 	_go("loc_kitchen")
 	_read("dlg_day2_kitchen")
+	assert_eq(_stage(), "breakfast")
+	room.call("click", "fridge_breakfast")
+	_read("dlg_day2_fridge")
 
 
 func _until_jog() -> void:
@@ -112,6 +115,26 @@ func test_second_day() -> void:
 	assert_eq(GameState.day, 3)
 	assert_true(GameState.has_flag("story.first_job_started"))
 	assert_false(GameState.quest_entry("side_first_job").is_empty(), "подработка началась")
+
+
+## Герой голоден: после разговора холодильник кормит один раз, потом это снова обычный контейнер.
+func test_breakfast_from_the_fridge() -> void:
+	_read("dlg_day2_mom_call")
+	_go("loc_corridor")
+	assert_true(Locations.object("fridge_breakfast").is_empty())
+	_go("loc_kitchen")
+	assert_true(Locations.object("fridge_breakfast").is_empty(), "до разговора — обычный холодильник")
+	_read("dlg_day2_kitchen")
+	_go("loc_corridor")
+	_go("loc_kitchen")
+	assert_false(DialogueManager.is_active(), "разговор не повторяется")
+	assert_gt((room.call("object_button", "fridge_breakfast") as Button).get_index(),
+		(room.call("object_button", "fridge") as Button).get_index(), "клик ловит верхний")
+	room.call("click", "fridge_breakfast")
+	_read("dlg_day2_fridge")
+	assert_eq(_stage(), "job")
+	assert_false(GameState.has_flag("gate.breakfast"))
+	assert_true(Locations.object("fridge_breakfast").is_empty(), "второй раз не поесть")
 
 
 ## Мама разбудила невыспавшимся; кофе прибавляет, и до пробежки сил хватает с запасом.

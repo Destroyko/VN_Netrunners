@@ -35,7 +35,25 @@
         {
           "type": "talk",
           "dialogue": "dlg_day2_kitchen",
-          "title": "Зайти на кухню"
+          "title": "Поискать что-нибудь поесть"
+        }
+      ]
+    },
+    {
+      "id": "breakfast",
+      "effects": [
+        {
+          "clear_flag": "quest.main_second_day.kitchen"
+        },
+        {
+          "set_flag": "gate.breakfast"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day2_fridge",
+          "title": "Заглянуть в холодильник"
         }
       ]
     },
@@ -43,7 +61,7 @@
       "id": "job",
       "effects": [
         {
-          "clear_flag": "quest.main_second_day.kitchen"
+          "clear_flag": "gate.breakfast"
         },
         {
           "set_flag": "quest.main_second_day.job"
