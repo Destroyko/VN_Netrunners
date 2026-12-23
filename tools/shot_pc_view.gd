@@ -30,8 +30,6 @@ func _ready() -> void:
 	back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(back)
 	root.theme = GameTheme.build()
-	var pc := PcView.new()
-	add_child(pc)
 	if film and not only.is_empty():
 		_cut(only)
 	DialogueManager.request(DIALOGUE)
@@ -42,7 +40,7 @@ func _ready() -> void:
 		var node_id: String = DialogueManager.current.node_id
 		var text: String = str(DialogueManager.current.node().get("text", ""))
 		await get_tree().create_timer(0.1).timeout
-		while not (DialogueOverlay.is_settled() and pc.is_settled()) or DialogueOverlay.is_typing():
+		while not (DialogueOverlay.is_settled() and PcView.is_settled()) or DialogueOverlay.is_typing():
 			await get_tree().process_frame
 		if film:
 			await get_tree().create_timer(0.7 + text.length() * 0.018).timeout

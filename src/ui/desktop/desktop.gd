@@ -19,7 +19,9 @@ const SPLIT_APPS: PackedStringArray = ["mail", "messenger"]
 ## `size` — размер окна при первом открытии. Содержимое M1: терминал настоящий, остальное — заглушки.
 const APPS: Array[Dictionary] = [
 	{"id": "terminal", "title": "Терминал", "color": Color(0.2, 0.55, 0.35), "size": Vector2(860, 520), "min": Vector2(520, 320)},
-	{"id": "map", "title": "Карта сети", "color": Color(0.25, 0.4, 0.55), "size": Vector2(560, 380), "min": Vector2(320, 220)},
+	# `os` — программа из комплекта этой ОС (решение 25.11.2026): пока только для `ready_apps`.
+	{"id": "map", "title": "Карта сети", "color": Color(0.25, 0.4, 0.55), "size": Vector2(560, 380), "min": Vector2(320, 220),
+		"os": "hacker"},
 	{"id": "files", "title": "Файлы", "color": Color(0.3, 0.45, 0.7), "size": Vector2(520, 380), "min": Vector2(320, 220)},
 	{"id": "mail", "title": "Почта", "color": Color(0.6, 0.45, 0.25), "size": Vector2(780, 480), "min": Vector2(320, 220)},
 	{"id": "bank", "title": "Банк", "color": Color(0.5, 0.5, 0.25), "size": Vector2(520, 380), "min": Vector2(320, 220)},
@@ -289,6 +291,20 @@ static func shortcut_apps() -> Dictionary:
 			var app: String = str(fs.file_data(path).get("app", ""))
 			if not app.is_empty():
 				result[app] = path
+	return result
+
+
+## Приложения, которыми герой уже может пользоваться, в порядке значков: без серых, спрятанных и чужих для
+## его ОС; ярлык, удалённый игроком, не возвращается. По этому списку рисуется размытый стол (`PcView`).
+static func ready_apps() -> PackedStringArray:
+	var made: Array = GameState.get_var_or(VAR_SHORTCUTS_MADE, []) as Array
+	var on_desk: Dictionary = shortcut_apps()
+	var os_id: String = str(GameState.get_var_or("pc.os", "normal"))
+	var result: PackedStringArray = []
+	for app: Dictionary in APPS:
+		var id: String = str(app["id"])
+		if is_available(app) and str(app.get("os", os_id)) == os_id and (on_desk.has(id) or not made.has(id)):
+			result.append(id)
 	return result
 
 

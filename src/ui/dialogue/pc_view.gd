@@ -1,11 +1,10 @@
-class_name PcView
 extends CanvasLayer
 ## Размытый экран своего ПК под окном диалога: герой что-то делает за компьютером, а игрок читает его
 ## мысли (docs/tech/dialogue-format.md, «Экран ПК под разговором»). Стол, окно и страница похожи на
 ## настоящие, но это картинка: ни окон, ни программ стола она не трогает, часов на панели задач нет.
 ##
-## Что на экране — поле `pc_view` узла диалога, id из `PcViewPage.VIEWS`; держится, пока узел не сменит
-## его, `""` — снова сцена. Слушает шину сам, окно диалога о нём не знает: размывает то, что под ним.
+## Что на экране — `DialogueRun.pc_view` (поле узла `pc_view`), id из `PcViewPage.VIEWS`. Картинка привязана к
+## узлу, а не к словам реплики: правка текста её не трогает. Слушает шину сам, окно диалога о нём не знает: размывает то, что под ним.
 
 ## Под окном диалога (50), над сценой, телефоном и инвентарём.
 const LAYER: int = 49
@@ -20,8 +19,10 @@ const TITLE_HEIGHT: float = 36.0
 const BAR_HEIGHT: float = 44.0
 ## Сколько длится смена кадра через чёрное (`DialogueOverlay._cross_black`): погасить, подержать, прояснить.
 const CROSS_SECONDS: float = DialogueBlackScreen.FADE_SECONDS * 2.0 + 0.25
-const DESK_ICONS: PackedStringArray = ["terminal", "netmap", "files", "mail", "bank", "tasks", "messenger"]
 
+## Приложения, чьи значки стоят на столе (`Desktop.ready_apps`).
+var _apps: PackedStringArray = []
+var _leaving: Tween
 var _root: Control
 var _desk: Control
 var _page: PcViewPage
@@ -37,8 +38,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	visible = false
+	EventBus.dialogue_started.connect(func(_id: String) -> void: _on_started())
 	EventBus.dialogue_node_changed.connect(func(_id: String, _node: String) -> void: _on_node_changed())
-	EventBus.dialogue_ended.connect(func(_id: String) -> void: show_view(""))
+	EventBus.dialogue_ended.connect(func(_id: String) -> void: _leave())
 	EventBus.dialogue_dropped.connect(func(_id: String) -> void: show_view(""))
 	get_viewport().size_changed.connect(_fit)
 	_fit()
@@ -46,12 +48,14 @@ func _ready() -> void:
 
 ## Показать страницу `id`; "" — убрать экран.
 func show_view(id: String, instant: bool = false, wait: float = 0.0) -> void:
+	_stop_leaving()
 	visible = not id.is_empty()
 	if id.is_empty():
 		_page.view = ""
 		_mail_page.view = ""
 		return
 	_theme_id = GameTheme.pc_theme_id()
+	_apps = Desktop.ready_apps()
 	_page.theme_id = _theme_id
 	_mail_page.theme_id = _theme_id
 	# Почта открывается вторым окном: страница с откликами остаётся под ней.
@@ -66,11 +70,47 @@ func is_settled() -> bool:
 	return _page.is_settled() and (not _mail_page.visible or _mail_page.is_settled())
 
 
+func apps() -> PackedStringArray:
+	return _apps
+
+
+func current_view() -> String:
+	if not visible:
+		return ""
+	return _mail_page.view if _mail_page.visible else _page.view
+
+
+## Разговор поднят из сейва: страница сразу в конечном виде.
+func _on_started() -> void:
+	var run: DialogueRun = DialogueManager.current
+	if run != null and run.resumed:
+		show_view(run.pc_view, true)
+
+
 func _on_node_changed() -> void:
 	var run: DialogueRun = DialogueManager.current
-	if run != null and run.node().has("pc_view"):
+	if run != null and run.pc_view != current_view():
 		# Через чёрное: герой начинает печатать, когда экран уже виден.
-		show_view(str(run.node()["pc_view"]), false, CROSS_SECONDS if bool(run.node().get("through_black", false)) else 0.0)
+		show_view(run.pc_view, false, CROSS_SECONDS if bool(run.node().get("through_black", false)) else 0.0)
+
+
+## Конец разговора: экран гаснет вместе с окном диалога.
+func _leave() -> void:
+	if not visible:
+		return
+	_stop_leaving()
+	_leaving = create_tween().set_parallel()
+	_leaving.tween_property(_root, "modulate:a", 0.0, DialogueSpriteSwap.EXIT_SECONDS)
+	_leaving.tween_property(_blur.material, "shader_parameter/strength", 0.0, DialogueSpriteSwap.EXIT_SECONDS)
+	_leaving.chain().tween_callback(show_view.bind(""))
+
+
+func _stop_leaving() -> void:
+	if _leaving != null:
+		_leaving.kill()
+		_leaving = null
+	_root.modulate.a = 1.0
+	(_blur.material as ShaderMaterial).set_shader_parameter("strength", 1.0)
 
 
 func _build() -> void:
@@ -137,8 +177,8 @@ func _draw_desk() -> void:
 		_desk.draw_texture_rect(picture, Rect2((whole.size - picture.get_size() * k) * 0.5, picture.get_size() * k), false)
 	else:
 		_desk.draw_rect(whole, GameTheme.color("background", _theme_id))
-	for i: int in DESK_ICONS.size():
-		var icon: Texture2D = _keep("desk_" + DESK_ICONS[i], GameTheme.desk_icon(DESK_ICONS[i], _theme_id))
+	for i: int in _apps.size():
+		var icon: Texture2D = _keep("desk_" + _apps[i], GameTheme.desk_icon(str(Desktop.APP_ICONS.get(_apps[i], "")), _theme_id))
 		if icon != null:
 			_desk.draw_texture_rect(icon, Rect2(38, 18 + i * 88, 44, 44), false)
 		_bar(_desk, Rect2(30, 72 + i * 88, 60, 8), GameTheme.color_or("desk_text", "text", _theme_id), 4)
