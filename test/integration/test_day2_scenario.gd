@@ -114,6 +114,28 @@ func test_second_day() -> void:
 	assert_false(GameState.quest_entry("side_first_job").is_empty(), "подработка началась")
 
 
+## Мама разбудила невыспавшимся; кофе прибавляет, и до пробежки сил хватает с запасом.
+func test_energy_through_the_day() -> void:
+	NeedsManager.always_on = true
+	assert_almost_eq(Needs.energy(), 85.0, 0.01, "звонок разбудил")
+	_until_job()
+	assert_almost_eq(Needs.energy(), 90.0, 0.5, "кофе на кухне")
+	_go("loc_corridor")
+	_go("loc_room")
+	_go("loc_room_desk")
+	room.call("click", "monitor")
+	_read("dlg_day2_job_search")
+	_read("dlg_day2_jog_idea")
+	gut.p("перед пробежкой: %.1f" % Needs.energy())
+	assert_gt(Needs.energy(), 50.0, "после поиска работы силы есть")
+	_to_door()
+	room.call("click", "door_jog")
+	DialogueManager.choose(0)
+	_read("dlg_day2_jogging")
+	assert_eq(_stage(), "sleep", "на пробежку сил хватило")
+	NeedsManager.always_on = false
+
+
 func test_nap_does_not_end_the_day() -> void:
 	_until_jog()
 	_to_door()

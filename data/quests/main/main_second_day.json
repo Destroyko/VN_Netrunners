@@ -7,7 +7,11 @@
   "stages": [
     {
       "id": "call",
+      "_note": "Мама разбудила — герой не выспался: 85 из 100, и кофе на кухне прибавляет заметно.",
       "effects": [
+        {
+          "set_energy": 85
+        },
         {
           "start_dialogue": "dlg_day2_mom_call"
         }
