@@ -10,8 +10,8 @@ extends Control
 ## - `bed` — телефон с будильником: «спать» или «подождать» (docs/gameplay/time.md);
 ## - `container` — инвентарь и рядом содержимое контейнера (холодильник, стеллаж);
 ## - `door` — сразу в другую локацию (или «заперто»); `turn` — то же, но это поворот к другому
-##   кадру комнаты: рисуется стрелкой у края экрана; `back` — то же, полоса внизу экрана с подписью
-##   («В коридор», «Отойти от ПК»);
+##   кадру комнаты: плашка у края экрана; `back` — то же, плашка внизу по центру
+##   («В коридор», «Отойти от ПК») — обе рисует `PassageButton`;
 ## - `look` — мысль героя в окне диалога; `dialogue` — диалог новеллы.
 ## - `character` — персонаж по расписанию (`CharacterSchedule`): разговор в окне диалога, темы выбирает
 ##   игрок (`CharacterTopics`). Есть кадр с персонажем — он нарисован в фоне и ловит клик по маске. Его комната
@@ -44,8 +44,6 @@ var _evicting: bool = false
 ## Сюжет перевёл героя в другое место: экран темнеет, прежний кадр ещё на месте.
 var _moving: bool = false
 
-## Подпись полосы «назад» на экране 1280×720; на большем растёт вместе с интерфейсом.
-const BACK_FONT_SIZE: int = 16
 ## За сколько персонаж пропадает из кадра, пока выезжает его спрайт, с.
 const TALK_FADE_SECONDS: float = 0.3
 ## За сколько меняется свет на границе времени суток, с: две игровые минуты, глаз успевает привыкнуть.
@@ -213,6 +211,8 @@ func _refresh_objects() -> void:
 
 func _object_button(object: Dictionary) -> Button:
 	var id: String = str(object.get("id", ""))
+	if str(object.get("kind", "")) in ["turn", "back"]:
+		return _passage_button(object)
 	var rect: Array = object.get("rect", [0, 0, 0.1, 0.1]) as Array
 	var mask: String = str(object.get("mask", ""))
 	# Силуэт — только поверх картинки: без неё предмет был бы невидимым, но кликабельным.
@@ -241,25 +241,6 @@ func _object_button(object: Dictionary) -> Button:
 		art.set_anchors_preset(Control.PRESET_FULL_RECT)
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(art)
-	elif str(object.get("kind", "")) == "back":
-		# «Назад» — полоса внизу экрана, подпись из данных.
-		button.text = str(object.get("title", id))
-		button.add_theme_font_size_override("font_size", roundi(BACK_FONT_SIZE * _unit()))
-		var bar := StyleBoxFlat.new()
-		bar.bg_color = Color(0, 0, 0, 0.45)
-		bar.border_color = Color(1, 1, 1, 0.18)
-		bar.border_width_top = 1
-		button.add_theme_stylebox_override("normal", bar)
-		var bar_hover := bar.duplicate() as StyleBoxFlat
-		bar_hover.bg_color = Color(0.12, 0.14, 0.2, 0.7)
-		bar_hover.border_color = Color(1, 1, 1, 0.5)
-		button.add_theme_stylebox_override("hover", bar_hover)
-		button.add_theme_stylebox_override("pressed", bar_hover)
-	elif str(object.get("kind", "")) == "turn":
-		# Поворот к другому кадру — стрелка у края, подпись во всплывающей подсказке.
-		button.flat = true
-		button.text = "‹" if float(rect[0]) + float(rect[2]) / 2.0 < 0.5 else "›"
-		button.add_theme_font_size_override("font_size", 48)
 	elif not mask.is_empty() and _background_art.visible:
 		# Предмет уже нарисован в кадре, а маски ещё нет: ловим клик прямоугольником, картинку не закрываем.
 		var clear := StyleBoxEmpty.new()
@@ -281,6 +262,21 @@ func _object_button(object: Dictionary) -> Button:
 	if str(object.get("kind", "")) == "system_block":
 		# Флешку из инвентаря можно бросить прямо на системный блок — она вставляется.
 		button.set_drag_forwarding(Callable(), _can_drop_on_pc, _drop_on_pc)
+	button.pressed.connect(click.bind(id))
+	return button
+
+
+## Поворот или «назад»: вид и место — у `PassageButton`, `rect` говорит только, у какого края поворот.
+func _passage_button(object: Dictionary) -> PassageButton:
+	var id: String = str(object.get("id", ""))
+	var side: PassageButton.Edge = PassageButton.Edge.DOWN
+	if str(object.get("kind", "")) == "turn":
+		var rect: Array = object.get("rect", [0, 0, 0.1, 0.1]) as Array
+		var on_left: bool = float(rect[0]) + float(rect[2]) / 2.0 < 0.5
+		side = PassageButton.Edge.LEFT if on_left else PassageButton.Edge.RIGHT
+	var button := PassageButton.new()
+	button.name = "Obj_" + id
+	button.setup(str(object.get("title", id)), side, _unit(), _hud)
 	button.pressed.connect(click.bind(id))
 	return button
 

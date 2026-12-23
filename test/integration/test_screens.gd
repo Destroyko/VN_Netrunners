@@ -168,13 +168,48 @@ func test_room_has_its_objects() -> void:
 
 func test_room_object_follows_its_rect() -> void:
 	var room: Node = _room("loc_room")
-	var back: Button = room.call("object_button", "back") as Button
-	assert_almost_eq(back.anchor_top, 0.93, 0.001, "доли экрана из данных — якоря")
-	assert_almost_eq(back.anchor_right, 1.0, 0.001)
 	var bed: Button = room.call("object_button", "bed") as Button
 	assert_true(bed is MaskButton, "у кровати форма по маске, а не прямоугольник")
 	assert_eq(bed.tooltip_text, "Кровать", "подпись — подсказка у курсора, не надпись на кнопке")
 	assert_eq(bed.text, "")
+
+
+## Плашки перехода: «назад» внизу по центру, поворот у своего края, все целиком на экране.
+func test_passages_stand_at_their_edges() -> void:
+	# Без экрана окно тестов 64×64: плашке нужен настоящий размер.
+	var root: Window = get_tree().root
+	var was: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	for place: Array in [["loc_room_desk", "back"], ["loc_kitchen", "turn_living"], ["loc_living", "turn_kitchen"]]:
+		var room: Control = _room(str(place[0])) as Control
+		await wait_process_frames(2)
+		var button: PassageButton = room.call("object_button", str(place[1])) as PassageButton
+		var rect: Rect2 = button.get_global_rect()
+		var screen: Rect2 = room.get_global_rect()
+		assert_true(screen.encloses(rect), "%s на экране: %s" % [place[1], rect])
+		assert_lt(rect.size.x, screen.size.x * 0.3, "плашка по размеру подписи")
+		match str(place[1]):
+			"back":
+				assert_almost_eq(rect.get_center().x, screen.get_center().x, 1.0)
+				assert_gt(rect.position.y, screen.size.y * 0.85)
+			"turn_living":
+				assert_lt(rect.end.x, screen.size.x * 0.3)
+			"turn_kitchen":
+				assert_gt(rect.position.x, screen.size.x * 0.7)
+	root.size = was
+
+
+## Идёт разговор — плашки гаснут вместе с интерфейсом комнаты.
+func test_passages_hide_during_a_talk() -> void:
+	var room: Node = _room()
+	DialogueManager.think("Мысль.")
+	await wait_process_frames(2)
+	assert_false((room.call("object_button", "back") as Button).visible)
+	DialogueManager.clear()
+	while not DialogueOverlay.is_settled():
+		await get_tree().process_frame
+	await wait_process_frames(2)
+	assert_true((room.call("object_button", "back") as Button).visible)
 
 
 func test_background_follows_time_of_day() -> void:
