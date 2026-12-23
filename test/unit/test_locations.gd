@@ -136,3 +136,15 @@ func test_object_masks_exist() -> void:
 			var mask: String = str(object.get("mask", ""))
 			if not mask.is_empty():
 				assert_true(ResourceLoader.exists(mask), "маска есть: %s / %s" % [id, object.get("id")])
+
+
+## Повернулся к другому кадру — оттуда должен быть путь обратно, а не только круг через коридор.
+func test_every_turn_leads_back() -> void:
+	for id: String in Locations.all():
+		for object: Dictionary in Locations.def_of(id).get("objects", []):
+			if str(object.get("kind", "")) != "turn":
+				continue
+			var to: String = str(object["to"])
+			var back: bool = (Locations.def_of(to).get("objects", []) as Array).any(
+				func(other: Dictionary) -> bool: return str(other.get("to", "")) == id)
+			assert_true(back, "%s → %s: обратно не повернуться" % [id, to])
