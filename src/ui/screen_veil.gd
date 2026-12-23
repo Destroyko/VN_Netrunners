@@ -93,18 +93,9 @@ func _start(seconds: float, action: Callable, hold: float, clear_seconds: float,
 	return true
 
 
-func _input(event: InputEvent) -> void:
-	if _phase == Phase.INTERLUDE and _interlude != null and _is_skip(event):
-		_interlude.skip()
+func _input(_event: InputEvent) -> void:
 	if _phase != Phase.CLEARING:
 		get_viewport().set_input_as_handled()
-
-
-static func _is_skip(event: InputEvent) -> bool:
-	var click: InputEventMouseButton = event as InputEventMouseButton
-	if click != null:
-		return click.pressed and click.button_index == MOUSE_BUTTON_LEFT
-	return event.is_action_pressed("ui_accept")
 
 
 func _process(delta: float) -> void:

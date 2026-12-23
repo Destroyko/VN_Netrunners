@@ -1,8 +1,8 @@
 extends Node
 ## Переход ко сну в настоящем окне: клик по кровати вечером первого дня → часы → звонок утром.
 ##   godot --path . --write-movie tools/out/sleep/first.avi --fixed-fps 30 res://tools/shot_sleep.tscn -- first
-## `first` — первая сюжетная ночь; `alarm` — обычный сон днём на два часа, через будильник; `skip` — первая
-## ночь с пропуском часов кликом. Печатает, что ожидалось. Запускать с другой папкой APPDATA: игра
+## `first` — первая сюжетная ночь; `alarm` — обычный сон днём на два часа, через будильник; `click` — первая
+## ночь, игрок кликает по часам: они бегут дальше. Печатает, что ожидалось. Запускать с другой папкой APPDATA: игра
 ## автосохраняется.
 
 
@@ -24,7 +24,7 @@ func _run() -> void:
 	CharacterNames.reveal("roommate")
 	Locations.enter("loc_room")
 	var mode: String = "first"
-	for word: String in ["alarm", "skip"]:
+	for word: String in ["alarm", "click"]:
 		if OS.get_cmdline_user_args().has(word):
 			mode = word
 	if mode == "alarm":
@@ -48,12 +48,12 @@ func _run() -> void:
 		await _click((get_tree().root.find_child("Sleep", true, false) as Button).get_global_rect().get_center())
 	_check("экран гаснет", ScreenVeil.is_dark())
 	_check("телефон с будильником только в обычную ночь", PhoneOverlay.is_open() == (mode == "alarm"))
-	if mode == "skip":
+	if mode == "click":
 		await _wait(1.4)
 		_check("часы бегут, игра ещё стоит", get_tree().root.find_child("SleepClock", true, false) != null and GameState.day == 1)
 		await _click(Vector2(640, 360))
 		await _wait(0.1)
-		_check("клик пропустил часы", GameState.day == 2)
+		_check("клик часы не пропускает", GameState.day == 1 and ScreenVeil.is_dark())
 	while ScreenVeil.is_dark() or ScreenVeil.darkness() > 0.0:
 		await get_tree().process_frame
 	await _wait(1.5)

@@ -107,13 +107,20 @@ func test_clock_runs_from_bedtime_to_wake_up() -> void:
 	var clock := SleepClock.new(9 * 60, 2.0)
 	add_child_autofree(clock)
 	assert_string_contains(clock.time_text(), "4 апреля 23:00")
-	clock.advance(1.0)
+	clock.advance(1.2)
 	assert_string_contains(clock.time_text(), "5 апреля", "после полуночи дата сменилась")
 	assert_false(clock.is_done())
-	clock.advance(0.6)
+	clock.advance(1.2)
 	assert_string_contains(clock.time_text(), "08:00", "время подъёма видно до конца показа")
 	clock.advance(0.5)
 	assert_true(clock.is_done())
+
+
+func test_long_sleep_runs_longer_at_the_same_speed() -> void:
+	var night: float = SleepClock.run_seconds(8 * 60)
+	assert_almost_eq(SleepClock.run_seconds(16 * 60), night * 2.0, 0.001)
+	assert_lt(SleepClock.run_seconds(3 * 60), night)
+	assert_eq(SleepClock.run_seconds(5), SleepClock.seconds_of("min_run"), "короткий сон успевает прочитаться")
 
 
 func test_game_does_not_change_while_the_clock_runs() -> void:
@@ -129,13 +136,15 @@ func test_game_does_not_change_while_the_clock_runs() -> void:
 	assert_null(_sleep_clock())
 
 
-func test_click_skips_the_clock_but_not_the_sleep() -> void:
+func test_click_does_not_skip_the_clock() -> void:
 	Clock.set_time(1, 23 * 60)
 	SleepClock.fall_asleep(get_tree(), 8 * 60)
 	await _until_clock()
 	_click()
 	await wait_process_frames(3)
-	assert_null(_sleep_clock())
+	assert_not_null(_sleep_clock(), "часы бегут дальше")
+	assert_eq(GameState.minute, 23 * 60)
+	await _clear()
 	assert_eq(GameState.minute, 8 * 60)
 	assert_eq(GameState.day, 2)
 

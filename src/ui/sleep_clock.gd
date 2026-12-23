@@ -1,15 +1,15 @@
 class_name SleepClock
 extends CenterContainer
 ## Переход ко сну (docs/gameplay/locations.md, «Затемнение при смене кадра»): экран гаснет, на чёрном
-## часы бегут от «лёг» к «встал», потом проявляется утро. Клик, пробел или Enter пропускает.
+## часы бегут от «лёг» к «встал», потом проявляется утро. Пропустить нельзя (разработчик, 24.12.2026).
 ##
 ## Это только показ: минуты проматывает `Rest` одним разом, когда часы добежали, — пока они бегут,
 ## в игре ничего не меняется. Темноту и ввод держит `ScreenVeil`. Длительности — `balance.json`, `rest.sleep_screen`.
 
-## Доли показа: часы проявляются, бегут, стоят на времени подъёма; остаток — гаснут.
-const APPEAR_SHARE: float = 0.1
-const RUN_SHARE: float = 0.65
-const STAY_SHARE: float = 0.17
+## Часы проявляются, бегут (сколько — зависит от сна), стоят на времени подъёма, гаснут.
+const APPEAR_SECONDS: float = 0.22
+const STAY_SECONDS: float = 0.38
+const VANISH_SECONDS: float = 0.18
 ## Темнота ещё держится после сна: телефон с будильником успевает уехать.
 const HOLD_SECONDS: float = 0.4
 const ICON_SIZE: float = 52.0
@@ -19,6 +19,7 @@ const DATE_FONT_SIZE: int = 20
 var _day: int
 var _from: int
 var _minutes: int
+var _run: float
 var _seconds: float
 var _passed: float = 0.0
 var _icon: TextureRect
@@ -41,7 +42,7 @@ static func fall_asleep(tree: SceneTree, alarm: int, woke: Callable = Callable()
 		if woke.is_valid():
 			woke.call()
 	return ScreenVeil.cover(tree, seconds_of("fade_out"), sleep, HOLD_SECONDS, seconds_of("fade_in"),
-		func() -> SleepClock: return SleepClock.new(minutes, seconds_of("clock")))
+		func() -> SleepClock: return SleepClock.new(minutes, run_seconds(minutes)))
 
 
 static func seconds_of(part: String) -> float:
@@ -49,12 +50,18 @@ static func seconds_of(part: String) -> float:
 	return maxf(0.01, float((rest.get("sleep_screen", {}) as Dictionary).get(part, 0.6)))
 
 
-func _init(minutes: int, seconds: float) -> void:
+## Сколько секунд бегут часы: скорость одна на любой сон, но короткий успевает прочитаться.
+static func run_seconds(minutes: int) -> float:
+	return maxf(seconds_of("min_run"), minutes / 60.0 * seconds_of("seconds_per_hour"))
+
+
+func _init(minutes: int, run: float) -> void:
 	name = "SleepClock"
 	_day = GameState.day
 	_from = GameState.minute
 	_minutes = minutes
-	_seconds = seconds
+	_run = run
+	_seconds = APPEAR_SECONDS + run + STAY_SECONDS + VANISH_SECONDS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modulate.a = 0.0
@@ -91,17 +98,10 @@ func _label(tone: String, parent: Control) -> Label:
 
 func advance(step: float) -> void:
 	_passed += step
-	var share: float = _passed / _seconds
-	var run: float = clampf((share - APPEAR_SHARE) / RUN_SHARE, 0.0, 1.0)
+	var run: float = clampf((_passed - APPEAR_SECONDS) / _run, 0.0, 1.0)
 	# Разгон и торможение: у времени подъёма цифры успеваешь прочитать.
 	_show(roundi(smoothstep(0.0, 1.0, run) * _minutes))
-	var stays_until: float = APPEAR_SHARE + RUN_SHARE + STAY_SHARE
-	modulate.a = minf(clampf(share / APPEAR_SHARE, 0.0, 1.0),
-		clampf((1.0 - share) / (1.0 - stays_until), 0.0, 1.0))
-
-
-func skip() -> void:
-	_passed = _seconds
+	modulate.a = clampf(minf(_passed / APPEAR_SECONDS, (_seconds - _passed) / VANISH_SECONDS), 0.0, 1.0)
 
 
 func is_done() -> bool:
