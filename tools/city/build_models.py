@@ -15,6 +15,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE))
 import city_materials  # noqa: E402
+import dress  # noqa: E402
 import houses  # noqa: E402
 import towers  # noqa: E402
 
@@ -31,7 +32,19 @@ def build():
         bpy.context.scene.collection.children.link(col)
         kits = [m() for m in makers] + (houses.ad_blades() if name == "ads" else [])
         out[name] = [k.build(mats, col) for k in kits]
-    return out
+    return out, mats
+
+
+def build_center(mats):
+    """Дома делового центра на местах карты; в сцене им нужна только высота земли."""
+    for name, honest in (("city_center", True), ("city_center_map", False)):
+        col = bpy.data.collections.new(name)
+        bpy.context.scene.collection.children.link(col)
+        for _, house, (x, y), rank in dress.center_houses(honest):
+            obj = house.build(mats, col)
+            obj.location, obj["city_rank"] = (x, y, 0), rank
+        col.hide_render = True
+        print(f"{name}: домов {len(col.objects)}, граней {sum(len(o.data.polygons) for o in col.objects)}")
 
 
 def report(groups):
@@ -106,9 +119,10 @@ def main():
     ap.add_argument("--set", nargs="*", default=[], help="свойства: city_off=0.5 — всем домам, прочие — сцене")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    groups = build()
+    groups, mats = build()
     report(groups)
     if not args.no_save:
+        build_center(mats)
         bpy.ops.wm.save_as_mainfile(filepath=str(BLOCKOUT / "city_models.blend"))
     if not args.sheet:
         return

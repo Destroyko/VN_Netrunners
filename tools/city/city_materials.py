@@ -93,21 +93,46 @@ class Net:
         edge = self.m("MULTIPLY_ADD", threshold, 0.94, 0.03)
         return self.m("LESS_THAN", self.attr("city_off", "INSTANCER")["Fac"], edge)
 
-    def finish(self, base, light, kind=KIND["none"], group=0.0):
-        """Рассеянный цвет + свечение; при city_pass = 1 вместо них номера группы и вида огня."""
+    def finish(self, base, light, kind=KIND["none"], group=0.0, mirror=None):
+        """Рассеянный цвет + свечение; при city_pass = 1 вместо них номера группы и вида огня.
+
+        mirror — где стекло: там дом отражает настоящее небо сцены, поэтому верх башни светлее низа.
+        """
         service = self.m("GREATER_THAN", self.attr("city_pass", "VIEW_LAYER")["Fac"], 0.5)
         gain = self.m("MAXIMUM", self.m("ADD", self.attr("city_gain", "VIEW_LAYER")["Fac"], 1.0), 0.0)
+        body, out = self.node("ShaderNodeBsdfDiffuse"), self.node("ShaderNodeOutputMaterial")
+        self.feed(body.inputs[0], base)
+        if mirror is not None:
+            gloss, both = self.node("ShaderNodeBsdfAnisotropic"), self.node("ShaderNodeMixShader")
+            gloss.inputs["Roughness"].default_value = 0.22
+            self.feed(gloss.inputs["Color"], (0.80, 0.86, 0.95))
+            edge = self.node("ShaderNodeFresnel")
+            edge.inputs[0].default_value = 1.75
+            self.feed(both.inputs[0], self.m("MULTIPLY", mirror, self.m("MULTIPLY_ADD", edge.outputs[0], 0.8, 0.14)))
+            self.nt.links.new(body.outputs[0], both.inputs[1])
+            self.nt.links.new(gloss.outputs[0], both.inputs[2])
+            body = both
         light = self.scale(light, gain)
-        diffuse, emit = self.node("ShaderNodeBsdfDiffuse"), self.node("ShaderNodeEmission")
-        code = self.node("ShaderNodeCombineColor")
+        air = bpy.data.node_groups.get("city_haze")
+        if air:                                         # сцена города: воздух между камерой и домом
+            node = self.node("ShaderNodeGroup", node_tree=air)
+            self.nt.links.new(body.outputs[0], node.inputs["Surface"])
+            self.feed(node.inputs["Light"], light)
+            shown = node.outputs[0]
+        else:
+            emit, add = self.node("ShaderNodeEmission"), self.node("ShaderNodeAddShader")
+            self.feed(emit.inputs[0], light)
+            self.nt.links.new(body.outputs[0], add.inputs[0])
+            self.nt.links.new(emit.outputs[0], add.inputs[1])
+            shown = add.outputs[0]
+        code, flat, pick = self.node("ShaderNodeCombineColor"), self.node("ShaderNodeEmission"), self.node("ShaderNodeMixShader")
         self.feed(code.inputs[1], group)
         self.feed(code.inputs[2], kind)
-        self.feed(diffuse.inputs[0], self.mix(service, base, (0.0, 0.0, 0.0)))
-        self.feed(emit.inputs[0], self.mix(service, light, code.outputs[0]))
-        add, out = self.node("ShaderNodeAddShader"), self.node("ShaderNodeOutputMaterial")
-        self.nt.links.new(diffuse.outputs[0], add.inputs[0])
-        self.nt.links.new(emit.outputs[0], add.inputs[1])
-        self.nt.links.new(add.outputs[0], out.inputs[0])
+        self.feed(flat.inputs[0], code.outputs[0])
+        self.feed(pick.inputs[0], service)
+        self.nt.links.new(shown, pick.inputs[1])
+        self.nt.links.new(flat.outputs[0], pick.inputs[2])
+        self.nt.links.new(pick.outputs[0], out.inputs[0])
         return self.mat
 
 
@@ -117,42 +142,63 @@ def facade():
     n.feed(uv.inputs[0], n.node("ShaderNodeUVMap", uv_map="wall").outputs[0])
     size = n.m("ADD", n.m("FLOOR", n.attr("city_coarse", "VIEW_LAYER")["Fac"]), 1.0)
     u, v = n.m("DIVIDE", uv.outputs[0], size), n.m("DIVIDE", uv.outputs[1], size)
-    cu, cv = n.m("FLOOR", u), n.m("FLOOR", v)
+    cu, cv, fu, fv = n.m("FLOOR", u), n.m("FLOOR", v), n.m("FRACT", u), n.m("FRACT", v)
     tone, win = n.attr("tone"), n.attr("win")
-    share, warm, gap_u = n.split(win["Color"])[:3]
+    part = n.split(win["Color"])
+    share, warm, gap_u = part[0], part[1], part[2]
     pane = n.m("MULTIPLY",
-               n.m("LESS_THAN", n.m("ABSOLUTE", n.m("SUBTRACT", n.m("FRACT", u), 0.5)), n.m("MULTIPLY", gap_u, 0.501)),
-               n.m("LESS_THAN", n.m("ABSOLUTE", n.m("SUBTRACT", n.m("FRACT", v), 0.5)),
-                   n.m("MULTIPLY", win["Alpha"], 0.501)))
+               n.m("LESS_THAN", n.m("ABSOLUTE", n.m("SUBTRACT", fu, 0.5)), n.m("MULTIPLY", gap_u, 0.501)),
+               n.m("LESS_THAN", n.m("ABSOLUTE", n.m("SUBTRACT", fv, 0.5)), n.m("MULTIPLY", win["Alpha"], 0.501)))
     rnd = n.random()
     seed = n.m("MULTIPLY", rnd, 1000.0)
-    a, a3 = n.noise(cu, cv, seed)
-    b, b3 = n.noise(cu, cv, n.m("ADD", seed, 17.3))
-    # В офисах свет ложится этажами: где-то засиделся целый этаж, где-то темно.
-    level = n.noise(0.0, cv, n.m("ADD", seed, 41.7))[0]
-    by_floor = n.m("MULTIPLY_ADD", n.m("POWER", level, 2.0), 2.6, 0.13)
-    share = n.m("MULTIPLY", share, n.m("ADD", n.m("MULTIPLY", tone["Alpha"], n.m("SUBTRACT", by_floor, 1.0)), 1.0))
-    # Соседние окна чаще горят вместе — одна контора или квартира; без этого фасад рябит, как конфетти.
-    near = n.noise(n.m("FLOOR", n.m("DIVIDE", cu, 4.0)), cv, n.m("ADD", seed, 63.2))[0]
-    share = n.m("MULTIPLY", share, n.m("MULTIPLY_ADD", n.m("POWER", near, 2.0), 2.4, 0.2))
     share = n.m("MULTIPLY", share, n.m("ADD", n.attr("city_lit", "VIEW_LAYER")["Fac"], 1.0))
-    lit = n.m("LESS_THAN", a, share)
+
+    def draw(w, h, shift):
+        """Случайное число на участок w окон × h этажей."""
+        return n.noise(n.m("FLOOR", n.m("DIVIDE", cu, float(w))), n.m("FLOOR", n.m("DIVIDE", cv, float(h))),
+                       n.m("ADD", seed, shift))
+
+    a, a3 = draw(1, 1, 0.0)
+    b, b3 = draw(1, 1, 17.3)
+    # Контора занимает этаж или его половину, крупный арендатор — три этажа подряд: горит участок, а не отдельные окна.
+    level, level3 = draw(18, 1, 41.7)
+    tenant, _ = draw(60, 3, 58.1)
+    working = n.m("MAXIMUM", n.m("LESS_THAN", level, n.m("MULTIPLY", share, 0.75)),
+                  n.m("LESS_THAN", tenant, n.m("MULTIPLY", share, 0.32)))
+    office = n.m("MULTIPLY_ADD", working, n.m("MULTIPLY_ADD", level3[1], 0.3, 0.62), 0.045)
+    # Дома: горят квартиры, по два-три окна рядом.
+    near = draw(3, 1, 63.2)[0]
+    home = n.m("MULTIPLY_ADD", n.m("LESS_THAN", near, share), 0.75, 0.05)
+    chance = n.m("ADD", n.m("MULTIPLY", office, tone["Alpha"]),
+                 n.m("MULTIPLY", home, n.m("SUBTRACT", 1.0, tone["Alpha"])))
+    lit = n.m("LESS_THAN", a, chance)
     # Окно из мерцающей доли переключается в свой момент и возвращается: последний кадр цикла сходится с первым.
     since = n.m("FRACT", n.m("ADD", n.m("SUBTRACT", n.clock(), b3[1]), 1.0))
-    turned = n.m("MULTIPLY", n.m("LESS_THAN", b, FLICKER),
+    turned = n.m("MULTIPLY", n.m("LESS_THAN", b, n.m("MULTIPLY_ADD", chance, FLICKER, 0.01)),
                  n.m("LESS_THAN", since, n.m("MULTIPLY_ADD", b3[2], 0.5, 0.15)))
     lit = n.m("ABSOLUTE", n.m("SUBTRACT", lit, turned))
-    block = n.noise(n.m("FLOOR", n.m("DIVIDE", cv, float(FLOORS_AT_ONCE))), 0.0, n.m("ADD", seed, 77.1))[0]
-    power = n.m("MULTIPLY", n.m("MULTIPLY", n.m("MULTIPLY", lit, pane), n.alive(block)),
-                n.m("MULTIPLY", n.m("MULTIPLY_ADD", a3[1], 0.75, 0.25), WINDOW_POWER))
-    color = n.mix(n.m("LESS_THAN", a3[2], warm), COOL, WARM)
-    color = n.mix(n.m("LESS_THAN", a3[0], 0.02), color, ODD)
-    shade = n.scale(tone["Color"], n.m("MULTIPLY_ADD", rnd, 0.35, 0.82))
-    # Группа — три окна этажа рядом; номер 1…255 случайный, соседние группы почти всегда разные.
+    alive = n.alive(draw(100000, FLOORS_AT_ONCE, 77.1)[0])
+    # Потолочный свет: верх окна ярче низа; лампы одного этажа одинаковые, квартиры — разные.
+    bright = n.m("MULTIPLY", n.m("MULTIPLY_ADD", a3[1], 0.35, 0.65), n.m("MULTIPLY_ADD", level3[2], 0.55, 0.5))
+    power = n.m("MULTIPLY", n.m("MULTIPLY", n.m("MULTIPLY", lit, pane), n.m("MULTIPLY_ADD", fv, 0.7, 0.55)),
+                n.m("MULTIPLY", bright, WINDOW_POWER))
+    pick = n.m("ADD", n.m("MULTIPLY", level3[0], 0.8), n.m("MULTIPLY", a3[2], 0.2))
+    color = n.mix(n.m("LESS_THAN", pick, warm), COOL, WARM)
+    color = n.mix(n.m("LESS_THAN", a3[0], 0.015), color, ODD)
+    # Отсвет улицы на нижних этажах: дом стоит в городе, а не висит.
+    height = n.m("MULTIPLY", uv.outputs[1], -1 / 3.2)
+    street = n.scale((1.0, 0.56, 0.26), n.m("MULTIPLY", n.m("EXPONENT", height), 0.16))
+    light = n.node("ShaderNodeVectorMath", operation="ADD")
+    n.feed(light.inputs[0], n.scale(color, power))
+    n.feed(light.inputs[1], street)
+    shade = n.scale(tone["Color"], n.m("MULTIPLY_ADD", rnd, 0.25, 0.88))
+    # Тень от перемычки и откоса: окно читается утопленным.
+    shadow = n.m("SUBTRACT", 1.0, n.m("MULTIPLY", n.m("GREATER_THAN", fv, 0.62), 0.55))
+    glass = n.scale(GLASS, shadow)
     group = n.noise(n.m("FLOOR", n.m("DIVIDE", cu, 3.0)), cv, n.m("ADD", seed, 5.9))[0]
     group = n.m("DIVIDE", n.m("ADD", n.m("FLOOR", n.m("MULTIPLY", group, 254.99)), 1.0), 255.0)
-    return n.finish(n.mix(n.m("MULTIPLY", pane, 0.8), shade, GLASS), n.scale(color, power),
-                    n.m("MULTIPLY", pane, KIND["window"]), n.m("MULTIPLY", pane, group))
+    return n.finish(n.mix(pane, shade, glass), n.scale(light.outputs[0], alive),
+                    n.m("MULTIPLY", pane, KIND["window"]), n.m("MULTIPLY", pane, group), mirror=pane)
 
 
 def solid():
@@ -183,7 +229,7 @@ def ad(image):
     step, rnd = n.attr("tone")["Color"], n.random()
     step = n.split(step)[0]
     second = n.m("GREATER_THAN", n.m("FRACT", n.m("ADD", n.clock(), rnd)), 0.5)
-    pick = n.m("ADD", n.m("FLOOR", n.m("MULTIPLY", n.m("FRACT", n.m("MULTIPLY", rnd, 37.0)), 8.0)), second)
+    pick = n.m("ADD", n.m("FLOOR", n.m("MULTIPLY", n.m("FRACT", n.m("MULTIPLY", rnd, 531.0)), 8.0)), second)
     vec = n.node("ShaderNodeCombineXYZ")
     n.feed(vec.inputs[0], n.m("FRACT", n.m("MULTIPLY_ADD", pick, step, uv.outputs[0])))
     n.feed(vec.inputs[1], uv.outputs[1])

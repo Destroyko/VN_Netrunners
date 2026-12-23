@@ -202,6 +202,25 @@ class Kit:
         self.solid(ngon(r, 8, x, y), z + 3.5, z + 8, rgb("brown_deep", 0.8))
         self.cone(ngon(r * 1.1, 8, x, y), z + 8, z + 10, rgb("brown_deep", 0.5), x, y)
 
+    def scale(self):
+        """Высота этажа и шаг окна в метрах, которые занимают больше всего фасада: у всех домов они почти одинаковы."""
+        found, start = {}, 0
+        for face, mat in zip(self.faces, self.mats):
+            uv, pts = self.uvs[start:start + len(face)], [self.verts[i] for i in face]
+            start += len(face)
+            if mat != FACADE or uv[2][1] - uv[1][1] < 0.5 or uv[1][0] - uv[0][0] < 0.5:
+                continue
+            wide, tall = math.dist(pts[0], pts[1]), pts[2][2] - pts[1][2]
+            if wide < 6:                            # простенок: целое число окон на нём не показательно
+                continue
+            key = (round(tall / (uv[2][1] - uv[1][1]), 1), round(wide / (uv[1][0] - uv[0][0]) * 2) / 2)
+            found[key] = found.get(key, 0) + wide * tall
+        return max(found, key=found.get) if found else (0.0, 0.0)
+
+    def roof(self):
+        """Верх самой высокой стены с окнами: без надстроек и мачт."""
+        return max([max(self.verts[i][2] for i in f) for f, m in zip(self.faces, self.mats) if m == FACADE], default=0)
+
     def build(self, mats, collection):
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.verts, [], self.faces)
@@ -216,5 +235,8 @@ class Kit:
         obj = bpy.data.objects.new(self.name, mesh)
         collection.objects.link(obj)
         xs, ys, zs = zip(*self.verts)
+        floor, window = self.scale()
+        obj["city_floors"], obj["city_floor_h"], obj["city_window_w"] = round(self.roof() / floor) if floor else 0, floor, window
+        obj["city_scale"] = [0.9, 1.1]              # дальше этажи станут не того размера, что у соседей
         obj["city_size"] = [max(xs) - min(xs), max(ys) - min(ys), max(zs)]
         return obj
