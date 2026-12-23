@@ -11,12 +11,23 @@ extends RefCounted
 const DEFAULT_DELIVERY: int = 40
 
 
-static func catalog() -> Dictionary:
+## Вся еда и напитки, в том числе то, что не продаётся (`for_sale: false`).
+static func all_food() -> Dictionary:
 	return DataLoader.shop().get("items", {}) as Dictionary
 
 
+## Что можно заказать.
+static func catalog() -> Dictionary:
+	var result: Dictionary = {}
+	var all: Dictionary = all_food()
+	for id: String in all.keys():
+		if bool((all[id] as Dictionary).get("for_sale", true)):
+			result[id] = all[id]
+	return result
+
+
 static func item(id: String) -> Dictionary:
-	return catalog().get(id, {}) as Dictionary
+	return all_food().get(id, {}) as Dictionary
 
 
 static func title_of(id: String) -> String:
@@ -34,7 +45,7 @@ const ERROR_MONEY: String = "не хватает денег"
 
 ## Почему не заказать ("" — можно). Место считается с учётом заказов в пути: каждый займёт слот.
 static func order_error(id: String) -> String:
-	var def: Dictionary = item(id)
+	var def: Dictionary = catalog().get(id, {}) as Dictionary
 	if def.is_empty():
 		return Loc.t("нет такого товара")
 	if Inventory.free_slots(Inventory.HERO) - orders().size() <= 0:
@@ -76,7 +87,7 @@ static func on_time_passed() -> void:
 		EventBus.order_delivered.emit(id)
 
 
-## Что даёт еда: сытость (энергетик — энергия сразу и откат потом). Занимает `eat_minutes`
+## Что даёт еда: сытость (напиток — энергия сразу, у энергетика ещё и откат потом). Занимает `eat_minutes`
 ## игрового времени. Убрать порцию из контейнера — дело `Inventory.eat`.
 static func apply_food(id: String) -> void:
 	var def: Dictionary = item(id)

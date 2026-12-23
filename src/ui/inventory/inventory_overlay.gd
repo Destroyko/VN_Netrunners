@@ -338,8 +338,8 @@ func _actions_for(found: Dictionary) -> Array[Dictionary]:
 		actions.append({"id": "Eject", "text": Loc.t("Вынуть"), "run": _then_close(usb_panel.eject)})
 	elif is_usb_open() and usb_panel.can_insert({"inventory_uid": uid}):
 		actions.append({"id": "Insert", "text": Loc.t("Вставить"), "run": _then_close(usb_panel.insert.bind(uid))})
-	if Inventory.is_food(kind) and Gates.is_open(Gates.HUNGER):
-		actions.append({"id": "Eat", "text": Loc.t("Съесть"), "run": _then_close(Inventory.eat.bind(uid))})
+	if Inventory.is_consumable(kind):
+		actions.append({"id": "Eat", "text": Loc.t("Выпить") if Inventory.is_drink(kind) else Loc.t("Съесть"), "run": _then_close(Inventory.eat.bind(uid))})
 	# Переложить — в другой открытый контейнер (из инвентаря туда, оттуда — в инвентарь).
 	var target: String = _other if here == Inventory.HERO else Inventory.HERO
 	if here != Inventory.PC and not target.is_empty() and Inventory.accepts(target, kind):

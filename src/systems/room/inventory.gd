@@ -55,6 +55,16 @@ static func is_food(kind: String) -> bool:
 	return not Shop.item(kind).is_empty()
 
 
+static func is_drink(kind: String) -> bool:
+	return bool(Shop.item(kind).get("drink", false))
+
+
+## Можно ли сейчас съесть или выпить. Еда нужна только с механикой голода, а напиток даёт энергию —
+## она работает всегда.
+static func is_consumable(kind: String) -> bool:
+	return is_drink(kind) or (is_food(kind) and Gates.is_open(Gates.HUNGER))
+
+
 static func name_of(kind: String) -> String:
 	if is_food(kind):
 		return Shop.title_of(kind)
@@ -64,7 +74,12 @@ static func name_of(kind: String) -> String:
 static func about(kind: String) -> String:
 	if is_food(kind):
 		var def: Dictionary = Shop.item(kind)
-		return Loc.t("Сытость +%d") % int(def.get("satiety", 0)) + (Loc.t(", энергия +%d") % int(def["energy"]) if def.has("energy") else "")
+		var gains: PackedStringArray = []
+		if int(def.get("satiety", 0)) > 0:
+			gains.append(Loc.t("Сытость +%d") % int(def["satiety"]))
+		if int(def.get("energy", 0)) > 0:
+			gains.append(Loc.t("Энергия +%d") % int(def["energy"]))
+		return "\n".join(gains)
 	var text: String = str((definitions().get(kind, {}) as Dictionary).get("about", ""))
 	# Книга при наведении говорит, сколько прочитано (skills.md, «Книги»).
 	if kind_of(kind) == KIND_BOOK:

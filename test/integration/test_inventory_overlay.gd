@@ -35,6 +35,21 @@ func test_i_opens_and_shows_slots() -> void:
 	assert_false(InventoryOverlay.is_open())
 
 
+## Энергия работает и без механики голода — напиток пьётся всегда, еда ждёт ворот.
+func test_coffee_is_drunk_without_the_hunger_gate() -> void:
+	Needs.set_energy(50.0)
+	Inventory.give("drink_coffee")
+	Inventory.add(Inventory.HERO, "food_noodles")
+	InventoryOverlay.open()
+	InventoryOverlay.slot(Inventory.HERO, 1).emit_signal("pressed")
+	assert_null(InventoryOverlay.detail("Eat"), "еда без голода не нужна")
+	InventoryOverlay.slot(Inventory.HERO, 0).emit_signal("pressed")
+	assert_eq((InventoryOverlay.detail("Eat").find_child("Title", true, false) as Label).text, "Выпить")
+	InventoryOverlay.detail("Eat").emit_signal("pressed")
+	assert_eq(Inventory.count("drink_coffee"), 0)
+	assert_almost_eq(Needs.energy(), 55.0, 0.01)
+
+
 func test_no_inventory_outside_the_game() -> void:
 	PhoneOverlay.detach(holder)
 	InventoryOverlay.open()
@@ -112,5 +127,5 @@ func test_story_item_over_the_limit_is_visible() -> void:
 
 
 func test_every_item_has_an_icon() -> void:
-	for kind: String in Inventory.definitions().keys() + Shop.catalog().keys():
+	for kind: String in Inventory.definitions().keys() + Shop.all_food().keys():
 		assert_not_null(GameTheme.glyph(Inventory.icon_of(kind), GameTheme.DEFAULT_ID), kind)
