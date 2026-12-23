@@ -46,6 +46,8 @@ signal inventory_changed(container: String)
 ## Вещь герою дал или забрал сюжет (эффекты `give_item`, `take_item`). Покупки и перекладывание — нет.
 signal item_gained(item_id: String)
 signal item_lost(item_id: String)
+## Показатель героя изменился от вещи — для всплывающей подсказки. `stat` — ключ из `ItemNotices.STATS`.
+signal stat_changed(stat: String, amount: int)
 signal heat_changed(heat: int, delta: int)
 
 # --- Время (шлёт Clock) ------------------------------------------------------

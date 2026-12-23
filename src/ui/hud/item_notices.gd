@@ -1,6 +1,6 @@
 extends CanvasLayer
-## Подсказки слева: «Получено: …», «Потеряно: …» — когда вещь герою дал или забрал сюжет
-## (docs/gameplay/inventory.md, «Подсказки о вещах»). Видны и в разговоре: вещи чаще всего отдают в нём.
+## Подсказки слева: «Получено: …», «Потеряно: …» — когда вещь герою дал или забрал сюжет, и
+## «Энергия +5» — когда вещь изменила показатель героя (docs/gameplay/inventory.md, «Подсказки о вещах»). Видны и в разговоре: вещи чаще всего отдают в нём.
 ## Несколько вещей показываются по очереди, новая строка снизу сдвигает прежние вверх.
 ##
 ## Правил здесь нет: что считать получением, решает `Inventory` (`give` / `take`); покупки и перекладывание
@@ -22,12 +22,17 @@ const MAX_WIDTH: float = 296.0
 const FONT_SIZE: int = 16
 const GLYPH_SIZE: float = 18.0
 const GAP: float = 6.0
+## Показатели: название и значок. Новый показатель — строка здесь и сигнал `stat_changed`.
+const STATS: Dictionary = {
+	"energy": {"title": "Энергия", "icon": "energy"},
+	"satiety": {"title": "Сытость", "icon": "food"},
+}
 
 ## Без экрана (тесты) — без движения.
 static var animate: bool = DisplayServer.get_name() != "headless"
 
 var _stack: VBoxContainer
-## Ждут показа: {kind, gained, count}.
+## Ждут показа: вещь {kind, gained, count} или показатель {stat, amount}.
 var _queue: Array[Dictionary] = []
 var _wait: float = 0.0
 
@@ -43,6 +48,7 @@ func _ready() -> void:
 	add_child(_stack)
 	EventBus.item_gained.connect(func(kind: String) -> void: _add(kind, true))
 	EventBus.item_lost.connect(func(kind: String) -> void: _add(kind, false))
+	EventBus.stat_changed.connect(_add_stat)
 	EventBus.game_loaded.connect(func(_slot: String) -> void: clear())
 	EventBus.game_started.connect(clear)
 
@@ -50,10 +56,22 @@ func _ready() -> void:
 ## Одинаковые вещи, пока ждут показа, — одной строкой с количеством.
 func _add(kind: String, gained: bool) -> void:
 	for item: Dictionary in _queue:
-		if item["kind"] == kind and item["gained"] == gained:
+		if item.get("kind", "") == kind and item["gained"] == gained:
 			item["count"] = int(item["count"]) + 1
 			return
 	_queue.append({"kind": kind, "gained": gained, "count": 1})
+
+
+## Один и тот же показатель, пока ждёт показа, — одной строкой с суммой.
+func _add_stat(stat: String, amount: int) -> void:
+	if not STATS.has(stat):
+		push_error("ItemNotices: неизвестный показатель '%s'" % stat)
+		return
+	for item: Dictionary in _queue:
+		if item.get("stat", "") == stat:
+			item["amount"] = int(item["amount"]) + amount
+			return
+	_queue.append({"stat": stat, "amount": amount})
 
 
 func _process(delta: float) -> void:
@@ -73,10 +91,16 @@ func clear() -> void:
 
 
 static func text_of(item: Dictionary) -> String:
+	if item.has("stat"):
+		return "%s %+d" % [Loc.t(str((STATS[item["stat"]] as Dictionary)["title"])), int(item["amount"])]
 	var title: String = Inventory.name_of(str(item["kind"]))
 	if int(item["count"]) > 1:
 		title += " ×%d" % int(item["count"])
 	return (Loc.t("Получено: %s") if bool(item["gained"]) else Loc.t("Потеряно: %s")) % title
+
+
+static func icon_of(item: Dictionary) -> String:
+	return str((STATS[item["stat"]] as Dictionary)["icon"]) if item.has("stat") else "inventory"
 
 
 func _show(item: Dictionary) -> void:
@@ -91,7 +115,7 @@ func _show(item: Dictionary) -> void:
 		var oldest: Node = _stack.get_child(0)
 		_stack.remove_child(oldest)
 		oldest.queue_free()
-	var plate: PanelContainer = _plate(text_of(item), unit)
+	var plate: PanelContainer = _plate(text_of(item), icon_of(item), unit)
 	# Обёртка растёт от нуля до высоты плашки — так прежние строки плавно уезжают вверх.
 	var row := Control.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -110,7 +134,7 @@ func _show(item: Dictionary) -> void:
 	tween.tween_callback(row.queue_free)
 
 
-func _plate(text: String, unit: float) -> PanelContainer:
+func _plate(text: String, icon: String, unit: float) -> PanelContainer:
 	var plate := PanelContainer.new()
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_theme_stylebox_override("panel", DialogueSkin.plate_box(unit))
@@ -119,7 +143,7 @@ func _plate(text: String, unit: float) -> PanelContainer:
 	line.add_theme_constant_override("separation", roundi(8 * unit))
 	plate.add_child(line)
 	var glyph := TextureRect.new()
-	glyph.texture = GameTheme.glyph("inventory", GameTheme.DEFAULT_ID)
+	glyph.texture = GameTheme.glyph(icon, GameTheme.DEFAULT_ID)
 	glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	glyph.custom_minimum_size = Vector2(GLYPH_SIZE, GLYPH_SIZE) * unit

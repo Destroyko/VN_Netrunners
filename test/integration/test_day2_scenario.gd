@@ -79,7 +79,7 @@ func test_second_day() -> void:
 	assert_true(DialogueManager.current.is_call(), "мама звонит")
 	_until_job()
 	assert_eq(_stage(), "job")
-	assert_true(Inventory.has("drink_coffee"), "Джейн налила кофе")
+	assert_false(Inventory.has("drink_coffee"), "кофе выпит в разговоре")
 	_go("loc_corridor")
 	_go("loc_hall")
 	room.call("click", "door_street")

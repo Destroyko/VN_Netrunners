@@ -219,14 +219,14 @@ static func rename(uid: String, label: String) -> bool:
 
 
 ## Съесть или выпить экземпляр еды — откуда угодно (инвентарь, холодильник).
-static func eat(uid: String) -> bool:
+static func eat(uid: String, takes_time: bool = true) -> bool:
 	var found: Dictionary = find(uid)
 	if found.is_empty() or not is_food(str((found["entry"] as Dictionary)["kind"])):
 		return false
 	var kind: String = str((found["entry"] as Dictionary)["kind"])
 	list(str(found["container"])).erase(found["entry"])
 	EventBus.inventory_changed.emit(str(found["container"]))
-	Shop.apply_food(kind)
+	Shop.apply_food(kind, takes_time)
 	return true
 
 
@@ -269,6 +269,16 @@ static func take(kind: String) -> bool:
 				EventBus.inventory_changed.emit(container)
 				EventBus.item_lost.emit(kind)
 				return true
+	return false
+
+
+## Герой съел или выпил вещь прямо в сцене: порция исчезает, игровое время не идёт — разговор его не тратит.
+static func consume(kind: String) -> bool:
+	for container: String in [HERO, FRIDGE]:
+		var uid: String = first_uid(kind, container)
+		if not uid.is_empty():
+			return eat(uid, false)
+	push_error("Inventory: у героя нет '%s', съесть нечего" % kind)
 	return false
 
 

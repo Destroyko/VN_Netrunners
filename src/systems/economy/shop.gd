@@ -88,14 +88,19 @@ static func on_time_passed() -> void:
 
 
 ## Что даёт еда: сытость (напиток — энергия сразу, у энергетика ещё и откат потом). Занимает `eat_minutes`
-## игрового времени. Убрать порцию из контейнера — дело `Inventory.eat`.
-static func apply_food(id: String) -> void:
+## игрового времени; в разговоре время стоит — `takes_time` = false. Убрать порцию из контейнера — дело
+## `Inventory`.
+static func apply_food(id: String, takes_time: bool = true) -> void:
 	var def: Dictionary = item(id)
 	Needs.eat(float(def.get("satiety", 0)))
 	if float(def.get("energy", 0)) > 0.0:
 		Needs.drink_energy(float(def["energy"]), float(def.get("crash", 0)), int(def.get("crash_after_minutes", 0)))
+	for stat: String in ["satiety", "energy"]:
+		if int(def.get(stat, 0)) > 0:
+			EventBus.stat_changed.emit(stat, int(def[stat]))
 	EventBus.food_consumed.emit(id)
-	Clock.advance(int(def.get("eat_minutes", 0)))
+	if takes_time:
+		Clock.advance(int(def.get("eat_minutes", 0)))
 
 
 static func _list(key: String) -> Array:

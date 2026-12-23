@@ -19,6 +19,7 @@ const KNOWN_TYPES: PackedStringArray = [
 	"reveal_node",
 	"give_item",
 	"take_item",
+	"consume_item",
 	"energy",
 	"set_energy",
 	"satiety",
@@ -251,6 +252,9 @@ static func _apply_one(type: String, value: Variant) -> bool:
 			return Inventory.give(str(value))
 		"take_item":
 			return Inventory.take(str(value))
+		"consume_item":
+			# Герой съел или выпил вещь по ходу сцены: {"consume_item": "drink_coffee"}.
+			return Inventory.consume(str(value))
 		"reveal_node":
 			# Формат: {"reveal_node": "node_x"} или {"reveal_node": {"node": "node_x", "open": ["svc_login"], "admin": true}}.
 			# Заказ даёт адрес и, если клиент знает логины, открывает часть сервисов заранее;

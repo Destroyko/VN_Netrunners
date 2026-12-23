@@ -51,6 +51,36 @@ func test_same_items_are_one_line_with_count() -> void:
 	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Получено: %s ×3" % Inventory.name_of(BOOK)]))
 
 
+## Выпил в разговоре: чашка исчезла без «Потеряно», энергия прибавилась, время стоит.
+func test_consumed_in_a_scene_shows_the_stat() -> void:
+	Needs.set_energy(50.0)
+	var before: int = Clock.total_minutes()
+	Effects.apply({"give_item": "drink_coffee"})
+	assert_true(Effects.apply({"consume_item": "drink_coffee"}))
+	_step()
+	_step()
+	_step()
+	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Получено: Кофе", "Энергия +5"]))
+	assert_false(Inventory.has("drink_coffee"))
+	assert_almost_eq(Needs.energy(), 55.0, 0.01)
+	assert_eq(Clock.total_minutes(), before)
+
+
+func test_drinking_from_inventory_shows_the_same() -> void:
+	Inventory.eat(Inventory.add(Inventory.HERO, "drink_coffee"))
+	_step()
+	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Энергия +5"]))
+
+
+func test_stats_are_summed_and_signed() -> void:
+	EventBus.stat_changed.emit("satiety", 20)
+	EventBus.stat_changed.emit("satiety", 10)
+	EventBus.stat_changed.emit("energy", -7)
+	_step()
+	_step()
+	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Сытость +30", "Энергия -7"]))
+
+
 func test_moves_and_deliveries_are_silent() -> void:
 	watch_signals(EventBus)
 	var uid: String = Inventory.add(Inventory.HERO, BOOK)
