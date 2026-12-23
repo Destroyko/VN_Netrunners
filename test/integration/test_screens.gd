@@ -6,6 +6,10 @@ extends GutTest
 ## она падает только при запуске. Этот тест ловит её headless.
 
 
+func after_each() -> void:
+	DialogueManager.clear()
+
+
 func _open(path: String) -> Node:
 	var scene: PackedScene = load(path) as PackedScene
 	assert_not_null(scene, "сцена загружается: " + path)
@@ -183,6 +187,12 @@ func test_background_follows_time_of_day() -> void:
 	assert_string_contains(str(room.call("background_path")), "bg_room_main_night")
 
 
+## Мысль героя, которая сейчас в окне диалога.
+func _thought() -> String:
+	var run: DialogueRun = DialogueManager.current
+	return str(run.node().get("text", "")) if run != null and bool(run.node().get("thought", false)) else ""
+
+
 func test_system_block_opens_a_menu() -> void:
 	var room: Node = _room()
 	room.call("click", "system_block")
@@ -296,7 +306,7 @@ func test_flash_dropped_on_system_block() -> void:
 func test_room_hears_the_courier() -> void:
 	var room: Node = _room()
 	EventBus.order_delivered.emit("food_lunch")
-	assert_string_contains(str(room.call("output_text")), "Курьер", "герой дома — слышит курьера здесь")
+	assert_string_contains(_thought(), "Курьер", "герой дома — слышит курьера здесь")
 
 
 func test_power_is_in_the_system_block_menu() -> void:
@@ -330,7 +340,8 @@ func test_doors_walk_through_the_flat() -> void:
 	room.call("click", "back")
 	assert_eq(room.call("title_text"), "Коридор")
 	room.call("click", "door_neighbor")
-	assert_string_contains(str(room.call("output_text")), "Заперто")
+	assert_string_contains(_thought(), "Заперто")
+	DialogueManager.advance()
 	room.call("click", "door_kitchen")
 	await wait_process_frames(1)
 	assert_eq(room.call("title_text"), "Кухня")
@@ -345,7 +356,10 @@ func test_doors_walk_through_the_flat() -> void:
 	room.call("click", "door_hall")
 	room.call("click", "door_street")
 	assert_eq(room.call("title_text"), "Прихожая", "на улицу пока не выйти")
-	assert_string_contains(str(room.call("output_text")), "незачем")
+	assert_string_contains(_thought(), "незачем")
+	assert_eq(room.call("output_text"), "", "полоски внизу нет")
+	DialogueManager.advance()
+	assert_false(DialogueManager.is_active())
 
 
 func test_scene_reopens_where_the_hero_is() -> void:

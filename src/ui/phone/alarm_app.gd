@@ -80,8 +80,8 @@ func _rest(mode: String) -> void:
 	if mode == Rest.MODE_SLEEP:
 		var allowed: Dictionary = StoryEngine.attempt("attempt.sleep")
 		if not bool(allowed["ok"]):
-			_hint.text = str(allowed["text"])
-			_hint.visible = not _hint.text.is_empty()
+			if not str(allowed["text"]).is_empty():
+				EventBus.hero_thought.emit(str(allowed["text"]))
 			return
 	var alarm: int = int(_hour.value) * 60 + int(_minute.value)
 	var pass_time := func() -> void:

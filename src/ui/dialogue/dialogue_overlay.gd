@@ -128,6 +128,8 @@ func _ready() -> void:
 	# окно остаётся.
 	EventBus.dialogue_ended.connect(func(id: String) -> void:
 		if GameEnding.ends_with(id):
+			# Мысль, ждавшая очереди, не должна открыться над главным меню.
+			DialogueManager.drop()
 			get_tree().change_scene_to_file(Screens.MAIN_MENU)
 		if not DialogueManager.is_continuing():
 			_exit())

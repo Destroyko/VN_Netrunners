@@ -247,6 +247,11 @@ func test_prologue_and_first_day() -> void:
 	_read("dlg_day1_bedtime")
 	assert_eq(_stage(), "sleep")
 	assert_string_contains(str(StoryEngine.attempt("attempt.open_pc")["text"]), "на сегодня хватит")
+	_go("loc_room_desk")
+	room.call("click", "monitor")
+	assert_string_contains(_said(), "на сегодня хватит")
+	_read(DialogueRun.THOUGHT_ID)
+	_go("loc_room")
 	assert_true(bool(StoryEngine.attempt("attempt.sleep")["ok"]))
 	Rest.sleep_until(8 * 60)
 	assert_true(GameState.is_quest_completed(QUEST))
@@ -353,14 +358,15 @@ func test_flash_left_in_the_pc_keeps_the_stage() -> void:
 
 func test_sleep_button_says_why_not() -> void:
 	_until_pc_error()
+	assert_false(DialogueManager.is_active())
 	var app := AlarmApp.new()
 	add_child_autofree(app)
 	app.set_modes(PackedStringArray([Rest.MODE_SLEEP]))
 	var before: int = Clock.total_minutes()
 	(app.get_node("Sleep") as Button).pressed.emit()
 	assert_eq(Clock.total_minutes(), before, "не лёг")
-	assert_true((app.get_node("Hint") as Label).visible)
-	assert_string_contains((app.get_node("Hint") as Label).text, "Рано")
+	assert_true(bool(DialogueManager.current.node().get("thought", false)), "герой думает в окне диалога")
+	assert_string_contains(_said(), "Рано")
 
 
 ## Шаги вечера первого дня, от разобранных вещей до «Лечь спать»: этап → что делает игрок.
@@ -434,6 +440,7 @@ func test_passing_out_that_evening_is_not_a_dead_end(at: String = use_parameters
 	if NeedsManager.is_pass_out_pending():
 		await wait_for_signal(EventBus.woke_after_pass_out, 15.0)
 	await wait_process_frames(3)
+	assert_ne(_playing(), DialogueRun.THOUGHT_ID, "«скоро пора отдыхать» после сна не висит")
 	assert_gt(Needs.energy(), 80.0, "выспался")
 	assert_eq(Locations.current(), "loc_room", "проснулся у себя")
 	if _playing() == "dlg_day1_bedtime":

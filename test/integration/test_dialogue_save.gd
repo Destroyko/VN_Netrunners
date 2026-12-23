@@ -159,3 +159,23 @@ func _press_escape() -> void:
 		key.pressed = pressed
 		Input.parse_input_event(key)
 	Input.flush_buffered_events()
+
+
+## Мысль героя в данных не лежит: её текст едет в сейве, вместе с ждущими очереди.
+func test_hero_thought_survives_save_and_queue() -> void:
+	DialogueManager.think("Первая.")
+	DialogueManager.think("Первая.")
+	DialogueManager.think("Вторая.")
+	DialogueManager.think("Вторая.")
+	assert_true(Clock.is_paused_by(DialogueManager.PAUSE_REASON), "как в диалоге: время стоит")
+	assert_eq(SaveSystem.save(SaveSystem.SLOT_MANUAL), "")
+	DialogueManager.drop()
+	assert_eq(SaveSystem.load_slot(SaveSystem.SLOT_MANUAL), "")
+	var node: Dictionary = DialogueManager.current.node()
+	assert_eq(str(node["text"]), "Первая.")
+	assert_true(bool(node["thought"]), "вид — мысль")
+	DialogueManager.advance()
+	assert_eq(str(DialogueManager.current.node()["text"]), "Вторая.")
+	DialogueManager.advance()
+	assert_false(DialogueManager.is_active(), "повторы не копятся")
+	assert_eq(DialogueRun.journal().size(), 2)

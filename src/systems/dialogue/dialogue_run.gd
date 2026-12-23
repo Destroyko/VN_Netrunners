@@ -33,6 +33,9 @@ const MAX_HOPS: int = 64
 ## Герой — это игрок: в кадре он не стоит, его реплики собеседника не сменяют.
 const HERO: String = "hero"
 const DEFAULT_POSE: String = "calm"
+## Одиночная мысль героя (`hero_thought`, клик по предмету): диалог из одной реплики, которого нет в данных.
+const THOUGHT_ID: String = "hero_thought"
+const THOUGHT_NODE: String = "thought"
 const DEFAULT_EMOTION: String = "neutral"
 
 var id: String = ""
@@ -81,16 +84,32 @@ static func begin(dialogue_id: String, direct: bool = false) -> DialogueRun:
 	return run
 
 
-## Где идёт диалог и что в кадре — для сейва.
+## Одна мысль героя в окне диалога.
+static func think(text: String) -> DialogueRun:
+	var run := DialogueRun.new()
+	run.id = THOUGHT_ID
+	run._def = _thought_def(text)
+	run._enter(THOUGHT_NODE)
+	return run
+
+
+static func _thought_def(text: String) -> Dictionary:
+	return {"start": THOUGHT_NODE, "nodes": {THOUGHT_NODE: {"speaker": HERO, "thought": true, "text": text, "end": true}}}
+
+
+## Где идёт диалог и что в кадре — для сейва. У одиночной мысли в данных текста нет — он тоже здесь.
 func snapshot() -> Dictionary:
-	return {"id": id, "node": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur}
+	var saved: Dictionary = {"id": id, "node": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur}
+	if id == THOUGHT_ID:
+		saved["thought"] = str(node().get("text", ""))
+	return saved
 
 
 ## Вернуться в диалог по снимку из сейва: тот же узел и кадр, эффекты узла, часы и журнал не
 ## трогаются. Диалога или узла больше нет (данные поменялись) — null.
 static func resume(saved: Dictionary) -> DialogueRun:
 	var dialogue_id: String = str(saved.get("id", ""))
-	var def: Dictionary = definition(dialogue_id)
+	var def: Dictionary = _thought_def(str(saved["thought"])) if saved.has("thought") else definition(dialogue_id)
 	var at: String = str(saved.get("node", ""))
 	if def.is_empty() or not (def.get("nodes", {}) as Dictionary).has(at):
 		return null

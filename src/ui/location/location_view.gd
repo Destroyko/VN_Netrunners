@@ -12,7 +12,7 @@ extends Control
 ## - `door` — сразу в другую локацию (или «заперто»); `turn` — то же, но это поворот к другому
 ##   кадру комнаты: рисуется стрелкой у края экрана; `back` — то же, полоса внизу экрана с подписью
 ##   («В коридор», «Отойти от ПК»);
-## - `look` — текст в строке внизу; `dialogue` — диалог новеллы.
+## - `look` — мысль героя в окне диалога; `dialogue` — диалог новеллы.
 ## - `character` — персонаж по расписанию (`CharacterSchedule`): разговор в окне диалога, темы выбирает
 ##   игрок (`CharacterTopics`). Есть кадр с персонажем — он нарисован в фоне и ловит клик по маске. Его комната
 ##   закрылась, пока герой в ней, — затемнение и герой в соседней локации.
@@ -26,7 +26,7 @@ var _background_art: TextureRect
 var _leaving_art: TextureRect
 var _art_tween: Tween
 var _objects: Control
-## Интерфейс поверх сцены: карточка, значки, строка цели, мысли героя.
+## Интерфейс поверх сцены: карточка, значки, строка цели, строка сообщений.
 var _hud: RoomHud
 var _card: SceneCard
 var _output: Label
@@ -82,10 +82,10 @@ func _ready() -> void:
 			CharacterSchedule.look()
 		_refresh_background(passed <= ON_WATCH_MAX_STEP)
 		_refresh_objects())
-	EventBus.need_warned.connect(func(kind: String) -> void: _output.text = HeroThoughts.thought(kind))
+	EventBus.need_warned.connect(func(kind: String) -> void: _think(HeroThoughts.thought(kind)))
 	# Герой дома — курьера слышит в любой комнате квартиры, а не только за ПК.
-	EventBus.order_delivered.connect(func(_id: String) -> void: _output.text = HeroThoughts.thought("delivered"))
-	EventBus.hero_thought.connect(func(text: String) -> void: _output.text = text)
+	EventBus.order_delivered.connect(func(_id: String) -> void: _think(HeroThoughts.thought("delivered")))
+	EventBus.hero_thought.connect(_think)
 	EventBus.passed_out.connect(_on_passed_out)
 	EventBus.reading_requested.connect(open_reading)
 	EventBus.pc_power_changed.connect(func(_on: bool) -> void: _refresh_background())
@@ -330,14 +330,14 @@ func click(object_id: String) -> void:
 		"monitor":
 			# Чёрный экран — раньше сюжета: искать работу на выключенном ПК нельзя.
 			if not PcPower.is_on() and not PcPower.is_booting():
-				_output.text = Loc.t("Экран чёрный: компьютер выключен.")
+				_think(Loc.t("Экран чёрный: компьютер выключен."))
 				return
 			# Сценарная реакция (docs/tech/story-engine.md): на этапе сюжета вместо стола — диалог
 			# героя (поиск работы, решено 12.12.2026).
 			var allowed: Dictionary = StoryEngine.attempt("attempt.open_pc")
 			if not bool(allowed["ok"]):
 				if not str(allowed["text"]).is_empty():
-					_output.text = str(allowed["text"])
+					_think(str(allowed["text"]))
 				return
 			if PcPower.is_on():
 				_on_sit()
@@ -348,16 +348,16 @@ func click(object_id: String) -> void:
 			var entering: Dictionary = StoryEngine.attempt("attempt.enter_location", {"location": str(object.get("to", ""))})
 			if not bool(entering["ok"]):
 				if not str(entering["text"]).is_empty():
-					_output.text = str(entering["text"])
+					_think(str(entering["text"]))
 				return
 			var result: Dictionary = Locations.check_door(object_id)
 			if not bool(result["ok"]):
-				_output.text = str(result["text"])
+				_think(str(result["text"]))
 				return
 			var to: String = str(result["to"])
 			ScreenVeil.cover(get_tree(), ScreenVeil.DOOR_SECONDS, func() -> void: Locations.enter(to))
 		"look":
-			_output.text = str(object.get("text", ""))
+			_think(str(object.get("text", "")))
 		"dialogue":
 			DialogueManager.request(str(object.get("dialogue", "")))
 		"bed":
@@ -390,6 +390,8 @@ func _exit_tree() -> void:
 ## Вырубился здесь: тот же занавес; просыпается герой у себя, на кровати — в какой бы комнате
 ## квартиры ни упал («еле добрался до кровати», docs/gameplay/needs.md).
 func _on_passed_out() -> void:
+	# Ждал до упора — «скоро пора отдыхать» уже не к месту и закрыло бы занавес.
+	DialogueManager.hush()
 	NeedsManager.claim_pass_out(self)
 	var curtain := PassOutCurtain.new()
 	add_child(curtain)
@@ -476,6 +478,13 @@ func pause_menu() -> PauseMenu:
 
 func _on_menu() -> void:
 	get_tree().change_scene_to_file(Screens.MAIN_MENU)
+
+
+## Комментарий героя — мыслью в окне диалога (разработчик, 23.12.2026). Строка внизу — для сообщений
+## игры (время после сна, флешка); прежнее сообщение к этому моменту устарело.
+func _think(text: String) -> void:
+	_output.text = ""
+	DialogueManager.think(text)
 
 
 func _show(lines: PackedStringArray) -> void:
