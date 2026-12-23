@@ -14,7 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import city_look  # noqa: E402
-from render_layers import shot, widen_beacons, write  # noqa: E402
+from render_layers import claim_glow, shot, widen_beacons, write  # noqa: E402
 from render_scene import camera  # noqa: E402
 
 HOVER, OTHERS = 1.7, 0.45
@@ -52,7 +52,7 @@ def main():
     light = lit - base
     write(args.out / "base.png", base)
     write(args.out / "light.png", light)
-    write(args.out / "id.png", widen_beacons(ident))
+    write(args.out / "id.png", claim_glow(widen_beacons(ident), light.clip(0, 1)))
     write(args.out / "mask.png", np.repeat(zone[..., None] / 255, 3, axis=2))
     if not args.check:
         return

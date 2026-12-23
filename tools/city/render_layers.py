@@ -59,6 +59,26 @@ def widen_beacons(ident, reach=2):
     return out
 
 
+def claim_glow(ident, light, passes=2):
+    """Кайма вокруг окна получает номер самого окна, иначе после гашения вокруг него остаётся светлая рамка.
+
+    За проход номер переходит на одну точку: от соседа, который ярче хотя бы вдвое.
+    """
+    glow = light.max(axis=2)
+    for _ in range(passes):
+        best, source = glow * 2 + 0.02, ident.copy()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                near, other = np.roll(glow, (dy, dx), (0, 1)), np.roll(ident, (dy, dx), (0, 1))
+                take = (near > best) & (other[..., 2] > 0)
+                source[take], best = other[take], np.where(take, near, best)
+        # Красные огни уже расширены, их не трогаем.
+        keep = np.rint(ident[..., 2] * 255) == 2
+        source[keep] = ident[keep]
+        ident = source
+    return ident
+
+
 def shot(scene, path, samples, raw=False):
     scene.eevee.taa_render_samples = samples
     scene.render.filter_size = 0.01 if raw else 1.5
@@ -179,8 +199,9 @@ def main():
         ident = shot(scene, work / "id.png", 1, raw=True)
         scene["city_pass"] = 0.0
         write(args.out / f"{name}_base.png", base)
-        write(args.out / f"{name}_light.png", (lit[..., :3] * lit[..., 3:] - base[..., :3] * base[..., 3:]))
-        write(args.out / f"{name}_id.png", widen_beacons(ident[..., :3] * (ident[..., 3:] > 0.5)))
+        light = (lit[..., :3] * lit[..., 3:] - base[..., :3] * base[..., 3:]).clip(0, 1)
+        write(args.out / f"{name}_light.png", light)
+        write(args.out / f"{name}_id.png", claim_glow(widen_beacons(ident[..., :3] * (ident[..., 3:] > 0.5)), light))
         layers.append({"id": name, "y": 0, "travel": travel, "haze": 0, **AIR.get(name, {})})
         print("план", name, "ход", travel, flush=True)
     cam.clip_start, cam.clip_end = 5, 200000
