@@ -43,13 +43,31 @@ func test_weekday_daytime_not_home_and_room_closed() -> void:
 	assert_eq(result["text"], "Заперто.")
 
 
-func test_weekend_day_room_open() -> void:
-	Clock.set_time(1, 13 * 60)
-	assert_true(CharacterSchedule.room_open(WHO))
+func test_weekend_day_home_but_room_closed() -> void:
+	for day: int in [1, 2]:
+		Clock.set_time(day, 13 * 60)
+		assert_true(CharacterSchedule.is_home(WHO))
+		Locations.enter("loc_corridor")
+		var result: Dictionary = Locations.use_door("door_neighbor")
+		assert_false(bool(result["ok"]), "день %d" % day)
+		assert_eq(result["text"], CharacterSchedule.locked_text(WHO), "у двери — мысль из расписания")
+		assert_ne(result["text"], "Заперто.")
+		assert_eq(Locations.current(), "loc_corridor")
+
+
+func test_evening_room_open() -> void:
+	Clock.set_time(1, 19 * 60)
 	Locations.enter("loc_corridor")
 	assert_true(bool(Locations.use_door("door_neighbor")["ok"]))
 	assert_eq(Locations.current(), ROOM)
 	assert_eq(Locations.object("chr_roommate")["character"], WHO, "хозяйка в своей комнате")
+
+
+## Сюжетная строка выше распорядка открывает комнату и днём.
+func test_story_row_opens_the_room_by_day() -> void:
+	GameState.set_flag("quest.main_settling.roommate_home")
+	Clock.set_time(1, 13 * 60)
+	assert_true(CharacterSchedule.room_open(WHO))
 
 
 func test_night_room_locked_even_when_home() -> void:
@@ -58,14 +76,15 @@ func test_night_room_locked_even_when_home() -> void:
 	Clock.set_time(2, 0)
 	assert_true(CharacterSchedule.is_home(WHO))
 	assert_false(CharacterSchedule.room_open(WHO))
+	assert_ne(CharacterSchedule.locked_text(WHO), "", "ночью у двери — та же мысль")
 	Clock.set_time(2, 3 * 60)
 	assert_eq(str(CharacterSchedule.entry(WHO).get("pose")), "at_pc_leisure", "ночью — за ПК")
 	assert_false(CharacterSchedule.room_open(WHO))
 
 
 func test_eviction_points_to_the_corridor() -> void:
-	Clock.set_time(1, 13 * 60)
-	assert_eq(CharacterSchedule.evict_to(ROOM), "", "днём комната открыта")
+	Clock.set_time(1, 19 * 60)
+	assert_eq(CharacterSchedule.evict_to(ROOM), "", "вечером комната открыта")
 	Clock.set_time(2, 0)
 	assert_eq(CharacterSchedule.evict_to(ROOM), "loc_corridor")
 	assert_eq(CharacterSchedule.evict_to("loc_room"), "", "своя комната не выгоняет")

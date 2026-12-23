@@ -131,7 +131,10 @@ static func check_door(object_id: String) -> Dictionary:
 	var owner: String = str(door.get("owner", ""))
 	var closed: bool = not owner.is_empty() and not CharacterSchedule.room_open(owner)
 	if closed or not Conditions.check_all(door.get("open_requires", []) as Array):
-		return {"ok": false, "text": str(door.get("locked_text", Loc.t(DEFAULT_LOCKED_TEXT))), "to": ""}
+		var text: String = CharacterSchedule.locked_text(owner) if closed else ""
+		if text.is_empty():
+			text = str(door.get("locked_text", Loc.t(DEFAULT_LOCKED_TEXT)))
+		return {"ok": false, "text": text, "to": ""}
 	return {"ok": true, "text": "", "to": str(door.get("to", ""))}
 
 

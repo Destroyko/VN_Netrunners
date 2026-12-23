@@ -3,7 +3,7 @@ extends RefCounted
 ## Где персонаж сейчас (docs/gameplay/locations.md, «Персонажи в локациях: расписание»).
 ##
 ## Расписание — поле `schedule` у персонажа в `data/characters.json`: список строк
-## {when, at, pose, outfit, door, rect}; срабатывает первая подходящая сверху, поэтому сюжетные
+## {when, at, pose, outfit, door, locked_text, rect}; срабатывает первая подходящая сверху, поэтому сюжетные
 ## исключения ставятся выше распорядка. `when` — общий язык условий. `at: null` или ни одной
 ## подходящей строки — персонажа нет дома. Чистые правила: сцена только спрашивает.
 
@@ -62,6 +62,11 @@ static func is_home(character: String) -> bool:
 ## Комната открыта: хозяин дома и в его строке нет `"door": "locked"`.
 static func room_open(owner: String) -> bool:
 	return is_home(owner) and str(entry(owner).get("door", "")) != DOOR_LOCKED
+
+
+## Что скажет герой у закрытой двери (`locked_text` строки расписания); "" — решает сама дверь.
+static func locked_text(owner: String) -> String:
+	return str(entry(owner).get("locked_text", ""))
 
 
 ## Персонажи, которые сейчас стоят в локации, — объектами кадра: клик открывает темы разговора.

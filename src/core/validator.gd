@@ -138,6 +138,8 @@ func _validate_schedules(characters: Dictionary) -> void:
 				errors.append("%s: нет локации '%s'" % [where, place])
 			if row.has("door") and str(row["door"]) != CharacterSchedule.DOOR_LOCKED:
 				errors.append("%s: door может быть только \"locked\"" % where)
+			if row.has("locked_text") and place != null and not row.has("door"):
+				errors.append("%s: locked_text без door — дверь открыта, текст не покажется" % where)
 
 
 ## Та же проверка, но на переданных данных — так валидатор можно проверить тестами.
