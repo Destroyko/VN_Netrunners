@@ -1,0 +1,132 @@
+"""Превращает parquet из fetch_overture.py в компактный city.json.gz для Blender.
+
+Запуск:  python prepare_city.py <папка_с_parquet>
+Нужно:   pip install pyarrow shapely
+
+Берутся только записи с источником OpenStreetMap. Координаты — метры от origin из districts.json.
+"""
+import gzip
+import json
+import math
+import random
+import statistics
+import sys
+from pathlib import Path
+
+import pyarrow.parquet as pq
+from shapely import constrained_delaunay_triangles, from_wkb, transform
+from shapely.geometry import Point, Polygon
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+
+HERE = Path(__file__).parent
+CFG = json.loads((HERE / "districts.json").read_text(encoding="utf-8"))
+LON0, LAT0 = CFG["origin"]
+KX = 111320 * math.cos(math.radians(LAT0))
+KY = 110950
+FLOOR_M = 3.6
+ROADS = {"motorway": 16, "trunk": 14, "primary": 13, "secondary": 11, "tertiary": 9,
+         "residential": 6, "unclassified": 6}
+GREEN = {"park", "cemetery", "recreation_ground", "grass", "nature_reserve", "golf_course", "garden"}
+
+
+def to_m(geom):
+    return transform(geom, lambda xy: (xy - (LON0, LAT0)) * (KX, KY))
+
+
+def from_osm(table):
+    keep = [any(s["property"] == "" and s["dataset"] == "OpenStreetMap" for s in row)
+            for row in table["sources"].to_pylist()]
+    return table.filter(keep)
+
+
+def load(folder, kind, columns):
+    table = from_osm(pq.read_table(Path(folder) / f"{kind}.parquet"))
+    geoms = [to_m(g) for g in from_wkb(table["geometry"].to_pylist())]
+    return geoms, [table[c].to_pylist() for c in columns]
+
+
+def polygons(geom):
+    return [g for g in getattr(geom, "geoms", [geom]) if isinstance(g, Polygon) and g.area > 1]
+
+
+def rings(poly):
+    return [[[round(x, 1), round(y, 1)] for x, y in ring.coords[:-1]]
+            for ring in [poly.exterior, *poly.interiors]]
+
+
+def triangles(geom):
+    """Готовые треугольники: разбивка в Blender путается на дорожной сети с тысячами дыр."""
+    points, index, tris = [], {}, []
+    for poly in polygons(geom):
+        for tri in constrained_delaunay_triangles(poly).geoms:
+            face = []
+            for x, y in tri.exterior.coords[:-1]:
+                key = (round(x, 1), round(y, 1))
+                if key not in index:
+                    index[key] = len(points)
+                    points.append(key)
+                face.append(index[key])
+            if len(set(face)) == 3:
+                tris.append(face)
+    return {"v": points, "t": tris}
+
+
+def main():
+    folder = sys.argv[1]
+    rng = random.Random(7)
+    districts = [Polygon([((x - LON0) * KX, (y - LAT0) * KY) for x, y in d["outline"]]) for d in CFG["districts"]]
+    west, south, east, north = CFG["bbox"]
+    frame = Polygon([((x - LON0) * KX, (y - LAT0) * KY)
+                     for x, y in [(west, south), (east, south), (east, north), (west, north)]])
+
+    geoms, (heights, floors, under) = load(folder, "building", ["height", "num_floors", "is_underground"])
+    items = []
+    for geom, height, floor, hidden in zip(geoms, heights, floors, under):
+        if not hidden:
+            items += [(p.simplify(0.6), height or (floor * FLOOR_M if floor else None)) for p in polygons(geom)]
+
+    # Высота неизвестна у большинства мелких домов: берём медиану ближайших известных с похожей площадью.
+    known = [(p, h) for p, h in items if h]
+    tree = STRtree([p.centroid for p, _ in known])
+    buildings = []
+    for poly, height in items:
+        guessed = height is None
+        if guessed:
+            near = [known[i] for i in tree.query(poly.centroid.buffer(250))]
+            alike = [h for p, h in near if 0.5 < p.area / poly.area < 2]
+            base = statistics.median(alike) if len(alike) >= 3 else (7 if poly.area < 250 else 10)
+            height = min(base, 30) * rng.uniform(0.85, 1.2)
+        center = Point(poly.centroid)
+        district = next((i for i, d in enumerate(districts) if d.contains(center)), -1)
+        buildings.append({"r": rings(poly), "h": round(height, 1), "d": district, "g": int(guessed)})
+
+    geoms, _ = load(folder, "water", [])
+    water = unary_union([p for g in geoms for p in polygons(g)]).intersection(frame).simplify(1.5)
+    geoms, (classes,) = load(folder, "land_use", ["class"])
+    green = unary_union([p.buffer(0) for g, c in zip(geoms, classes) if c in GREEN for p in polygons(g)])
+    green = green.intersection(frame).difference(water).simplify(1.5)
+    geoms, (classes,) = load(folder, "segment", ["class"])
+    roads = unary_union([g.buffer(ROADS[c] / 2, cap_style="flat", quad_segs=2)
+                         for g, c in zip(geoms, classes) if c in ROADS])
+    roads = roads.intersection(frame).simplify(0.8)
+    slabs = [triangles(d.difference(water).difference(roads)) for d in districts]
+
+    city = {
+        "attribution": "© OpenStreetMap contributors (ODbL), via Overture Maps Foundation",
+        "buildings": buildings,
+        "water": triangles(water),
+        "green": triangles(green.difference(roads)),
+        "roads": triangles(roads),
+        "slabs": slabs,
+    }
+    with gzip.open(HERE / "city.json.gz", "wt", encoding="utf-8", compresslevel=9) as f:
+        json.dump(city, f, separators=(",", ":"), ensure_ascii=False)
+    print("зданий", len(buildings), "высота угадана у", sum(b["g"] for b in buildings))
+    for i, d in enumerate(CFG["districts"]):
+        own = [b for b in buildings if b["d"] == i]
+        print(d["id"], len(own), "угадано", sum(b["g"] for b in own), "макс", max(b["h"] for b in own))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,271 @@
+"""Собирает грубую модель города из city.json.gz и рендерит проходы для compose_city.py.
+
+Запуск:  blender -b -P render_city.py -- --out <папка> [--view southwest] [--width 1920] [--samples 48]
+                                         [--variants all,hover:trade] [--blend city.blend]
+Подойдёт и модуль bpy:  python render_city.py --out <папка> ...
+
+Проба вида: дома — коробки по контурам OpenStreetMap, рельефа нет.
+"""
+import argparse
+import gzip
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
+
+HERE = Path(__file__).parent
+# Откуда смотрим: азимут камеры от цели (0 — север, 90 — восток), угол над горизонтом, дальность, цель, фокус.
+VIEWS = {
+    "northwest": dict(az=318, el=27, dist=5200, target=(420, 250), lens=32),
+    "north": dict(az=345, el=27, dist=5400, target=(700, 250), lens=32),
+    "southwest": dict(az=222, el=25, dist=5300, target=(400, 330), lens=31),
+}
+GROUND = (0.30, 0.31, 0.33)
+WATER = (0.16, 0.30, 0.42)
+GREEN = (0.27, 0.42, 0.27)
+ROAD = (0.44, 0.43, 0.42)
+WALLS = [(0.62, 0.58, 0.54), (0.66, 0.60, 0.52), (0.55, 0.52, 0.52), (0.60, 0.50, 0.45)]
+GLASS = [(0.42, 0.52, 0.62), (0.50, 0.58, 0.66), (0.36, 0.44, 0.55), (0.60, 0.62, 0.64)]
+TOWER_H = 40
+
+
+def mix(a, b, k):
+    return tuple(x * (1 - k) + y * k for x, y in zip(a, b))
+
+
+class MeshBuilder:
+    """Копит грани с цветом для каждого варианта подсветки и служебным цветом id."""
+
+    def __init__(self, variants):
+        self.verts, self.faces, self.ids, self.stripes = [], [], [], []
+        self.colors = {v: [] for v in variants}
+
+    def face(self, idx, colors, ident, stripe=0.0):
+        self.faces.append(idx)
+        self.ids.append(ident)
+        self.stripes.append(stripe)
+        for v, c in colors.items():
+            self.colors[v].append(c)
+
+    def cap(self, rings, z, colors, ident):
+        start = len(self.verts)
+        for ring in rings:
+            self.verts += [(x, y, z) for x, y in ring]
+        flat = [Vector((x, y, 0)) for ring in rings for x, y in ring]
+        for a, b, c in tessellate_polygon([[Vector((x, y, 0)) for x, y in r] for r in rings]):
+            p, q, r = flat[a], flat[b], flat[c]
+            if (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x) < 0:
+                b, c = c, b
+            self.face((start + a, start + b, start + c), colors, ident)
+
+    def flat(self, part, z, colors, ident):
+        start = len(self.verts)
+        self.verts += [(x, y, z) for x, y in part["v"]]
+        for a, b, c in part["t"]:
+            self.face((start + a, start + b, start + c), colors, ident)
+
+    def walls(self, rings, z0, z1, colors, ident, stripe):
+        for ring in rings:
+            start, n = len(self.verts), len(ring)
+            for x, y in ring:
+                self.verts += [(x, y, z0), (x, y, z1)]
+            for i in range(n):
+                j = (i + 1) % n
+                (ax, ay), (bx, by) = ring[i], ring[j]
+                side = 0.3 + 0.5 * (math.atan2(by - ay, bx - ax) / (2 * math.pi) + 0.5)
+                quad = (start + 2 * i, start + 2 * j, start + 2 * j + 1, start + 2 * i + 1)
+                self.face(quad, colors, (ident[0], ident[1], side), stripe)
+
+    def build(self, name, material):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(self.verts, [], self.faces)
+        layers = [(v, [(*c, 1.0) for c in cs]) for v, cs in self.colors.items()]
+        layers.append(("id", [(*c, s) for c, s in zip(self.ids, self.stripes)]))
+        for layer, per_face in layers:
+            attr = mesh.attributes.new(layer, "FLOAT_COLOR", "FACE")
+            attr.data.foreach_set("color", [x for c in per_face for x in c])
+        mesh.materials.append(material)
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+
+
+def make_material():
+    """Один материал на город: выходом управляет режим (цвет, id, глубина)."""
+    mat = bpy.data.materials.new("city")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    new = nt.nodes.new
+    color, ident = new("ShaderNodeAttribute"), new("ShaderNodeAttribute")
+    color.name, ident.attribute_name = "color", "id"
+    # Полосы этажей только на башнях: иначе высотки читаются как гладкие бруски.
+    geo, sep = new("ShaderNodeNewGeometry"), new("ShaderNodeSeparateXYZ")
+    wave, less, mul = new("ShaderNodeMath"), new("ShaderNodeMath"), new("ShaderNodeMath")
+    wave.operation, wave.inputs[1].default_value = "PINGPONG", 5.4
+    less.operation, less.inputs[1].default_value = "LESS_THAN", 2.4
+    mul.operation = "MULTIPLY"
+    dark = new("ShaderNodeMix")
+    dark.data_type, dark.blend_type = "RGBA", "MULTIPLY"
+    diffuse, emit, out = new("ShaderNodeBsdfDiffuse"), new("ShaderNodeEmission"), new("ShaderNodeOutputMaterial")
+    emit.name, diffuse.name, out.name = "emit", "diffuse", "out"
+    cam, depth = new("ShaderNodeCameraData"), new("ShaderNodeMath")
+    depth.name, depth.operation, depth.inputs[1].default_value = "depth", "DIVIDE", 30000
+    link = nt.links.new
+    link(geo.outputs["Position"], sep.inputs[0])
+    link(sep.outputs["Z"], wave.inputs[0])
+    link(wave.outputs[0], less.inputs[0])
+    link(less.outputs[0], mul.inputs[0])
+    link(ident.outputs["Alpha"], mul.inputs[1])
+    link(mul.outputs[0], dark.inputs["Factor"])
+    link(color.outputs["Color"], dark.inputs[6])
+    dark.inputs[7].default_value = (0.55, 0.60, 0.70, 1)
+    link(dark.outputs[2], diffuse.inputs["Color"])
+    link(cam.outputs["View Distance"], depth.inputs[0])
+    ident.name = "ident"
+    return mat
+
+
+def set_mode(mat, mode, variant=None):
+    nt = mat.node_tree
+    n = nt.nodes
+    if mode == "beauty":
+        n["color"].attribute_name = "c_" + variant
+        nt.links.new(n["diffuse"].outputs[0], n["out"].inputs[0])
+        return
+    source = n["ident"].outputs["Color"] if mode == "id" else n["depth"].outputs[0]
+    nt.links.new(source, n["emit"].inputs["Color"])
+    nt.links.new(n["emit"].outputs[0], n["out"].inputs[0])
+
+
+def tint(base, variants, district, districts):
+    """Цвет дома в каждом варианте: «all» красит все кварталы, «hover:x» — только один."""
+    colors = {}
+    for v in variants:
+        strength = 0.0
+        if district >= 0:
+            if v == "all":
+                strength = 0.62
+            elif v == "hover:" + districts[district]["id"]:
+                strength = 0.72
+        colors["c_" + v] = mix(base, districts[district]["color"], strength) if strength else base
+    return colors
+
+
+def build_city(city, districts, variants):
+    rng = random.Random(3)
+    mat = make_material()
+    keys = ["c_" + v for v in variants]
+    ground = MeshBuilder(keys)
+    big = 30000
+    ground.cap([[(-big, -big), (big, -big), (big, big), (-big, big)]], -1.0, {k: GROUND for k in keys}, (0, 0, 0.1))
+    for name, z, color, code in [("water", 0.0, WATER, 0.05), ("green", 0.3, GREEN, 0.15), ("roads", 1.2, ROAD, 0.2)]:
+        ground.flat(city[name], z, {k: color for k in keys}, (0, 0, code))
+    for i, slab in enumerate(city["slabs"]):
+        ground.flat(slab, 0.15, tint(GROUND, variants, i, districts), (0, (i + 1) / 8, 0.1))
+    ground.build("ground", mat)
+
+    houses = MeshBuilder(keys)
+    for b in city["buildings"]:
+        tower = b["h"] >= TOWER_H
+        base = mix(rng.choice(GLASS if tower else WALLS), (0.5, 0.5, 0.5), rng.uniform(0, 0.35))
+        wall = tint(base, variants, b["d"], districts)
+        roof = tint(mix(base, (0.36, 0.35, 0.37), 0.45), variants, b["d"], districts)
+        ident = (rng.uniform(0.1, 1), (b["d"] + 1) / 8, 0.95)
+        houses.walls(b["r"], 0, b["h"], wall, ident, 1.0 if tower else 0.0)
+        houses.cap(b["r"], b["h"], roof, ident)
+    houses.build("houses", mat)
+    return mat
+
+
+def setup_scene(view, width):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.max_bounces = 2
+    scene.render.resolution_x, scene.render.resolution_y = width, width * 9 // 16
+    scene.view_settings.view_transform = "Standard"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.use_persistent_data = True
+    world = bpy.data.worlds.new("sky")
+    scene.world = world
+    world.use_nodes = True
+
+    v = VIEWS[view]
+    az, el = math.radians(v["az"]), math.radians(v["el"])
+    target = Vector((*v["target"], 0))
+    offset = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el))) * v["dist"]
+    cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    cam.location = target + offset
+    cam.rotation_euler = (-offset).to_track_quat("-Z", "Y").to_euler()
+    cam.data.lens, cam.data.clip_end = v["lens"], 60000
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy, sun.data.angle, sun.data.color = 3.2, 0.01, (1.0, 0.86, 0.68)
+    # Солнце сбоку от камеры: боковой свет делит дома на светлую и тёмную грань.
+    s_az, s_el = az + math.radians(75), math.radians(32)
+    toward = Vector((math.sin(s_az) * math.cos(s_el), math.cos(s_az) * math.cos(s_el), math.sin(s_el)))
+    sun.rotation_euler = (-toward).to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(sun)
+    return scene
+
+
+def render(scene, path, samples, service=False):
+    # Служебные проходы — без сглаживания и цветокоррекции, иначе id на границах смешаются.
+    scene.cycles.samples = samples
+    scene.cycles.use_denoising = not service
+    scene.cycles.use_adaptive_sampling = not service
+    scene.cycles.pixel_filter_type = "BOX" if service else "BLACKMAN_HARRIS"
+    scene.cycles.filter_width = 0.01 if service else 1.5
+    scene.view_settings.view_transform = "Raw" if service else "Standard"
+    background = scene.world.node_tree.nodes["Background"].inputs
+    background[0].default_value = (0, 0, 0, 1) if service else (0.55, 0.66, 0.90, 1)
+    background[1].default_value = 0.0 if service else 0.55
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--view", default="southwest", choices=VIEWS)
+    ap.add_argument("--width", type=int, default=1920)
+    ap.add_argument("--samples", type=int, default=48)
+    ap.add_argument("--variants", default="all")
+    ap.add_argument("--blend")
+    args = ap.parse_args(argv)
+    out = Path(args.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    districts = json.loads((HERE / "districts.json").read_text(encoding="utf-8"))["districts"]
+    with gzip.open(HERE / "city.json.gz", "rt", encoding="utf-8") as f:
+        city = json.load(f)
+    variants = args.variants.split(",")
+    scene = setup_scene(args.view, args.width)
+    mat = build_city(city, districts, variants)
+
+    for v in variants:
+        set_mode(mat, "beauty", v)
+        render(scene, out / f"{args.view}_{v.replace(':', '_')}.png", args.samples)
+    set_mode(mat, "id")
+    scene.render.resolution_percentage = 200
+    render(scene, out / f"{args.view}_id.png", 1, service=True)
+    scene.render.resolution_percentage = 100
+    set_mode(mat, "depth")
+    scene.render.image_settings.color_mode, scene.render.image_settings.color_depth = "BW", "16"
+    render(scene, out / f"{args.view}_depth.png", 1, service=True)
+    if args.blend:
+        set_mode(mat, "beauty", variants[0])
+        bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.blend).resolve()))
+
+
+if __name__ == "__main__":
+    main()

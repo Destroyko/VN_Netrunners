@@ -11,6 +11,7 @@
 | Фотографии с Unsplash | Unsplash License | раздел ниже |
 | 3D-модели и материалы CC0 | CC0 (проверять каждую вещь) | `art/blender-scenes.md`, «Лицензии» |
 | Звуки и музыка | CC0, CC-BY и аналоги, без CC-BY-NC | `art/audio.md`, реестр файлов |
+| Карта города: OpenStreetMap через Overture Maps (проба, 23.12.2026) | ODbL; в титрах обязательно «© OpenStreetMap contributors» со ссылкой openstreetmap.org/copyright | `tools/city/README.md` |
 | Шрифт | SIL Open Font License 1.1 | `art/style-guide.md`, `assets/fonts/OFL.txt` |
 | Клипы анимации VRM (`.vrma`) | условия библиотеки shapeweld.com | раздел ниже |
 | Одежда VRoid с BOOTH (`.vroidcustomitem`) | условия на странице вещи | раздел ниже |
