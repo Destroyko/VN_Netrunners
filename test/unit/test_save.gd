@@ -158,6 +158,13 @@ func test_missing_migration_step_is_an_error() -> void:
 	assert_string_contains(str(got["error"]), "версии 2")
 
 
+func test_v4_save_with_income_keeps_paying_rent() -> void:
+	var worked: Dictionary = SaveMigrations.migrate({"version": 4, "economy": {"history": [{"amount": 60}]}})["state"]
+	assert_true(bool((worked["flags"] as Dictionary).get(Gates.RENT, false)))
+	var idle: Dictionary = SaveMigrations.migrate({"version": 4, "flags": {}, "economy": {"history": [{"amount": -20}]}})["state"]
+	assert_false((idle["flags"] as Dictionary).has(Gates.RENT))
+
+
 func test_current_version_needs_no_migration() -> void:
 	assert_true(bool(SaveMigrations.migrate(GameState.to_dict())["ok"]))
 

@@ -55,6 +55,19 @@ func test_weekend_day_home_but_room_closed() -> void:
 		assert_eq(Locations.current(), "loc_corridor")
 
 
+func test_room_locked_while_she_is_in_the_kitchen() -> void:
+	for moment: Array in [[1, 8 * 60], [3, 7 * 60], [3, 9 * 60 + 59]]:
+		Clock.set_time(int(moment[0]), int(moment[1]))
+		assert_eq(CharacterSchedule.location_of(WHO), "loc_kitchen")
+		Locations.enter("loc_corridor")
+		var result: Dictionary = Locations.use_door("door_neighbor")
+		assert_false(bool(result["ok"]), Clock.format_now())
+		assert_string_contains(str(result["text"]), "на кухне")
+	GameState.set_flag("quest.main_second_day.kitchen")
+	Clock.set_time(2, 12 * 60)
+	assert_false(CharacterSchedule.room_open(WHO), "и по сюжету дня 2")
+
+
 func test_evening_room_open() -> void:
 	Clock.set_time(1, 19 * 60)
 	Locations.enter("loc_corridor")

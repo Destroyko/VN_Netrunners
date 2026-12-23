@@ -92,6 +92,13 @@ func test_hero_is_moved_out_when_the_room_closes() -> void:
 	assert_eq(room.call("title_text"), "Коридор")
 
 
+func test_late_thought_sounds_only_at_night() -> void:
+	for step: Array in [[8 * 60, false], [19 * 60, false], [21 * 60 + 59, false], [22 * 60, true], [0, true], [5 * 60 + 59, true]]:
+		var text: String = HeroThoughts.thought(str(load("res://src/ui/location/location_view.gd").evict_thought(int(step[0]))))
+		assert_ne(text, "")
+		assert_eq(text.contains("поздно"), step[1], str(step[0]))
+
+
 func test_pose_without_a_frame_is_never_invisible() -> void:
 	# Днём в выходной она у себя, а кадра с ней нет — ни на цвете, ни на картинке пустой комнаты.
 	Clock.set_time(1, 12 * 60)

@@ -53,6 +53,8 @@ const LIGHT_FADE_SECONDS: float = 8.0
 ## Прошло больше минут разом (сон, ожидание) — это не «на глазах»: свет меняется сразу, персонажи расходятся.
 const ON_WATCH_MAX_STEP: int = 10
 const EVICT_THOUGHT: String = "room_closed"
+## То же ночью (`Locations.TIME_NIGHT`): только тогда герой вспоминает про поздний час.
+const EVICT_THOUGHT_LATE: String = "room_closed_late"
 
 
 func _ready() -> void:
@@ -419,7 +421,7 @@ func _show_wake(curtain: PassOutCurtain = null) -> void:
 	curtain.play_waking_up()
 
 
-## Комната хозяина закрылась (ночь), а герой в ней: затемнение, герой — в локации с дверью,
+## Комната хозяина закрылась, а герой в ней: затемнение, герой — в локации с дверью,
 ## мысль героя. Перенос здесь, в подготовленной сцене (ISS-005).
 func _check_eviction() -> void:
 	if _evicting:
@@ -431,9 +433,14 @@ func _check_eviction() -> void:
 	var accepted: bool = ScreenVeil.cover(get_tree(), ScreenVeil.EVICT_SECONDS, func() -> void:
 		_evicting = false
 		Locations.enter(to)
-		EventBus.hero_thought.emit(HeroThoughts.thought(EVICT_THOUGHT)))
+		EventBus.hero_thought.emit(HeroThoughts.thought(evict_thought(GameState.minute))))
 	if not accepted:
 		_evicting = false
+
+
+## Какая мысль у героя, когда комната закрылась в эту минуту дня.
+static func evict_thought(minute_of_day: int) -> String:
+	return EVICT_THOUGHT_LATE if Locations.time_of_day(minute_of_day) == Locations.TIME_NIGHT else EVICT_THOUGHT
 
 
 ## Экран чтения поверх сцены (skills.md, «Экран чтения»).

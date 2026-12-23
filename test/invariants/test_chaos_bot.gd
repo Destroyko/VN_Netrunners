@@ -155,7 +155,7 @@ func test_never_goes_to_bed() -> void:
 	assert_true(Quests.active().has(JOB), walker.moment())
 
 
-## Без единого доллара две недели: история не рвётся, счёт за комнату ждёт, денег не меньше нуля.
+## Без единого доллара две недели: история не рвётся, счёт за комнату не приходит, денег не меньше нуля.
 func test_no_money_for_two_weeks() -> void:
 	GameState.set_money(0)
 	if not await _play_until():
@@ -170,8 +170,7 @@ func test_no_money_for_two_weeks() -> void:
 		await _settle()
 	_check_world("две недели без денег")
 	assert_true(Quests.active().has("side_job_2"), "первый заказ всё ещё ждёт")
-	assert_eq(Economy.unpaid().size(), 2, "счета копятся, проигрыша пока нет")
-	gut.p("долг за две недели: %s" % str(Economy.unpaid().map(func(b: Dictionary) -> int: return Economy.total_of(b))))
+	assert_eq(Economy.bills().size(), 0, "работы и денег ещё не было — счёт за комнату не приходит")
 
 
 ## Что попало с сидом, с сейвом и загрузкой посередине, — потом сюжет доигрывается до подработки.

@@ -149,6 +149,7 @@ func test_file_at_objective_checks_path_on_node() -> void:
 # --- Триггеры -------------------------------------------------------------------
 
 func test_rent_reminder_letter_comes_on_overdue() -> void:
+	GameState.set_flag(Gates.RENT)
 	Clock.advance(11 * DAY - GameState.minute - (GameState.day - 1) * DAY)
 	assert_true(_mail_ids().has("mail_rent_reminder"), "аренда просрочена — письмо домовладельца")
 

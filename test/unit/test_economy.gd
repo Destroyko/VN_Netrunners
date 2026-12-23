@@ -10,6 +10,7 @@ var _overdue: Array[String] = []
 func before_each() -> void:
 	GameState.reset()
 	Clock.reload_config()
+	GameState.set_flag(Gates.RENT)
 	_overdue.clear()
 	EventBus.bill_overdue.connect(_on_overdue)
 
@@ -68,6 +69,27 @@ func test_first_rent_comes_on_friday_the_seventh_day() -> void:
 	assert_eq(open.size(), 1)
 	assert_eq(int(open[0]["amount"]), 200)
 	assert_eq(int(open[0]["due_day"]), 10, "срок — три дня")
+
+
+func test_no_rent_while_the_gate_is_closed() -> void:
+	GameState.clear_flag(Gates.RENT)
+	_go_to_day(15)
+	assert_eq(Economy.bills().size(), 0, "без работы счёт не приходит")
+	GameState.set_flag(Gates.RENT)
+	_go_to_day(21)
+	assert_eq(Economy.bills().size(), 1, "первый — в ближайшую пятницу после открытия")
+
+
+func test_first_paid_order_starts_the_rent() -> void:
+	GameState.clear_flag(Gates.RENT)
+	Quests.start("side_first_job")
+	Clock.set_time(1, 8 * 60)
+	Clock.advance(60)
+	assert_true(Quests.is_active("side_job_2"), "первый заказ пришёл")
+	assert_false(Gates.is_open(Gates.RENT), "приняли, но денег ещё не было")
+	Quests.finish("side_job_2", Quests.OUTCOME_DONE)
+	assert_gt(GameState.money, 0)
+	assert_true(Gates.is_open(Gates.RENT))
 
 
 func test_rent_is_not_taken_by_itself() -> void:

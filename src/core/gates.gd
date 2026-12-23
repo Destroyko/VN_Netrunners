@@ -14,6 +14,8 @@ const NEWS: String = "gate.news"
 const AUTOCRACK: String = "gate.autocrack"
 ## Клик по кровати сразу укладывает спать, без выбора будильника.
 const SLEEP_NOW: String = "gate.sleep_now"
+## Аренда: по пятницам приходит счёт за комнату.
+const RENT: String = "gate.rent"
 
 
 static func is_open(gate: String) -> bool:

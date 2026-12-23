@@ -1,6 +1,6 @@
 class_name Economy
 extends RefCounted
-## Деньги, счета и история операций (docs/gameplay/economy.md): аренда по понедельникам,
+## Деньги, счета и история операций (docs/gameplay/economy.md): аренда по пятницам,
 ## оплата руками в банке, просрочка — напоминание и пеня за каждый день.
 ##
 ## Чистые правила без сцен. Слушает начало дня автозагрузка `EconomyManager`, приложение банка
@@ -106,7 +106,7 @@ static func pay(id: String) -> bool:
 	return true
 
 
-## Начался день: в день аренды — новый счёт; у просроченных — пеня за день и (один раз)
+## Начался день: в день аренды — новый счёт, если ворота `gate.rent` открыты; у просроченных — пеня за день и (один раз)
 ## напоминание. Пеня начисляется со дня после срока.
 static func on_day_started(day: int) -> void:
 	for b: Dictionary in unpaid():
@@ -115,7 +115,7 @@ static func on_day_started(day: int) -> void:
 			if not bool(b["reminded"]):
 				b["reminded"] = true
 				EventBus.bill_overdue.emit(str(b["id"]))
-	if int(Clock.date_of(day)["weekday"]) == _num("rent_day_of_week", 5):
+	if Gates.is_open(Gates.RENT) and int(Clock.date_of(day)["weekday"]) == _num("rent_day_of_week", 5):
 		issue(KIND_RENT, Loc.t("Аренда комнаты"), _num("rent_per_week", 200))
 
 
