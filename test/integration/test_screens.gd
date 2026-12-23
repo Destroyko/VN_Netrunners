@@ -375,7 +375,7 @@ func test_doors_walk_through_the_flat() -> void:
 	room.call("click", "back")
 	assert_eq(room.call("title_text"), "Коридор")
 	room.call("click", "door_neighbor")
-	assert_string_contains(_thought(), "Заперто")
+	assert_string_contains(_thought(), "Закрыто")
 	DialogueManager.advance()
 	room.call("click", "door_kitchen")
 	await wait_process_frames(1)
