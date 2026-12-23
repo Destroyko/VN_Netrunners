@@ -48,6 +48,17 @@ def write(path, pixels):
     out.close()
 
 
+def widen_beacons(ident, reach=2):
+    """Красный огонь в номерах шире самого огня: иначе середина мигает, а край свечения горит всегда."""
+    out, red = ident.copy(), np.rint(ident[..., 2] * 255) == 2
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            spot = np.roll(red, (dy, dx), (0, 1))
+            out[spot] = np.roll(ident, (dy, dx), (0, 1))[spot]
+    out[red] = ident[red]
+    return out
+
+
 def shot(scene, path, samples, raw=False):
     scene.eevee.taa_render_samples = samples
     scene.render.filter_size = 0.01 if raw else 1.5
@@ -57,6 +68,22 @@ def shot(scene, path, samples, raw=False):
     scene.update_tag()
     bpy.ops.render.render(write_still=True)
     return read(path)
+
+
+def share_houses(scene):
+    """Каждый дом центра и каждая высотка — ровно в одном плане: полосы перекрываются, и на краю пути башня двоилась бы."""
+    bpy.context.view_layer.update()
+    into, owner = scene.camera.matrix_world.inverted(), {}
+    for obj in bpy.data.collections["houses"].objects:
+        if obj.name == "houses":
+            continue
+        depth = [-(into @ (obj.matrix_world @ Vector(c))).z for c in obj.bound_box]
+        near, far = min(depth), max(depth)
+        # Берём план, где дом помещается целиком, иначе граница полосы его разрежет; из двух — ближний.
+        inside = {name: min(far, end) - max(near, start) for name, (start, end, _) in LAYERS.items()}
+        best = max(inside.values())
+        owner[obj] = [name for name, size in inside.items() if size > best - 0.5][-1]
+    return owner
 
 
 def lanes(scene, travels, blend):
@@ -137,10 +164,13 @@ def main():
         c.hide_render = False
 
     scene.render.film_transparent = True
+    owner = share_houses(scene)
     for name, (start, end, middle) in LAYERS.items():
         travel = round(focus * VIEWS[args.view]["path"] / middle / 4) * 4
         frame(travel)
         cam.clip_start, cam.clip_end = start, end
+        for obj, home in owner.items():
+            obj.hide_render = home != name
         scene["city_light"] = 0.0
         base = shot(scene, work / "base.png", args.samples)
         scene["city_light"] = 1.0
@@ -150,10 +180,12 @@ def main():
         scene["city_pass"] = 0.0
         write(args.out / f"{name}_base.png", base)
         write(args.out / f"{name}_light.png", (lit[..., :3] * lit[..., 3:] - base[..., :3] * base[..., 3:]))
-        write(args.out / f"{name}_id.png", ident[..., :3] * (ident[..., 3:] > 0.5))
+        write(args.out / f"{name}_id.png", widen_beacons(ident[..., :3] * (ident[..., 3:] > 0.5)))
         layers.append({"id": name, "y": 0, "travel": travel, "haze": 0, **AIR.get(name, {})})
         print("план", name, "ход", travel, flush=True)
     cam.clip_start, cam.clip_end = 5, 200000
+    for obj in owner:
+        obj.hide_render = False
     roads = lanes(scene, {row["id"]: row["travel"] for row in layers}, Path(bpy.data.filepath))
     for row in layers:
         if roads.get(row["id"]):

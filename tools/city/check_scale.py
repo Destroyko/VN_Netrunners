@@ -37,7 +37,19 @@ def main():
         key = (round(x, 1), round(y, 1))
         first.setdefault(key, set()).add(round(z, 1))
     bad, checked, floors = [], 0, []
+    center = next(i for i, d in enumerate(json.loads((HERE / "districts.json").read_text(encoding="utf-8"))["districts"])
+                  if d["id"] == "center")
     for n, b in enumerate(city["buildings"]):
+        if b["d"] == center:
+            checked += 1
+            obj = bpy.data.objects.get(f"city_b_{n}")
+            # Шпили и надстройки поднимаются над крышей, но не больше чем на треть дома; ниже данных дом быть не может.
+            top = max((v.co.z for v in obj.data.vertices), default=0) if obj else 0
+            if not b["h"] - 1.5 <= top <= b["h"] * 1.35 + 8:
+                bad.append((n, "центр, высота в данных", b["h"], "у модели", round(top, 1)))
+            elif b["h"] > 7 and obj["city_floors"] and not FLOOR[0] <= obj["city_floor_h"] <= FLOOR[1]:
+                bad.append((n, "центр, этаж", round(obj["city_floor_h"], 1)))
+            continue
         ends = [first.get((round(-x, 1), round(y, 1))) for x, y in b["r"][0]]
         ends = [e for e in ends if e]
         if not ends or b["h"] >= 75:

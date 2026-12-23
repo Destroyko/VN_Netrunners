@@ -2,7 +2,7 @@
 
 Запуск:  blender -b --factory-startup -P tools/city/build_scene.py -- [--blend <куда.blend>]
 
-Башни здесь временные: их места займут модели из city_models.blend.
+Дома центра — отдельные объекты из dress.py (docs/art/city-models.md), остальной город — один меш.
 Город сразу зеркальный, как принятая карта. Свойства сцены: city_clock 0…1 — цикл мерцания, city_light 0…1 — все огни.
 """
 import argparse
@@ -25,7 +25,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import relief as R  # noqa: E402
 from city_look import CELL_H, CELL_W, apply_look, ground_material, house_material, lamp_material  # noqa: E402
-from render_city import CROWNS, WINDOWS, blackout, enlarge, horizon_streets  # noqa: E402
+from render_city import WINDOWS, blackout, enlarge, horizon_streets  # noqa: E402
 
 BLEND = HERE.parents[1] / "assets/_source/blockout/city_scene.blend"
 WALLS = [(0.40, 0.30, 0.25), (0.46, 0.38, 0.31), (0.34, 0.32, 0.33), (0.42, 0.40, 0.38), (0.30, 0.24, 0.23)]
@@ -147,23 +147,21 @@ def build_houses(city, districts, relief, eye, honest):
     """honest — настоящие размеры (меню, финал). Иначе низкие дома увеличены, как на принятой карте."""
     size_of = (lambda b: (b["r"], b["h"])) if honest else enlarge
     rng = random.Random(3)
-    mesh, beacons, ranks = Mesh(), [], {}
+    mesh, beacons, high = Mesh(), [], []
     center = next(i for i, d in enumerate(districts) if d["id"] == "center")
-    for rank, b in enumerate(sorted((b for b in city["buildings"] if b["d"] == center), key=lambda b: -b["h"])[:12]):
-        ranks[id(b)] = rank
     rows = []
     for b in city["buildings"]:
         rings, height = size_of(b)
-        rows.append((ccw([(-x, y) for x, y in rings[0]]), height, b["d"], b["k"], ranks.get(id(b)), rings[0][0]))
+        rows.append((ccw([(-x, y) for x, y in rings[0]]), height, b["d"], b["k"], rings[0][0]))
     for x, y, wide, deep, angle, h in city["outskirts"]:
         c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
         ring = [(x + c * u * wide / 2 - s * v * deep / 2, y + s * u * wide / 2 + c * v * deep / 2)
                 for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        rows.append((ccw([(-px, py) for px, py in ring]), size_of({"r": [ring], "h": h})[1], -1, -1, None, (x, y)))
+        rows.append((ccw([(-px, py) for px, py in ring]), size_of({"r": [ring], "h": h})[1], -1, -1, (x, y)))
     middle = np.array([np.mean(r[0], axis=0) for r in rows])
     ground = relief.at(middle[:, 0], middle[:, 1])
     towers = []
-    for (ring, height, d, k, rank, spot), (cx, cy), z in zip(rows, middle, ground):
+    for (ring, height, d, k, spot), (cx, cy), z in zip(rows, middle, ground):
         tall = height >= TOWER_FROM
         away = math.hypot(cx - eye[0], cy - eye[1])
         wall = [c * rng.uniform(0.8, 1.15) for c in rng.choice(GLASS if height > 45 else WALLS)]
@@ -174,16 +172,19 @@ def build_houses(city, districts, relief, eye, honest):
         if d == center and height >= SITE_FROM:
             towers.append(dict(x=round(float(cx), 1), y=round(float(cy), 1), z=round(z, 1), height=round(height, 1),
                                ring=[[round(float(px - cx), 1), round(float(py - cy), 1)] for px, py in ring]))
+        if d == center:
+            continue                    # эти дома ставит build_center()
         area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
         if tall:
+            # Отдельным мешем: render_layers.py кладёт высокий дом ровно в один план.
+            whole, mesh = mesh, Mesh()
             step, narrow = z + height * rng.uniform(0.62, 0.86), shrink(ring, rng.uniform(0.7, 0.86))
             mesh.prism(ring, z - 8, step, wall, light, ident, roof, base=z)
             mesh.prism(narrow, step, top, wall, light, ident, roof, base=z)
             dress_roof(mesh, narrow, top, roof, ident3, rng, height)
-            if rank in CROWNS:
-                glow = [c * 1.3 for c in rng.choice(WINDOWS["center"]["colors"])]
-                mesh.prism(shrink(narrow, 1.01), top - 3, top + 2, wall, (*glow, 2.0), ident, base=top + 3)
             beacons.append((float(cx), float(cy), top + 8, d))
+            high.append(mesh)
+            mesh = whole
             continue
         mesh.prism(ring, z - 8, top, wall, light, ident, None, base=z)
         if len(ring) == 4 and area < 420 and height < 24 and away < 7000:
@@ -192,7 +193,33 @@ def build_houses(city, districts, relief, eye, honest):
         mesh.cap(ring, top, roof, ident3)
         if area > 260 and away < 4500:
             dress_roof(mesh, ring, top, roof, ident3, rng, height)
-    return mesh, beacons, towers
+    return mesh, beacons, towers, high
+
+
+def build_center(districts, relief, collections):
+    """Дома центра из данных карты: честные размеры для меню и финала, увеличенные низкие — для карты."""
+    import city_materials
+    import dress
+
+    number = next(i for i, d in enumerate(districts, 1) if d["id"] == "center")
+    materials = city_materials.make(BLEND.parent / "city_ads.png")
+    for mat in materials:
+        # Номер квартала в проход city_pass: библиотека его не знает, он приходит со свойством объекта.
+        nodes = mat.node_tree.nodes
+        code = next(n for n in nodes if n.bl_idname == "ShaderNodeCombineColor" and any(
+            link.to_node.bl_idname == "ShaderNodeEmission" for link in n.outputs[0].links))
+        attr, part = nodes.new("ShaderNodeAttribute"), nodes.new("ShaderNodeMath")
+        attr.attribute_name, attr.attribute_type = "city_district", "OBJECT"
+        part.operation, part.inputs[1].default_value = "DIVIDE", 255.0
+        mat.node_tree.links.new(attr.outputs["Fac"], part.inputs[0])
+        mat.node_tree.links.new(part.outputs[0], code.inputs[0])
+    count = 0
+    for name, honest in (("houses", True), ("houses_map", False)):
+        for _, house, (x, y), _ in dress.center_houses(honest):
+            obj = house.build(materials, collections[name])
+            obj.location, obj["city_district"] = (x, y, float(relief.at(x, y))), number
+            count += 1
+    return count
 
 
 def build_trees(kind, relief, eye):
@@ -399,10 +426,13 @@ def main():
     done(f"мостов {len(found)}")
     material = house_material()
     for name, honest in (("houses_map", False), ("houses", True)):
-        houses, beacons, towers = build_houses(city, DISTRICTS, relief, eye, honest)
+        houses, beacons, towers, high = build_houses(city, DISTRICTS, relief, eye, honest)
         houses.build(name, material, collections[name])
+        for k, tower in enumerate(high):
+            tower.build(f"{name}_high_{k}", material, collections[name])
         done(f"{name}: граней {len(houses.faces)}")
     collections["houses_map"].hide_render = True
+    done(f"домов центра в двух наборах: {build_center(DISTRICTS, relief, collections)}")
     build_trees(painted["inner_kind"] * (1 - water["inner"]), relief, eye).build("trees", material, collections["ground"])
     build_bridges(found, relief).build("bridges", material, collections["bridges"])
     lamps = build_lamps(city, relief, eye, water["inner"])
