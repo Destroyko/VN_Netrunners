@@ -15,6 +15,13 @@ const STEPS: int = 90
 var walker: StoryWalker
 
 
+## Этапы частями; `CHAOS_PART=0..3` — только одна (части можно гонять параллельно).
+static func _stage_parts() -> Array:
+	var parts: Array = [STAGES.slice(0, 4), STAGES.slice(4, 7), STAGES.slice(7, 10), STAGES.slice(10)]
+	var only: String = OS.get_environment("CHAOS_PART")
+	return parts if only.is_empty() else [parts[int(only)]]
+
+
 static func _seeds() -> Array:
 	var bounds: PackedStringArray = OS.get_environment("CHAOS_SEEDS").split("-", false)
 	return [1, 2] if bounds.is_empty() else range(int(bounds[0]), int(bounds[bounds.size() - 1]) + 1)
@@ -120,7 +127,7 @@ func test_talk_counts_when_he_was_in_the_kitchen_first() -> void:
 
 
 ## Отошёл от игры на сутки на каждом этапе подряд: этап тот же, дальше играется.
-func test_a_day_away_at_every_stage(at_first: Array = use_parameters([STAGES.slice(0, 7), STAGES.slice(7)])) -> void:
+func test_a_day_away_at_every_stage(at_first: Array = use_parameters(_stage_parts())) -> void:
 	for at: String in at_first:
 		if not await _play_until(at):
 			return
