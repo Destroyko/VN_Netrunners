@@ -46,15 +46,26 @@
 - Вода — `water.py`. Отражения считаются по геометрии: точка воды блестит, если рябь может отбросить огонь в камеру. Поэтому
   дорожки короткие, цвета самого огня, и есть только у башен и фонарей возле берега; остальная вода тёмная. Наклон ряби
   `SLOPE` 0,085 — слабый ветер. Основа — описание бликов NOAA (psl.noaa.gov/outreach/education/science/glitter).
-- Воздух — `atmosphere.py`, общий для дня и ночи. Туман по краям запечён в основу и съедает город раньше границы данных.
-  Дымка (лежит на земле, башни торчат) и облака — два отдельных слоя, над кварталами они реже. Сдвиг проверяется ключом
-  `--drift 400` (метры). Простое смещение PNG годится только на небольшой ход: разрежение над кварталами уедет вместе с
-  ним. Для полноценного движения нужен шейдер с той же формулой.
+- Воздух — `atmosphere.py`, общий для дня и ночи: лёгкая дымка к горизонту запечена в основу, низкий туман (башни из него
+  торчат) и облака — два отдельных слоя, над кварталами они реже. Сдвиг проверяется ключом `--drift 400` (метры). Простое
+  смещение PNG годится только на небольшой ход: разрежение над кварталами уедет вместе с ним. Для полноценного движения
+  нужен шейдер с той же формулой.
+
+## Ракурс и окраины
+
+Основной вид — `low`: высота камеры около 1550 м, наклон 17,5°, горизонт в 9 % от верха кадра. Все кварталы целиком в
+кадре; башни и дома закрывают не больше 17 % площади любого из них, торговый открыт на 88 %. Он самый мелкий для клика:
+около 12 тысяч точек из двух миллионов при 1920×1080.
+
+За подробной частью (`bbox`) город продолжается настоящими данными до 14,5 км: реки, дороги, а дома коробками без
+контура (`outskirts`), только в клине обзора камеры. Дальше до горизонта улицы и дома выдуманные (`horizon_streets()`).
+Сменился ракурс — поправить `outskirts` в `districts.json` и заново выполнить `prepare_city.py`. Прежние ракурсы (`close`,
+`southwest` и другие) остались для сравнения, под них окраины не рассчитаны.
 
 ```
-blender -b -P tools/city/render_city.py -- --out tools/out/night --view close --night
-python tools/city/compose_night.py tools/out/night close tools/out/night.png --mirror --layers tools/out/layers
-python tools/city/compose_night.py tools/out/night close tools/out/night_hover.png --mirror --hover home --labels
+blender -b -P tools/city/render_city.py -- --out tools/out/night --night
+python tools/city/compose_night.py tools/out/night low tools/out/night.png --mirror --layers tools/out/layers
+python tools/city/compose_night.py tools/out/night low tools/out/night_hover.png --mirror --hover home --labels
 ```
 
 ## Как пересобрать
@@ -64,13 +75,13 @@ pip install pyarrow shapely numpy pillow
 python tools/city/fetch_overture.py <папка>          # скачать данные, нужен интернет
 python tools/city/prepare_city.py <папка>            # -> city.json.gz
 blender -b -P tools/city/render_city.py -- --out tools/out/city --variants all,hover:trade --blend tools/out/city/city.blend
-python tools/city/compose_city.py tools/out/city southwest all tools/out/city/city_all.png --labels
-python tools/city/compose_city.py tools/out/city southwest hover:trade tools/out/city/city_hover.png --labels
+python tools/city/compose_city.py tools/out/city low all tools/out/city/city_all.png --labels
+python tools/city/compose_city.py tools/out/city low hover:trade tools/out/city/city_hover.png --labels
 ```
 
 Первые два шага нужны, только если меняется город или контуры кварталов: `city.json.gz` уже лежит в папке.
 `compose_city.py` кладёт рядом и маску кварталов (`*_mask.png`, номер квартала по порядку в `districts.json`).
-Проверено на модуле `bpy` 5.3.1, 1920×1080, 24 сэмпла: около полутора минут на четырёх ядрах.
+Проверено на модуле `bpy` 5.3.1, 1920×1080, 24 сэмпла: примерно минута-две на четырёх ядрах.
 
 ## Лицензия данных
 

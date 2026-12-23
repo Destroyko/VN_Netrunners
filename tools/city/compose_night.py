@@ -14,13 +14,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-from atmosphere import Atmosphere, over
+from atmosphere import Atmosphere, haze_amount, over, sky_gradient, smooth
 from compose_city import DEPTH_SCALE, HERE, draw_labels, edges
 from water import Water
 
 SKY_TOP, SKY_LOW = np.array([9, 12, 28.0]), np.array([66, 54, 84.0])
-FOG_START, FOG_END = 5200, 12500
-HORIZON = 0.24
+FOG = (5200, 30000, 0.8)
+# Огни дымка гасит слабее, чем землю: у горизонта от города остаётся полоса света.
+LIGHT_LOSS = 0.5
 # Фонари: цвет, сила и зарево над кварталом. Светится улица, башни над ней тёмные. None — остальной город.
 LAMPS = {
     "home": ((255, 184, 104), 0.72, 1.35),
@@ -55,7 +56,10 @@ def soften(light, amount=0.7):
     kernel = np.array([0.06, 0.24, 0.40, 0.24, 0.06], np.float32)
     soft = light
     for axis in (0, 1):
-        soft = sum(k * np.roll(soft, i - 2, axis=axis) for i, k in enumerate(kernel))
+        # Края повторяем, а не заворачиваем: иначе огни нижней кромки вылезут в небе.
+        wide = np.pad(soft, [(2, 2) if a == axis else (0, 0) for a in range(3)], mode="edge")
+        size = soft.shape[axis]
+        soft = sum(k * wide.take(range(i, i + size), axis=axis) for i, k in enumerate(kernel))
     return light * (1 - amount) + soft * amount * 1.5
 
 
@@ -79,9 +83,9 @@ def splat(layer, u, v, colors):
 
 def visible(points, depth):
     h, w = depth.shape
-    x, y = (points[:, 0] * w).astype(int), (points[:, 1] * h).astype(int)
+    x, y = (points[:, 0] * w).astype(int).clip(0, w - 1), (points[:, 1] * h).astype(int).clip(0, h - 1)
     seen = depth[y, x]
-    return points[(seen <= 0) | (points[:, 2] < seen + OCCLUSION_GAP)]
+    return points[(seen <= 0) | (seen >= DEPTH_SCALE * 0.99) | (points[:, 2] < seen + OCCLUSION_GAP)]
 
 
 def water_mask(ident):
@@ -97,8 +101,9 @@ def light_layers(folder, view, depth, ident, base, districts, mask, air, water):
     cars = visible(np.array(points["cars"], np.float32), depth)
     h, w = depth.shape
     # Свет фонарей на воду не ложится пятном, а воздух над ней светится слабее.
-    dry = np.where(water.mask, 0.0, 1.0)[..., None]
-    fade = (1 - np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1) * 0.85)[..., None] * (1 - air.edge)[..., None]
+    # Вдали воздух между нами и рекой светится сам, и чёрной она уже не бывает.
+    dry = np.where(water.mask, smooth(depth, 6500, 12000), 1.0)[..., None]
+    fade = np.where(depth <= 0, 1, 1 - haze_amount(depth, *FOG) * LIGHT_LOSS)[..., None]
     albedo = 0.25 + base / 110
 
     looks = np.array([np.array(LAMPS[n][0]) * LAMPS[n][1] for n in [None] + [d["id"] for d in districts]])
@@ -119,7 +124,7 @@ def light_layers(folder, view, depth, ident, base, districts, mask, air, water):
             colors = np.where(cars[:, 3:4] > 0, CAR_TO_US, CAR_AWAY) * 0.35
             splat(street, cars[:, 0], cars[:, 1], colors * (4300 / cars[:, 2:3]))
             colors = np.where(roads[:, 3:4] > 0, ARTERY_TO_US, ARTERY_AWAY) * ARTERY_POWER
-            splat(street, roads[:, 0], roads[:, 1], colors * (4300 / roads[:, 2:3]))
+            splat(street, roads[:, 0], roads[:, 1], colors * np.minimum(4300 / roads[:, 2:3], 2) ** 2)
         # Лужи света на земле и стенах, потом общее зарево над кварталом.
         ground = blur(street * 3, 9) * 2.4 * albedo * dry
         sharp = compress(soften(light, 0.45)) + soften(street)
@@ -141,13 +146,8 @@ def night_base(folder, view, ident, depth, air, water):
     image = color * np.array([0.34, 0.40, 0.54]) * (1 - line)
     # Вода темнее берега: сверху она отражает почти чёрное ночное небо.
     image = np.where(water.mask[..., None], (image * 0.45 + np.array(WATER) * 0.55) * water.ripples(), image)
-    # Дымка и небо — один градиент: горизонт светлее, край модели и земли не виден.
-    rows = np.linspace(0, 1, len(depth))
-    k = np.clip(rows / HORIZON, 0, 1)[:, None, None] ** 1.8
-    haze = SKY_TOP * (1 - k) + SKY_LOW * k
-    fog = np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1)
-    fog = np.where(depth <= 0, 1, 1 - (1 - fog) * (1 - air.edge))[..., None]
-    image = image * (1 - fog) + haze * fog
+    fog = haze_amount(depth, *FOG)[..., None]
+    image = image * (1 - fog) + sky_gradient(depth, SKY_TOP, SKY_LOW) * fog
     return image.astype(np.float32)
 
 

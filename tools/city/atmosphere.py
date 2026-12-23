@@ -1,4 +1,4 @@
-"""Туман по краям города, низкая дымка и облака — общее для compose_city.py и compose_night.py.
+"""Дымка к горизонту, низкий туман и облака — общее для compose_city.py и compose_night.py.
 
 Плотность считается в координатах города, а не кадра: дымка лежит на земле в перспективе, башни из неё торчат.
 """
@@ -7,15 +7,26 @@ import json
 import numpy as np
 from PIL import Image, ImageFilter
 
-# Границы данных (метры от origin): за ними пустая земля, поэтому туман съедает город раньше края.
-EDGE = dict(west=-3130, east=4480, south=-2990, north=3650)
-EDGE_WIDTH = 1500
 CITY_CENTER = np.array([420.0, 300.0])
 MIST_HEIGHT = 45
 CLOUD_Z = 650
 # Доля дымки, которая остаётся над кварталами: их надо видеть и под наведением.
 MIST_OVER_DISTRICT, CLOUDS_OVER_DISTRICT = 0.35, 0.12
 FAR = 60000
+
+
+def haze_amount(depth, start, end, most):
+    """Дымка густеет с расстоянием, но до конца город не прячет; небо — полностью цвет дымки."""
+    t = np.clip((depth - start) / (end - start), 0, 1)
+    return np.where(depth <= 0, 1, most * (1 - (1 - t) ** 2))
+
+
+def sky_gradient(depth, top, low):
+    """Небо темнеет вверх от настоящего горизонта: он там, где кончается земля."""
+    h = len(depth)
+    horizon = max(int(np.nonzero((depth > 0).mean(axis=1) > 0.5)[0][0]), 1)
+    k = np.clip(np.arange(h) / horizon, 0, 1)[:, None, None]
+    return top * (1 - k) + low * k
 
 
 def smooth(x, a, b):
@@ -63,7 +74,7 @@ def soft_mask(mask, radius=12):
 
 
 class Atmosphere:
-    """edge — туман по краям (0..1), mist и clouds — непрозрачность двух подвижных слоёв."""
+    """mist и clouds — непрозрачность двух подвижных слоёв."""
 
     def __init__(self, camera_path, depth, mask, drift=0.0):
         camera = json.loads(camera_path.read_text(encoding="utf-8"))
@@ -76,17 +87,9 @@ class Atmosphere:
         districts = soft_mask(mask)
         self.camera, self.x, self.y = camera, x, y
 
-        # Расстояние до края данных, изломанное шумом: прямая граница превращается в клочья.
-        ragged = (sample(big, x, y, 5200) - 0.5) * 1500
-        inside = [x - EDGE["west"], EDGE["east"] - x, y - EDGE["south"], EDGE["north"] - y]
-        cover = np.ones_like(x)
-        for gap in inside:
-            cover = cover * smooth(gap + ragged, 150, EDGE_WIDTH)
-        self.edge = (1 - cover) * (1 - 0.7 * districts)
-
         noise = 0.6 * sample(big, x + drift, y, 4200) + 0.4 * sample(small, x - drift * 0.5, y, 1700)
         ground = np.exp(-np.clip(z, 0, None) / MIST_HEIGHT)
-        # Вдали луч скользит вдоль земли, и шум сжимается в полосы: там хватает краевого тумана.
+        # Вдали луч скользит вдоль земли, и шум сжимается в полосы: там хватает общей дымки.
         near = 1 - smooth(dist, 6500, 9500)
         self.mist = smooth(noise, 0.40, 0.72) * ground * near * 0.62 * (1 - (1 - MIST_OVER_DISTRICT) * districts)
 
@@ -97,7 +100,7 @@ class Atmosphere:
         noise = 0.65 * sample(big, cx + drift * 2, cy, 5600) + 0.35 * sample(small, cx + drift * 2, cy, 2100)
         away = np.hypot(cx - CITY_CENTER[0], cy - CITY_CENTER[1])
         self.clouds = (smooth(noise, 0.46, 0.76) * smooth(away, 1500, 3000) * (1 - smooth(reach, 5500, 9000))
-                       * (reach < dist) * 0.72 * (1 - (1 - CLOUDS_OVER_DISTRICT) * districts))
+                       * (reach < dist) * 0.58 * (1 - (1 - CLOUDS_OVER_DISTRICT) * districts))
 
 
 def over(image, color, alpha):

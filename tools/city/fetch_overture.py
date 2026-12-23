@@ -47,7 +47,7 @@ def read_group(s3, job, bbox):
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    bbox = json.loads((HERE / "districts.json").read_text(encoding="utf-8"))["bbox"]
+    bbox = json.loads((HERE / "districts.json").read_text(encoding="utf-8"))["wide_bbox"]
     s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
     for theme, kind in LAYERS:
         root = f"overturemaps-us-west-2/release/{RELEASE}/theme={theme}/type={kind}/"

@@ -33,8 +33,10 @@ LAMP_STEP_SMALL = 48
 CAR_STEP = {"motorway": 42, "trunk": 46, "primary": 60, "secondary": 90}
 # Главные ленты света: сквозь весь город, от переднего плана до горизонта.
 ARTERIES = {"Penn-Lincoln Parkway East", "Penn-Lincoln Parkway West", "Parkway North", "Veterans Bridge",
-            "Crosstown Boulevard", "Fort Pitt Bridge", "East Carson Street", "West Carson Street"}
+            "Allegheny Valley Expressway", "Crosstown Boulevard", "Fort Pitt Bridge", "East Carson Street", "West Carson Street"}
 ARTERY_STEP = 11
+# Окраины: только то, что попадает в кадр, дома — коробками без контура, мелочь пропускаем.
+OUTSKIRT_MIN_AREA = 85
 # На какой полосе у границы (в обе стороны) свет квартала смешивается с остальным городом.
 BORDER = 230
 GREEN = {"park", "cemetery", "recreation_ground", "grass", "nature_reserve", "golf_course", "garden"}
@@ -63,6 +65,21 @@ def polygons(geom):
 def rings(poly):
     return [[[round(x, 1), round(y, 1)] for x, y in ring.coords[:-1]]
             for ring in [poly.exterior, *poly.interiors]]
+
+
+def in_view(x, y):
+    """Клин обзора камеры из districts.json с запасом по бокам."""
+    view = CFG["outskirts"]
+    dx, dy = x - view["eye"][0], y - view["eye"][1]
+    turn = (math.degrees(math.atan2(dx, dy)) - view["look"] + 180) % 360 - 180
+    return math.hypot(dx, dy) < view["far"] and abs(turn) < view["half_angle"]
+
+
+def outskirt_box(poly, height):
+    """Дом окраины: [x, y, ширина, глубина, угол, высота]."""
+    a, b, c = list(poly.minimum_rotated_rectangle.exterior.coords)[:3]
+    return [round((a[0] + c[0]) / 2), round((a[1] + c[1]) / 2), round(math.dist(a, b)), round(math.dist(b, c)),
+            round(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))), round(height)]
 
 
 def triangles(geom):
@@ -103,12 +120,12 @@ def light_look(point, districts, rng):
     return index if rng.random() < (gap + BORDER) / (2 * BORDER) else -1
 
 
-def arteries(geoms, names, frame):
+def arteries(geoms, names):
     """Точки главных магистралей [x, y, dx, dy]: направление движения отличает фары от габаритов."""
     points = []
     # Тоннели не вырезаем: холмов в модели нет, дорога там лежит на виду.
     for line, name in zip(geoms, names):
-        if not name or name["primary"] not in ARTERIES or not frame.intersects(line):
+        if not name or name["primary"] not in ARTERIES or not any(in_view(*c) for c in line.coords):
             continue
         for k in range(int(line.length / ARTERY_STEP)):
             p, q = line.interpolate(k * ARTERY_STEP), line.interpolate(k * ARTERY_STEP + 2)
@@ -121,7 +138,7 @@ def street_lights(geoms, classes, frame, districts, rng):
     """Фонари [x, y, квартал, шоссе ли, чьим светом] и машины [x, y, едет к нам (1) или от нас (0)]."""
     lamps, cars = [], []
     for line, kind in zip(geoms, classes):
-        if kind not in ROADS or not frame.intersects(line):
+        if kind not in ROADS or not (frame.intersects(line) or any(in_view(*c) for c in line.coords)):
             continue
         big = int(kind in ("motorway", "trunk"))
         for x, y, _ in along(line, LAMP_STEP.get(kind, LAMP_STEP_SMALL), ROADS[kind] / 2, rng):
@@ -138,14 +155,19 @@ def main():
     folder = sys.argv[1]
     rng = random.Random(7)
     districts = [Polygon([((x - LON0) * KX, (y - LAT0) * KY) for x, y in d["outline"]]) for d in CFG["districts"]]
-    west, south, east, north = CFG["bbox"]
-    frame = Polygon([((x - LON0) * KX, (y - LAT0) * KY)
-                     for x, y in [(west, south), (east, south), (east, north), (west, north)]])
+    frame, wide = (Polygon([((x - LON0) * KX, (y - LAT0) * KY) for x, y in [(w, s), (e, s), (e, n), (w, n)]])
+                   for w, s, e, n in (CFG["bbox"], CFG["wide_bbox"]))
 
     geoms, (heights, floors, under) = load(folder, "building", ["height", "num_floors", "is_underground"])
-    items = []
+    items, outskirts = [], []
     for geom, height, floor, hidden in zip(geoms, heights, floors, under):
-        if not hidden:
+        if hidden:
+            continue
+        x, y = geom.centroid.x, geom.centroid.y
+        if not frame.contains(geom.centroid):
+            if geom.area > OUTSKIRT_MIN_AREA and in_view(x, y):
+                outskirts.append(outskirt_box(geom, height or (floor * FLOOR_M if floor else rng.uniform(6, 10))))
+        else:
             items += [(p.simplify(0.6), height or (floor * FLOOR_M if floor else None)) for p in polygons(geom)]
 
     # Высота неизвестна у большинства мелких домов: берём медиану ближайших известных с похожей площадью.
@@ -165,30 +187,33 @@ def main():
                           "k": light_look(center, districts, rng), "g": int(guessed)})
 
     geoms, _ = load(folder, "water", [])
-    water = unary_union([p for g in geoms for p in polygons(g)]).intersection(frame).simplify(1.5)
+    water = unary_union([p for g in geoms for p in polygons(g)]).intersection(wide).simplify(2)
     geoms, (classes,) = load(folder, "land_use", ["class"])
     green = unary_union([p.buffer(0) for g, c in zip(geoms, classes) if c in GREEN for p in polygons(g)])
-    green = green.intersection(frame).difference(water).simplify(1.5)
+    green = green.intersection(wide).difference(water).simplify(2)
     geoms, (classes, names) = load(folder, "segment", ["class", "names"])
     roads = unary_union([g.buffer(ROADS[c] / 2, cap_style="flat", quad_segs=2)
-                         for g, c in zip(geoms, classes) if c in ROADS])
+                         for g, c in zip(geoms, classes)
+                         if c in ROADS and (frame.intersects(g) or c in LAMP_STEP)])
     lamps, cars = street_lights(geoms, classes, frame, districts, rng)
-    roads = roads.intersection(frame).simplify(0.8)
+    roads = roads.intersection(wide).simplify(1)
     slabs = [triangles(d.difference(water).difference(roads)) for d in districts]
 
     city = {
         "attribution": "© OpenStreetMap contributors (ODbL), via Overture Maps Foundation",
         "buildings": buildings,
+        "outskirts": outskirts,
         "water": triangles(water),
         "green": triangles(green.difference(roads)),
         "roads": triangles(roads),
         "slabs": slabs,
         "lamps": lamps,
         "cars": cars,
-        "arteries": arteries(geoms, names, frame),
+        "arteries": arteries(geoms, names),
     }
     with gzip.open(HERE / "city.json.gz", "wt", encoding="utf-8", compresslevel=9) as f:
         json.dump(city, f, separators=(",", ":"), ensure_ascii=False)
+    print("окраины", len(outskirts))
     print("фонарей", len(lamps), "машин", len(cars))
     print("зданий", len(buildings), "высота угадана у", sum(b["g"] for b in buildings))
     for i, d in enumerate(CFG["districts"]):

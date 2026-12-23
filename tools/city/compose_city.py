@@ -11,14 +11,13 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from atmosphere import Atmosphere, over
+from atmosphere import Atmosphere, haze_amount, over, sky_gradient
 
 HERE = Path(__file__).parent
 FONT = HERE.parents[1] / "assets" / "fonts" / "IBMPlexSans-Variable.ttf"
 SKY_TOP, SKY_LOW = np.array([104, 140, 190.0]), np.array([232, 214, 196.0])
 DEPTH_SCALE = 30000
-FOG_START, FOG_END = 6300, 12500
-HORIZON = 0.2
+FOG = (5500, 32000, 0.86)
 MIST, CLOUDS = (222, 216, 212), (242, 236, 230)
 
 
@@ -36,6 +35,7 @@ def draw_labels(image, mask, districts, only):
     size = image.width // 64
     font = ImageFont.truetype(str(FONT), size)
     draw = ImageDraw.Draw(image)
+    placed = []
     for i, d in enumerate(districts, 1):
         ys, xs = np.nonzero(mask == i)
         if not len(xs) or only not in (None, d["id"]):
@@ -43,6 +43,10 @@ def draw_labels(image, mask, districts, only):
         x, top = int(np.median(xs)), int(np.percentile(ys, 1)) - size * 2
         w = draw.textlength(d["title"], font=font)
         x = min(max(x, int(w / 2) + size), image.width - int(w / 2) - size)
+        # Подпись, которая легла бы на соседнюю, поднимаем выше.
+        while any(abs(x - px) < (w + pw) / 2 + size * 1.6 and abs(top - py) < size * 2.2 for px, py, pw in placed):
+            top -= size // 2
+        placed.append((x, top, w))
         color = tuple(int(c * 255) for c in d["color"])
         draw.line([(x, top + size), (x, int(np.median(ys)))], fill=(250, 250, 250), width=2)
         draw.rectangle([x - w / 2 - size * .6, top - size * .9, x + w / 2 + size * .6, top + size * .9],
@@ -68,15 +72,10 @@ def main():
 
     mask = np.rint(ident[::2, ::2, 1] / 255 * 8).astype(np.uint8)
     air = Atmosphere(args.folder / f"{args.view}_camera.json", depth, mask)
-    fog = np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1)
-    fog = (1 - (1 - fog) * (1 - air.edge))[..., None]
+    fog = haze_amount(depth, *FOG)[..., None]
     line = edges(ident)[..., None] * (1 - fog) ** 2 * 0.45
     image = color * (1 - line) + color * 0.35 * line
-    # Небо и дымка — один градиент, чтобы не было видно края модели и земли.
-    k = np.clip(np.linspace(0, 1, h) / HORIZON, 0, 1)[:, None, None]
-    haze = SKY_TOP * (1 - k) + SKY_LOW * k
-    fog = np.where(depth[..., None] <= 0, 1, fog)
-    image = image * (1 - fog) + haze * fog
+    image = image * (1 - fog) + sky_gradient(depth, SKY_TOP, SKY_LOW) * fog
     image = over(over(image, MIST, air.mist), CLOUDS, air.clouds)
     if args.mirror:
         image, mask = image[:, ::-1], mask[:, ::-1]

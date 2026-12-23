@@ -1,6 +1,6 @@
 """Собирает грубую модель города из city.json.gz и рендерит проходы для compose_city.py.
 
-Запуск:  blender -b -P render_city.py -- --out <папка> [--view southwest] [--width 1920] [--samples 48]
+Запуск:  blender -b -P render_city.py -- --out <папка> [--view low] [--width 1920] [--samples 48]
                                          [--variants all,hover:trade] [--blend city.blend] [--night]
 Подойдёт и модуль bpy:  python render_city.py --out <папка> ...
 
@@ -26,6 +26,8 @@ VIEWS = {
     "northwest": dict(az=318, el=27, dist=5200, target=(420, 250), lens=32),
     "north": dict(az=345, el=27, dist=5400, target=(700, 250), lens=32),
     "southwest": dict(az=222, el=25, dist=5300, target=(400, 330), lens=31),
+    # Основной ракурс: горизонт в кадре узкой полосой, все кварталы целиком и не закрыты башнями.
+    "low": dict(az=226, el=17.5, dist=5150, target=(390, 380), lens=28),
     "close": dict(az=222, el=23, dist=4700, target=(420, 420), lens=28),
 }
 GROUND = (0.30, 0.31, 0.33)
@@ -54,6 +56,8 @@ TALL_H, BEACON_FROM_H = 75, 85
 CROWNS, SIGNED = (0, 3, 6, 11), (0, 3, 5, 6, 9, 11, 14)
 LOW_CENTER_POWER = 0.6
 SIGNS = [(0.20, 0.75, 1.0), (1.0, 0.25, 0.30), (0.35, 1.0, 0.65), (1.0, 0.72, 0.20), (0.80, 0.45, 1.0), (1.0, 1.0, 1.0)]
+# Дальше собранного города, метры от камеры.
+FAR_FROM, FAR_TO, FAR_STREETS = 14000, 48000, 1900
 WINDOW_W, WINDOW_H = 8.0, 7.5
 
 
@@ -300,12 +304,12 @@ def window_light(rng, district, center, tall):
     return (*(c * spec["power"] * dim / 1.25 for c in rng.choice(spec["colors"])), lit)
 
 
-def build_city(city, districts, variants, toward):
+def build_city(city, districts, variants, toward, cam):
     rng = random.Random(3)
     mat = make_material()
     keys = ["c_" + v for v in variants]
     ground = MeshBuilder(keys)
-    big = 30000
+    big = 100000
     ground.cap([[(-big, -big), (big, -big), (big, big), (-big, big)]], -1.0, {k: GROUND for k in keys}, (0, 0, 0.1))
     for name, z, color, code in [("water", 0.0, WATER, 0.05), ("green", 0.3, GREEN, 0.15), ("roads", 1.2, ROAD, 0.2)]:
         ground.flat(city[name], z, {k: color for k in keys}, (0, 0, code))
@@ -331,8 +335,33 @@ def build_city(city, districts, variants, toward):
         if id(b) in ranks:
             houses.code = ident[1]
             dress_tower(houses, rng, rings[0], height, toward, ranks[id(b)])
+    far = [(x + 25, y + 25, rng.uniform(25, 90), rng.uniform(20, 60), 20, rng.uniform(7, 16))
+           for x, y, *_ in horizon_streets(cam, random.Random(9))[::2]]
+    for x, y, wide, deep, angle, h in city["outskirts"] + far:
+        c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+        ring = [(x + c * u * wide / 2 - s * v * deep / 2, y + s * u * wide / 2 + c * v * deep / 2)
+                for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        rings, height = enlarge({"r": [ring], "h": h})
+        base = mix(rng.choice(WALLS), (0.5, 0.5, 0.5), rng.uniform(0, 0.35))
+        ident = (rng.uniform(0.1, 1), 0, 0.95)
+        houses.walls(rings, 0, height, {k: base for k in keys}, ident, 0.0, window_light(rng, None, (x, y), False))
+        houses.cap(rings, height, {k: mix(base, (0.36, 0.35, 0.37), 0.45) for k in keys}, ident)
     houses.build("houses", mat)
     return mat
+
+
+def horizon_streets(cam, rng):
+    """Город за краем данных: выдуманные улицы, на каждой точке фонарь, у каждой второй дом. К горизонту их сжимает в полосу сама перспектива."""
+    bpy.context.view_layer.update()
+    look = math.atan2(-cam.location.x, -cam.location.y)
+    points = []
+    for _ in range(FAR_STREETS):
+        turn, far = look + rng.uniform(-0.75, 0.75), FAR_FROM * (FAR_TO / FAR_FROM) ** rng.random()
+        x, y = cam.location.x + math.sin(turn) * far, cam.location.y + math.cos(turn) * far
+        along, step = rng.choice((0.35, 0.35 + math.pi / 2)) + rng.gauss(0, 0.12), rng.uniform(45, 90)
+        for k in range(rng.randint(8, 26)):
+            points.append((x + math.sin(along) * step * k, y + math.cos(along) * step * k, -1, 0, -1))
+    return points
 
 
 def save_points(scene, city, districts, path):
@@ -342,7 +371,8 @@ def save_points(scene, city, districts, path):
     result = {}
     for name, z in (("lamps", 9), ("cars", 3)):
         rows = []
-        for x, y, *rest in city[name]:
+        extra = horizon_streets(cam, random.Random(9)) if name == "lamps" else []
+        for x, y, *rest in city[name] + extra:
             if name == "lamps" and rest[2] == slums and blackout(x, y):
                 continue
             point = Vector((x, y, z))
@@ -398,7 +428,7 @@ def setup_scene(view, width):
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     cam.location = target + offset
     cam.rotation_euler = (-offset).to_track_quat("-Z", "Y").to_euler()
-    cam.data.lens, cam.data.clip_end = v["lens"], 60000
+    cam.data.lens, cam.data.clip_end = v["lens"], 300000
     scene.collection.objects.link(cam)
     scene.camera = cam
 
@@ -431,7 +461,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--view", default="southwest", choices=VIEWS)
+    ap.add_argument("--view", default="low", choices=VIEWS)
     ap.add_argument("--width", type=int, default=1920)
     ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--variants", default="all")
@@ -448,7 +478,7 @@ def main():
     variants = ["night"] if args.night else args.variants.split(",")
     scene = setup_scene(args.view, args.width)
     az = math.radians(VIEWS[args.view]["az"])
-    mat = build_city(city, districts, variants, (math.sin(az), math.cos(az)))
+    mat = build_city(city, districts, variants, (math.sin(az), math.cos(az)), scene.camera)
     save_camera(scene.camera, out / f"{args.view}_camera.json")
 
     if args.night:
