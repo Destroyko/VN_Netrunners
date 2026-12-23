@@ -35,6 +35,11 @@
       "thought": true,
       "text": "Фух… Вроде всё.",
       "image": "",
+      "effects": [
+        {
+          "set_energy": 8
+        }
+      ],
       "next": "l05"
     },
     "l05": {

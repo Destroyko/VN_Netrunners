@@ -17,6 +17,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	NeedsManager.always_on = false
+	Engine.time_scale = 1.0
 	DialogueManager.clear()
 	GameState.reset()
 	Clock.reset_pauses()
@@ -359,3 +361,88 @@ func test_sleep_button_says_why_not() -> void:
 	assert_eq(Clock.total_minutes(), before, "не лёг")
 	assert_true((app.get_node("Hint") as Label).visible)
 	assert_string_contains((app.get_node("Hint") as Label).text, "Рано")
+
+
+## Шаги вечера первого дня, от разобранных вещей до «Лечь спать»: этап → что делает игрок.
+func _evening_step() -> void:
+	match _stage():
+		"pc":
+			if not PcPower.is_on():
+				PcPower.power_on()
+			EventBus.emergency_console_shown.emit()
+			_read("dlg_day1_pc_error")
+		"ask":
+			_go("loc_corridor")
+			_go("loc_roommate_room")
+			if _playing() == "dlg_day1_knock":
+				_read("dlg_day1_knock")
+			_ask("Сломанный ПК")
+			_read("dlg_day1_usb")
+			_go("loc_corridor")
+			_go("loc_room")
+		"install":
+			Room.insert(Inventory.first_uid(FLASH), Filesystem.for_node(Network.HOME_ID))
+			PcPower.reboot()
+			_read("dlg_day1_installed")
+		"eject":
+			Room.eject()
+			_read("dlg_day1_ejected")
+		"return_usb":
+			_go("loc_corridor")
+			_go("loc_roommate_room")
+			_ask("Вернуть флешку")
+			_read("dlg_day1_usb_return")
+		"go_back":
+			_go("loc_corridor")
+			_go("loc_room")
+			_read("dlg_day1_bedtime")
+
+
+func _unpacked() -> void:
+	NeedsManager.always_on = true
+	_read("dlg_intro_short")
+	_open_room()
+	_read("dlg_day1_meet")
+	_go("loc_room")
+	_read("dlg_day1_room")
+
+
+## Вещи разобраны — сил почти нет, но на весь вечер хватает с запасом (разработчик, 23.12.2026).
+func test_tired_after_unpacking_but_the_evening_fits() -> void:
+	_unpacked()
+	assert_almost_eq(Needs.energy(), 8.0, 0.01)
+	var from: int = Clock.total_minutes()
+	while _stage() != "sleep":
+		_evening_step()
+	var spent: int = Clock.total_minutes() - from
+	gut.p("вечер без ходьбы: %d мин, осталось энергии %.1f, часов %.1f" % [spent, Needs.energy(), Needs.hours_left()])
+	assert_gt(Needs.hours_left(), 3.0, "на лишнюю ходьбу — не меньше трёх игровых часов")
+	Rest.sleep_until(8 * 60)
+	assert_true(GameState.is_quest_completed(QUEST))
+	assert_gt(Needs.energy(), 80.0, "к утру силы вернулись (сколько именно — решает день 2)")
+
+
+## Доходил до нуля на любом шаге — просыпается у себя и доигрывает вечер, тупика нет.
+func test_passing_out_that_evening_is_not_a_dead_end(at: String = use_parameters(["pc", "ask", "install", "eject", "return_usb", "go_back", "sleep"])) -> void:
+	_unpacked()
+	while _stage() != at:
+		_evening_step()
+	# Занавес вырубания идёт в реальном времени — прокручиваем быстрее.
+	Engine.time_scale = 20.0
+	Clock.advance(5 * 60)
+	await wait_process_frames(3)
+	if NeedsManager.is_pass_out_pending():
+		await wait_for_signal(EventBus.woke_after_pass_out, 15.0)
+	await wait_process_frames(3)
+	assert_gt(Needs.energy(), 80.0, "выспался")
+	assert_eq(Locations.current(), "loc_room", "проснулся у себя")
+	if _playing() == "dlg_day1_bedtime":
+		_read("dlg_day1_bedtime")
+	for i: int in 10:
+		if _stage() == "sleep" or GameState.is_quest_completed(QUEST):
+			break
+		_evening_step()
+	if not GameState.is_quest_completed(QUEST):
+		assert_eq(_stage(), "sleep")
+		Rest.sleep_until(8 * 60)
+	assert_true(GameState.is_quest_completed(QUEST), "после «%s» день закончен" % at)

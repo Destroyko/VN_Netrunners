@@ -3,7 +3,7 @@ extends Node
 ##   godot --path . res://tools/shot_story.tscn [-- old]
 ## `old` — с прежним прологом (dlg_intro); `intro` — только пролог, до первой реплики в квартире;
 ## `arrival` — пролог и заселение, до обжитой комнаты; `visit` — сразу визит к соседке за флешкой;
-## `day2` — сразу второй день, от звонка мамы до сна.
+## `day2` — сразу второй день, от звонка мамы до сна; `evening` — от расстановки вещей до сна первого дня.
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
 ## чего не видят тесты: перекрытия, фокус, фоны. Кладёт PNG и список реплик в tools/out/story/.
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
@@ -31,6 +31,9 @@ func _run() -> void:
 		_skip_to_visit()
 	if OS.get_cmdline_user_args().has("day2"):
 		_skip_to_day2()
+	var evening: bool = OS.get_cmdline_user_args().has("evening")
+	if evening:
+		_drain()
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(0.5)
 	if OS.get_cmdline_user_args().has("day2"):
@@ -45,16 +48,17 @@ func _run() -> void:
 	if old:
 		DialogueManager.drop()
 		DialogueManager.request("dlg_intro")
-	await _read("dlg_intro" if old else "dlg_intro_short")
-	if OS.get_cmdline_user_args().has("intro"):
-		await _wait(1.0)
-		await _shot("meet")
-		_finish()
-		return
-	await _read("dlg_day1_meet")
-	await _shot("corridor")
-	await _hover("door_room")
-	await _shot("corridor_hover")
+	if not evening:
+		await _read("dlg_intro" if old else "dlg_intro_short")
+		if OS.get_cmdline_user_args().has("intro"):
+			await _wait(1.0)
+			await _shot("meet")
+			_finish()
+			return
+		await _read("dlg_day1_meet")
+		await _shot("corridor")
+		await _hover("door_room")
+		await _shot("corridor_hover")
 	await _door("loc_room")
 	await _read("dlg_day1_room")
 	await _shot("room")
@@ -325,7 +329,8 @@ func _point_of(button: Button) -> Vector2:
 func _door(to: String) -> void:
 	await _object("door", to)
 	await _wait(0.3)
-	_note("дверь %s → %s, этап %s" % [to, Locations.current(), GameState.get_quest_stage("main_settling")])
+	_note("дверь %s → %s, этап %s, %s, энергия %.1f" % [to, Locations.current(),
+		GameState.get_quest_stage("main_settling"), Clock.format_now(), Needs.energy()])
 
 
 func _press(node_name: String) -> void:
