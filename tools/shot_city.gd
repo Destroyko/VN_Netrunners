@@ -2,7 +2,8 @@ extends Node
 ## Живой фон главного меню в настоящем окне. Свои сейвы и настройки не трогать: запускать с другой папкой APPDATA.
 ##   godot --path . --write-movie tools/out/city/menu.avi --fixed-fps 30 res://tools/shot_city.tscn -- menu
 ## `menu` — меню с середины пролёта, 24 секунды; `blackout` — кварталы гаснут по одному, без меню;
-## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта.
+## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта;
+## `panel` — проба панели меню: нынешняя, полупрозрачная и уходящая в прозрачность.
 
 const OUT: String = "res://tools/out/city/"
 
@@ -32,6 +33,8 @@ func _run() -> void:
 			await _wait(3.0)
 			city.black_out(["home", "trade", "slums", "study", "center"], 3.5)
 			await _wait(20.0)
+		"panel":
+			await _panels(city)
 		"load":
 			await _measure(city)
 		_:
@@ -63,6 +66,39 @@ func _stills(city: CityBackdrop) -> void:
 		city.seek(second_of_pan)
 		await _wait(0.2)
 		_save("city_%d" % int(second_of_pan))
+
+
+## Проба вида: в игре пока нынешняя панель, выбирает разработчик. Два места пролёта: башни справа и под текстом.
+func _panels(city: CityBackdrop) -> void:
+	city.animated = false
+	var panel: MenuPanel = get_tree().current_scene.get_node("MenuPanel") as MenuPanel
+	for look: String in ["now", "glass", "fade"]:
+		panel.fit()
+		var tone: Color = DialogueSkin.color("panel")
+		if look == "glass":
+			var style: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+			style.bg_color = Color(tone, 0.72)
+			style.shadow_size = 0
+			panel.add_theme_stylebox_override("panel", style)
+		elif look == "fade":
+			panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			var ramp := Gradient.new()
+			ramp.offsets = PackedFloat32Array([0.0, 0.45, 0.72, 1.0])
+			ramp.colors = PackedColorArray([Color(tone, 0.90), Color(tone, 0.76), Color(tone, 0.38), Color(tone, 0.0)])
+			var texture := GradientTexture2D.new()
+			texture.gradient = ramp
+			texture.width = 512
+			texture.height = 4
+			var veil := TextureRect.new()
+			veil.texture = texture
+			veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			panel.add_child(veil)
+			veil.size = Vector2(panel.size.x * 1.25, panel.size.y)
+		for second_of_pan: float in [40.0, 100.0]:
+			city.seek(second_of_pan)
+			await _wait(0.3)
+			_save("panel_%s_%d" % [look, int(second_of_pan)])
 
 
 ## Время кадра без ожидания монитора: город рисуется в каждом кадре и не рисуется вовсе, разница — его цена.
