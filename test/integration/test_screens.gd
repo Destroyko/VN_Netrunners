@@ -40,7 +40,7 @@ func test_settings_are_grouped_and_fields_line_up() -> void:
 	var order: PackedStringArray = []
 	for row: Node in screen.get_node("Rows").get_children():
 		order.append(row.name)
-	assert_eq(", ".join(order), "Title, GameSection, TextSpeedRow, DisplaySection, ResolutionRow, Fullscreen, ScaleRow, "
+	assert_eq(", ".join(order), "Title, GameSection, TextSpeedRow, DisplaySection, ResolutionRow, Fullscreen, ScaleRow, MenuAnimation, "
 		+ "SoundSection, VolumeRow, TextSound, Spacer, Back")
 	var left: float = (screen.get_node("Rows/ResolutionRow/Resolution") as Control).global_position.x
 	for path: String in ["TextSpeedRow/TextSpeed", "ScaleRow/Scale", "VolumeRow/Volume"]:

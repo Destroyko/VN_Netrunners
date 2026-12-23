@@ -42,6 +42,7 @@ func _ready() -> void:
 	_resolution.item_selected.connect(_on_resolution_selected)
 	_add_text_speed()
 	_add_text_sound()
+	_add_menu_animation()
 	_add_language()
 	$Rows/Back.pressed.connect(_on_back)
 	MenuPanel.attach(self, $Rows, not in_game)
@@ -97,6 +98,19 @@ func _add_text_sound() -> void:
 		_apply_and_save())
 	$Rows.add_child(toggle)
 	$Rows.move_child(toggle, $Rows/Spacer.get_index())
+
+
+## Живой город за меню можно остановить: слабому компьютеру хватит неподвижной картинки.
+func _add_menu_animation() -> void:
+	var toggle := CheckButton.new()
+	toggle.name = "MenuAnimation"
+	toggle.text = Loc.t("Анимация фона в меню")
+	toggle.button_pressed = _settings.menu_animation
+	toggle.toggled.connect(func(pressed: bool) -> void:
+		_settings.menu_animation = pressed
+		_apply_and_save())
+	$Rows.add_child(toggle)
+	$Rows.move_child(toggle, $Rows/ScaleRow.get_index() + 1)
 
 
 ## Язык (docs/tech/localization.md): строка есть, только когда выбирать есть из чего.

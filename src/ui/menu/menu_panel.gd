@@ -11,6 +11,10 @@ const INSET_NARROW: float = 60.0
 const TOP: float = 150.0
 const TOP_LOW: float = 90.0
 const ITEM_HEIGHT: float = 54.0
+## Длинный столбец (настройки) поджимается до этих отступов, чтобы не уйти за нижний край.
+const TOP_LEAST: float = 44.0
+const GAP_LEAST: float = 6.0
+const BOTTOM: float = 24.0
 const TITLE_SIZE: float = 34.0
 const GAME_TITLE_SIZE: float = 55.0
 const ITEM_SIZE: float = 26.0
@@ -20,9 +24,11 @@ var _rows: VBoxContainer
 var _narrow: bool = false
 ## Своя копия темы: размер шрифта меню свой, а тема диалога меняет его под себя.
 var _theme_copy: Theme
+var _city: CityBackdrop
 
 
-## Поставить столбец `rows` экрана на панель. `backdrop` — залить экран позади (за паузой видна комната).
+## Поставить столбец `rows` экрана на панель. `backdrop` — поставить позади живой город
+## (за паузой видна комната).
 static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, narrow: bool = false) -> MenuPanel:
 	var panel := MenuPanel.new()
 	panel.name = "MenuPanel"
@@ -38,6 +44,11 @@ static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, 
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		screen.add_child(back)
 		screen.move_child(back, 0)
+		panel._city = CityBackdrop.new()
+		panel._city.name = "City"
+		panel._apply_settings()
+		back.add_child(panel._city)
+		EventBus.settings_changed.connect(panel._apply_settings)
 	return panel
 
 
@@ -53,6 +64,14 @@ func _ready() -> void:
 			_wire(child as Button)
 	get_viewport().size_changed.connect(fit)
 	fit()
+
+
+## Выключатель анимации действует сразу, прямо на экране настроек.
+func _apply_settings() -> void:
+	var settings := AppSettings.new()
+	settings.load_from()
+	if _city.animated != settings.menu_animation:
+		_city.animated = settings.menu_animation
 
 
 func fit() -> void:
@@ -85,6 +104,20 @@ func fit() -> void:
 			(child as Label).add_theme_color_override("font_color", DialogueSkin.color("text_dim"))
 		elif child.name == "Spacer":
 			(child as Control).custom_minimum_size.y = roundf(28 * unit)
+	_squeeze.call_deferred(unit)
+
+
+## Не помещается по высоте — сначала поднять столбец, потом сблизить строки.
+func _squeeze(unit: float) -> void:
+	var over: float = _rows.position.y + _rows.get_combined_minimum_size().y - (get_viewport_rect().size.y - BOTTOM * unit)
+	if over <= 0.0:
+		return
+	var lift: float = clampf(_rows.position.y - TOP_LEAST * unit, 0.0, over)
+	_rows.position.y -= ceilf(lift)
+	over -= lift
+	var gaps: int = maxi(1, _rows.get_child_count() - 1)
+	var gap: float = _rows.get_theme_constant("separation") - ceilf(maxf(over, 0.0) / gaps)
+	_rows.add_theme_constant_override("separation", roundi(maxf(gap, GAP_LEAST * unit)))
 
 
 ## Пункт меню — обычная кнопка; выпадающие списки и переключатели остаются собой.

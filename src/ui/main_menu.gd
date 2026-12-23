@@ -59,6 +59,7 @@ func _ask_language(settings: AppSettings) -> void:
 ## Экран выбора (Screens.NEW_GAME) лежит нетронутым и вернётся вместе с уровнями.
 func _on_new_game() -> void:
 	Desktop.discard_kept()
+	CityBackdrop.release()
 	GameStart.begin()
 	get_tree().change_scene_to_file(Screens.ROOM)
 
@@ -74,6 +75,7 @@ func _on_continue() -> void:
 		_continue_button.disabled = true
 		_continue_button.tooltip_text = error
 		return
+	CityBackdrop.release()
 	Clock.start()
 	get_tree().change_scene_to_file(Screens.ROOM)
 
