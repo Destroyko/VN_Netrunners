@@ -264,7 +264,70 @@ def coffee(paper="cream", sleeve="brown_mid", lid="snow", mark="cream"):
     return parts, pose(roll=6)
 
 
-ITEMS = {"book": book, "usb": usb, "coffee": coffee}
+# --- Кружка домашнего кофе ----------------------------------------------------
+def tube(path, wide, thick, n=20):
+    """Ручка: овальное сечение вдоль плавной линии в плоскости (x, z). wide — по y, thick — поперёк линии."""
+    bm = bmesh.new()
+    rings = []
+    for i, p in enumerate(path):
+        a, b = Vector(path[max(i - 1, 0)]), Vector(path[min(i + 1, len(path) - 1)])
+        t = (b - a).normalized()
+        rings.append([bm.verts.new((p[0] - t.y * thick / 2 * math.cos(2 * math.pi * k / n), wide / 2 * math.sin(2 * math.pi * k / n),
+                                    p[1] + t.x * thick / 2 * math.cos(2 * math.pi * k / n))) for k in range(n)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n):
+            j = (k + 1) % n
+            bm.faces.new((a[k], b[k], b[j], a[j]))
+    bm.faces.new(rings[0])
+    bm.faces.new(rings[-1][::-1])
+    return bm
+
+
+def mug(glaze="teal_mid", inside="cream", stripe="cream"):
+    """Керамическая кружка с кофе: ручка сбоку и тёмный кофе в светлом нутре. Рядом с бумажным стаканчиком
+    отличается силуэтом — ниже, шире, с ручкой — и цветом."""
+    r, h, wall, level = 0.0410, 0.0900, 0.0036, 0.0800
+    # к верху кружка чуть шире: ровный цилиндр при взгляде сверху и без перспективы кажется сужающимся
+    # (заметил разработчик, 23.12.2026)
+    foot = 0.0375
+    wide = lambda z: foot + (r - foot) * z / h  # noqa: E731
+    ri = r - wall
+    # ручка: полукруг, прижатый к стенке; концы утоплены в толщину стенки
+    c, rx, rz = 0.047, 0.0250, 0.0245
+    arc = [(wide(c + rz * math.sin(math.radians(a))) - 0.0028 + rx * math.cos(math.radians(a)) ** 0.8, c + rz * math.sin(math.radians(a)))
+           for a in range(-88, 89, 8)]
+    f = 0.0001
+    ring = lambda a, b: lathe([(wide(a) - 0.001, a), (wide(a) + f, a), (wide(b) + f, b),  # noqa: E731
+                               (wide(b) - 0.001, b)], closed=True)
+    parts = [
+        Part("handle", tube(arc, 0.0125, 0.0080), glaze, "plastic", smooth=80),
+        Part("body", lathe([(0, 0.0015), (foot - 0.0070, 0.0015), (foot - 0.0060, 0.0), (foot - 0.0038, 0.0),
+                            (foot - 0.0014, 0.0012), (wide(0.0036) - 0.0003, 0.0036), (wide(0.0066), 0.0066),
+                            (wide(h - 0.0018), h - 0.0018), (r - 0.0008, h - 0.0004),
+                            (r - wall / 2, h)]), glaze, "plastic", smooth=50),
+        Part("inside", lathe([(r - wall / 2, h), (ri + 0.0008, h - 0.0004), (ri, h - 0.0018), (wide(level) - wall, level - 0.002)]),
+             inside, "plastic", line=False, smooth=50),
+        Part("drink", lathe([(0, level), (ri + 0.0005, level)]), "brown_deep", "paper", line=False),
+        Part("stripe", ring(0.0200, 0.0260), stripe, "paper", line=False),
+        Part("stripe_thin", ring(0.0295, 0.0312), stripe, "paper", line=False),
+    ]
+    # кофе: тень стенки со стороны света серпом и светлый ободок-отблеск напротив
+    flat = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+
+    def sickle(a0, a1, ro, deep):
+        n = 30
+        out = [(ro * math.cos(math.radians(a0 + (a1 - a0) * i / n)), ro * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+               for i in range(n + 1)]
+        back = [(x * (1 - deep * math.sin(math.pi * i / n)), y * (1 - deep * math.sin(math.pi * i / n)))
+                for i, (x, y) in list(enumerate(out))[-2:0:-1]]
+        return moved(slab(out + back, level - 0.0003, level + 0.0003), flat)
+
+    parts.append(Part("drink_shade", sickle(110, 290, ri, 0.24), "brown_deep", "paper", line=False, role="shade"))
+    parts.append(Part("drink_light", sickle(5, 80, ri * 0.86, 0.10), "brown_mid", "paper", line=False))
+    return parts, pose(yaw=-14, roll=3)
+
+
+ITEMS = {"book": book, "usb": usb, "coffee": coffee, "mug": mug}
 # Варианты одного предмета; имя варианта — конец имени файла: item_book_chip_1.png, item_usb_red.png
 VARIANTS = {
     "book": {**{"%s_1" % k: {"design": k} for k in COVERS},
