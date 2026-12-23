@@ -46,6 +46,8 @@ var _finished: bool = false
 var background: String = ""
 ## Размытие кадра под окном (`blur` рядом с `image`, держится вместе с ним); null — как обычно.
 var blur: Variant = null
+## Экран своего ПК под окном (`pc_view`, держится до следующего); "" — нет.
+var pc_view: String = ""
 ## Кто стоит в кадре: последний говоривший со спрайтом. На репликах героя, автора и мыслях
 ## собеседник остаётся — видно, как он слушает (решение 14.12.2026). "" — никого.
 var stage: String = ""
@@ -99,7 +101,7 @@ static func _thought_def(text: String) -> Dictionary:
 
 ## Где идёт диалог и что в кадре — для сейва. У одиночной мысли в данных текста нет — он тоже здесь.
 func snapshot() -> Dictionary:
-	var saved: Dictionary = {"id": id, "node": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur}
+	var saved: Dictionary = {"id": id, "node": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur, "pc_view": pc_view}
 	if id == THOUGHT_ID:
 		saved["thought"] = str(node().get("text", ""))
 	return saved
@@ -122,6 +124,7 @@ static func resume(saved: Dictionary) -> DialogueRun:
 	run._looks = (saved.get("looks", {}) as Dictionary).duplicate(true)
 	run.background = str(saved.get("background", ""))
 	run.blur = saved.get("blur")
+	run.pc_view = str(saved.get("pc_view", ""))
 	return run
 
 
@@ -254,7 +257,7 @@ func choose(index: int) -> bool:
 
 func _enter(target: String) -> void:
 	if directing and not node_id.is_empty():
-		_history.append({"node_id": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur})
+		_history.append({"node_id": node_id, "stage": stage, "looks": _looks.duplicate(true), "background": background, "blur": blur, "pc_view": pc_view})
 	var nodes: Dictionary = _def.get("nodes", {}) as Dictionary
 	var hops: int = 0
 	node_id = target
@@ -280,6 +283,8 @@ func _enter(target: String) -> void:
 	if shown.has("image"):
 		background = str(shown["image"])
 		blur = shown.get("blur")
+	if shown.has("pc_view"):
+		pc_view = str(shown["pc_view"])
 	_update_stage(shown)
 	if directing:
 		return
@@ -325,6 +330,7 @@ func back() -> bool:
 	_looks = state["looks"] as Dictionary
 	background = str(state["background"])
 	blur = state["blur"]
+	pc_view = str(state["pc_view"])
 	_finished = false
 	return true
 

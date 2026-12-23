@@ -31,6 +31,8 @@ SaveManager="*res://src/autoload/save_manager.gd"
 DialogueManager="*res://src/autoload/dialogue_manager.gd"
 ; Окно диалогов поверх любой сцены (новелла): только показ, логика — DialogueManager.
 DialogueOverlay="*res://src/ui/dialogue/dialogue_overlay.gd"
+; Размытый экран своего ПК под разговором (поле узла pc_view): только показ.
+PcView="*res://src/ui/dialogue/pc_view.gd"
 PhoneOverlay="*res://src/ui/phone/phone_overlay.gd"
 InventoryOverlay="*res://src/ui/inventory/inventory_overlay.gd"
 ; Подсказки «Получено» и «Потеряно» слева, поверх разговора: только показ.

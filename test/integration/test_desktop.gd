@@ -51,16 +51,24 @@ func test_new_windows_cascade() -> void:
 
 # --- Стол ----------------------------------------------------------------------
 
-func test_every_app_has_an_icon() -> void:
-	for gate: String in [Gates.NEWS, Gates.SHOP]:
+func test_every_ready_app_has_an_icon() -> void:
+	# Программы хакерской ОС встают на стол вместе с ней.
+	GameState.set_var("pc.os", "hacker")
+	for gate: String in [Gates.NEWS, Gates.SHOP, "gate.pressure"]:
 		GameState.set_flag(gate)
 	for app: Dictionary in Desktop.APPS:
+		if bool(app.get("stub", false)):
+			continue
 		assert_not_null(desktop.find_child("Icon_" + str(app["id"]), true, false), str(app["id"]))
 
 
-func test_group_site_is_gray_until_the_gate_opens() -> void:
-	var icon: Button = desktop.find_child("Icon_group", true, false) as Button
-	assert_true(icon.disabled)
+func test_net_map_icon_waits_for_hacker_os_but_the_window_opens() -> void:
+	assert_null(desktop.find_child("Icon_map", true, false))
+	assert_not_null(desktop.open_app("map"), "при взломе карта открывается и без значка")
+
+
+func test_group_site_is_hidden_until_the_gate_opens() -> void:
+	assert_null(desktop.find_child("Icon_group", true, false))
 	assert_null(desktop.open_app("group"), "закрытое приложение не открывается")
 
 
@@ -385,10 +393,9 @@ func test_discard_kept_frees_old_pc() -> void:
 	assert_false(is_instance_valid(desktop), "новая игра — стол прошлой уничтожен")
 
 
-func test_stub_apps_are_grey() -> void:
+func test_stub_apps_are_hidden() -> void:
 	for app_id: String in ["work"]:
-		var icon: Button = desktop.find_child("Icon_" + app_id, true, false) as Button
-		assert_true(icon.disabled, "пустое приложение — серое: " + app_id)
+		assert_null(desktop.find_child("Icon_" + app_id, true, false), "пустого приложения на столе нет: " + app_id)
 		assert_null(desktop.open_app(app_id))
 
 

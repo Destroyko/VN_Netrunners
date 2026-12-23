@@ -15,15 +15,17 @@ const ICON_SIZE: Vector2 = Vector2(96, 84)
 const SPLIT_APPS: PackedStringArray = ["mail", "messenger"]
 
 ## Приложения: порядок = порядок иконок. `requires` — условие доступности на общем языке;
-## пока оно не выполнено, иконка серая (игрок видит, что мир больше, чем открыто).
+## пока оно не выполнено, значка нет (`is_on_desk`).
 ## `size` — размер окна при первом открытии. Содержимое M1: терминал настоящий, остальное — заглушки.
 const APPS: Array[Dictionary] = [
 	{"id": "terminal", "title": "Терминал", "color": Color(0.2, 0.55, 0.35), "size": Vector2(860, 520), "min": Vector2(520, 320)},
-	{"id": "map", "title": "Карта сети", "color": Color(0.25, 0.4, 0.55), "size": Vector2(560, 380), "min": Vector2(320, 220)},
+	# `os` — программа из комплекта этой ОС (решение 25.11.2026): значок появляется вместе с ней.
+	{"id": "map", "title": "Карта сети", "color": Color(0.25, 0.4, 0.55), "size": Vector2(560, 380), "min": Vector2(320, 220),
+		"os": "hacker"},
 	{"id": "files", "title": "Файлы", "color": Color(0.3, 0.45, 0.7), "size": Vector2(520, 380), "min": Vector2(320, 220)},
 	{"id": "mail", "title": "Почта", "color": Color(0.6, 0.45, 0.25), "size": Vector2(780, 480), "min": Vector2(320, 220)},
 	{"id": "bank", "title": "Банк", "color": Color(0.5, 0.5, 0.25), "size": Vector2(520, 380), "min": Vector2(320, 220)},
-	# `gate` — значок скрыт, пока ворота закрыты (docs/tech/gates.md); `requires` — значок виден, но серый.
+	# `gate` — значок скрыт, пока ворота закрыты (docs/tech/gates.md); `requires` — тоже скрыт.
 	{"id": "news", "title": "Новости", "color": Color(0.55, 0.3, 0.3), "size": Vector2(520, 380), "min": Vector2(320, 220),
 		"gate": Gates.NEWS},
 	{"id": "shop", "title": "Магазин", "color": Color(0.45, 0.3, 0.55), "size": Vector2(520, 380), "min": Vector2(320, 220),
@@ -283,7 +285,7 @@ func _fill_icons() -> void:
 	# Стол — папка `/home/desktop`: значок приложения — есть его ярлык, остальное — файлы и папки.
 	var on_desk: Dictionary = shortcut_apps()
 	for app: Dictionary in APPS:
-		if on_desk.has(str(app["id"])) and is_shown(app):
+		if on_desk.has(str(app["id"])) and is_on_desk(app):
 			_icons.add_child(_make_icon(app))
 	for entry: Dictionary in Filesystem.for_node(Network.HOME_ID).list(Terminal.DESKTOP_DIR, true):
 		if not str(entry["name"]).ends_with(SHORTCUT_EXT):
@@ -305,6 +307,19 @@ static func shortcut_apps() -> Dictionary:
 	return result
 
 
+## Приложения, которыми герой уже может пользоваться, в порядке значков: без серых, спрятанных и чужих для
+## его ОС; ярлык, удалённый игроком, не возвращается. По этому списку рисуется размытый стол (`PcView`).
+static func ready_apps() -> PackedStringArray:
+	var made: Array = GameState.get_var_or(VAR_SHORTCUTS_MADE, []) as Array
+	var on_desk: Dictionary = shortcut_apps()
+	var result: PackedStringArray = []
+	for app: Dictionary in APPS:
+		var id: String = str(app["id"])
+		if is_on_desk(app) and (on_desk.has(id) or not made.has(id)):
+			result.append(id)
+	return result
+
+
 ## Положить на стол ярлык каждого приложения — один раз за игру: удалённый игроком ярлык не
 ## возвращается сам, а приложение, появившееся в новой версии игры, получает ярлык. Спрятанное
 ## воротами получает ярлык, когда ворота откроются: иначе папка стола выдаёт скрытое.
@@ -314,7 +329,7 @@ static func ensure_shortcuts() -> void:
 	var changed: bool = false
 	for app: Dictionary in APPS:
 		var id: String = str(app["id"])
-		if made.has(id) or not is_shown(app):
+		if made.has(id) or not is_on_desk(app):
 			continue
 		# Ярлык — системный файл: удалить можно, но консоль спросит.
 		fs.put_file("%s/%s%s" % [Terminal.DESKTOP_DIR, str(app["title"]), SHORTCUT_EXT], {"app": id, "system": true, "size_kb": 1})
@@ -451,6 +466,13 @@ static func app_definition(app_id: String) -> Dictionary:
 static func is_shown(app: Dictionary) -> bool:
 	var gate: String = str(app.get("gate", ""))
 	return gate.is_empty() or Gates.is_open(gate)
+
+
+## Стоит ли значок на столе: только то, чем уже можно пользоваться (23.12.2026). Само приложение от этого
+## не зависит — карта при взломе открывается и без значка.
+static func is_on_desk(app: Dictionary) -> bool:
+	var os_id: String = str(GameState.get_var_or("pc.os", "normal"))
+	return is_available(app) and str(app.get("os", os_id)) == os_id
 
 
 static func is_available(app: Dictionary) -> bool:

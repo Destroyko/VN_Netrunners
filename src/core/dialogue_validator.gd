@@ -68,8 +68,10 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary
 			# Картинки может ещё не быть — арт идёт параллельно: предупреждение, не ошибка.
 			if not image.is_empty() and not ResourceLoader.exists(image):
 				warnings.append("%s: нет картинки фона '%s'" % [at, image])
-		if bool(node.get("through_black", false)) and not node.has("image"):
-			errors.append("%s: through_black меняет кадр, рядом нужен image" % at)
+		if bool(node.get("through_black", false)) and not (node.has("image") or node.has("pc_view")):
+			errors.append("%s: through_black меняет кадр, рядом нужен image или pc_view" % at)
+		if node.has("pc_view") and not (str(node["pc_view"]).is_empty() or PcViewPage.VIEWS.has(str(node["pc_view"]))):
+			errors.append("%s: неизвестный экран ПК '%s'" % [at, node["pc_view"]])
 		if bool(node.get("below", false)) and not (node.has("fade") and _after_fade(nodes, node_id)):
 			errors.append("%s: below — строка под прежней на чёрном экране, нужен fade и fade перед ним" % at)
 		if node.has("cut") and not node.has("fade"):
