@@ -48,6 +48,10 @@ WINDOWS = {
     "slums": dict(colors=[(1.0, 0.50, 0.20), (0.90, 0.60, 0.35)], lit=0.22, power=0.75),
     None: dict(colors=[(1.0, 0.70, 0.40), (0.95, 0.80, 0.60)], lit=0.17, power=0.55),
 }
+# Башни выше — ярче, с вывеской под крышей; кромка крыши светится у части из них, на крыше красный огонь.
+SIGN_FROM_H, BEACON_FROM_H, CROWN_SHARE = 75, 85, 0.6
+LOW_CENTER_POWER = 0.55
+SIGNS = [(0.20, 0.75, 1.0), (1.0, 0.25, 0.30), (0.35, 1.0, 0.65), (1.0, 0.72, 0.20), (0.80, 0.45, 1.0), (1.0, 1.0, 1.0)]
 WINDOW_W, WINDOW_H = 8.0, 7.5
 
 
@@ -125,6 +129,14 @@ class MeshBuilder:
                 length = math.hypot(bx - ax, by - ay)
                 uv = [(0, z0), (length, z0), (length, z1), (0, z1)]
                 self.face(quad, colors, (ident[0], ident[1], side), stripe, window, uv)
+
+    def glow_band(self, rings, z0, z1, color):
+        """Светящаяся полоса или плашка: uv в одной точке — внутри «горящего окна», поэтому без сетки."""
+        for (ax, ay), (bx, by) in rings:
+            start = len(self.verts)
+            self.verts += [(ax, ay, z0), (bx, by, z0), (bx, by, z1), (ax, ay, z1)]
+            self.face((start, start + 1, start + 2, start + 3), {k: color for k in self.colors}, (0.5, self.code, 0.3),
+                      0.0, (*color, 2.0), [(0.3, 0.3)] * 4)
 
     def build(self, name, material):
         mesh = bpy.data.meshes.new(name)
@@ -248,15 +260,45 @@ def tint(base, variants, district, districts):
     return colors
 
 
-def window_light(rng, district, center):
+def sign_wall(ring, toward):
+    """Самая широкая стена, повёрнутая к камере: отрезок вывески, чуть вынесенный наружу."""
+    turn = 1 if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])) > 0 else -1
+    best, best_width = None, 12
+    for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+        length = math.hypot(bx - ax, by - ay)
+        if length < 1:
+            continue
+        nx, ny = (by - ay) / length * turn, -(bx - ax) / length * turn
+        width = length * (nx * toward[0] + ny * toward[1])
+        if width > best_width:
+            at = [(ax + (bx - ax) * k + nx * 1.5, ay + (by - ay) * k + ny * 1.5) for k in (0.14, 0.86)]
+            best, best_width = at, width
+    return best
+
+
+def dress_tower(houses, rng, ring, height, toward):
+    color = rng.choice(SIGNS)
+    if rng.random() < CROWN_SHARE:
+        houses.glow_band(list(zip(ring, ring[1:] + ring[:1])), height, height + 5, color)
+    wall = sign_wall(ring, toward)
+    if wall:
+        houses.glow_band([wall], height - 22, height - 8, color)
+
+
+def window_light(rng, district, center, tall):
     spec = WINDOWS[district]
     lit = spec["lit"] * rng.uniform(0.5, 1.4)
+    dim = 1.0
+    if tall:
+        lit = rng.uniform(0.62, 0.92)
+    elif district == "center":
+        dim = LOW_CENTER_POWER
     if district == "slums" and blackout(*center):
         lit = 0.0
-    return (*(c * spec["power"] / 1.25 for c in rng.choice(spec["colors"])), lit)
+    return (*(c * spec["power"] * dim / 1.25 for c in rng.choice(spec["colors"])), lit)
 
 
-def build_city(city, districts, variants):
+def build_city(city, districts, variants, toward):
     rng = random.Random(3)
     mat = make_material()
     keys = ["c_" + v for v in variants]
@@ -277,16 +319,19 @@ def build_city(city, districts, variants):
         wall = tint(base, variants, b["d"], districts)
         roof = tint(mix(base, (0.36, 0.35, 0.37), 0.45), variants, b["d"], districts)
         ident = (rng.uniform(0.1, 1), (b["d"] + 1) / 8, 0.95)
-        window = window_light(rng, districts[b["d"]]["id"] if b["d"] >= 0 else None, rings[0][0])
+        window = window_light(rng, districts[b["d"]]["id"] if b["d"] >= 0 else None, rings[0][0],
+                              height >= SIGN_FROM_H)
         houses.walls(rings, 0, height, wall, ident, 1.0 if tower else 0.0, window)
         houses.cap(rings, height, roof, ident)
+        if height >= SIGN_FROM_H:
+            houses.code = ident[1]
+            dress_tower(houses, rng, rings[0], height, toward)
     houses.build("houses", mat)
     return mat
 
 
 def save_points(scene, city, districts, path):
     """Фонари и машины в долях кадра с расстоянием: compose_night.py рисует их точками."""
-    bpy.context.view_layer.update()  # иначе матрица камеры ещё единичная
     cam = scene.camera
     slums = next(i for i, d in enumerate(districts) if d["id"] == "slums")
     result = {}
@@ -300,7 +345,23 @@ def save_points(scene, city, districts, path):
             if ahead > 0 and 0 <= u < 1 and 0 <= v < 1:
                 rows.append([round(u, 5), round(1 - v, 5), round((point - cam.location).length), *rest])
         result[name] = rows
+    rows = []
+    for b in city["buildings"]:
+        if b["h"] >= BEACON_FROM_H:
+            ring = b["r"][0]
+            point = Vector((sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring), b["h"] + 12))
+            u, v, ahead = world_to_camera_view(scene, cam, point)
+            if ahead > 0 and 0 <= u < 1 and 0 <= v < 1:
+                rows.append([round(u, 5), round(1 - v, 5), round((point - cam.location).length)])
+    result["beacons"] = rows
     path.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
+
+
+def save_camera(cam, path):
+    """Положение камеры: по нему atmosphere.py переводит глубину обратно в точки города."""
+    bpy.context.view_layer.update()
+    path.write_text(json.dumps({"location": list(cam.location), "lens": cam.data.lens, "sensor": cam.data.sensor_width,
+                                "rotation": [list(r) for r in cam.matrix_world.to_3x3()]}), encoding="utf-8")
 
 
 def setup_scene(view, width):
@@ -373,7 +434,9 @@ def main():
         city = json.load(f)
     variants = ["night"] if args.night else args.variants.split(",")
     scene = setup_scene(args.view, args.width)
-    mat = build_city(city, districts, variants)
+    az = math.radians(VIEWS[args.view]["az"])
+    mat = build_city(city, districts, variants, (math.sin(az), math.cos(az)))
+    save_camera(scene.camera, out / f"{args.view}_camera.json")
 
     if args.night:
         sun = bpy.data.objects["sun"].data

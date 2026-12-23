@@ -11,12 +11,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from atmosphere import Atmosphere, over
+
 HERE = Path(__file__).parent
 FONT = HERE.parents[1] / "assets" / "fonts" / "IBMPlexSans-Variable.ttf"
 SKY_TOP, SKY_LOW = np.array([104, 140, 190.0]), np.array([232, 214, 196.0])
 DEPTH_SCALE = 30000
 FOG_START, FOG_END = 6300, 12500
 HORIZON = 0.2
+MIST, CLOUDS = (222, 216, 212), (242, 236, 230)
 
 
 def edges(ident):
@@ -63,16 +66,18 @@ def main():
     depth = np.asarray(Image.open(args.folder / f"{args.view}_depth.png")).astype(np.float32) / 65535 * DEPTH_SCALE
     h, w = depth.shape
 
-    fog = np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1)[..., None]
-    line = edges(ident)[..., None] * (1 - fog) ** 2 * 0.55
+    mask = np.rint(ident[::2, ::2, 1] / 255 * 8).astype(np.uint8)
+    air = Atmosphere(args.folder / f"{args.view}_camera.json", depth, mask)
+    fog = np.clip((depth - FOG_START) / (FOG_END - FOG_START), 0, 1)
+    fog = (1 - (1 - fog) * (1 - air.edge))[..., None]
+    line = edges(ident)[..., None] * (1 - fog) ** 2 * 0.45
     image = color * (1 - line) + color * 0.35 * line
     # Небо и дымка — один градиент, чтобы не было видно края модели и земли.
     k = np.clip(np.linspace(0, 1, h) / HORIZON, 0, 1)[:, None, None]
     haze = SKY_TOP * (1 - k) + SKY_LOW * k
     fog = np.where(depth[..., None] <= 0, 1, fog)
     image = image * (1 - fog) + haze * fog
-
-    mask = np.rint(ident[::2, ::2, 1] / 255 * 8).astype(np.uint8)
+    image = over(over(image, MIST, air.mist), CLOUDS, air.clouds)
     if args.mirror:
         image, mask = image[:, ::-1], mask[:, ::-1]
     result = Image.fromarray(image.clip(0, 255).astype(np.uint8))
