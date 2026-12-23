@@ -85,7 +85,7 @@ class Atmosphere:
         x, y, z = (origin[i] + direction[..., i] * dist for i in range(3))
         big, small = cloud_tile(11), cloud_tile(12)
         districts = soft_mask(mask)
-        self.camera, self.x, self.y = camera, x, y
+        self.camera, self.x, self.y, self.z = camera, x, y, z
 
         noise = 0.6 * sample(big, x + drift, y, 4200) + 0.4 * sample(small, x - drift * 0.5, y, 1700)
         ground = np.exp(-np.clip(z, 0, None) / MIST_HEIGHT)

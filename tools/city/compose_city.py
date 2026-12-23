@@ -31,6 +31,19 @@ def edges(ident):
     return line.reshape(h // 2, 2, w // 2, 2).mean(axis=(1, 3))
 
 
+def click_mask(air, mask, districts):
+    """Маска для клика: дома плюс вся земля внутри контура. Без улиц и парка наведение мигало бы под курсором."""
+    lon, lat = json.loads((HERE / "districts.json").read_text(encoding="utf-8"))["origin"]
+    kx, ky = 111320 * np.cos(np.radians(lat)), 110950
+    size, cell = 2000, 5
+    plan = Image.new("L", (size, size))
+    for i, d in enumerate(districts, 1):
+        ImageDraw.Draw(plan).polygon([((x - lon) * kx / cell + size / 2, (y - lat) * ky / cell + size / 2)
+                                      for x, y in d["outline"]], fill=i)
+    col, row = ((a / cell + size / 2).clip(0, size - 1).astype(int) for a in (air.x, air.y))
+    return np.where((mask == 0) & (air.z < 3), np.asarray(plan)[row, col], mask)
+
+
 def draw_labels(image, mask, districts, only):
     size = image.width // 64
     font = ImageFont.truetype(str(FONT), size)
@@ -77,6 +90,7 @@ def main():
     image = color * (1 - line) + color * 0.35 * line
     image = image * (1 - fog) + sky_gradient(depth, SKY_TOP, SKY_LOW) * fog
     image = over(over(image, MIST, air.mist), CLOUDS, air.clouds)
+    mask = click_mask(air, mask, districts)
     if args.mirror:
         image, mask = image[:, ::-1], mask[:, ::-1]
     result = Image.fromarray(image.clip(0, 255).astype(np.uint8))

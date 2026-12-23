@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from atmosphere import Atmosphere, haze_amount, over, sky_gradient, smooth
-from compose_city import DEPTH_SCALE, HERE, draw_labels, edges
+from compose_city import DEPTH_SCALE, HERE, click_mask, draw_labels, edges
 from water import Water
 
 SKY_TOP, SKY_LOW = np.array([9, 12, 28.0]), np.array([66, 54, 84.0])
@@ -26,8 +26,8 @@ LIGHT_LOSS = 0.5
 LAMPS = {
     "home": ((255, 184, 104), 0.72, 1.35),
     "center": ((255, 200, 140), 0.85, 0.8),
-    "trade": ((255, 170, 88), 0.85, 1.35),
-    "study": ((240, 226, 190), 0.68, 1.0),
+    "trade": ((255, 170, 88), 1.0, 1.5),
+    "study": ((240, 222, 184), 0.6, 0.95),
     "slums": ((255, 142, 66), 0.62, 1.3),
     None: ((255, 178, 104), 0.58, 1.15),
 }
@@ -194,7 +194,7 @@ def main():
     if args.layers:
         args.layers.mkdir(parents=True, exist_ok=True)
         to_image(base, args.mirror).save(args.layers / "base.png")
-        to_image(mask, args.mirror).save(args.layers / "mask.png")
+        to_image(click_mask(air, mask, districts), args.mirror).save(args.layers / "mask.png")
         for name, color, alpha in (("mist", MIST, air.mist), ("clouds", CLOUDS, air.clouds)):
             flat = np.broadcast_to(np.array(color, np.uint8), (h, w, 3))
             picture = np.dstack([flat, (alpha * 255).astype(np.uint8)])
