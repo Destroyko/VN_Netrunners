@@ -5,6 +5,7 @@
   "item_book_test_1": {
     "kind": "book",
     "name": "Сети без паники. Том 1",
+    "picture": "item_book_network_1",
     "about": "Тонкая книжка с мятыми углами.",
     "read_minutes": 360,
     "series": "test_networks",
@@ -13,6 +14,7 @@
   "item_book_test_2": {
     "kind": "book",
     "name": "Сети без паники. Том 2",
+    "picture": "item_book_network_2",
     "about": "Продолжение. Толще первого.",
     "read_minutes": 720,
     "series": "test_networks",
@@ -22,6 +24,7 @@
   "item_flash_backup": {
     "kind": "restore",
     "name": "Флешка-резерв",
+    "picture": "item_usb_blue",
     "about": "Образ обычной ОС и системных файлов. Ставит ОС, если её нет, и возвращает недостающее в /sys. Пользовательские файлы не трогает."
   }
 }

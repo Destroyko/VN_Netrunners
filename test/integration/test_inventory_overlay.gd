@@ -126,6 +126,25 @@ func test_story_item_over_the_limit_is_visible() -> void:
 	assert_eq(InventoryOverlay.slot(Inventory.HERO, 6).text, Inventory.name_of("item_flash_backup"))
 
 
+func test_item_picture_fills_the_cell_and_glyph_is_the_fallback() -> void:
+	var cell := ItemCell.new()
+	add_child_autofree(cell)
+	var glyph := cell.get_node("Glyph") as TextureRect
+	cell.show_item({"kind": "item_flash_backup"}, false)
+	assert_eq(glyph.texture, ItemCell.picture("item_usb_blue"), "рендер вместо значка")
+	assert_eq(glyph.offset_left, roundf(ItemCell.SIDE * (1.0 - ItemCell.PICTURE_SHARE) * 0.5))
+	cell.show_item({"kind": "food_noodles"}, false)
+	assert_eq(glyph.texture, GameTheme.glyph("food", GameTheme.DEFAULT_ID), "картинки нет — значок")
+	assert_eq(glyph.offset_left, roundf(ItemCell.SIDE * (1.0 - ItemCell.GLYPH_SHARE) * 0.5), "поля снова как у значка")
+
+
+func test_every_named_picture_exists() -> void:
+	for kind: String in Inventory.definitions().keys() + Shop.all_food().keys():
+		var id: String = Inventory.picture_of(kind)
+		if not id.is_empty():
+			assert_not_null(ItemCell.picture(id), "%s: нет картинки %s" % [kind, id])
+
+
 func test_every_item_has_an_icon() -> void:
 	for kind: String in Inventory.definitions().keys() + Shop.all_food().keys():
 		assert_not_null(GameTheme.glyph(Inventory.icon_of(kind), GameTheme.DEFAULT_ID), kind)

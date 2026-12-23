@@ -104,6 +104,12 @@ static func icon_of(kind: String) -> String:
 	return str(def.get("icon", ICONS.get(kind_of(kind), "")))
 
 
+## Картинка вещи — рендер из assets/items (docs/art/items.md), поле `picture` в данных. Пусто — рисуем значок.
+static func picture_of(kind: String) -> String:
+	var def: Dictionary = Shop.item(kind) if is_food(kind) else definitions().get(kind, {}) as Dictionary
+	return str(def.get("picture", ""))
+
+
 ## Подпись экземпляра: своё имя (переименовал) или имя вида.
 static func label_of(entry: Dictionary) -> String:
 	var label: String = str(entry.get("label", ""))

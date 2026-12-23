@@ -1,17 +1,21 @@
 class_name ItemCell
 extends Button
-## Квадратная ячейка инвентаря: значок вещи на плашке с прямыми углами (docs/gameplay/inventory.md).
+## Квадратная ячейка инвентаря: картинка вещи (нет картинки — плоский значок) на плашке с прямыми углами (docs/gameplay/inventory.md).
 ## Одна на все окна — инвентарь, холодильник, стеллаж, гнездо USB. Что в ней лежит и что делать по
 ## клику, решает окно.
 
 ## Сторона на экране 1280×720; на большем растёт вместе с интерфейсом.
 const SIDE: float = 44.0
 const GLYPH_SHARE: float = 0.62
+## Картинка-рендер идёт почти во всю ячейку: у неё свои поля (docs/art/items.md).
+const PICTURE_SHARE: float = 0.88
+const PICTURES_DIR: String = "res://assets/items"
 const GHOST_ALPHA: float = 0.28
 ## Ширина описания в подсказке; длинное переносится.
 const HINT_WIDTH: float = 240.0
 
 var _glyph: TextureRect
+var _share: float = GLYPH_SHARE
 var _fits: bool = false
 var _unit: float = 1.0
 var _about: String = ""
@@ -29,14 +33,11 @@ func _init(unit: float = 1.0) -> void:
 	_glyph = TextureRect.new()
 	_glyph.name = "Glyph"
 	_glyph.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var inset: float = roundf(SIDE * unit * (1.0 - GLYPH_SHARE) * 0.5)
-	_glyph.offset_left = inset
-	_glyph.offset_top = inset
-	_glyph.offset_right = -inset
-	_glyph.offset_bottom = -inset
 	_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Рендер 512 точек сжимается в ячейку в несколько раз: без уменьшенных копий он рябит.
+	_glyph.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_glyph)
 	show_empty()
 
@@ -46,7 +47,7 @@ func show_empty(ghost_icon: String = "") -> void:
 	tooltip_text = ""
 	toggle_mode = false
 	disabled = true
-	_glyph.texture = GameTheme.glyph(ghost_icon, GameTheme.DEFAULT_ID) if not ghost_icon.is_empty() else null
+	_put(GameTheme.glyph(ghost_icon, GameTheme.DEFAULT_ID) if not ghost_icon.is_empty() else null, GLYPH_SHARE)
 	_glyph.modulate.a = GHOST_ALPHA
 	_paint()
 
@@ -68,9 +69,30 @@ func show_item(entry: Dictionary, selected: bool) -> void:
 	toggle_mode = true
 	disabled = false
 	set_pressed_no_signal(selected)
-	_glyph.texture = GameTheme.glyph(Inventory.icon_of(kind), GameTheme.DEFAULT_ID)
+	var art: Texture2D = picture(Inventory.picture_of(kind))
+	if art != null:
+		_put(art, PICTURE_SHARE)
+	else:
+		_put(GameTheme.glyph(Inventory.icon_of(kind), GameTheme.DEFAULT_ID), GLYPH_SHARE)
 	_glyph.modulate.a = 1.0
 	_paint()
+
+
+## Рендер вещи по имени из данных; null — такой картинки нет.
+static func picture(picture_id: String) -> Texture2D:
+	var path: String = PICTURES_DIR.path_join(picture_id + ".png")
+	return load(path) as Texture2D if not picture_id.is_empty() and ResourceLoader.exists(path) else null
+
+
+## Поставить картинку с нужными полями.
+func _put(texture: Texture2D, share: float) -> void:
+	_glyph.texture = texture
+	_share = share
+	var inset: float = roundf(SIDE * _unit * (1.0 - share) * 0.5)
+	_glyph.offset_left = inset
+	_glyph.offset_top = inset
+	_glyph.offset_right = -inset
+	_glyph.offset_bottom = -inset
 
 
 ## Сюда подходит выбранная или перетаскиваемая вещь — ячейка светится.
@@ -103,7 +125,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 ## Картинка под мышью, пока вещь тащат.
 func drag_picture() -> Control:
 	var picture := _glyph.duplicate() as TextureRect
-	var side: Vector2 = custom_minimum_size * GLYPH_SHARE
+	var side: Vector2 = custom_minimum_size * _share
 	picture.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	picture.size = side
 	picture.position = -side * 0.5

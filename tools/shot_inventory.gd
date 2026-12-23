@@ -102,6 +102,7 @@ func _run() -> void:
 	InventoryOverlay.close()
 	Inventory.add(Inventory.FRIDGE, "food_lunch")
 	Inventory.add(Inventory.FRIDGE, "drink_energy")
+	Inventory.add(Inventory.FRIDGE, "drink_coffee")
 	InventoryOverlay.open(Inventory.FRIDGE)
 	await _wait(0.1)
 	await _click(_center(InventoryOverlay.slot(Inventory.HERO, 0)))
