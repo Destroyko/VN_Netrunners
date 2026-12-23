@@ -76,19 +76,10 @@ func set_alarm(hour: int, minute: int) -> void:
 
 
 func _rest(mode: String) -> void:
-	# Сценарная реакция (docs/tech/story-engine.md): сюжет может попросить пока не ложиться.
-	if mode == Rest.MODE_SLEEP:
-		var allowed: Dictionary = StoryEngine.attempt("attempt.sleep")
-		if not bool(allowed["ok"]):
-			if not str(allowed["text"]).is_empty():
-				EventBus.hero_thought.emit(str(allowed["text"]))
-			return
 	var alarm: int = int(_hour.value) * 60 + int(_minute.value)
-	var pass_time := func() -> void:
+	# Сон — через затемнение с часами: утро наступает в темноте. Ожидание проходит на глазах.
+	if mode == Rest.MODE_SLEEP:
+		SleepClock.fall_asleep(get_tree(), alarm, func() -> void: rested.emit(mode))
+	else:
 		Rest.pass_time(Rest.minutes_until(alarm), mode)
 		rested.emit(mode)
-	# Сон — через затемнение: утро наступает в темноте. Ожидание проходит на глазах.
-	if mode == Rest.MODE_SLEEP:
-		ScreenVeil.cover(get_tree(), ScreenVeil.SLEEP_SECONDS, pass_time, ScreenVeil.SLEEP_HOLD_SECONDS)
-	else:
-		pass_time.call()

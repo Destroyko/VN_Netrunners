@@ -84,3 +84,78 @@ func test_sleep_goes_through_the_dark() -> void:
 	assert_eq(GameState.minute, 23 * 60, "экран ещё не погас")
 	await _clear()
 	assert_eq(GameState.minute, 8 * 60)
+
+
+func _click() -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	get_viewport().push_input(event)
+
+
+func _sleep_clock() -> SleepClock:
+	return get_tree().root.find_child("SleepClock", true, false) as SleepClock
+
+
+func _until_clock() -> void:
+	while _sleep_clock() == null:
+		await get_tree().process_frame
+
+
+func test_clock_runs_from_bedtime_to_wake_up() -> void:
+	Clock.set_time(1, 23 * 60)
+	var clock := SleepClock.new(9 * 60, 2.0)
+	add_child_autofree(clock)
+	assert_string_contains(clock.time_text(), "4 апреля 23:00")
+	clock.advance(1.0)
+	assert_string_contains(clock.time_text(), "5 апреля", "после полуночи дата сменилась")
+	assert_false(clock.is_done())
+	clock.advance(0.6)
+	assert_string_contains(clock.time_text(), "08:00", "время подъёма видно до конца показа")
+	clock.advance(0.5)
+	assert_true(clock.is_done())
+
+
+func test_game_does_not_change_while_the_clock_runs() -> void:
+	Clock.set_time(1, 23 * 60)
+	SleepClock.fall_asleep(get_tree(), 8 * 60)
+	await _until_clock()
+	assert_eq(Clock.total_minutes(), 23 * 60, "вышел из игры посреди показа — сохранение цело")
+	assert_false(Rest.is_asleep())
+	assert_true(Clock.is_paused())
+	await _clear()
+	assert_eq(GameState.day, 2)
+	assert_false(Clock.is_paused())
+	assert_null(_sleep_clock())
+
+
+func test_click_skips_the_clock_but_not_the_sleep() -> void:
+	Clock.set_time(1, 23 * 60)
+	SleepClock.fall_asleep(get_tree(), 8 * 60)
+	await _until_clock()
+	_click()
+	await wait_process_frames(3)
+	assert_null(_sleep_clock())
+	assert_eq(GameState.minute, 8 * 60)
+	assert_eq(GameState.day, 2)
+
+
+func test_nap_for_an_hour() -> void:
+	Clock.set_time(3, 14 * 60)
+	SleepClock.fall_asleep(get_tree(), 15 * 60)
+	await _clear()
+	assert_eq(GameState.day, 3)
+	assert_eq(GameState.minute, 15 * 60)
+
+
+func test_bed_with_the_gate_open_needs_no_alarm() -> void:
+	Clock.set_time(1, 23 * 60)
+	GameState.set_flag(Gates.SLEEP_NOW, true)
+	var room: Control = (load(Screens.ROOM) as PackedScene).instantiate() as Control
+	add_child_autofree(room)
+	room.call("click", "bed")
+	assert_false(PhoneOverlay.is_open(), "будильник не спрашивают")
+	assert_true(ScreenVeil.is_dark())
+	await _clear()
+	assert_eq(GameState.minute, Rest.default_alarm())
+	assert_eq(GameState.day, 2)

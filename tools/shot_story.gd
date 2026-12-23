@@ -108,8 +108,7 @@ func _run() -> void:
 	await _close_thought()
 	await _door("loc_room")
 	await _object("bed")
-	await _press("Sleep")
-	await _wait(1.0)
+	await _slept()
 	await _shot("morning")
 	_note("итог: этап «%s», закончен %s, день %d, %s" % [GameState.get_quest_stage("main_settling"),
 		GameState.is_quest_completed("main_settling"), GameState.day, Locations.current()])
@@ -198,10 +197,17 @@ func _day2() -> void:
 	await _door("loc_room")
 	await _object("bed")
 	await _press("Sleep")
-	await _wait(1.0)
+	await _slept()
 	await _shot("day3")
 	_note("итог: закончен %s, день %d, %s, энергия %d" % [GameState.is_quest_completed("main_second_day"),
 		GameState.day, Clock.format_now(), int(Needs.energy())])
+
+
+## Дождаться утра: экран гаснет, бегут часы, картинка проявляется.
+func _slept() -> void:
+	while ScreenVeil.is_dark() or ScreenVeil.darkness() > 0.0:
+		await get_tree().process_frame
+	await _wait(0.4)
 
 
 ## Дочитать всё, что идёт, без снимков.

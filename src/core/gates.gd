@@ -12,6 +12,8 @@ const SHOP: String = "gate.shop"
 const NEWS: String = "gate.news"
 ## Команда `decrypt` и фоновый подбор пароля к архиву.
 const AUTOCRACK: String = "gate.autocrack"
+## Клик по кровати сразу укладывает спать, без выбора будильника.
+const SLEEP_NOW: String = "gate.sleep_now"
 
 
 static func is_open(gate: String) -> bool:
