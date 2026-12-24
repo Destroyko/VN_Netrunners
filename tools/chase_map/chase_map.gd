@@ -27,6 +27,8 @@ var busy_action: String = ""
 var busy_left: float = 0.0
 var folder: String = ""
 var open_note: String = ""
+## Сколько вскрытых архивов игроку уже показали.
+var opened_seen: int = 0
 var last_route: Array[String] = []
 var puzzles_run: int = 0
 
@@ -149,11 +151,12 @@ func _real(minutes: float) -> String:
 
 func _show_intro() -> void:
 	rules = Rules.new(true)
+	opened_seen = 0
 	_map.rules = rules
 	_clear_side()
 	_label("Карта погони", 24, Color.WHITE)
 	_label("Пять заказов. Погоня идёт от цели по твоему маршруту к твоему ПК, и её скорость зависит от шума. Дошла - взлом сорван, добыча пропала, самый слабый из пройденных узлов сгорел.")
-	_label("• Ходить по папкам и читать тихо: погоня почти стоит. Ломать слои и удалять громко. Закачка тем громче, чем тяжелее файл.\n• Обычные файлы не стоят ничего. Группа покупает только закрытые контейнеры .vlt: открыть их ты не можешь. Они попадаются редко, а где лежат, подскажут письма.\n• Щелчок по своему узлу (зелёная рамка) ставит его в маршрут, ещё щелчок убирает. Лёгкую цель можно взять и без маршрута.\n• Офисы работают днём, домашние вечером, серверы всегда. Узел ушёл из сети - маршрут стал короче.\n• Чужой узел можно взломать для себя. Домашние и роутеры без погони.\n• На своём роутере ставится наблюдатель: он собирает часы работы соседей.\n• Время между взломами стоит, его двигаешь ты.")
+	_label("• Ходить по папкам и читать тихо: погоня почти стоит. Ломать слои и удалять громко. Закачка тем громче, чем тяжелее файл.\n• Обычные файлы не стоят ничего. Но попадаются закрытые архивы .enc: внутри может быть ценное, а может и мусор, до вскрытия виден только размер. Дома они вскрываются сами, по одному, пока идёт время. Где искать, иногда подскажут письма.\n• Щелчок по своему узлу (зелёная рамка) ставит его в маршрут, ещё щелчок убирает. Лёгкую цель можно взять и без маршрута.\n• Офисы работают днём, домашние вечером, серверы всегда. Узел ушёл из сети - маршрут стал короче.\n• Чужой узел можно взломать для себя. Домашние и роутеры без погони.\n• На своём роутере ставится наблюдатель: он собирает часы работы соседей.\n• Время между взломами стоит, его двигаешь ты.")
 	var toggle := CheckBox.new()
 	toggle.text = "Засветка: пройденный погоней узел сутки держит вдвое хуже"
 	toggle.button_pressed = true
@@ -174,6 +177,13 @@ func _show_end() -> void:
 		_label("%s %s: %s" % ["✓" if result["done"] else "✗", result["title"],
 			"$%d" % result["money"] if result["done"] else "сорван"], 16,
 			Color("#5fd27a") if result["done"] else Color("#ff4d4d"))
+	# Дальше ждать нечего: довскрываем всё, что осталось.
+	while not rules.queue.is_empty():
+		rules.advance(float(rules.queue[0]["left"]) + 0.01)
+	if not rules.opened.is_empty():
+		_label("Архивы", 20, Color.WHITE)
+	for archive: Dictionary in rules.opened:
+		_label(_archive_line(archive), 14, Color("#5fd27a") if int(archive["inside"][1]) > 0 else Color("#8a93a3"))
 	_label("Всего: $%d" % rules.money, 20, Color.WHITE)
 	_button("Заново", _show_intro)
 	_refresh()
@@ -188,6 +198,7 @@ func _plan(message: String = "") -> void:
 	hacking = ""
 	run = null
 	_map.run = null
+	message += _opened_text()
 	while rules.expire_order():
 		message += "\nВремя заказа вышло."
 	if rules.order().is_empty():
@@ -209,6 +220,9 @@ func _plan(message: String = "") -> void:
 		_button("Ждать начала заказа", func() -> void: _wait(rules.order_from() - rules.minute), row)
 	_button("+1 час", func() -> void: _wait(60.0), row)
 	_button("+20 минут", func() -> void: _wait(20.0), row)
+	if not rules.queue.is_empty():
+		var first: Dictionary = rules.queue[0]
+		_label("Вскрывается %s: ещё %d ч %02d мин. Ждут очереди: %d." % [first["name"], int(first["left"]) / 60, int(first["left"]) % 60, rules.queue.size() - 1], 14, Color("#c9a6ff"))
 	_side.add_child(HSeparator.new())
 	_card = RichTextLabel.new()
 	_card.bbcode_enabled = true
@@ -219,6 +233,20 @@ func _plan(message: String = "") -> void:
 	_side.add_child(_card_buttons)
 	_card_id = "-"
 	_refresh()
+
+
+## Что вскрылось с прошлого раза.
+func _opened_text() -> String:
+	var text: String = ""
+	while opened_seen < rules.opened.size():
+		text += "\n" + _archive_line(rules.opened[opened_seen])
+		opened_seen += 1
+	return text
+
+
+func _archive_line(archive: Dictionary) -> String:
+	var price: int = int(archive["inside"][1])
+	return "%s вскрыт. Внутри: %s. %s" % [archive["name"], archive["inside"][0], "Продано за $%d." % price if price > 0 else "Не стоит ничего."]
 
 
 func _wait(minutes: float) -> void:
@@ -537,12 +565,11 @@ func _file_row(file: Dictionary, goal: Array) -> void:
 	weight.add_theme_color_override("font_color", Color("#8a93a3"))
 	row.add_child(weight)
 	# Обычный файл: герой его не откроет, группа не купит.
-	if not file.has("price") and file["name"] != goal[1]:
+	if not file.has("inside") and file["name"] != goal[1]:
 		name_label.add_theme_color_override("font_color", Color("#6b7280"))
 		return
 	weight.text += " %s " % _real(rules.load_minutes(file))
-	if file.has("price"):
-		name_label.text += "   $%d" % int(file["price"])
+	if file.has("inside"):
 		name_label.add_theme_color_override("font_color", Color("#c9a6ff"))
 	var free: bool = busy_file.is_empty() and not got.has(file["name"])
 	if goal[0] == "del" and file["name"] == goal[1]:
@@ -617,25 +644,17 @@ func _say(text: String) -> void:
 
 func _win() -> void:
 	var id: String = hacking
-	var loot: int = 0
-	var sold: PackedStringArray = []
-	var missed: PackedStringArray = []
+	var taken: PackedStringArray = []
 	for file: Dictionary in files:
-		if not file.has("price"):
-			continue
-		if got.has(file["name"]):
-			loot += int(file["price"])
-			sold.append("%s $%d" % [file["name"], int(file["price"])])
-		else:
-			missed.append("%s $%d" % [file["name"], int(file["price"])])
-	rules.finish_success(id, _passed(), loot, for_order)
+		if file.has("inside") and got.has(file["name"]):
+			rules.add_archive(file)
+			taken.append(str(file["name"]))
+	rules.finish_success(id, _passed(), for_order)
 	var text: String = "%s теперь твой." % rules.nodes[id]["name"]
 	if for_order:
-		text = "Заказ выполнен, всего $%d. " % rules.results[-1]["money"] + text
-		if not sold.is_empty():
-			text += "\nГруппа купила: %s." % ", ".join(sold)
-		if not missed.is_empty():
-			text += "\nНе взял контейнер: %s." % ", ".join(missed)
+		text = "Заказ выполнен: $%d. " % rules.results[-1]["money"] + text
+	if not taken.is_empty():
+		text += "\nАрхивы у тебя: %s." % ", ".join(taken)
 	_plan(text + _exposed_text())
 
 
@@ -737,6 +756,7 @@ func _check() -> void:
 			if rules.order_index == 3 and not rules.nodes["home_d"]["owned"]:
 				rules.advance(maxf(0.0, Rules.at(2, 22.5) - rules.minute))
 				_plan()
+				await _shot("decrypt")
 				await _click_node("home_d")
 				await _hack("Взломать", 0)
 				continue
@@ -764,6 +784,7 @@ func _check() -> void:
 		await _hack("Взломать", rules.order_index + 1)
 	Engine.time_scale = 1.0
 	await _shot("end")
+	print("архивы: ", rules.opened.map(func(a: Dictionary) -> String: return "%s $%d" % [a["name"], int(a["inside"][1])]))
 	print("итоги: ", rules.results, " $", rules.money)
 	get_tree().quit()
 
@@ -806,7 +827,7 @@ func _hack(button: String, number: int) -> void:
 				_open_folder(str(next["dir"]))
 				_begin(next, action)
 				await get_tree().create_timer(2.0).timeout
-				if next.has("price"):
+				if next.has("inside"):
 					await _shot("load%d" % number)
 		await get_tree().process_frame
 	print("заказ %d: %s | $%d" % [number, Rules.clock_text(rules.minute), rules.money])
@@ -816,13 +837,13 @@ func _hack(button: String, number: int) -> void:
 			break
 
 
-## Сначала заказ, потом контейнеры, что по запасу ещё влезает.
+## Сначала заказ, потом архивы, что по запасу ещё влезает.
 func _bot_file() -> Dictionary:
 	for file: Dictionary in files:
 		if file["name"] == rules.order()["goal"][1] and not got.has(file["name"]):
 			return file
 	for file: Dictionary in files:
-		if file.has("price") and not got.has(file["name"]) \
+		if file.has("inside") and not got.has(file["name"]) \
 				and rules.load_minutes(file) * rules.load_noise(file) + 2.0 < run.minutes_left():
 			return file
 	return {}

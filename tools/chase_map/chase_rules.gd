@@ -16,6 +16,9 @@ var money: int = 0
 var exposure_on: bool = true
 ## Итоги заказов для последнего экрана: {title, done, money}.
 var results: Array[Dictionary] = []
+## Скачанные архивы: очередь на вскрытие (первый вскрывается) и то, что уже вскрыто.
+var queue: Array[Dictionary] = []
+var opened: Array[Dictionary] = []
 
 
 func _init(with_exposure: bool = true) -> void:
@@ -110,11 +113,29 @@ func live_route(target: String) -> Array[String]:
 func advance(minutes: float) -> void:
 	var from_hour: int = floori(minute / 60.0)
 	minute += minutes
+	_decrypt(minutes)
 	for hour: int in range(from_hour, floori(minute / 60.0)):
 		for id: String in nodes:
 			var router: String = str(nodes[id].get("router", ""))
 			if router != "" and bool(nodes[router]["tracker"]):
 				nodes[id]["known"][hour % 24] = online_at(id, hour * 60.0)
+
+
+func add_archive(file: Dictionary) -> void:
+	queue.append({"name": file["name"], "inside": file["inside"],
+		"left": float(file["mb"]) / float(cfg["decrypt_mb_per_hour"]) * 60.0})
+
+
+func _decrypt(minutes: float) -> void:
+	while not queue.is_empty() and minutes > 0.0:
+		var first: Dictionary = queue[0]
+		var spent: float = minf(minutes, float(first["left"]))
+		first["left"] = float(first["left"]) - spent
+		minutes -= spent
+		if float(first["left"]) <= 0.0:
+			queue.pop_front()
+			opened.append(first)
+			money += int(first["inside"][1])
 
 
 # --- Заказы и цели -----------------------------------------------------------------
@@ -195,12 +216,12 @@ func _expose(passed: Array[String]) -> void:
 
 
 ## `for_order` запоминают на старте: окно заказа могло кончиться, пока шёл взлом.
-func finish_success(target: String, passed: Array[String], loot: int, for_order: bool) -> void:
+func finish_success(target: String, passed: Array[String], for_order: bool) -> void:
 	_expose(passed)
 	nodes[target]["owned"] = true
 	nodes[target]["opened"] = 0
 	if for_order:
-		var earned: int = int(order()["pay"]) + loot
+		var earned: int = int(order()["pay"])
 		money += earned
 		_close_order(true, earned)
 

@@ -158,7 +158,7 @@ func _orders() -> void:
 				if file["name"] == order["goal"][1]:
 					if order["goal"][0] == "get":
 						goal.append(file)
-				elif file.has("price"):
+				elif file.has("inside"):
 					all.append(file)
 			var none: Array[String] = []
 			var route: Array[String] = _greedy(rules, order["target"], rules.slots())
@@ -166,10 +166,10 @@ func _orders() -> void:
 			for way: Array in [["без маршрута", none], ["маршрут", route]]:
 				var path: Array[String] = []
 				path.assign(way[1])
-				line += "  %s: заказ %s, +контейнеры %s" % [way[0], _left(_play(rules, order, path, SPEEDS[speed], goal)),
+				line += "  %s: заказ %s, +архивы %s" % [way[0], _left(_play(rules, order, path, SPEEDS[speed], goal)),
 					_left(_play(rules, order, path, SPEEDS[speed], goal + all))]
 			print(line)
-			rules.finish_success(order["target"], route.slice(-2), 0, true)
+			rules.finish_success(order["target"], route.slice(-2), true)
 
 
 func _left(minutes: float) -> String:
