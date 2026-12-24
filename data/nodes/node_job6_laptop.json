@@ -48,10 +48,6 @@
       "file_id": "file_job6_clients",
       "set": "set_job6_clients",
       "text": "Mercer, Laura: звонить после десяти\n\nTalbot, Henry: счёт отправлять на бумаге, почту не читает\n\nWhitmore, Grace: договор до конца года"
-    },
-    "/home/personal/letter.txt": {
-      "tag": "clue",
-      "text": "Если ты это читаешь, я ничего у них не крал."
     }
   }
 }
