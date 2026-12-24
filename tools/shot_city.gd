@@ -1,6 +1,7 @@
 extends Node
 ## Живой фон главного меню в настоящем окне. Свои сейвы и настройки не трогать: запускать с другой папкой APPDATA.
 ##   godot --path . --write-movie tools/out/city/menu.avi --fixed-fps 30 res://tools/shot_city.tscn -- menu
+## `credits` — черновые титры целиком.
 ## Второе слово `night` — меню с ночным городом (по ночному сейву).
 ## `menu` — меню с середины пролёта, 24 секунды; `blackout` — кварталы гаснут по одному на ночных слоях (`blackout dusk` — на закате), без меню;
 ## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта.
@@ -34,6 +35,14 @@ func _run() -> void:
 	var city: CityBackdrop = get_tree().root.find_child("City", true, false) as CityBackdrop
 	city.seek(40.0)
 	match mode:
+		"credits":
+			get_tree().current_scene.queue_free()
+			var credits := CreditsScreen.new()
+			root.add_child(credits)
+			city = credits.get_node("City") as CityBackdrop
+			city.seek(40.0)
+			print("чёрный экран на %.1f с, вся длина %.1f с" % [credits.black_at(), credits.length()])
+			await credits.finished
 		"menu":
 			await _wait(24.0)
 		"blackout":

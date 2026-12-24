@@ -1,44 +1,34 @@
 class_name CityLanes
 extends RefCounted
 ## Дороги плана одной сеткой: сколько бы машин ни было, рисуются за один вызов. Едут они в шейдере
-## `city_cars.gdshader`, здесь только полосы вдоль линий из `scene.json`.
+## `city_cars.gdshader`, здесь только полосы вдоль путей из `lanes.json` (считает tools/city/car_paths.py).
+##
+## Точка пути: x, y на плане, метры от начала дороги, ширина полотна в точках, куда смотрит машина
+## (1 — прямо на нас, −1 — от нас). Метры нужны, чтобы вдали поток сжимался и замедлялся по перспективе.
 
 
 static func build(lanes: Array) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var colors := PackedColorArray()
-	var last_end := Vector2.INF
-	var last_away: bool = false
-	var path: float = 0.0
-	var seed_value: int = 0
 	for lane: Dictionary in lanes:
-		var points: PackedVector2Array = to_points(lane.get("points", []) as Array)
-		if points.size() < 2:
-			continue
-		var away: bool = bool(lane.get("away", false))
-		# Кусок продолжает предыдущий (дорога перешла в другой квартал) — машина едет дальше, а не исчезает.
-		if points[0] != last_end or away != last_away:
-			seed_value += 1
-			path = 0.0
-		# Ширина — самой дороги: по ней шейдер берёт размер, шаг и скорость машин, вдали всё мельче и медленнее.
-		var width: float = float(lane.get("width", 4.0))
-		var half: float = maxf(width * 0.5, 3.0)
-		var color := Color8(int(lane.get("district", 0)), 255 if away else 0, seed_value % 256, clampi(roundi(width * 4.0), 1, 255))
+		var points: Array = lane.get("points", [])
+		var busy: int = 255 if bool(lane.get("busy", false)) else 0
+		# Куски одной дороги делят номер и счёт метров: машина уходит за дом и выезжает с другой стороны.
+		var road: int = int(lane.get("road", 0)) % 256
 		for i: int in points.size() - 1:
-			var a: Vector2 = points[i]
-			var b: Vector2 = points[i + 1]
-			var side: Vector2 = (b - a).normalized().orthogonal() * half
-			var end: float = path + a.distance_to(b)
-			var corners: Array[Vector2] = [a - side, b - side, b + side, a + side]
-			var marks: Array[Vector2] = [Vector2(path, 0), Vector2(end, 0), Vector2(end, 1), Vector2(path, 1)]
+			var a: Array = points[i]
+			var b: Array = points[i + 1]
+			var from := Vector2(float(a[0]), float(a[1]))
+			var to := Vector2(float(b[0]), float(b[1]))
+			var side: Vector2 = (to - from).normalized().orthogonal()
+			var corners: Array[Vector2] = [from - side * _half(a), to - side * _half(b), to + side * _half(b), from + side * _half(a)]
 			for k: int in [0, 1, 2, 0, 2, 3]:
+				var point: Array = b if k in [1, 2] else a
 				vertices.append(Vector3(corners[k].x, corners[k].y, 0.0))
-				uvs.append(marks[k])
-				colors.append(color)
-			path = end
-		last_end = points[-1]
-		last_away = away
+				uvs.append(Vector2(float(point[2]), 0.0 if k < 2 else 1.0))
+				colors.append(Color8(clampi(roundi((float(point[4]) * 0.5 + 0.5) * 255.0), 0, 255), busy, road,
+					clampi(roundi(float(point[3]) * 4.0), 1, 255)))
 	if vertices.is_empty():
 		return null
 	var arrays: Array = []
@@ -49,6 +39,11 @@ static func build(lanes: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+
+## Половина полосы вокруг пути: в неё должно поместиться свечение огня (те же числа в шейдере).
+static func _half(point: Array) -> float:
+	return maxf(float(point[3]) * 0.5, 6.0)
 
 
 ## Точки из JSON, координаты — точки плана.

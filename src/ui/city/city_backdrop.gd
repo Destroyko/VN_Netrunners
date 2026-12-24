@@ -12,6 +12,8 @@ signal district_went_dark(id: String)
 
 const FOLDER_MENU: String = "res://assets/backgrounds/city/dusk/"
 const FOLDER_NIGHT: String = "res://assets/backgrounds/city/night/"
+## Пути машин общие для обоих наборов: камера у них одна. План — ключ, внутри куски дорог.
+const LANES: String = "res://assets/backgrounds/city/lanes.json"
 const MAX_HEIGHT: float = 1080.0
 const FRAME_SECONDS: float = 1.0 / 30.0
 ## Билборд: сколько висит картинка и сколько длится переход, секунды.
@@ -179,11 +181,12 @@ func _build() -> void:
 	var image_scale: float = float(scene.get("scale", 1.0))
 	_haze_color = Color(str(scene.get("haze_color", _haze_color.to_html(false))))
 	_haze_from_city = float(scene.get("haze_from_city", 0.0))
+	var lanes: Dictionary = DataLoader.load_json(LANES) as Dictionary if FileAccess.file_exists(LANES) else {}
 	for data: Dictionary in scene.get("layers", []) as Array:
-		_add_plane(data, image_scale)
+		_add_plane(data, image_scale, lanes.get(str(data["id"]), []) as Array)
 
 
-func _add_plane(data: Dictionary, image_scale: float) -> void:
+func _add_plane(data: Dictionary, image_scale: float, roads: Array) -> void:
 	var id: String = str(data["id"])
 	var base: Texture2D = _texture(id + "_base.png")
 	if base == null:
@@ -212,7 +215,7 @@ func _add_plane(data: Dictionary, image_scale: float) -> void:
 	picture.material = paint
 	node.add_child(picture)
 
-	var lanes: ArrayMesh = CityLanes.build(data.get("lanes", []) as Array)
+	var lanes: ArrayMesh = CityLanes.build(roads)
 	if lanes != null:
 		var cars := MeshInstance2D.new()
 		cars.name = "Cars"

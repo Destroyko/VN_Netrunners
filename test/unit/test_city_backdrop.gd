@@ -64,32 +64,41 @@ func test_number_in_the_order_makes_the_pause_longer() -> void:
 	assert_eq(power.level("center"), 0.0)
 
 
-func test_failing_district_blinks_and_stays_dark() -> void:
-	var power := CityPower.new(["home"])
-	power.set_lit("home", false)
-	var seen: Array[float] = []
-	for i: int in 25:
+func test_districts_fail_in_different_ways() -> void:
+	var ids: PackedStringArray = ["a", "b", "c", "d", "e"]
+	var power := CityPower.new(ids)
+	power.black_out_in_turn([Array(ids)], 0.0)
+	var seen: Dictionary[String, Array] = {}
+	for i: int in 45:
 		power.advance(0.05)
-		seen.append(power.brightness("home"))
-	var dips: int = 0
-	for i: int in range(1, seen.size() - 1):
-		if seen[i] < seen[i - 1] and seen[i] < 0.5 and seen[i + 1] > seen[i]:
-			dips += 1
-	assert_between(dips, 1, 2, "моргнул, но не мельтешит")
-	assert_eq(seen.back(), 0.0)
-	power.set_lit("home", true)
+		for id: String in ids:
+			seen.get_or_add(id, []).append(snappedf(power.brightness(id), 0.01))
+	var blinks: Array[int] = []
+	for id: String in ids:
+		var line: Array = seen[id]
+		var dips: int = 0
+		for i: int in range(1, line.size()):
+			# Вернулся после провала — моргнул.
+			if line[i] > line[i - 1] and (i < 2 or line[i - 1] <= line[i - 2]):
+				dips += 1
+		blinks.append(dips)
+		assert_eq(line.back(), 0.0, "погас: " + id)
+	assert_eq(blinks, [1, 0, 2, 0, 2] as Array[int], "где-то сразу, где-то один раз, где-то два")
+	power.set_lit("a", true)
 	power.advance(0.2)
-	assert_almost_eq(power.brightness("home"), 0.125, 0.001, "загорается плавно")
+	assert_almost_eq(power.brightness("a"), 0.125, 0.001, "загорается плавно")
 
 
 func test_lane_pieces_of_one_road_share_the_path() -> void:
-	var first: Dictionary = {"points": [[0, 0], [100, 0]], "width": 4, "district": 1}
-	var second: Dictionary = {"points": [[100, 0], [150, 0]], "width": 4, "district": 2}
-	var other: Dictionary = {"points": [[0, 50], [10, 50]], "width": 4, "district": 2}
-	var arrays: Array = CityLanes.build([first, second, other]).surface_get_arrays(0)
+	var before: Dictionary = {"road": 3, "busy": true, "points": [[0, 0, 0, 4, 1], [100, 0, 50, 4, 1]]}
+	var after: Dictionary = {"road": 3, "busy": true, "points": [[140, 0, 70, 4, -1], [150, 0, 75, 4, -1]]}
+	var arrays: Array = CityLanes.build([before, after]).surface_get_arrays(0)
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	assert_eq(uvs[6].x, 100.0, "машина переезжает в соседний квартал, а не исчезает")
-	assert_eq(uvs[12].x, 0.0, "другая дорога — свой счёт")
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	assert_eq(uvs[6].x, 70.0, "за домом счёт метров не сбился")
+	assert_eq(colors[0].b, colors[6].b, "та же дорога")
+	assert_gt(colors[0].r, 0.9, "едет к нам")
+	assert_lt(colors[6].r, 0.1, "едет от нас")
 	assert_null(CityLanes.build([]))
 
 

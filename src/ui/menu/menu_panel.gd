@@ -135,24 +135,29 @@ func fit() -> void:
 
 
 func _add_veil() -> void:
+	_veil = TextureRect.new()
+	_veil.name = "Veil"
+	_veil.texture = veil_texture(VEIL_MENU if _rows.has_node("Subtitle") else VEIL_FIELDS)
+	_veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_veil)
+
+
+## Подложка, которая тает вправо. Ею же пользуются титры.
+static func veil_texture(alphas: Array[float]) -> Texture2D:
 	var tone: Color = DialogueSkin.color("panel")
 	var ramp := Gradient.new()
 	ramp.offsets = PackedFloat32Array(VEIL_STOPS)
 	var colors := PackedColorArray()
-	for alpha: float in VEIL_MENU if _rows.has_node("Subtitle") else VEIL_FIELDS:
+	for alpha: float in alphas:
 		colors.append(Color(tone, alpha))
 	ramp.colors = colors
 	var texture := GradientTexture2D.new()
 	texture.gradient = ramp
 	texture.width = 512
 	texture.height = 4
-	_veil = TextureRect.new()
-	_veil.name = "Veil"
-	_veil.texture = texture
-	_veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_veil)
+	return texture
 
 
 ## Не помещается по высоте — сначала поднять столбец, потом сблизить строки.
