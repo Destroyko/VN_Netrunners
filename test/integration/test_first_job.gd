@@ -237,3 +237,53 @@ func test_job_machines_keep_no_logs_under_cover() -> void:
 	run("put /home/mail/programma.bin /home/work/programma.bin")
 	run("dc")
 	assert_true(Logbook.for_node("node_job1_pc_a").is_empty(), "записей о герое в логе клиента нет")
+
+
+# --- Доступ действует, пока заказ активен (ISS-030) --------------------------------
+
+func test_order_can_be_done_more_than_a_week_later() -> void:
+	_unlock("side_job_3")
+	Clock.set_time(11, 12 * 60)
+	EventBus.day_started.emit(11)
+	assert_true(Quests.is_active("side_job_3"), "без срока заказ ждёт")
+	assert_string_contains(run("connect 203.0.113.31"), "вход выполнен", "доступ не истёк за десять дней")
+	assert_true(t.admin(), "логин администратора тоже")
+	run("rm /home/backup/2025-01-10.bak")
+	run("rm /home/backup/2025-02-02.bak")
+	assert_true(t.session.has_connection())
+	_report()
+	assert_true(GameState.is_quest_completed("side_job_3"), "выполнен спустя неделю")
+	run("dc")
+	assert_string_contains(run("connect 203.0.113.31"), "вход отклонён", "заказ сдан — доступ закрыт")
+
+
+func test_order_password_works_after_a_week_a_trace_and_a_load() -> void:
+	_unlock("side_job_3")
+	Effects.apply({"reveal_node": {"node": "node_job3_server", "open": ["svc_login"], "admin": true,
+		"user": "backup", "password": "harbor27"}}, "side_job_3")
+	Clock.set_time(11, 12 * 60)
+	Network.for_game().access.reset_services("node_job3_server")
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	SaveSystem.load_slot(SaveSystem.SLOT_MANUAL)
+	t = Terminal.new()
+	run("connect 203.0.113.31")
+	run("backup")
+	assert_string_contains(run("harbor27"), "вход выполнен")
+	run("dc")
+	Quests.finish("side_job_3", Quests.OUTCOME_DONE)
+	assert_true(Network.for_game().access.client_login("node_job3_server").is_empty(), "учётная запись закрыта вместе с заказом")
+
+
+func test_deadline_of_the_order_closes_the_access() -> void:
+	# Срок доступа — срок самого заказа (`deadline_days`): истёк — исход `expired`, дверь закрыта.
+	var def: Dictionary = DataLoader.quests()["side_job_3"] as Dictionary
+	def["deadline_days"] = 2
+	_unlock("side_job_3")
+	Clock.set_time(3, 12 * 60)
+	Quests.on_day_started(3)
+	assert_string_contains(run("connect 203.0.113.31"), "вход выполнен", "последний день срока")
+	run("dc")
+	Clock.set_time(4, 12 * 60)
+	Quests.on_day_started(4)
+	def.erase("deadline_days")
+	assert_string_contains(run("connect 203.0.113.31"), "вход отклонён")

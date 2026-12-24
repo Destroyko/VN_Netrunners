@@ -54,18 +54,19 @@ const VAR_NEWS_QUEUE: String = "news.queue"
 const VAR_REP_PREFIX: String = "rep."
 
 
-## Применить один эффект. Возвращает true, если эффект действительно применён.
-static func apply(effect: Dictionary) -> bool:
+## Применить один эффект. Возвращает true, если эффект действительно применён. `quest` — квест, от
+## имени которого он идёт: доступ к узлу (`reveal_node`) действует, пока этот квест не кончился.
+static func apply(effect: Dictionary, quest: String = "") -> bool:
 	var applied: bool = false
 	for type: String in effect.keys():
-		applied = _apply_one(type, effect[type]) or applied
+		applied = _apply_one(type, effect[type], quest) or applied
 	return applied
 
 
-static func apply_all(effects: Array) -> void:
+static func apply_all(effects: Array, quest: String = "") -> void:
 	for effect: Variant in effects:
 		if effect is Dictionary:
-			apply(effect as Dictionary)
+			apply(effect as Dictionary, quest)
 
 
 ## Для валидатора: тип либо работает, либо запланирован — но не опечатка.
@@ -112,7 +113,7 @@ static func collect_revealed(data: Variant, found: Dictionary) -> void:
 			collect_revealed(item, found)
 
 
-static func _apply_one(type: String, value: Variant) -> bool:
+static func _apply_one(type: String, value: Variant, quest: String = "") -> bool:
 	match type:
 		"money":
 			# Через экономику — чтобы перевод остался строкой в истории банка.
@@ -271,8 +272,10 @@ static func _apply_one(type: String, value: Variant) -> bool:
 			var target: String = reveal_target(value)
 			var net: Network = Network.for_game()
 			var now: int = net.abs_minute(GameState.day, GameState.minute)
+			# "quest": чей это доступ, если эффект стоит не в самом квесте (ответ на письмо, триггер).
+			var order: String = str((value as Dictionary).get("quest", quest)) if value is Dictionary else quest
 			var admin: bool = value is Dictionary and bool((value as Dictionary).get("admin", false))
-			if not net.reveal(target, reveal_open(value), now, admin, reveal_login(value)):
+			if not net.reveal(target, reveal_open(value), now, admin, reveal_login(value), order):
 				push_error("Effects: reveal_node: нет такого узла: '%s'" % target)
 				return false
 			return true

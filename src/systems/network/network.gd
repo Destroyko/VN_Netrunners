@@ -132,18 +132,23 @@ func book_entry(node_id: String) -> Dictionary:
 ## Заказ выдал игроку точку входа: адрес попадает в книгу, а клиент ещё и называет, что это
 ## за узел, и может дать «логины» — сервисы, которые он знает и открывает заранее
 ## (network.md, «Как игрок попадает в сеть»). `login` {user, password} — учётная запись: при входе
-## узел спросит имя и пароль; пусто — пускает сразу. Возвращает false, если такого узла нет.
+## узел спросит имя и пароль; пусто — пускает сразу. `order_id` — чей это доступ: действует, пока
+## заказ идёт; пусто (триггер, консоль F1) — как обычный вскрытый сервис. Возвращает false, если такого узла нет.
 func reveal(
-	node_id: String, open_services: Array, now: int, admin_login: bool = false, login: Dictionary = {}
+	node_id: String, open_services: Array, now: int, admin_login: bool = false, login: Dictionary = {},
+	order_id: String = ""
 ) -> bool:
 	if not has_node_def(node_id):
 		return false
 	mark_known(node_id)
 	_entry(node_id)["probed"] = true
+	if not login.is_empty():
+		access.set_client_login(node_id, str(login.get("user", "")), str(login["password"]), order_id)
+	if not order_id.is_empty():
+		access.grant_order(node_id, order_id, open_services, admin_login)
+		return true
 	if admin_login:
 		_entry(node_id)["admin_login"] = true
-	if not login.is_empty():
-		access.set_client_login(node_id, str(login.get("user", "")), str(login["password"]))
 	for service_id: Variant in open_services:
 		if not service(node_id, str(service_id)).is_empty():
 			access.mark_cracked(node_id, str(service_id), now)
@@ -442,6 +447,11 @@ func peek_node(node_id: String) -> Dictionary:
 ## Состояние узла в сейве для записи (создаётся при первом обращении).
 func node_entry(node_id: String) -> Dictionary:
 	return _entry(node_id)
+
+
+## Узлы, о которых в сейве есть запись.
+func touched_nodes() -> Array:
+	return (_state["nodes"] as Dictionary).keys()
 
 
 ## Сколько минут живёт вскрытая защита (`puzzles.services_reset_days`).

@@ -196,7 +196,7 @@ static func choose(id: String, choice_id: String) -> bool:
 		if not Conditions.check_all(choice.get("requires", []) as Array):
 			return false
 		StoryQueue.hold()
-		Effects.apply_all(choice.get("effects", []) as Array)
+		Effects.apply_all(choice.get("effects", []) as Array, id)
 		if choice.has("outcome"):
 			finish(id, str(choice["outcome"]))
 		else:
@@ -233,7 +233,7 @@ static func _enter_stage(id: String, stage_id: String) -> void:
 	QuestTimer.start(entry, _stage_def(id, stage_id))
 	GameState.set_quest_stage(id, stage_id)
 	var stage: Dictionary = current_stage(id)
-	Effects.apply_all(stage.get("effects", []) as Array)
+	Effects.apply_all(stage.get("effects", []) as Array, id)
 	# Цели «по состоянию» могли быть выполнены заранее (файл уже лежит у героя).
 	_progress(id, {})
 
@@ -275,7 +275,7 @@ static func _interrupt(id: String, stage: Dictionary, event: Dictionary) -> bool
 		if not Conditions.check_all(rule.get("requires", []) as Array):
 			continue
 		SessionLog.write("story", Loc.t("цель сменилась: %s") % id)
-		Effects.apply_all(rule.get("effects", []) as Array)
+		Effects.apply_all(rule.get("effects", []) as Array, id)
 		_go(id, rule)
 		EventBus.quest_interrupted.emit(id)
 		return true
@@ -303,7 +303,7 @@ static func _mark(id: String, list: Array, prefix: String, event: Dictionary, do
 			continue
 		done[key] = true
 		EventBus.quest_objective_done.emit(id, key, optional)
-		Effects.apply_all(objective.get("on_done", []) as Array)
+		Effects.apply_all(objective.get("on_done", []) as Array, id)
 
 
 ## Этап закрыт, когда выполнены все обязательные цели и в нём нет выбора (выбор ждёт игрока).

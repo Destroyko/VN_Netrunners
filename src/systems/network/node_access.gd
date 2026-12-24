@@ -19,7 +19,11 @@ func _init(network: Network) -> void:
 
 ## Вскрытый сервис не вечен: через `puzzles.services_reset_days` цель перенастраивает защиту
 ## (hacking-loop.md). Считаем лениво, по возрасту записи: тикать каждый день незачем.
+## Сервис, открытый заказом, — не взлом: открыт, пока заказ идёт (`grant_order`).
 func is_cracked(node_id: String, service_id: String, now: int) -> bool:
+	for order: Dictionary in _orders(node_id).values():
+		if (order.get("open", []) as Array).has(service_id):
+			return true
 	var cracked: Dictionary = _net.peek_node(node_id).get("cracked", {}) as Dictionary
 	if not cracked.has(service_id):
 		return false
@@ -120,16 +124,39 @@ func enter_password(node_id: String, service_id: String) -> void:
 		(passwords[service_id] as Dictionary)["entered"] = true
 
 
+## Доступ по заказу: перечисленные сервисы и, если дан, логин администратора. Держится, пока заказ
+## идёт, — ни неделя, ни доведённый трейс его не закрывают, иначе заказ стало бы нечем выполнить.
+func grant_order(node_id: String, order_id: String, services: Array, admin: bool) -> void:
+	var entry: Dictionary = _net.node_entry(node_id)
+	if not entry.has("orders"):
+		entry["orders"] = {}
+	(entry["orders"] as Dictionary)[order_id] = {"open": services.duplicate(), "admin": admin}
+
+
+## Заказ кончился любым исходом: доступ и учётная запись, которые он дал, больше не действуют.
+## Открытый сеанс не рвётся — закрыта дверь, а не соединение.
+func end_order(order_id: String) -> void:
+	for node_id: String in _net.touched_nodes():
+		_orders(node_id).erase(order_id)
+		if str(client_login(node_id).get("order", "")) == order_id:
+			_net.node_entry(node_id).erase("login")
+
+
+func _orders(node_id: String) -> Dictionary:
+	return _net.peek_node(node_id).get("orders", {}) as Dictionary
+
+
 ## Заказ дал учётную запись: имя и пароль игрок вводит сам. Это не взлом: сброс защиты
 ## её не трогает. Та же запись второй раз (повтор эффекта) введённый пароль не забывает.
-func set_client_login(node_id: String, user: String, password: String) -> void:
+func set_client_login(node_id: String, user: String, password: String, order_id: String = "") -> void:
 	var known: Dictionary = client_login(node_id)
 	if str(known.get("user", "")) == user and str(known.get("password", "")) == password:
+		known["order"] = order_id
 		return
-	_net.node_entry(node_id)["login"] = {"user": user, "password": password, "entered": false}
+	_net.node_entry(node_id)["login"] = {"user": user, "password": password, "entered": false, "order": order_id}
 
 
-## Учётная запись из заказа {user, password, entered} или пустой словарь.
+## Учётная запись из заказа {user, password, entered, order} или пустой словарь.
 func client_login(node_id: String) -> Dictionary:
 	return _net.peek_node(node_id).get("login", {}) as Dictionary
 
@@ -179,4 +206,5 @@ func has_root(node_id: String, now: int) -> bool:
 ## Заказчик дал логин администратора: на этом узле игрок сразу с правами (удалить, положить —
 ## работа офисного технаря). Логин не взлом — сбросы сервисов его не трогают.
 func has_admin_login(node_id: String) -> bool:
-	return bool(_net.peek_node(node_id).get("admin_login", false))
+	return bool(_net.peek_node(node_id).get("admin_login", false)) \
+		or _orders(node_id).values().any(func(order: Dictionary) -> bool: return bool(order.get("admin", false)))

@@ -136,7 +136,7 @@ func test_entered_password_survives_a_reset_of_the_defence() -> void:
 	run("connect 203.0.113.31")
 	login("backup", "harbor27")
 	run("dc")
-	# Сервисы из `open` живут неделю, как вскрытые (ISS-030), а учётная запись — нет.
+	# Доступ без заказа живёт неделю, как вскрытый сервис, а учётная запись — нет.
 	Clock.set_time(9, 12 * 60)
 	assert_string_contains(run("connect 203.0.113.31"), "вход отклонён")
 	run("dc")

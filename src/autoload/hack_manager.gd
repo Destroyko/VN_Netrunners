@@ -9,6 +9,9 @@ extends Node
 
 func _ready() -> void:
 	EventBus.time_advanced.connect(_on_time_advanced)
+	# Заказ кончился — доступ, который он дал, закрывается.
+	EventBus.quest_completed.connect(func(id: String, _outcome: String) -> void:
+		Network.for_game().access.end_order(id))
 
 
 func _on_time_advanced(_minute: int, minutes_passed: int) -> void:
