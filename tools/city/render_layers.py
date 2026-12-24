@@ -7,6 +7,8 @@
 полный — только после «да» разработчика.
 """
 import argparse
+import gzip
+import heapq
 import json
 import sys
 from pathlib import Path
@@ -106,7 +108,7 @@ class Zones:
         self.along = (look - self.eye) / np.linalg.norm(look - self.eye)
         self.bridges = json.loads((folder / "bridges.json").read_text(encoding="utf-8"))
         with np.load(max(folder.glob("ground_*.npz"), key=lambda p: p.stat().st_mtime)) as data:
-            self.center = data["inner_zone"] == 2
+            self.center, light = data["inner_zone"] == 2, data["near_light"]
         self.towers = np.zeros_like(self.center)
         x, y = (R.INNER[k] + (np.arange(R.INNER["n"]) + .5) * R.INNER["step"] for k in ("x0", "y0"))
         for site in json.loads((Path(__file__).parent / "center_sites.json").read_text(encoding="utf-8")):
@@ -121,18 +123,66 @@ class Zones:
                     row = y[j][:, None]
                     inside ^= ((ay > row) != (by > row)) & (x[i] < (bx - ax) * (row - ay) / (by - ay) + ax)
             self.towers[np.ix_(j, i)] |= inside
+        self.near = self.split_near(light.max(axis=2))
+
+    def rule(self, ahead, side):
+        """Зоны ближнего берега по месту: расстояние от камеры и в сторону от взгляда."""
+        number = {name: k for k, name in enumerate(ZONES, 1)}
+        front = np.select([side < -60, side > 170], [number["front_left"], number["front_right"]], number["front_mid"])
+        # Слева открытый склон виден целиком, делить его на две зоны нельзя: шов ничем не прикрыт.
+        return np.where(ahead > 510, np.where(side < 40, number["front_left"], number["slopes"]), front)
+
+    def split_near(self, light, skip=4):
+        """Граница зон идёт по самым тёмным местам между фонарями: прямая линия резала бы освещённую улицу.
+
+        Зону получает каждый фонарь, от него она растекается по земле, сначала по светлому (водораздел).
+        """
+        grid, step = light[::skip, ::skip].astype(int), R.NEAR["step"] * skip
+        n = len(grid)
+        with gzip.open(Path(__file__).parent / "city.json.gz", "rt", encoding="utf-8") as f:
+            city = json.load(f)
+        out, queue = np.zeros((n, n), np.uint8), []
+
+        def cell(x, y):
+            return int((y - R.NEAR["y0"]) / step), int((x - R.NEAR["x0"]) / step)
+
+        for x, y, *_ in city["lamps"]:
+            j, i = cell(-x, y)
+            if 0 <= j < n and 0 <= i < n:
+                out[j, i] = self.rule(*self.place(-x, y))
+                heapq.heappush(queue, (-grid[j, i], len(queue), j, i))
+        order = len(queue)
+        while queue:
+            _, _, j, i = heapq.heappop(queue)
+            for a, b in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+                if 0 <= a < n and 0 <= b < n and not out[a, b]:
+                    out[a, b], order = out[j, i], order + 1
+                    heapq.heappush(queue, (-grid[a, b], order, a, b))
+        # Дом гаснет целиком, даже если граница прошла под ним.
+        ground = out.copy()
+        for house in city["buildings"]:
+            ring = np.array(house["r"][0]) * (-1, 1)
+            (j, i), (a, b), (c, d) = cell(*ring.mean(0)), cell(*(ring.min(0) - 1.5)), cell(*(ring.max(0) + 1.5))
+            if 0 <= a and 0 <= b and c < n - 1 and d < n - 1:
+                out[a:c + 1, b:d + 1] = ground[j, i]
+        return out
+
+    def place(self, x, y):
+        dx, dy = x - self.eye[0], y - self.eye[1]
+        return dx * self.along[0] + dy * self.along[1], dx * self.along[1] - dy * self.along[0]
 
     def at(self, place):
         x, y, z = place[..., 0], place[..., 1], place[..., 2]
-        dx, dy = x - self.eye[0], y - self.eye[1]
-        ahead, side = dx * self.along[0] + dy * self.along[1], dx * self.along[1] - dy * self.along[0]
+        ahead, side = self.place(x, y)
         number = {name: k for k, name in enumerate(ZONES, 1)}
         out = np.where(side < 0, number["side_left"], number["side_right"])
         out[ahead > 3600] = np.where(side < 0, number["far_left"], number["far_right"])[ahead > 3600]
         out[(ahead > 700) & (ahead < 1500)] = number["embankment"]
-        out[ahead <= 700] = number["slopes"]
-        near = ahead <= 510
-        out[near] = np.select([side < -60, side > 170], [number["front_left"], number["front_right"]], number["front_mid"])[near]
+        n, step = len(self.near), R.NEAR["step"] * R.NEAR["n"] / len(self.near)
+        j, i = (((v - R.NEAR[k]) / step).astype(int) for v, k in ((y, "y0"), (x, "x0")))
+        known = (j >= 0) & (i >= 0) & (j < n) & (i < n)
+        ours = np.where(known, self.near[j.clip(0, n - 1), i.clip(0, n - 1)], self.rule(ahead, side))
+        out[ahead <= 700] = ours[ahead <= 700]
         j, i = (((v - R.INNER[k]) / R.INNER["step"]).astype(int).clip(0, R.INNER["n"] - 1) for v, k in ((y, "y0"), (x, "x0")))
         center = self.center[j, i]
         out[center] = np.select([side < -270, side > 190], [number["center_west"], number["center_east"]], number["center_mid"])[center]
