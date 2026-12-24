@@ -159,11 +159,11 @@ func _fill_books() -> void:
 		button.toggle_mode = true
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var status: Dictionary = Books.status(kind)
-		button.text = "%s — %s" % [Inventory.name_of(kind), status["text"]]
+		button.text = "%s - %s" % [Inventory.name_of(kind), status["text"]]
 		button.add_theme_color_override("font_color", _tone(str(status["tone"])))
 		button.disabled = not Books.can_read(kind)
 		if button.disabled and not Books.is_read(kind):
-			button.tooltip_text = Loc.t("Сначала — предыдущий том.")
+			button.tooltip_text = Loc.t("Сначала предыдущий том.")
 		button.pressed.connect(choose.bind(kind))
 		_books.add_child(button)
 
@@ -254,7 +254,7 @@ func stop(reason: String) -> void:
 	if Books.is_read(_kind):
 		EventBus.hero_thought.emit(Loc.t("Дочитал «%s».") % name_text)
 	elif reason != REASON_EVENT:
-		EventBus.hero_thought.emit(Loc.t("Пока хватит. «%s» — прочитано %d %%.") % [name_text, int(Books.progress(_kind) * 100.0)])
+		EventBus.hero_thought.emit(Loc.t("Пока хватит. «%s», прочитано %d %%.") % [name_text, int(Books.progress(_kind) * 100.0)])
 	finished.emit(_kind, _done, reason)
 	queue_free()
 

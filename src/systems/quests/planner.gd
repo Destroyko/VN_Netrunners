@@ -156,7 +156,7 @@ static func week_items(day: int = GameState.day) -> Array:
 	for b: Dictionary in Economy.unpaid():
 		var due: int = int(b["due_day"])
 		if due >= first and due < first + 7:
-			items.append({"day": due, "group": GROUP_BILLS, "text": "%s — %s" % [str(b["title"]), Money.text(Economy.total_of(b))]})
+			items.append({"day": due, "group": GROUP_BILLS, "text": "%s: %s" % [str(b["title"]), Money.text(Economy.total_of(b))]})
 	for id: String in Quests.active():
 		var due: int = Quests.due_day(id)
 		# 0 — у квеста нет срока (неделя первых дней игры начинается раньше дня 1).
@@ -171,5 +171,5 @@ static func bills() -> Array:
 	var lines: Array = []
 	for b: Dictionary in Economy.unpaid():
 		var overdue: String = Loc.t(" (просрочен)") if Economy.is_overdue(b) else ""
-		lines.append(Loc.t("%s — %s, до %s%s") % [str(b["title"]), Money.text(Economy.total_of(b)), Clock.format_date(int(b["due_day"])), overdue])
+		lines.append(Loc.t("%s: %s, до %s%s") % [str(b["title"]), Money.text(Economy.total_of(b)), Clock.format_date(int(b["due_day"])), overdue])
 	return lines

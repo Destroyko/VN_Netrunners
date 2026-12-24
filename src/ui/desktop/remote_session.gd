@@ -194,7 +194,7 @@ func open_file(file_path: String) -> DesktopWindow:
 		window.body.add_child(text)
 		window.size = Vector2(300, 200)
 		window.position = Vector2(ICON_SIZE.x + 40.0, 40.0)
-	window.title = Loc.t("Блокнот — %s") % FsPath.name_of(file_path)
+	window.title = Loc.t("Блокнот - %s") % FsPath.name_of(file_path)
 	var data: Dictionary = Filesystem.for_node(node_id).file_data(file_path)
 	(window.body.get_child(0) as TextEdit).text = str(data.get("text", Loc.t("(двоичный файл)")))
 	window.move_to_front()

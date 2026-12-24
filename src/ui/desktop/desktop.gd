@@ -407,7 +407,7 @@ func open_editor(request: Dictionary, view: TerminalView) -> DesktopWindow:
 	terminal.begin_edit(node, path)
 	var window := DesktopWindow.new()
 	window.app_id = "editor"
-	window.title = Loc.t("Блокнот — %s") % FsPath.name_of(str(request["path"]))
+	window.title = Loc.t("Блокнот - %s") % FsPath.name_of(str(request["path"]))
 	window.set_minimum(Vector2(360, 260))
 	var editor := FileEditor.new()
 	editor.setup(request)

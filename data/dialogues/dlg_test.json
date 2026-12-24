@@ -12,7 +12,7 @@
     "ask": {
       "speaker": "roommate",
       "emotion": "neutral",
-      "text": "Тебе, говорят, нужен [[terminal]]? Есть пара программ — например, [[passhound]].",
+      "text": "Тебе, говорят, нужен [[terminal]]? Есть пара программ, например [[passhound]].",
       "choices": [
         {
           "text": "Расскажи подробнее.",

@@ -35,7 +35,7 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	var address: String = str(request.get("address", ""))
 	var window := DesktopWindow.new()
 	window.app_id = APP_ID
-	window.title = Loc.t("Удалённый сеанс — %s") % address
+	window.title = Loc.t("Удалённый сеанс - %s") % address
 	window.set_meta("node", node)
 	window.set_minimum(Vector2(420, 300))
 	window.closed.connect(func(_w: DesktopWindow) -> void:

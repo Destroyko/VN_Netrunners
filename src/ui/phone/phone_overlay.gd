@@ -463,7 +463,7 @@ func _build() -> void:
 	# Кнопка «домой» нарисована на корпусе; поверх неё — узел, который ловит клик (над рамкой).
 	_home_button = PhoneHomeButton.new()
 	_home_button.name = "HomeButton"
-	_home_button.tooltip_text = Loc.t("Домой. На главном экране — убрать телефон (Q)")
+	_home_button.tooltip_text = Loc.t("Домой. На главном экране: убрать телефон (Q)")
 	_home_button.pressed.connect(press_home)
 	var home: Dictionary = _layout.get("home_button", DEFAULT_LAYOUT["home_button"]) as Dictionary
 	_home_button.place(Rect2(Vector2(float(home["x"]), float(home["y"])) * _k,

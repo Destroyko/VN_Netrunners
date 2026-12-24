@@ -69,6 +69,8 @@ func validate_all() -> bool:
 				var choice: Dictionary = choice_variant as Dictionary
 				_validate_conditions("диалог %s, выбор" % id, choice.get("requires", []) as Array)
 				_validate_effects("диалог %s, выбор" % id, choice.get("effects", []) as Array, DataLoader.quests())
+	for place: String in DashCheck.new().scan_project():
+		errors.append("длинное тире в тексте для игрока (docs/story/voice.md): " + place)
 	var characters: Dictionary = DataLoader.characters()
 	# Темы разговора (CharacterTopics): диалог есть, условия известны.
 	for who: String in characters.keys():

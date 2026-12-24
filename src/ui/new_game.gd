@@ -28,7 +28,7 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"difficulty": GameState.Difficulty.NETRUNNER,
 		"name": "Нетраннер",
-		"text": "Каждый шаг надо продумывать заранее. Арест — конец игры.",
+		"text": "Каждый шаг надо продумывать заранее. Арест - конец игры.",
 	},
 ]
 

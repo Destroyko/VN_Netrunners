@@ -42,7 +42,7 @@
           "type": "edit_file",
           "node": "node_job5_pc",
           "path": "/home/work/equipment_march.txt",
-          "contains": "Мониторы на складе — 11",
+          "contains": "Мониторы на складе: 11",
           "title": "Исправить число мониторов в отчёте"
         }
       ]

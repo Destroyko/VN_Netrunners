@@ -90,9 +90,9 @@ func _bill_row(b: Dictionary) -> PanelContainer:
 	card.add_child(row)
 	var text := Label.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var line: String = Loc.t("%s — %s, до %s") % [str(b["title"]), Money.text(Economy.total_of(b)), Clock.format_date(int(b["due_day"]))]
+	var line: String = Loc.t("%s: %s, до %s") % [str(b["title"]), Money.text(Economy.total_of(b)), Clock.format_date(int(b["due_day"]))]
 	if Economy.is_overdue(b):
-		line += Loc.t(" — просрочено, пеня %s") % Money.text(int(b["penalty"]))
+		line += Loc.t(", просрочено, пеня %s") % Money.text(int(b["penalty"]))
 	text.text = line
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(text)

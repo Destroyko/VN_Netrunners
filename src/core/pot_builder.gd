@@ -28,7 +28,7 @@ func add_code(path: String, source: String) -> void:
 	for i: int in lines.size():
 		var line: String = lines[i]
 		var code: String = line.strip_edges()
-		if code.begins_with("#") or _is_dev_line(code):
+		if code.begins_with("#") or is_dev_line(code):
 			continue
 		for found: RegExMatch in _literal.search_all(line):
 			# Литерал внутри комментария в конце строки — не текст для игрока.
@@ -57,7 +57,7 @@ func add_data(path: String, value: Variant) -> void:
 ## Шаблон целиком: заголовок и строки по алфавиту мест, где встретились впервые.
 func render() -> String:
 	var out: PackedStringArray = [
-		"# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd — руками не править.",
+		"# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd, руками не править.",
 		"msgid \"\"",
 		"msgstr \"\"",
 		"\"Content-Type: text/plain; charset=UTF-8\\n\"",
@@ -85,7 +85,7 @@ func _add(msgid: String, place: String) -> void:
 	(entries[msgid] as Array).append(place)
 
 
-func _is_dev_line(code: String) -> bool:
+static func is_dev_line(code: String) -> bool:
 	for call: String in DEV_CALLS:
 		if code.contains(call):
 			return true

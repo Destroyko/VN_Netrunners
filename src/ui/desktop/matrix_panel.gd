@@ -115,7 +115,7 @@ func pick(cell: int) -> Dictionary:
 	var result: Dictionary = puzzle.pick(cell)
 	SessionLog.write("puzzle", Loc.t("матрица: клетка %d → %s") % [cell, Loc.t("ход") if bool(result["ok"]) else Loc.t("нельзя")])
 	if not bool(result["ok"]):
-		_note.text = Loc.t("Сюда нельзя: следующий ход — в той же строке или в том же столбце, что и прошлый.")
+		_note.text = Loc.t("Сюда нельзя: следующий ход в той же строке или в том же столбце, что и прошлый.")
 	elif bool(result["finished"]):
 		_refresh()
 		_end_round()

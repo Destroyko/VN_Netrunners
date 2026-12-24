@@ -387,7 +387,7 @@ func _on_rested(_mode: String, _minutes: int, interrupted: String) -> void:
 	# Проснулся или дождался: за это время все разошлись по расписанию.
 	CharacterSchedule.look()
 	_refresh_scene()
-	_output.text = Clock.format_now() if interrupted.is_empty() else "%s — %s" % [Clock.format_now(), interrupted]
+	_output.text = Clock.format_now() if interrupted.is_empty() else "%s - %s" % [Clock.format_now(), interrupted]
 
 
 func _exit_tree() -> void:

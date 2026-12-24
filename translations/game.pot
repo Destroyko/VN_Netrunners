@@ -1,116 +1,116 @@
-# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd — руками не править.
+# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd, руками не править.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Source-Language: ru\n"
 
-#: res://src/autoload/clock.gd:251
+#: res://src/autoload/clock.gd:258
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "вс"
 msgstr ""
 
-#: res://src/autoload/clock.gd:251
+#: res://src/autoload/clock.gd:258
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "пн"
 msgstr ""
 
-#: res://src/autoload/clock.gd:251
+#: res://src/autoload/clock.gd:258
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "вт"
 msgstr ""
 
-#: res://src/autoload/clock.gd:251
+#: res://src/autoload/clock.gd:258
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "ср"
 msgstr ""
 
-#: res://src/autoload/clock.gd:251
+#: res://src/autoload/clock.gd:258
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "чт"
 msgstr ""
 
-#: res://src/autoload/clock.gd:251
+#: res://src/autoload/clock.gd:258
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "пт"
 msgstr ""
 
-#: res://src/autoload/clock.gd:251
+#: res://src/autoload/clock.gd:258
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "сб"
 msgstr ""
 
-#: res://src/autoload/clock.gd:253
+#: res://src/autoload/clock.gd:260
 msgid "января"
 msgstr ""
 
-#: res://src/autoload/clock.gd:253
+#: res://src/autoload/clock.gd:260
 msgid "февраля"
 msgstr ""
 
-#: res://src/autoload/clock.gd:253
+#: res://src/autoload/clock.gd:260
 msgid "марта"
 msgstr ""
 
-#: res://src/autoload/clock.gd:253
+#: res://src/autoload/clock.gd:260
 msgid "апреля"
 msgstr ""
 
-#: res://src/autoload/clock.gd:253
+#: res://src/autoload/clock.gd:260
 msgid "мая"
 msgstr ""
 
-#: res://src/autoload/clock.gd:253
+#: res://src/autoload/clock.gd:260
 msgid "июня"
 msgstr ""
 
-#: res://src/autoload/clock.gd:254
+#: res://src/autoload/clock.gd:261
 msgid "июля"
 msgstr ""
 
-#: res://src/autoload/clock.gd:254
+#: res://src/autoload/clock.gd:261
 msgid "августа"
 msgstr ""
 
-#: res://src/autoload/clock.gd:254
+#: res://src/autoload/clock.gd:261
 msgid "сентября"
 msgstr ""
 
-#: res://src/autoload/clock.gd:254
+#: res://src/autoload/clock.gd:261
 msgid "октября"
 msgstr ""
 
-#: res://src/autoload/clock.gd:254
+#: res://src/autoload/clock.gd:261
 msgid "ноября"
 msgstr ""
 
-#: res://src/autoload/clock.gd:254
+#: res://src/autoload/clock.gd:261
 msgid "декабря"
 msgstr ""
 
-#: res://src/autoload/clock.gd:280
+#: res://src/autoload/clock.gd:287
 #: res://src/systems/filesystem/logbook.gd:237
 msgid "День %d, %02d:%02d"
 msgstr ""
 
-#: res://src/autoload/dialogue_manager.gd:97
+#: res://src/autoload/dialogue_manager.gd:119
 msgid "некого ставить в кадр"
 msgstr ""
 
-#: res://src/autoload/dialogue_manager.gd:100
+#: res://src/autoload/dialogue_manager.gd:122
 msgid "не нашёл файл диалога %s"
 msgstr ""
 
@@ -134,7 +134,7 @@ msgstr ""
 msgid "Сразу"
 msgstr ""
 
-#: res://src/core/effects.gd:110
+#: res://src/core/effects.gd:119
 msgid "Перевод"
 msgstr ""
 
@@ -143,7 +143,7 @@ msgid "Русский"
 msgstr ""
 
 #: res://src/core/pot_builder.gd:60
-msgid "# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd — руками не править."
+msgid "# Шаблон перевода VN-netrunners. Собран tools/build_pot.gd, руками не править."
 msgstr ""
 
 #: res://src/systems/background/background_tasks.gd:50
@@ -209,7 +209,7 @@ msgstr ""
 msgid "Доставка: "
 msgstr ""
 
-#: res://src/systems/filesystem/filesystem.gd:175
+#: res://src/systems/filesystem/filesystem.gd:180
 msgid "[двоичный файл, %d КБ]"
 msgstr ""
 
@@ -224,8 +224,7 @@ msgstr ""
 #: res://src/systems/filesystem/fs_result.gd:86
 #: res://src/systems/terminal/file_commands.gd:469
 #: res://src/systems/terminal/program_commands.gd:222
-#: res://src/systems/terminal/terminal.gd:372
-#: res://src/ui/desktop/remote_windows.gd:54
+#: res://src/systems/terminal/terminal.gd:395
 msgid "доступ запрещён"
 msgstr ""
 
@@ -270,15 +269,15 @@ msgstr ""
 msgid "рабочий стол не загружен. терминал доступен"
 msgstr ""
 
-#: res://src/systems/mail/mailbox.gd:204
+#: res://src/systems/mail/mailbox.gd:241
 msgid "нет такого письма"
 msgstr ""
 
-#: res://src/systems/mail/mailbox.gd:207
+#: res://src/systems/mail/mailbox.gd:244
 msgid "письмо нужно для задачи «%s»"
 msgstr ""
 
-#: res://src/systems/mail/mailbox.gd:209
+#: res://src/systems/mail/mailbox.gd:246
 msgid "на письмо ещё не ответили"
 msgstr ""
 
@@ -337,14 +336,16 @@ msgstr ""
 msgid "ошибка: %s не подходит к защите этого порта"
 msgstr ""
 
+#: res://src/systems/network/node_access.gd:192
+#: res://src/systems/notes/notes.gd:179
 #: res://src/systems/puzzles/password_puzzle.gd:174
-#: res://src/systems/terminal/terminal.gd:371
 #: res://src/ui/desktop/password_panel.gd:202
 msgid "ё"
 msgstr ""
 
+#: res://src/systems/network/node_access.gd:192
+#: res://src/systems/notes/notes.gd:179
 #: res://src/systems/puzzles/password_puzzle.gd:174
-#: res://src/systems/terminal/terminal.gd:371
 #: res://src/ui/desktop/password_panel.gd:202
 msgid "е"
 msgstr ""
@@ -362,6 +363,7 @@ msgid "Другие задачи"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:108
+#: res://data/quests/side/side_first_job.json
 #: res://data/quests/side/side_job_1.json
 #: res://data/quests/side/side_job_2.json
 #: res://data/quests/side/side_job_3.json
@@ -433,7 +435,7 @@ msgid " (просрочен)"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:174
-msgid "%s — %s, до %s%s"
+msgid "%s: %s, до %s%s"
 msgstr ""
 
 #: res://src/systems/quests/quests.gd:170
@@ -476,6 +478,8 @@ msgid "Стеллаж"
 msgstr ""
 
 #: res://src/systems/room/inventory.gd:22
+#: res://data/locations/loc_kitchen.json
+#: res://data/locations/loc_kitchen.json
 #: res://data/locations/loc_kitchen.json
 msgid "Холодильник"
 msgstr ""
@@ -612,7 +616,7 @@ msgid "в сейве нет состояния игры"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:42
-#: res://src/systems/terminal/terminal.gd:624
+#: res://src/systems/terminal/terminal.gd:648
 #: res://src/ui/desktop/terminal_highlight.gd:22
 #: res://src/ui/inventory/system_block_menu.gd:27
 msgid "пусто"
@@ -631,7 +635,7 @@ msgid "  ИМЯ"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:48
-#: res://src/ui/desktop/mail_app.gd:421
+#: res://src/ui/desktop/mail_app.gd:436
 msgid "%d КБ"
 msgstr ""
 
@@ -986,86 +990,94 @@ msgstr ""
 msgid "терминал занят"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:188
-#: res://src/systems/terminal/terminal.gd:330
+#: res://src/systems/terminal/terminal.gd:189
+#: res://src/systems/terminal/terminal.gd:334
 #: res://src/ui/desktop/terminal_highlight.gd:22
 msgid "отменено"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:267
+#: res://src/systems/terminal/terminal.gd:270
+msgid "пароль для %s@%s: "
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:271
+msgid "имя пользователя: "
+msgstr ""
+
+#: res://src/systems/terminal/terminal.gd:271
 msgid "пароль: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:365
+#: res://src/systems/terminal/terminal.gd:384
 msgid "вход отменён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:398
+#: res://src/systems/terminal/terminal.gd:422
 msgid "вход не выполнен"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:428
-#: res://src/systems/terminal/terminal.gd:433
+#: res://src/systems/terminal/terminal.gd:452
+#: res://src/systems/terminal/terminal.gd:457
 #: res://src/systems/terminal/terminal_help.gd:56
 msgid "команда не найдена: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:485
+#: res://src/systems/terminal/terminal.gd:509
 #: res://src/ui/desktop/terminal_highlight.gd:13
 msgid "прервано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:533
+#: res://src/systems/terminal/terminal.gd:557
 msgid "трейс: осталась половина (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:535
+#: res://src/systems/terminal/terminal.gd:559
 msgid "трейс: осталась последняя четверть (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:537
+#: res://src/systems/terminal/terminal.gd:561
 msgid "соединение разорвано: узел не в сети"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:540
+#: res://src/systems/terminal/terminal.gd:564
 msgid "трейс завершён: соединение с узлом разорвано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:606
+#: res://src/systems/terminal/terminal.gd:630
 msgid "сейчас нет открытой головоломки"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:636
+#: res://src/systems/terminal/terminal.gd:660
 msgid "ошибка: decrypt на удалённом узле запрещён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:645
+#: res://src/systems/terminal/terminal.gd:669
 #: res://src/systems/terminal/terminal_help.gd:27
 msgid "decrypt <файл> [ключ]"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:648
+#: res://src/systems/terminal/terminal.gd:672
 msgid "выполняется расшифровка: %s, осталось %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:666
+#: res://src/systems/terminal/terminal.gd:690
 msgid "расшифровка запущена: оставшееся время %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:673
+#: res://src/systems/terminal/terminal.gd:697
 msgid "расшифровано: %s → %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:674
+#: res://src/systems/terminal/terminal.gd:698
 msgid "ключ: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:682
-#: res://src/systems/terminal/terminal.gd:689
+#: res://src/systems/terminal/terminal.gd:706
+#: res://src/systems/terminal/terminal.gd:713
 msgid "перезагрузка..."
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:693
+#: res://src/systems/terminal/terminal.gd:717
 msgid "прервано фоновых задач: %d"
 msgstr ""
 
@@ -1086,7 +1098,7 @@ msgid "cd <путь>"
 msgstr ""
 
 #: res://src/systems/terminal/terminal_help.gd:10
-msgid "перейти в каталог; cd .. — на уровень выше, cd / — в корень"
+msgid "перейти в каталог; cd .. на уровень выше, cd / в корень"
 msgstr ""
 
 #: res://src/systems/terminal/terminal_help.gd:11
@@ -1094,7 +1106,7 @@ msgid "показать содержимое файла"
 msgstr ""
 
 #: res://src/systems/terminal/terminal_help.gd:12
-msgid "скопировать файл; на удалённом узле — с правами администратора"
+msgid "скопировать файл; на удалённом узле с правами администратора"
 msgstr ""
 
 #: res://src/systems/terminal/terminal_help.gd:13
@@ -1126,7 +1138,7 @@ msgid "rm <файл или маска>"
 msgstr ""
 
 #: res://src/systems/terminal/terminal_help.gd:17
-msgid "удалить файл; * — все файлы в каталоге"
+msgid "удалить файл; * - все файлы в каталоге"
 msgstr ""
 
 #: res://src/systems/terminal/terminal_help.gd:18
@@ -1222,7 +1234,7 @@ msgid "Все взломы, программы и команды вымышле�
 msgstr ""
 
 #: res://src/ui/about.gd:23
-msgid "Лицензии ассетов — в титрах (появятся к релизу)."
+msgid "Лицензии ассетов в титрах (появятся к релизу)."
 msgstr ""
 
 #: res://src/ui/boot/boot_overlay.gd:62
@@ -1258,12 +1270,12 @@ msgid "Выключить питание"
 msgstr ""
 
 #: res://src/ui/boot/boot_overlay.gd:446
-#: res://src/ui/desktop/desktop.gd:946
-#: res://src/ui/desktop/desktop.gd:970
+#: res://src/ui/desktop/desktop.gd:1020
+#: res://src/ui/desktop/desktop.gd:1044
 msgid "Отойти от компьютера"
 msgstr ""
 
-#: res://src/ui/boot/boot_screen.gd:76
+#: res://src/ui/boot/boot_screen.gd:80
 msgid "Загрузка…"
 msgstr ""
 
@@ -1276,25 +1288,29 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:798
-#: res://src/ui/dialogue/dialogue_overlay.gd:862
+#: res://src/ui/dialogue/dialogue_overlay.gd:800
+#: res://src/ui/dialogue/dialogue_overlay.gd:864
 msgid "История"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:54
+#: res://src/ui/desktop/bank_app.gd:68
 msgid "Неоплаченных счетов нет"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:79
-msgid "%s — %s, до %s"
+#: res://src/ui/desktop/bank_app.gd:93
+msgid "%s: %s, до %s"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:81
-msgid " — просрочено, пеня %s"
+#: res://src/ui/desktop/bank_app.gd:95
+msgid ", просрочено, пеня %s"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:87
+#: res://src/ui/desktop/bank_app.gd:101
 msgid "Оплатить"
+msgstr ""
+
+#: res://src/ui/desktop/command_list.gd:94
+msgid "Пример: %s"
 msgstr ""
 
 #: res://src/ui/desktop/defense_view.gd:39
@@ -1332,78 +1348,83 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:21
 #: res://src/ui/desktop/taskbar.gd:15
+#: res://data/notes/terminal.json
 msgid "Терминал"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:22
+#: res://src/ui/desktop/desktop.gd:23
 msgid "Карта сети"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:23
+#: res://src/ui/desktop/desktop.gd:25
 #: res://src/ui/desktop/taskbar.gd:15
 msgid "Файлы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:24
-#: res://src/ui/desktop/desktop.gd:430
+#: res://src/ui/desktop/desktop.gd:26
+#: res://src/ui/desktop/desktop.gd:453
 #: res://src/ui/phone/phone_overlay.gd:39
 msgid "Почта"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:25
+#: res://src/ui/desktop/desktop.gd:27
 #: res://src/ui/phone/phone_overlay.gd:40
 msgid "Банк"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:27
-#: res://src/ui/desktop/desktop.gd:421
+#: res://src/ui/desktop/desktop.gd:29
+#: res://src/ui/desktop/desktop.gd:444
 #: res://src/ui/phone/phone_overlay.gd:41
 msgid "Новости"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:29
+#: res://src/ui/desktop/desktop.gd:31
 #: res://src/ui/phone/phone_overlay.gd:42
 msgid "Магазин"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:31
+#: res://src/ui/desktop/desktop.gd:33
 #: res://src/ui/phone/phone_overlay.gd:44
 msgid "Задачи"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:32
+#: res://src/ui/desktop/desktop.gd:34
 #: res://src/ui/phone/phone_overlay.gd:38
 msgid "Сообщения"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:34
+#: res://src/ui/desktop/desktop.gd:35
+msgid "Справочник"
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:38
 msgid "Работа"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:35
+#: res://src/ui/desktop/desktop.gd:39
 msgid "Сайт группы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:255
-#: res://src/ui/inventory/item_cell.gd:57
+#: res://src/ui/desktop/desktop.gd:264
+#: res://src/ui/inventory/item_cell.gd:58
 #: res://src/ui/inventory/system_block_menu.gd:34
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:387
-#: res://src/ui/desktop/remote_session.gd:190
-msgid "Блокнот — %s"
+#: res://src/ui/desktop/desktop.gd:410
+#: res://src/ui/desktop/remote_session.gd:197
+msgid "Блокнот - %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:421
+#: res://src/ui/desktop/desktop.gd:444
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:430
+#: res://src/ui/desktop/desktop.gd:453
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:546
+#: res://src/ui/desktop/desktop.gd:607
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
@@ -1424,7 +1445,7 @@ msgid "Свернуть"
 msgstr ""
 
 #: res://src/ui/desktop/desktop_window.gd:132
-#: res://src/ui/desktop/desktop_window.gd:371
+#: res://src/ui/desktop/desktop_window.gd:377
 msgid "Развернуть"
 msgstr ""
 
@@ -1432,7 +1453,7 @@ msgstr ""
 msgid "Закрыть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:371
+#: res://src/ui/desktop/desktop_window.gd:377
 msgid "Восстановить"
 msgstr ""
 
@@ -1464,6 +1485,7 @@ msgid "Хэш собран. Пароль: %s"
 msgstr ""
 
 #: res://src/ui/desktop/file_browser.gd:78
+#: res://src/ui/desktop/mail_app.gd:440
 msgid "Открыть"
 msgstr ""
 
@@ -1476,7 +1498,7 @@ msgid "Вырезать"
 msgstr ""
 
 #: res://src/ui/desktop/file_browser.gd:82
-#: res://src/ui/desktop/remote_windows.gd:89
+#: res://src/ui/desktop/remote_windows.gd:91
 #: res://src/ui/inventory/inventory_overlay.gd:340
 msgid "Вставить"
 msgstr ""
@@ -1488,7 +1510,7 @@ msgid "Переименовать"
 msgstr ""
 
 #: res://src/ui/desktop/file_browser.gd:85
-#: res://src/ui/desktop/mail_app.gd:176
+#: res://src/ui/desktop/mail_app.gd:184
 msgid "Удалить"
 msgstr ""
 
@@ -1516,18 +1538,18 @@ msgid "Отмена"
 msgstr ""
 
 #: res://src/ui/desktop/file_editor.gd:42
-#: res://src/ui/desktop/mail_app.gd:424
+#: res://src/ui/desktop/mail_app.gd:450
 #: res://src/ui/desktop/pc_login.gd:59
 #: res://src/ui/inventory/item_menu.gd:60
 msgid "Сохранить"
 msgstr ""
 
-#: res://src/ui/desktop/hack_widgets.gd:60
-msgid "Защита узла — %s"
+#: res://src/ui/desktop/hack_widgets.gd:65
+msgid "Защита узла - %s"
 msgstr ""
 
 #: res://src/ui/desktop/heat_bar.gd:26
-#: res://src/ui/desktop/taskbar.gd:71
+#: res://src/ui/desktop/taskbar.gd:75
 msgid "Риск раскрытия"
 msgstr ""
 
@@ -1552,83 +1574,88 @@ msgid "Вы действительно хотите удалить %s %s?"
 msgstr ""
 
 #: res://src/ui/desktop/home_files.gd:78
-#: res://src/ui/desktop/remote_windows.gd:68
+#: res://src/ui/desktop/remote_windows.gd:70
 #: res://src/ui/inventory/item_menu.gd:45
 #: res://data/dialogues/dlg_day1_meet.json
 #: res://data/dialogues/dlg_day1_meet.json
-#: res://data/dialogues/dlg_jog_door.json
+#: res://data/dialogues/dlg_park_jog.json
 msgid "Да"
 msgstr ""
 
 #: res://src/ui/desktop/home_files.gd:79
-#: res://src/ui/desktop/remote_windows.gd:69
+#: res://src/ui/desktop/remote_windows.gd:71
 #: res://src/ui/inventory/item_menu.gd:45
 #: res://data/dialogues/dlg_day1_meet.json
 #: res://data/dialogues/dlg_day1_meet.json
 msgid "Нет"
 msgstr ""
 
-#: res://src/ui/desktop/login_form.gd:28
+#: res://src/ui/desktop/login_form.gd:75
 msgid "Пароль"
 msgstr ""
 
-#: res://src/ui/desktop/login_form.gd:40
+#: res://src/ui/desktop/login_form.gd:87
 msgid "Войти"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:83
+#: res://src/ui/desktop/mail_app.gd:91
 msgid "Написать"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:158
+#: res://src/ui/desktop/mail_app.gd:166
+#: res://src/ui/desktop/notes_app.gd:100
 msgid "← Назад"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:169
+#: res://src/ui/desktop/mail_app.gd:177
 msgid "Ответить"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:268
+#: res://src/ui/desktop/mail_app.gd:279
 msgid "Входящие"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:269
+#: res://src/ui/desktop/mail_app.gd:280
 msgid "Отправленные"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:283
+#: res://src/ui/desktop/mail_app.gd:294
 msgid "Кому: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:289
+#: res://src/ui/desktop/mail_app.gd:300
 msgid "Выберите письмо слева"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:388
+#: res://src/ui/desktop/mail_app.gd:403
 msgid "Отвечено"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:425
+#: res://src/ui/desktop/mail_app.gd:444
+msgid "Добавлено в справочник"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:451
 msgid "Сохранить к себе: %s"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:429
+#: res://src/ui/desktop/mail_app.gd:455
 msgid "сохранено: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:439
+#: res://src/ui/desktop/mail_app.gd:465
 msgid "Кому: %s  ·  %s"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:446
+#: res://src/ui/desktop/mail_app.gd:472
 msgid "Вложение: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:462
+#: res://src/ui/desktop/mail_app.gd:490
 msgid "Удалить письмо"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:462
+#: res://src/ui/desktop/mail_app.gd:490
 msgid "Нельзя удалить: "
 msgstr ""
 
@@ -1674,54 +1701,54 @@ msgstr ""
 msgid "Не отправлено"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:24
+#: res://src/ui/desktop/map_view.gd:23
 msgid "ПК"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:24
+#: res://src/ui/desktop/map_view.gd:23
 msgid "Роутер"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:24
+#: res://src/ui/desktop/map_view.gd:23
 msgid "Сервер"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:24
+#: res://src/ui/desktop/map_view.gd:23
 #: res://src/ui/hud/hud_icons.gd:15
 #: res://data/themes/phone/theme.json
 msgid "Телефон"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:24
+#: res://src/ui/desktop/map_view.gd:23
 msgid "Неизвестное устройство"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:310
+#: res://src/ui/desktop/map_view.gd:302
 #: res://data/nodes/node_home_pc.json
 msgid "Мой ПК"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:322
+#: res://src/ui/desktop/map_view.gd:310
 msgid "в сети"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:322
+#: res://src/ui/desktop/map_view.gd:310
 msgid "не в сети"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:344
+#: res://src/ui/desktop/map_view.gd:332
 msgid "вы здесь"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:346
+#: res://src/ui/desktop/map_view.gd:334
 msgid "свой компьютер"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:348
+#: res://src/ui/desktop/map_view.gd:336
 msgid "доступ получен"
 msgstr ""
 
-#: res://src/ui/desktop/map_view.gd:349
+#: res://src/ui/desktop/map_view.gd:337
 msgid "доступа нет"
 msgstr ""
 
@@ -1738,7 +1765,7 @@ msgid "нельзя"
 msgstr ""
 
 #: res://src/ui/desktop/matrix_panel.gd:118
-msgid "Сюда нельзя: следующий ход — в той же строке или в том же столбце, что и прошлый."
+msgid "Сюда нельзя: следующий ход в той же строке или в том же столбце, что и прошлый."
 msgstr ""
 
 #: res://src/ui/desktop/matrix_panel.gd:158
@@ -1767,6 +1794,22 @@ msgstr ""
 
 #: res://src/ui/desktop/news_app.gd:52
 msgid "Пока новостей нет"
+msgstr ""
+
+#: res://src/ui/desktop/notes_app.gd:61
+msgid "Поиск"
+msgstr ""
+
+#: res://src/ui/desktop/notes_app.gd:210
+msgid "Статей пока нет"
+msgstr ""
+
+#: res://src/ui/desktop/notes_app.gd:210
+msgid "Ничего не найдено"
+msgstr ""
+
+#: res://src/ui/desktop/notes_app.gd:212
+msgid "Выберите статью слева"
 msgstr ""
 
 #: res://src/ui/desktop/password_panel.gd:13
@@ -1833,12 +1876,16 @@ msgstr ""
 msgid "Блокнот"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:192
+#: res://src/ui/desktop/remote_session.gd:199
 msgid "(двоичный файл)"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:37
-msgid "Удалённый сеанс — %s"
+#: res://src/ui/desktop/remote_windows.gd:38
+msgid "Удалённый сеанс - %s"
+msgstr ""
+
+#: res://src/ui/desktop/remote_windows.gd:55
+msgid "Неверный пароль"
 msgstr ""
 
 #: res://src/ui/desktop/shop_app.gd:15
@@ -1854,7 +1901,7 @@ msgid "Заказать"
 msgstr ""
 
 #: res://src/ui/desktop/shop_app.gd:48
-msgid "%s — через %d мин"
+msgid "%s: через %d мин"
 msgstr ""
 
 #: res://src/ui/desktop/shop_app.gd:50
@@ -1881,31 +1928,33 @@ msgstr ""
 msgid "Выключить"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:53
+#: res://src/ui/desktop/taskbar.gd:54
 msgid "Пуск"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:96
+#: res://src/ui/desktop/taskbar.gd:100
+#: res://src/ui/hud/item_notices.gd:27
 msgid "Энергия"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:99
+#: res://src/ui/desktop/taskbar.gd:103
+#: res://src/ui/hud/item_notices.gd:28
 msgid "Сытость"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:126
+#: res://src/ui/desktop/taskbar.gd:130
 msgid "Отойти от ПК (Esc)"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:129
+#: res://src/ui/desktop/taskbar.gd:133
 msgid "Отойти"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:219
+#: res://src/ui/desktop/taskbar.gd:223
 msgid "Энергия: %d / %d"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:225
+#: res://src/ui/desktop/taskbar.gd:230
 #: res://src/ui/hud/vitals_row.gd:41
 msgid "Сытость: %d / %d"
 msgstr ""
@@ -2050,24 +2099,19 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:533
+#: res://src/ui/dialogue/dialogue_overlay.gd:535
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:580
-#: res://data/mail/mail_job_1.json
-#: res://data/mail/mail_job_2.json
-#: res://data/mail/mail_job_3.json
-#: res://data/mail/mail_job_5.json
-#: res://data/mail/mail_job_6.json
+#: res://src/ui/dialogue/dialogue_overlay.gd:582
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:799
+#: res://src/ui/dialogue/dialogue_overlay.gd:801
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:869
+#: res://src/ui/dialogue/dialogue_overlay.gd:871
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2084,14 +2128,14 @@ msgid "Меню игры"
 msgstr ""
 
 #: res://src/ui/hud/hud_icons.gd:141
-msgid "%s — пока недоступна"
+msgid "%s: пока недоступна"
 msgstr ""
 
-#: res://src/ui/hud/item_notices.gd:79
+#: res://src/ui/hud/item_notices.gd:99
 msgid "Получено: %s"
 msgstr ""
 
-#: res://src/ui/hud/item_notices.gd:79
+#: res://src/ui/hud/item_notices.gd:99
 msgid "Потеряно: %s"
 msgstr ""
 
@@ -2127,7 +2171,7 @@ msgstr ""
 msgid "Выбросить насовсем?"
 msgstr ""
 
-#: res://src/ui/inventory/item_cell.gd:66
+#: res://src/ui/inventory/item_cell.gd:67
 msgid "Квестовый предмет."
 msgstr ""
 
@@ -2143,7 +2187,7 @@ msgstr ""
 msgid "Пусто"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:333
+#: res://src/ui/location/location_view.gd:335
 msgid "Экран чёрный: компьютер выключен."
 msgstr ""
 
@@ -2200,7 +2244,7 @@ msgid "Нетраннер"
 msgstr ""
 
 #: res://src/ui/new_game.gd:31
-msgid "Каждый шаг надо продумывать заранее. Арест — конец игры."
+msgid "Каждый шаг надо продумывать заранее. Арест - конец игры."
 msgstr ""
 
 #: res://src/ui/pause_menu.gd:38
@@ -2279,12 +2323,12 @@ msgstr ""
 msgid "Карта"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:442
+#: res://src/ui/phone/phone_overlay.gd:445
 msgid "Телефон (Q)"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:463
-msgid "Домой. На главном экране — убрать телефон (Q)"
+#: res://src/ui/phone/phone_overlay.gd:466
+msgid "Домой. На главном экране: убрать телефон (Q)"
 msgstr ""
 
 #: res://src/ui/quests/planner_app.gd:44
@@ -2311,11 +2355,11 @@ msgstr ""
 msgid "Открыть «Задачи»"
 msgstr ""
 
-#: res://src/ui/quests/quest_tracker.gd:176
+#: res://src/ui/quests/quest_tracker.gd:181
 msgid "выполнено"
 msgstr ""
 
-#: res://src/ui/quests/quest_tracker.gd:205
+#: res://src/ui/quests/quest_tracker.gd:210
 msgid "осталось %s"
 msgstr ""
 
@@ -2340,7 +2384,7 @@ msgid "Под рукой нет книг. Они лежат на стеллаж�
 msgstr ""
 
 #: res://src/ui/reading/reading_overlay.gd:166
-msgid "Сначала — предыдущий том."
+msgid "Сначала предыдущий том."
 msgstr ""
 
 #: res://src/ui/reading/reading_overlay.gd:239
@@ -2352,26 +2396,30 @@ msgid "Дочитал «%s»."
 msgstr ""
 
 #: res://src/ui/reading/reading_overlay.gd:257
-msgid "Пока хватит. «%s» — прочитано %d %%."
+msgid "Пока хватит. «%s», прочитано %d %%."
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:71
+#: res://src/ui/settings_screen.gd:72
 msgid "Скорость текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:93
+#: res://src/ui/settings_screen.gd:94
 msgid "Звук набора текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:110
+#: res://src/ui/settings_screen.gd:107
+msgid "Анимация фона в меню"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:124
 msgid "Язык"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:133
+#: res://src/ui/settings_screen.gd:147
 msgid "По размеру окна"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:161
+#: res://src/ui/settings_screen.gd:175
 msgid "Авто"
 msgstr ""
 
@@ -2388,11 +2436,28 @@ msgid "Вы"
 msgstr ""
 
 #: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
+msgid "Закрыто. Наверное, она на кухне. Без неё заходить не буду."
+msgstr ""
+
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
+#: res://data/characters.json
+msgid "Закрыто. Наверное, отдыхает или занята. Не буду отвлекать."
+msgstr ""
+
+#: res://data/characters.json
 msgid "Ты дома?"
 msgstr ""
 
 #: res://data/characters.json
 msgid "Поболтать"
+msgstr ""
+
+#: res://data/characters.json
+msgid "Поздороваться"
 msgstr ""
 
 #: res://data/characters.json
@@ -2413,6 +2478,69 @@ msgstr ""
 
 #: res://data/characters.json
 msgid "Медсестра"
+msgstr ""
+
+#: res://data/credits.json
+msgid "рабочее название"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Идея и разработка"
+msgstr ""
+
+#: res://data/credits.json
+#: res://data/credits.json
+#: res://data/credits.json
+#: res://data/credits.json
+#: res://data/credits.json
+#: res://data/credits.json
+#: res://data/credits.json
+#: res://data/credits.json
+msgid "[имя]"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Сюжет"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Графика"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Музыка"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Тестирование"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Данные карты города"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Шрифты"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Движок"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Модели и материалы"
+msgstr ""
+
+#: res://data/credits.json
+msgid "[список из реестра лицензий]"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Благодарности"
+msgstr ""
+
+#: res://data/credits.json
+msgid "Спасибо за игру"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_bedtime.json
@@ -2526,7 +2654,7 @@ msgid "Может, у Джейн спросить?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_pc_error.json
-msgid "Сама же сказала, если что — обращайся."
+msgid "Сама же сказала, если что, обращайся."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_pc_error.json
@@ -2614,7 +2742,7 @@ msgid "Ну… Когда я его в последний раз включал,
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
-msgid "А в последний раз — это когда?"
+msgid "А в последний раз это когда?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb.json
@@ -2762,7 +2890,7 @@ msgid "Договорились. Правда, даже не знаю, с чем
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
-msgid "Ну, жизнь — дело такое. Никогда не знаешь, что может случиться завтра."
+msgid "Ну, жизнь - дело такое. Никогда не знаешь, что может случиться завтра."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_usb_return.json
@@ -2773,24 +2901,92 @@ msgstr ""
 msgid "Спокойной ночи, {name_hero}."
 msgstr ""
 
-#: res://data/dialogues/dlg_day2_job_search.json
-msgid "Так, для начала посмотрю, что там есть на удалёнке."
+#: res://data/dialogues/dlg_day2_fridge.json
+msgid "Так, что тут у нас…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_fridge.json
+msgid "О, сыр. И хлеб есть. Значит, будет бутерброд."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_fridge.json
+msgid "Надо же, какой вкусный."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_fridge.json
+msgid "Надо будет потом поблагодарить Джейн. Как-то неловко, что я её объедаю."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_fridge_shy.json
+msgid "Неудобно лезть в холодильник молча. Надо хоть поздороваться."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "Без опыта… Неполный день…"
+msgid "С жильём разобрался, осталось придумать, чем за него платить."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "О, а вот это я вроде умею."
+msgid "Ещё ведь и кушать что-то надо. Не могу же я всё время перебиваться одними бутербродами Джейн."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "Надо резюме отправить."
+msgid "Оставшихся денег от родителей хватит максимум на еду. Так что решать надо уже сегодня."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "Интересно, а «опыт работы» можно вообще убрать? Чего он у меня пустой будет висеть…"
+msgid "Так, вакансии… «Требуется сотрудник с опытом в торговле от трёх лет»."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "«Молодой дружный коллектив ищет перспективных и целеустремлённых новичков, опыт от пяти лет»."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Интересно, а такие новички вообще могут существовать в принципе?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "А если поставить галочку «без опыта»?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Курьер. Грузчик. Ещё один грузчик…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Я вчера собственные коробки еле до комнаты дотащил. Грузчика из меня хватит минут на десять."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "О, а вот тут можно из дома. Отвечать людям в чат-поддержке интернет-магазина, обрабатывать заказы."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "«Стрессоустойчивый»."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Сидеть за компьютером и вежливо отвечать я вроде умею."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Теперь резюме. Имя, телефон, почта… Пока всё идёт отлично."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "«Опыт работы». И сразу десять пустых строк. Сейчас что, так часто меняют работу?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "«Если в работе был перерыв, расскажите, чем вы занимались»."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Лежал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Нет, так меня точно никуда не возьмут. Напишу «не работал по состоянию здоровья»."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
@@ -2799,15 +2995,39 @@ msgid "Спустя полтора часа"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "Ну вот. Вроде даже ничего получилось."
+msgid "Полтора часа на одну страницу. И самое убедительное место в ней - мой номер телефона."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "Нашёл пару неплохих вариантов. На всякий случай ещё на раздачу листовок откликнулся."
+msgid "Зато над вопросом «Когда готовы приступить?» я даже не задумался. Да хоть сейчас."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "Надеюсь, хоть кто-нибудь ответит…"
+msgid "В любом случае лучше откликнуться на побольше вакансий. Вдруг кто-то всё-таки ответит."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "На раздачу листовок тоже, наверное, надо откликнуться."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "У них из требований только прийти и отсутствие вредных привычек."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Будем считать это запасным вариантом, если будет совсем туго."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Что-то никто не отвечает."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "А, ну да. Прошло ведь всего две минуты."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "Думаю, стоит подождать до завтра."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
@@ -2815,19 +3035,23 @@ msgid "Спустя несколько часов"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
-msgid "Так… А я чего сижу, почту проверяю? Сегодня же воскресенье."
+msgid "Ну, я теперь точно уверен, что сегодня мне никто не ответит. Впрочем, чего я ожидал?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
-msgid "Вряд ли мне кто-то до завтра ответит."
+msgid "Наверное, стоит пойти немного размяться."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
-msgid "Ох, ноги до сих пор гудят. А я вчера всего-то коробки из коридора в комнату перетащил."
+msgid "До сих пор всё тело ноет, как будто на стройке смену отработал."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
-msgid "Врачи ведь говорили, что и после выписки надо заниматься."
+msgid "А я всего лишь с коробками своих вещей возился."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Ну, это и не удивительно. Врачи ведь говорили, что и после выписки надо заниматься."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
@@ -2835,11 +3059,15 @@ msgid "Может, в зал записаться?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
-msgid "Хотя для начала я бы хоть до парка добежал…"
+msgid "Нет, думаю, в текущем состоянии зал я не потяну. Что физически, что финансово."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
-msgid "А что, времени у меня сейчас полно. Пойду пробегусь."
+msgid "Может, в парк на пробежку? Я как раз видел что-то похожее на парк неподалёку от дома."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "А что, времени у меня сейчас полно. Так и сделаю."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jogging.json
@@ -2863,59 +3091,59 @@ msgid "А можно?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "А зачем я, по-твоему, спрашиваю?"
+msgid "Конечно. Я как раз на двоих сварила."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Тогда давай. Меня мама звонком разбудила, я ещё толком не проснулся."
+msgid "Тогда давай, спасибо. Меня мама звонком разбудила, я ещё толком не проснулся."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "А я тебя вчера хоть не разбудил, когда с флешкой вернулся?"
+msgid "Держи. Только осторожно, горячий."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Да какое там. Я потом ещё полночи за компом просидела."
+msgid "Кстати, а тут рядом можно где-нибудь еды купить? Я со вчерашнего дня ничего не ел."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Работала?"
+msgid "Со вчерашнего дня?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Играла. Думала, ещё один разок, и спать."
+msgid "Ну, тут есть неподалёку один продуктовый."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "И как?"
+msgid "Но если сильно проголодался, можешь поискать что-нибудь в холодильнике."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "И вот теперь варю кофе."
+msgid "Бери что хочешь, не стесняйся."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Слушай, вкусно. Прямо как в кафе."
+msgid "А адрес я тебе потом скину. Ты же, я так понимаю, этот район ещё не знаешь."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Ну так я в кафе и работаю. Было бы обидно, если бы дома получалось хуже."
+msgid "Было бы здорово."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Да? А я думал, ты учишься."
+msgid "Слушай, а кофе вкусный. Прямо как в кафе."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "И учусь тоже. На юрфаке. А после пар бегу другим кофе варить."
+msgid "Так я в кафе и работаю. Подрабатываю после учёбы."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "На юрфаке? А я вчера почему-то решил, что ты на программиста учишься."
+msgid "А на кого учишься? Наверное, что-то связанное с компьютерами?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Это из-за флешки, что ли?"
+msgid "Нет, на юриста. Ты из-за вчерашнего так подумал?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
@@ -2923,27 +3151,27 @@ msgid "Ну… Да."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Я тебе её просто дала. Ставил-то всё ты сам."
+msgid "Брось, это же была просто переустановка системы."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Ага. Нажал на кнопку и сидел с умным видом."
+msgid "Ты вроде и сам говорил, что справился бы. И, как я понимаю, вчера сам и справился."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "А ты сам на кого учишься?"
+msgid "Ну, отчасти ты права, это было слишком легко."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Я? Да пока ни на кого."
+msgid "Лет десять назад это выглядело намного сложнее."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Собирался поступать, уже и планов настроил. А потом заболел, как раз когда школу заканчивал."
+msgid "Давно же ты не садился за компьютер."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "И болел долго… В общем, как-то не до учёбы стало."
+msgid "Давно. Я долго болел."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
@@ -2951,7 +3179,7 @@ msgid "Сейчас спросит, чем болел. И что я ей ска�
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "А сейчас как?"
+msgid "А сейчас ты как?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
@@ -2959,51 +3187,35 @@ msgid "Сейчас уже нормально. Только устаю быст�
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Вчера вот коробки разобрал, а чувство такое, будто вагон разгрузил."
+msgid "Вчера хотел ещё посидеть за компом перед сном, но сил уже не было."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Хотел ещё сериал перед сном посмотреть. Даже не начал."
+msgid "Ну, ты же целый день вещи разбирал. Тут бы кто угодно устал."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Подожди. Так ты вчера ради сериала столько с компом возился?"
+msgid "Наверное."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Когда ты это вслух говоришь, звучит не очень."
+msgid "Хоть сегодня отдохни. Воскресенье всё-таки."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Да нормально звучит. Я бы ради игры тоже возилась."
+msgid "Да я собирался работу поискать. Посмотрю, куда меня вообще возьмут."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Зато сегодня он мне уже для дела нужен. Хочу работу поискать."
+msgid "Что-нибудь да найдётся."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Родители на первое время помогли, но не вечно же мне на их деньги жить."
+msgid "Надеюсь. Ладно, воспользуюсь твоим предложением и пойду искать. И спасибо за кофе."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "А какую ищешь?"
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Да любую, куда возьмут. У меня в резюме, кроме имени, и написать-то нечего."
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Ну, с чего-то все начинают. Удачи."
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Спасибо. И за кофе тоже."
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Кружку только за собой помой."
+msgid "Не за что. Удачи с поисками, {name_hero}."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3043,7 +3255,7 @@ msgid "Вчера даже вещи все разобрал."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "А я весь вечер думала, как ты там один с этими коробками."
+msgid "А я весь вечер думала, как ты там один со всем этим."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3055,7 +3267,7 @@ msgid "Мам, ну ты же в командировке. Всё нормаль
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Правда, к вечеру так устал, что даже серию посмотреть не осилил."
+msgid "Правда, к вечеру так устал, ещё и компьютер, как назло, не включался."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3063,67 +3275,55 @@ msgid "Так ты и компьютер уже собрал?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Ну да. А он не включается."
+msgid "Ну да. Хотел разобраться со всеми вещами сразу."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Ой… И что теперь?"
+msgid "Понятно, молодец. Так, а что с компьютером будешь теперь делать?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Да уже всё работает. Мне Джейн помогла."
+msgid "С ним уже всё хорошо, надеюсь. Мне соседка по квартире помогла."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "А Джейн это кто?"
+msgid "Соседка?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Соседка моя. Она во второй комнате живёт."
+msgid "Да, Джейн. Она в соседней комнате живёт."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Ну и как тебе соседка?"
+msgid "Ну и как она? Рассказывай."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Приятная вроде. Немного странная, правда."
+msgid "Мам, ну ты чего!"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "А что с ней не так?"
+msgid "Ладно, ладно…"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Да вот, зашёл к ней спросить, что с компом делать. Она мне флешку дала."
+msgid "Ты хоть ел вчера?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Через полчаса опять к ней захожу, а она говорит, мол, оставь себе. Вдруг пригодится."
+msgid "Ну… Как-то не до того было."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "А, ну теперь понятно."
+msgid "Тогда сначала поешь, а потом всё остальное."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Что тебе понятно?"
+msgid "Итак, чем сегодня займёшься?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Она просто побоялась, что ты и в третий раз придёшь."
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Мам!"
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Ладно, чем сегодня займёшься?"
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Я как раз думал поискать какую-нибудь подработку."
+msgid "Думал работу или подработку какую-нибудь поискать в интернете."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3131,11 +3331,15 @@ msgid "А что хочешь найти?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Хорошо бы из дома за компьютером работать. Хоть по несколько часов в день."
+msgid "Хорошо бы какую-нибудь работу, чтобы далеко не ходить. И желательно, чтобы без опыта."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Только я вчера прикинул, что мне в резюме писать…"
+msgid "Хоть по несколько часов в день."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Только вот думаю, что мне в резюме писать… Я же не могу отправить им пустое резюме."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3143,23 +3347,27 @@ msgid "И что придумал?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Почти закончил школу."
+msgid "«{name_hero}, 24 года, без опыта, почти закончил школу»."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "В общем, посмотрю, куда без опыта берут."
+msgid "В общем, посмотрю. Может, где-то будет что-то для школьников или студентов на полставки."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Слушай, а как ты насчёт вечерней школы?"
+msgid "Слушай, по-моему, тебе надо закончить обучение. Что ты думаешь о вечерней школе?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Мам, мне двадцать четыре. Меня там за парту-то посадят?"
+msgid "Мам, мне двадцать четыре. Какая ещё школа? Думаю, меня даже на территорию не пустят."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Посадят. Там все взрослые. Доучишь то, что тогда не успел."
+msgid "Пустят. Это специальные школы, как раз для таких случаев."
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_mom_call.json
+msgid "Туда и ходят люди разных возрастов, чтобы подтянуть знания."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3175,11 +3383,11 @@ msgid "А у нас такие школы есть?"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Вот я и поспрашиваю у девочек. Может, кто знает, где поближе к твоему дому."
+msgid "Должны. Я поспрашиваю у подруг. Может, кто знает, где поближе к твоему дому."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Ты пока работу посмотри, а я узнаю, когда там занятия и сколько это стоит."
+msgid "Ну, ты пока не бери в голову. Я, если что-то узнаю, напишу тебе."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3187,7 +3395,7 @@ msgid "Давай. Только ты меня сразу никуда не за�
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Я тебе сначала позвоню."
+msgid "Ну конечно, {name_hero}, решать тебе, ходить или не ходить. Ты ведь уже взрослый."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3390,7 +3598,7 @@ msgid "Вам предстоит много работы. Впереди у ва
 msgstr ""
 
 #: res://data/dialogues/dlg_intro.json
-msgid "А на сегодня этого достаточно. Память будет возвращаться кусками — это нормально."
+msgid "А на сегодня этого достаточно. Память будет возвращаться кусками, это нормально."
 msgstr ""
 
 #: res://data/dialogues/dlg_intro.json
@@ -3605,11 +3813,11 @@ msgstr ""
 msgid "Ну вот. Так я здесь и оказался."
 msgstr ""
 
-#: res://data/dialogues/dlg_jog_door.json
-msgid "Выйти на пробежку?"
+#: res://data/dialogues/dlg_park_jog.json
+msgid "Начать пробежку?"
 msgstr ""
 
-#: res://data/dialogues/dlg_jog_door.json
+#: res://data/dialogues/dlg_park_jog.json
 msgid "Не сейчас"
 msgstr ""
 
@@ -3630,7 +3838,7 @@ msgid "О, ты новый жилец? Я {name_roommate}."
 msgstr ""
 
 #: res://data/dialogues/dlg_test.json
-msgid "Тебе, говорят, нужен [[terminal]]? Есть пара программ — например, [[passhound]]."
+msgid "Тебе, говорят, нужен [[terminal]]? Есть пара программ, например [[passhound]]."
 msgstr ""
 
 #: res://data/dialogues/dlg_test.json
@@ -3693,26 +3901,6 @@ msgstr ""
 msgid "Так что потише, ладно?"
 msgstr ""
 
-#: res://data/glossary.json
-msgid "Программа: перехват хэша пароля из дампа памяти сервиса."
-msgstr ""
-
-#: res://data/glossary.json
-msgid "Программа: пробивает шифрованный канал и фаервол."
-msgstr ""
-
-#: res://data/glossary.json
-msgid "терминал"
-msgstr ""
-
-#: res://data/glossary.json
-msgid "Консоль на твоём ПК: команды для файлов и сети."
-msgstr ""
-
-#: res://data/glossary.json
-msgid "Компания, куда героя взяли удалённым техспециалистом."
-msgstr ""
-
 #: res://data/items.json
 msgid "Сети без паники. Том 1"
 msgstr ""
@@ -3738,10 +3926,12 @@ msgid "Образ обычной ОС и системных файлов. Ста
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
+#: res://data/locations/loc_corridor_arrival.json
 msgid "Коридор"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
+#: res://data/locations/loc_corridor_arrival.json
 msgid "Твоя комната"
 msgstr ""
 
@@ -3755,13 +3945,17 @@ msgid "Прихожая"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
-#: res://data/locations/loc_hall.json
-msgid "Входная дверь"
+msgid "Выйти в парк"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
 #: res://data/locations/loc_kitchen.json
+#: res://data/locations/loc_living.json
 msgid "Кухня"
+msgstr ""
+
+#: res://data/locations/loc_hall.json
+msgid "Входная дверь"
 msgstr ""
 
 #: res://data/locations/loc_hall.json
@@ -3797,6 +3991,22 @@ msgstr ""
 msgid "Гостиная"
 msgstr ""
 
+#: res://data/locations/loc_park.json
+msgid "Парк"
+msgstr ""
+
+#: res://data/locations/loc_park.json
+msgid "Пробежка"
+msgstr ""
+
+#: res://data/locations/loc_park.json
+msgid "Скамейка"
+msgstr ""
+
+#: res://data/locations/loc_park.json
+msgid "Домой"
+msgstr ""
+
 #: res://data/locations/loc_room.json
 #: res://data/locations/loc_room_desk.json
 msgid "Комната"
@@ -3823,76 +4033,176 @@ msgid "Комната соседки"
 msgstr ""
 
 #: res://data/mail/mail_job_1.json
-msgid "Тикет #3: установка ПО"
+#: res://data/quests/side/side_job_1.json
+msgid "Программа для отчётов"
 msgstr ""
 
 #: res://data/mail/mail_job_1.json
-msgid "Добрый день. Вчера закупили новое ПО, разложить не успели — на тебе.\nРабочие места: 203.0.113.11–14, доступ уже открыт.\nЗадача: на каждый ПК положить programma.bin и instrukciya.txt в папку /home/work.\nФайлы во вложении — сохрани к себе и разнеси командой put. Как закончишь — отпишись."
+msgid "Здравствуйте, {name_hero}!\n\nСотрудникам отдела заказов, Дане и Оуэну, нужна новая программа для отчётов. Сами они скопировать её не могут: у них нет прав на рабочую папку.\n\nЧто нужно сделать:\n\n1. Сохраните вложения reportStinger_2_1.exe и readme.txt.\n\n2. Скопируйте оба файла в папку /home/work на компьютере Даны.\n\n3. Сделайте то же самое на компьютере Оуэна.\n\nЗапускать программу не нужно. Перед отключением проверьте, что оба файла на месте.\n\nАдреса компьютеров и пароли во вложении. Как копировать файлы, описано в памятке.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_1.json
-msgid "Отправляйте еженедельные отчёты через эту программу. Руководство дополнительно не уведомлять."
+msgid "С этой недели отчёты отправляем через программу.\n\nОткройте её, выберите свой отдел и неделю, приложите файл и дождитесь отметки «Принято». Если отметки долго нет, приложите файл ещё раз.\n\nДублировать отчёт по почте больше не нужно. Программу после отправки не закрывайте, пусть работает. Так она ничего не пропустит."
+msgstr ""
+
+#: res://data/mail/mail_job_1.json
+msgid "Дана\nадрес: 203.0.113.11\nпароль: harbor27\n\nОуэн\nадрес: 203.0.113.12\nпароль: maple614"
+msgstr ""
+
+#: res://data/mail/mail_job_1.json
+#: res://data/notes/copy_files.json
+msgid "Как копировать файлы"
+msgstr ""
+
+#: res://data/mail/mail_job_1_done.json
+msgid "Re: Программа для отчётов"
+msgstr ""
+
+#: res://data/mail/mail_job_1_done.json
+msgid "Здравствуйте!\n\nСпасибо, всё на месте, заявку я закрыл. Оплату отправил. Проверьте, пожалуйста, в банке, что она дошла.\n\nВторую заявку пришлю чуть позже, пока уточняю детали.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_2.json
-msgid "Тикет #1: подготовка ПК"
+#: res://data/quests/side/side_job_2.json
+msgid "Рабочее место для нового сотрудника"
 msgstr ""
 
 #: res://data/mail/mail_job_2.json
-msgid "Сегодня выходит новый человек, посади его за 203.0.113.21.\nНадо подчистить всё от прошлого сотрудника: личные файлы и старый отчёт. Доступ админский.\nКак закончишь — отпишись."
+msgid "Здравствуйте, {name_hero}!\n\nВ отдел выходит новый сотрудник, и мы готовим для него компьютер. Вам нужно очистить ПК от рабочих и персональных файлов прежнего владельца.\n\nЧто нужно очистить:\n\n1. Содержимое папки /home/personal.\n\n2. В папке /home/work: старые отчёты (если есть) и временные файлы.\n\nОстальное, пожалуйста, не трогайте.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
+msgstr ""
+
+#: res://data/mail/mail_job_2.json
+msgid "Дерек\nадрес: 203.0.113.21\nпароль: lantern58"
+msgstr ""
+
+#: res://data/mail/mail_job_2.json
+#: res://data/notes/delete_files.json
+msgid "Как удалять файлы"
+msgstr ""
+
+#: res://data/mail/mail_job_2_done.json
+msgid "Re: Рабочее место для нового сотрудника"
+msgstr ""
+
+#: res://data/mail/mail_job_2_done.json
+msgid "Здравствуйте!\n\nСпасибо, компьютер готов, новый сотрудник уже приступил к работе. Оплату отправил.\n\nНа сегодня заявок больше нет. Следующую пришлю завтра утром.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_3.json
-msgid "Тикет #2: место на сервере"
+#: res://data/quests/side/side_job_3.json
+msgid "Старые копии на сервере"
 msgstr ""
 
 #: res://data/mail/mail_job_3.json
-msgid "У клиента кончается место на сервере 203.0.113.31.\nУдали бэкапы старше 90 дней (которые 2025 года). Свежий мартовский не трогай.\nКак закончишь — отпишись."
+msgid "Здравствуйте, {name_hero}!\n\nНа сервере заканчивается место для новых резервных копий. Вам нужно удалить устаревшие бэкапы.\n\nЧто нужно сделать:\n\n1. В папке /home/backup удалите копии за 2025 год и старше.\n\n2. Копии за 2026 год не трогайте.\n\nТак как это сервер, привычного интерфейса там не будет. Придётся работать исключительно в консоли.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
+msgstr ""
+
+#: res://data/mail/mail_job_3.json
+msgid "Сервер\nадрес: 203.0.113.31\nлогин: support\nпароль: copper31"
+msgstr ""
+
+#: res://data/mail/mail_job_3.json
+#: res://data/notes/server.json
+msgid "Как работать с сервером"
+msgstr ""
+
+#: res://data/mail/mail_job_3_done.json
+msgid "Re: Старые копии на сервере"
+msgstr ""
+
+#: res://data/mail/mail_job_3_done.json
+msgid "Здравствуйте!\n\nСпасибо, места теперь достаточно. Оплату отправил.\n\nНа сегодня это всё. До завтра.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_4.json
-msgid "выручай, новенький"
+msgid "Коллега из отдела"
 msgstr ""
 
 #: res://data/mail/mail_job_4.json
-msgid "Привет! Ты же у нас новенький из аутсорса? Слушай, я вчера забыл отправить отчёт\nначальнику отдела, он уже названивает, а я сказал что ты мне комп чинишь.\nЗайди на 203.0.113.41, забери otchet_nedelya.doc и отправь боссу (boss@firma.local)\nсо своего ящика. С меня пиво!"
+msgid "ты ещё у компьютера?"
 msgstr ""
 
-#: res://data/mail/mail_job_4_thanks.json
-msgid "спасибо!!"
+#: res://data/mail/mail_job_4.json
+msgid "Привет! Ты же новый помощник из техотдела?\n\nЯ вчера забыл отправить начальнику отчёт за неделю. Он сегодня звонит, спрашивает, где отчёт, а я зачем-то ляпнул, что мне как раз чинят комп. А он такой: «Ну вот пусть тот, кто чинит, и пришлёт».\n\nВ общем, очень выручишь, если побудешь минуту тем, кто чинит (￣▽￣;)\n\nЯ уже уехал, но комп оставил включённым. Адрес 203.0.113.41, пароль penguin19. В /home/work лежит weekly_report.doc. Скачай его к себе и отправь начальнику со своей почты, его адрес приложил.\n\nС меня пиво!\n\nКайл"
 msgstr ""
 
-#: res://data/mail/mail_job_4_thanks.json
-msgid "Босс получил, ругаться перестал. Выручил, правда. Пиво за мной — деньги уже скинул."
-msgstr ""
-
-#: res://data/mail/mail_job_5.json
-msgid "Тикет #5: закрытие проекта"
+#: res://data/mail/mail_job_4.json
+msgid "Начальник\nпочта: manager@hitech.com"
 msgstr ""
 
 #: res://data/mail/mail_job_5.json
-msgid "Клиент закрывает проект, данные надо вычистить.\n203.0.113.51, папка /home/proekt — удали всё: анкету, договор, переписку. Доступ админский.\nКак закончишь — отпишись."
+#: res://data/quests/side/side_job_5.json
+msgid "Исправление в отчёте"
+msgstr ""
+
+#: res://data/mail/mail_job_5.json
+msgid "Здравствуйте, {name_hero}!\n\nВ мартовском отчёте по оборудованию обнаружилась ошибка: завышено количество мониторов на складе. Часть из них увезли в ремонт, и на складе осталось 11.\n\nЧто нужно сделать:\n\n1. Найдите на компьютере отчёт за март. Скорее всего, он в рабочей папке.\n\n2. Исправьте в нём количество мониторов на складе.\n\nОстальные цифры, пожалуйста, не трогайте.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
+msgstr ""
+
+#: res://data/mail/mail_job_5.json
+msgid "Нора\nадрес: 203.0.113.51\nпароль: walnut42"
+msgstr ""
+
+#: res://data/mail/mail_job_5.json
+#: res://data/notes/edit_files.json
+msgid "Как редактировать файлы"
+msgstr ""
+
+#: res://data/mail/mail_job_5_done.json
+msgid "Re: Исправление в отчёте"
+msgstr ""
+
+#: res://data/mail/mail_job_5_done.json
+msgid "Здравствуйте!\n\nСпасибо. Оплату отправил.\n\nСегодня, скорее всего, будет ещё одна заявка, но чуть позже. Постарайтесь быть за ПК вечером. До этого времени вы свободны.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_6.json
-msgid "Тикет #6: возврат устройства"
+#: res://data/quests/side/side_job_6.json
+msgid "Возврат корпоративного ноутбука"
 msgstr ""
 
 #: res://data/mail/mail_job_6.json
-msgid "Сотрудник уволен, ноутбук — собственность компании (претензия у юристов).\n203.0.113.61, админский доступ. Сними рабочий файл по списку (proekt_itog.doc)\nи удали корпоративные данные (baza_klientov.db). Оплата выше обычного.\nКак закончишь — отпишись."
+msgid "Здравствуйте, {name_hero}!\n\nОдин из сотрудников уволился и не вернул корпоративный ноутбук. Сам ноутбук - всего лишь инвентарь, но вместе с ним сотрудник унёс очень важные для нас данные. Их нужно в срочном порядке удалить.\n\nЧто нужно сделать:\n\n1. Найдите на ноутбуке все существующие стенограммы и базы клиентов.\n\n2. Удалите их.\n\nНоутбук сейчас в сети, но его могут выключить в любой момент, поэтому лучше не откладывать. За выполнение этой срочной задачи, думаю, вы сможете рассчитывать на небольшой бонус к оплате.\n\nДоступы во вложении.\n\nС уважением,\nМакс"
 msgstr ""
 
-#: res://data/mail/mail_job_6_done.json
-#: res://data/mail/mail_job_done.json
-msgid "Заявка закрыта"
+#: res://data/mail/mail_job_6.json
+msgid "Администратор\nадрес: 203.0.113.61\nпароль: cobalt88"
 msgstr ""
 
-#: res://data/mail/mail_job_6_done.json
-msgid "Принято, оплата переведена — с надбавкой, как обещали. Новых заявок пока нет, напишем."
+#: res://data/mail/mail_job_hired.json
+msgid "Вы приняты"
 msgstr ""
 
-#: res://data/mail/mail_job_done.json
-msgid "Принято, оплату перевели. На сегодня работы больше нет — следующая заявка завтра в 9:00."
+#: res://data/mail/mail_job_hired.json
+msgid "Здравствуйте, {name_hero}!\n\nМеня зовут Макс, я буду вашим координатором в {name_company_1}. Отдел кадров передал мне ваш ответ. Вы приняты, собеседование для этой должности не требуется.\n\nВо вложении справочник для новых сотрудников. Начните с него, дальше он будет пополняться. Там описано, как подключиться к компьютеру сотрудника, где что лежит и как пользоваться терминалом.\n\nПорядок такой. Я буду присылать вам задания отдельными письмами, во вложении будут доступы и короткие памятки. Доступы временные и действуют один рабочий день, так что работу лучше делать до полуночи. Когда закончите, ответьте на письмо с задачей, и я отправлю оплату.\n\nС вопросами пишите мне в любое время, я обычно работаю допоздна. Сотрудникам напрямую лучше не писать, все заявки по протоколу идут через меня. Также напоминаю, что данные на ПК сотрудников входят в ваш договор о неразглашении.\n\nПервую заявку пришлю через несколько минут.\n\nС уважением,\nМакс"
+msgstr ""
+
+#: res://data/mail/mail_job_hired.json
+msgid "Справочник для новых сотрудников"
+msgstr ""
+
+#: res://data/mail/mail_job_offer.json
+msgid "Отдел кадров, {name_company_1}"
+msgstr ""
+
+#: res://data/mail/mail_job_offer.json
+msgid "Младший помощник технического отдела"
+msgstr ""
+
+#: res://data/mail/mail_job_offer.json
+msgid "Здравствуйте, {name_hero}!\n\nМы рассмотрели ваше резюме и готовы предложить вам место младшего помощника технического отдела.\n\nКак мы и писали в вакансии, компания расширяется, и технический отдел не успевает разбирать мелкие заявки сотрудников. Работа нетрудная и полностью удалённая, опыт не обязателен: к заявкам мы прикладываем инструкции.\n\nКак вы, наверное, уже видели, это полставки с оплатой за каждую закрытую заявку. Время вы выбираете сами, главное, закрывать заявки в день получения.\n\nДоговор во вложении. Если вам всё ещё интересно, ответьте на это письмо.\n\nС уважением,\nотдел кадров {name_company_1}"
+msgstr ""
+
+#: res://data/mail/mail_job_offer.json
+msgid "Договор на разовые работы\n\n1. Исполнитель удалённо выполняет заявки технического отдела {name_company_1}. Заявки передаёт координатор.\n\n2. Доступ к рабочему месту открывается на каждую заявку отдельно и закрывается, когда заявка сдана.\n\n3. Оплата за каждую закрытую заявку, в день её закрытия.\n\n4. Всё, что исполнитель увидел на рабочих местах, он не обсуждает ни с кем, включая сотрудников компании. По любым вопросам он обращается к координатору.\n\n5. Договор действует до последней заявки.\n\nКоординатор: Max Miller\n\nМесто для печати:"
+msgstr ""
+
+#: res://data/mail/mail_job_offer.json
+msgid "Да, мне подходит. Могу начать сегодня."
+msgstr ""
+
+#: res://data/mail/mail_job_offer.json
+msgid "Здравствуйте! Спасибо, мне подходит. Могу начать прямо сегодня."
 msgstr ""
 
 #: res://data/mail/mail_rent_reminder.json
@@ -3904,7 +4214,7 @@ msgid "Аренда"
 msgstr ""
 
 #: res://data/mail/mail_rent_reminder.json
-msgid "Срок оплаты за комнату прошёл. Каждый день просрочки — пеня. Оплатите, пожалуйста, как можно скорее."
+msgid "Срок оплаты за комнату прошёл. Каждый день просрочки - пеня. Оплатите, пожалуйста, как можно скорее."
 msgstr ""
 
 #: res://data/mail/mail_test_courier_brief.json
@@ -3913,7 +4223,7 @@ msgid "Пробный заказ"
 msgstr ""
 
 #: res://data/mail/mail_test_courier_brief.json
-msgid "Зайти на 10.0.0.7 и скопировать /home/zametka.txt. Срок — два дня."
+msgid "Зайти на 10.0.0.7 и скопировать /home/zametka.txt. Срок: два дня."
 msgstr ""
 
 #: res://data/mail/mail_test_courier_decide.json
@@ -3934,7 +4244,7 @@ msgid "Очень длинная тема письма, которая не до
 msgstr ""
 
 #: res://data/mail/mail_test_long.json
-msgid "Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма — прокручиваться, окно — не расползаться. \n\nСверхдлинноесловобезпробеловкотороенедолжнорастягиватьокнопочтывширину\n\nКонец письма."
+msgid "Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. \n\nЭто очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. Это очень длинное пробное письмо, чтобы проверить вёрстку почты: слова должны переноситься, тело письма - прокручиваться, окно - не расползаться. \n\nСверхдлинноесловобезпробеловкотороенедолжнорастягиватьокнопочтывширину\n\nКонец письма."
 msgstr ""
 
 #: res://data/mail/mail_test_order.json
@@ -3942,7 +4252,7 @@ msgid "Проверка почты"
 msgstr ""
 
 #: res://data/mail/mail_test_order.json
-msgid "Это пробное письмо. Во вложении — файл, его можно сохранить к себе.\nНиже — варианты ответа: ответить можно один раз."
+msgid "Это пробное письмо. Во вложении файл, его можно сохранить к себе.\nНиже варианты ответа, ответить можно один раз."
 msgstr ""
 
 #: res://data/mail/mail_test_order.json
@@ -4022,10 +4332,6 @@ msgid "Город"
 msgstr ""
 
 #: res://data/names.json
-msgid "Компания"
-msgstr ""
-
-#: res://data/names.json
 msgid "Куратор"
 msgstr ""
 
@@ -4047,6 +4353,10 @@ msgstr ""
 
 #: res://data/needs.json
 msgid "Ты еле добрался до кровати и уснул."
+msgstr ""
+
+#: res://data/needs.json
+msgid "Лучше не буду стоять тут как истукан и пойду займусь своими делами."
 msgstr ""
 
 #: res://data/needs.json
@@ -4118,7 +4428,7 @@ msgid "Заказ: сервер фирмы, 77.61.204.12. Два слоя защ
 msgstr ""
 
 #: res://data/nodes/node_home_pc.json
-msgid "Записывать пароли в файл — плохая идея. Но память после комы так себе."
+msgid "Записывать пароли в файл - плохая идея. Но память после комы так себе."
 msgstr ""
 
 #: res://data/nodes/node_home_pc.json
@@ -4170,13 +4480,11 @@ msgid "Записан файл /home/work/zametki.txt."
 msgstr ""
 
 #: res://data/nodes/node_job1_pc_a.json
-msgid "Рабочий ПК (ivanov)"
+msgid "Рабочий ПК (Дана)"
 msgstr ""
 
 #: res://data/nodes/node_job1_pc_a.json
 #: res://data/nodes/node_job1_pc_b.json
-#: res://data/nodes/node_job1_pc_c.json
-#: res://data/nodes/node_job1_pc_d.json
 #: res://data/nodes/node_job2_pc.json
 #: res://data/nodes/node_job3_server.json
 #: res://data/nodes/node_job4_pc.json
@@ -4188,54 +4496,55 @@ msgid "Вход по паролю"
 msgstr ""
 
 #: res://data/nodes/node_job1_pc_a.json
-#: res://data/nodes/node_job1_pc_b.json
-#: res://data/nodes/node_job1_pc_c.json
-#: res://data/nodes/node_job1_pc_d.json
-msgid "Рабочая папка сотрудника."
+msgid "Если сели за этот компьютер, пока меня нет: он не завис, он думает. Дайте ему минуту и не жмите всё подряд.\n\nМои отчёты лежат здесь же, по неделям. Дана"
 msgstr ""
 
 #: res://data/nodes/node_job1_pc_b.json
-msgid "Рабочий ПК (petrova)"
+msgid "Рабочий ПК (Оуэн)"
 msgstr ""
 
-#: res://data/nodes/node_job1_pc_c.json
-msgid "Рабочий ПК (sidorov)"
-msgstr ""
-
-#: res://data/nodes/node_job1_pc_d.json
-msgid "Рабочий ПК (kuznecova)"
+#: res://data/nodes/node_job1_pc_b.json
+msgid "Отчёт сдаём в пятницу до обеда. Не в пятницу вечером и не в понедельник с утра, пока никто не пришёл.\n\nОуэн, это ты сам себе пишешь. Прочитай ещё раз."
 msgstr ""
 
 #: res://data/nodes/node_job2_pc.json
-msgid "Рабочий ПК (под замену)"
+msgid "Рабочий ПК (Дерек)"
 msgstr ""
 
 #: res://data/nodes/node_job2_pc.json
-msgid "Забрать трудовую. Вернуть пропуск."
+msgid "Вернуть пропуск. Забрать кружку из шкафа над мойкой. (Не забыть взять побольше бесплатных угощений с кухни.)\n\nОставить записку будущему работнику, которого поставят после меня, что стул опускается, если сесть резко."
+msgstr ""
+
+#: res://data/nodes/node_job2_pc.json
+msgid "Отчёт за неделю\n\nОбращений принято 41, закрыто 39.\n\nОставшиеся два про кофемашину. Я объяснил, что это не к нам. Мне объяснили, что она тоже включается в розетку."
 msgstr ""
 
 #: res://data/nodes/node_job3_server.json
-msgid "Файловый сервер клиента"
+msgid "Сервер резервных копий"
 msgstr ""
 
 #: res://data/nodes/node_job3_server.json
-msgid "Бэкап от 10.01.2025. Старше 90 дней."
+msgid "Резервная копия от 15.11.2024. Завершена, ошибок нет."
 msgstr ""
 
 #: res://data/nodes/node_job3_server.json
-msgid "Бэкап от 02.02.2025. Старше 90 дней."
+msgid "Резервная копия от 10.01.2025. Завершена с ошибками, пропущено файлов: 214."
 msgstr ""
 
 #: res://data/nodes/node_job3_server.json
-msgid "Бэкап от 20.03.2026. Свежий, не трогать."
+msgid "Резервная копия от 02.02.2025. Прервана, не хватило места."
+msgstr ""
+
+#: res://data/nodes/node_job3_server.json
+msgid "Резервная копия от 20.03.2026. Завершена, ошибок нет."
 msgstr ""
 
 #: res://data/nodes/node_job4_pc.json
-msgid "Рабочий ПК (коллега)"
+msgid "Рабочий ПК (Кайл)"
 msgstr ""
 
 #: res://data/nodes/node_job4_pc.json
-msgid "Еженедельный отчёт. Отправить начальнику отдела."
+msgid "Отчёт за неделю\n\nЗаказов оформлено 57, отгружено 52. По четырём ждём оплату. По пятому клиент просил перезвонить после обеда и не сказал, какого числа."
 msgstr ""
 
 #: res://data/nodes/node_job4_pc.json
@@ -4243,15 +4552,19 @@ msgid "Не забыть про отчёт!!!"
 msgstr ""
 
 #: res://data/nodes/node_job5_pc.json
-msgid "Рабочий ПК (архив проекта)"
+msgid "Рабочий ПК (Нора)"
 msgstr ""
 
 #: res://data/nodes/node_job5_pc.json
-msgid "Анкета клиента. Проект закрыт."
+msgid "Оборудование на конец февраля\n\nМониторы на рабочих местах: 60\nМониторы на складе: 20\nМониторы в ремонте: 0\nВсего: 80"
 msgstr ""
 
 #: res://data/nodes/node_job5_pc.json
-msgid "Рабочая переписка по проекту."
+msgid "Оборудование на конец марта\n\nМониторы на рабочих местах: 62\nМониторы на складе: 18\nМониторы в ремонте: 0\nВсего: 80"
+msgstr ""
+
+#: res://data/nodes/node_job5_pc.json
+msgid "Склад за март пересчитала сама, два раза. Восемнадцать."
 msgstr ""
 
 #: res://data/nodes/node_job6_laptop.json
@@ -4259,23 +4572,27 @@ msgid "Ноутбук (возврат)"
 msgstr ""
 
 #: res://data/nodes/node_job6_laptop.json
-msgid "Рабочий проект. Снять по списку."
+msgid "Совещание директоров, закрытая часть\n\n- Расширение переносим на осень.\n- Тогда и набор людей закрываем?\n- Закрываем. Новых вакансий в этом году не будет.\n- А технический отдел?\n- Справляется своими силами."
 msgstr ""
 
 #: res://data/nodes/node_job6_laptop.json
-msgid "Корпоративная база. Удалить."
+msgid "Совещание директоров, закрытая часть\n\n- По инвентаризации всё сошлось. На складе восемнадцать мониторов.\n- Вопросов нет. Следующий пункт прошу не записывать."
 msgstr ""
 
 #: res://data/nodes/node_job6_laptop.json
-msgid "Если ты это читаешь — я ничего у них не крал."
+msgid "Совещание директоров, закрытая часть\n\n- С аномалиями в отчётах сотрудников уже разобрались?\n- Ещё нет. Мы как раз пытаемся разобраться, когда это началось и кто в этом замешан."
 msgstr ""
 
 #: res://data/nodes/node_job6_laptop.json
-msgid "Личная переписка. (заглушка)"
+msgid "Совещание директоров, закрытая часть\n\n- Кто вёл запись прошлого совещания?\n- Мы думали, что вы."
 msgstr ""
 
 #: res://data/nodes/node_job6_laptop.json
-msgid "Корпоративная база… Интересно, что там. Всё равно удалять — можно глянуть одним глазком. Или лучше не лезть: меньше знаешь — крепче спишь."
+msgid "Mercer, Laura: звонить после десяти\n\nTalbot, Henry: счёт отправлять на бумаге, почту не читает\n\nWhitmore, Grace: договор до конца года"
+msgstr ""
+
+#: res://data/nodes/node_job6_laptop.json
+msgid "Если ты это читаешь, я ничего у них не крал."
 msgstr ""
 
 #: res://data/nodes/node_office_backup.json
@@ -4335,11 +4652,15 @@ msgid "Опять менял пароль. В следующий раз запи
 msgstr ""
 
 #: res://data/nodes/node_training_pc.json
-msgid "Если ты это читаешь, значит разобрался с passhound. Дальше будет сложнее. И почисти за собой логи. — соседка"
+msgid "Если ты это читаешь, значит разобрался с passhound. Дальше будет сложнее. И почисти за собой логи. Соседка"
 msgstr ""
 
 #: res://data/nodes/node_training_pc.json
 msgid "Хлеб, кофе, энергетики. Много энергетиков."
+msgstr ""
+
+#: res://data/nodes/node_training_pc.json
+msgid "Личная переписка. (заглушка)"
 msgstr ""
 
 #: res://data/nodes/node_training_pc.json
@@ -4348,6 +4669,174 @@ msgstr ""
 
 #: res://data/nodes/node_training_pc.json
 msgid "Открыт файл /home/zametka.txt."
+msgstr ""
+
+#: res://data/note_sections.json
+msgid "Компьютер"
+msgstr ""
+
+#: res://data/note_sections.json
+msgid "Сеть"
+msgstr ""
+
+#: res://data/note_sections.json
+msgid "Программы"
+msgstr ""
+
+#: res://data/note_sections.json
+msgid "Люди и компании"
+msgstr ""
+
+#: res://data/notes/cirrus.json
+msgid "Стандартная структура ОС Cirrus"
+msgstr ""
+
+#: res://data/notes/cirrus.json
+msgid "Какие папки есть в системе и что в них хранится."
+msgstr ""
+
+#: res://data/notes/cirrus.json
+msgid "/home: документы и личные файлы. Рабочие файлы обычно в /home/work.\n\n/home/mail: стандартный путь сохранённых вложений из почты.\n\n/prog: программы.\n\n/log: журнал действий.\n\n/sys: системные файлы ОС."
+msgstr ""
+
+#: res://data/notes/cmd_cat.json
+msgid "Прочитать файл."
+msgstr ""
+
+#: res://data/notes/cmd_cd.json
+msgid "Перейти в папку, две точки вернут на уровень выше."
+msgstr ""
+
+#: res://data/notes/cmd_connect.json
+msgid "Подключиться к компьютеру по адресу."
+msgstr ""
+
+#: res://data/notes/cmd_cp.json
+msgid "Скопировать файл в пределах одного компьютера."
+msgstr ""
+
+#: res://data/notes/cmd_dc.json
+msgid "Отключиться."
+msgstr ""
+
+#: res://data/notes/cmd_edit.json
+msgid "Открыть файл для правки."
+msgstr ""
+
+#: res://data/notes/cmd_get.json
+msgid "Скачать файл с удалённого компьютера к себе."
+msgstr ""
+
+#: res://data/notes/cmd_help.json
+msgid "Показать список команд или подробности об одной."
+msgstr ""
+
+#: res://data/notes/cmd_ls.json
+msgid "Показать, что лежит в папке."
+msgstr ""
+
+#: res://data/notes/cmd_put.json
+msgid "Отправить файл со своего компьютера на удалённый."
+msgstr ""
+
+#: res://data/notes/cmd_pwd.json
+msgid "Показать, в какой папке вы сейчас."
+msgstr ""
+
+#: res://data/notes/cmd_rm.json
+msgid "Удалить файл без возможности восстановить. rm *.tmp удалит все временные файлы в текущей папке."
+msgstr ""
+
+#: res://data/notes/commands.json
+msgid "Команды терминала"
+msgstr ""
+
+#: res://data/notes/commands.json
+msgid "Как подключаться, ходить по папкам и работать с файлами."
+msgstr ""
+
+#: res://data/notes/commands.json
+msgid "Подключение"
+msgstr ""
+
+#: res://data/notes/commands.json
+msgid "Навигация"
+msgstr ""
+
+#: res://data/notes/commands.json
+msgid "Копирование"
+msgstr ""
+
+#: res://data/notes/commands.json
+msgid "Правка и удаление"
+msgstr ""
+
+#: res://data/notes/commands.json
+msgid "Помощь"
+msgstr ""
+
+#: res://data/notes/company_1.json
+msgid "Компания, куда героя взяли удалённым техспециалистом."
+msgstr ""
+
+#: res://data/notes/copy_files.json
+msgid "Копирование мышью, через меню и командами put, get и cp."
+msgstr ""
+
+#: res://data/notes/copy_files.json
+msgid "Мышью. Откройте рядом свои «Файлы» и «Проводник» удалённого компьютера. Перетащите файл из одного окна в другое и подождите, пока он скопируется. Исходный файл останется на месте.\n\nЧерез меню. Нажмите на файл правой кнопкой и выберите «Копировать». Откройте нужную папку, нажмите правую кнопку и выберите «Вставить».\n\nВ терминале. [[cmd_put]] отправляет файл с вашего компьютера на удалённый, [[cmd_get]] скачивает файл к вам. [[cmd_cp]] копирует файл в пределах одного компьютера."
+msgstr ""
+
+#: res://data/notes/delete_files.json
+msgid "Удаление мышью и командой rm, по одному или сразу несколько."
+msgstr ""
+
+#: res://data/notes/delete_files.json
+msgid "Мышью. Нажмите на файл правой кнопкой и выберите «Удалить».\n\nВ терминале. Наберите [[cmd_cd]] и путь к нужной папке, затем [[cmd_rm]] и имя файла.\n\nНесколько файлов сразу. Звёздочка заменяет любую часть имени. Команда rm *.tmp удалит в текущей папке все файлы в формате .tmp, а rm * удалит все файлы.\n\nПеред удалением проверьте, в какой папке вы находитесь. Восстановить удалённый файл нельзя."
+msgstr ""
+
+#: res://data/notes/edit_files.json
+msgid "Правка текста командой edit."
+msgstr ""
+
+#: res://data/notes/edit_files.json
+msgid "«Проводник» удалённого компьютера открывает файлы для чтения. Чтобы изменить файл, наберите в терминале [[cmd_edit]] и путь к нему, например edit /home/work/report.txt.\n\nВнесите правку и нажмите «Сохранить». Отключайтесь только после этого."
+msgstr ""
+
+#: res://data/notes/gridrunner.json
+msgid "Программа: пробивает шифрованный канал и фаервол."
+msgstr ""
+
+#: res://data/notes/passhound.json
+msgid "Программа: перехват хэша пароля из дампа памяти сервиса."
+msgstr ""
+
+#: res://data/notes/remote.json
+msgid "Подключение к удалённому компьютеру"
+msgstr ""
+
+#: res://data/notes/remote.json
+msgid "Как зайти на другой компьютер через терминал и как отключиться."
+msgstr ""
+
+#: res://data/notes/remote.json
+msgid "Откройте терминал. Наберите [[cmd_connect]], пробел и адрес компьютера, нажмите Enter.\n\nПоявится окно «Удалённый сеанс». После ввода пароля откроется рабочий стол удалённого компьютера. Файлы на нём открываются через «Проводник».\n\nЧтобы отключиться, закройте окно «Удалённый сеанс» или наберите в терминале [[cmd_dc]]. Если закрыть только «Проводник», вы останетесь подключены."
+msgstr ""
+
+#: res://data/notes/server.json
+msgid "Компьютер без рабочего стола, которым управляют из консоли."
+msgstr ""
+
+#: res://data/notes/server.json
+msgid "У сервера нет рабочего стола, все действия выполняются в терминале.\n\nНаберите [[cmd_connect]] и адрес сервера. Терминал спросит логин, затем пароль. Пароль при вводе не отображается. После входа в начале строки появится адрес сервера."
+msgstr ""
+
+#: res://data/notes/terminal.json
+msgid "Окно, в котором компьютером управляют с помощью команд."
+msgstr ""
+
+#: res://data/notes/terminal.json
+msgid "Команда [[cmd_help]] покажет список всех команд, а help и название команды - подробности о ней.\n\nСтрелка вверх возвращает прошлую команду. Клавиша Tab дописывает название известной команды, программы или файла."
 msgstr ""
 
 #: res://data/programs.json
@@ -6995,7 +7484,15 @@ msgid "Ответить на звонок"
 msgstr ""
 
 #: res://data/quests/main/main_second_day.json
-msgid "Зайти на кухню"
+msgid "Поискать что-нибудь поесть"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Поговорить с Джейн"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Заглянуть в холодильник"
 msgstr ""
 
 #: res://data/quests/main/main_second_day.json
@@ -7008,6 +7505,10 @@ msgstr ""
 
 #: res://data/quests/main/main_second_day.json
 msgid "Выйти на пробежку"
+msgstr ""
+
+#: res://data/quests/main/main_second_day.json
+msgid "Пробежаться по дорожке в парке"
 msgstr ""
 
 #: res://data/quests/main/main_second_day.json
@@ -7060,53 +7561,102 @@ msgid "Подработка: первая неделя"
 msgstr ""
 
 #: res://data/quests/side/side_first_job.json
-msgid "Дождаться 9:00 — придёт первый заказ"
+msgid "Дождаться ответа на резюме"
+msgstr ""
+
+#: res://data/quests/side/side_first_job.json
+msgid "Ответить на письмо"
+msgstr ""
+
+#: res://data/quests/side/side_first_job.json
+msgid "Первая заявка придёт скоро"
+msgstr ""
+
+#: res://data/quests/side/side_first_job.json
+msgid "Следующая заявка придёт скоро"
 msgstr ""
 
 #: res://data/quests/side/side_first_job.json
 #: res://data/quests/side/side_first_job.json
+msgid "Дождаться утра"
+msgstr ""
+
 #: res://data/quests/side/side_first_job.json
-msgid "Следующий заказ придёт скоро"
+msgid "Дождаться новых писем"
 msgstr ""
 
 #: res://data/quests/side/side_first_job.json
 #: res://data/quests/side/side_first_job.json
-msgid "Дождаться утра — новый заказ придёт в 9:00"
+msgid "Дождаться вечера"
 msgstr ""
 
 #: res://data/quests/side/side_job_1.json
-msgid "Заказ: установка ПО"
+msgid "Скопировать программу на ПК Даны"
+msgstr ""
+
+#: res://data/quests/side/side_job_1.json
+msgid "Скопировать readme.txt на ПК Даны"
+msgstr ""
+
+#: res://data/quests/side/side_job_1.json
+msgid "Скопировать программу на ПК Оуэна"
+msgstr ""
+
+#: res://data/quests/side/side_job_1.json
+msgid "Скопировать readme.txt на ПК Оуэна"
+msgstr ""
+
+#: res://data/quests/side/side_job_1.json
+msgid "Вроде всё, файлы у обоих на месте. Теперь надо ответить Максу."
 msgstr ""
 
 #: res://data/quests/side/side_job_1.json
 #: res://data/quests/side/side_job_2.json
 #: res://data/quests/side/side_job_3.json
 #: res://data/quests/side/side_job_5.json
-msgid "Отписаться диспетчеру"
+msgid "Ответить Максу"
 msgstr ""
 
 #: res://data/quests/side/side_job_2.json
-msgid "Заказ: подготовить ПК"
+msgid "Очистить папку /home/personal"
+msgstr ""
+
+#: res://data/quests/side/side_job_2.json
+msgid "Удалить старые и временные файлы"
 msgstr ""
 
 #: res://data/quests/side/side_job_3.json
-msgid "Заказ: чистка бэкапов"
+msgid "Удалить копии за 2025 год и старше"
 msgstr ""
 
 #: res://data/quests/side/side_job_4.json
-msgid "Заказ: отправить отчёт"
+msgid "Отчёт для начальника"
+msgstr ""
+
+#: res://data/quests/side/side_job_4.json
+msgid "Отправить отчёт начальнику"
 msgstr ""
 
 #: res://data/quests/side/side_job_5.json
-msgid "Заказ: закрыть проект"
+msgid "Мониторы на складе: 11"
+msgstr ""
+
+#: res://data/quests/side/side_job_5.json
+msgid "Исправить число мониторов в отчёте"
 msgstr ""
 
 #: res://data/quests/side/side_job_6.json
-msgid "Заказ: возврат ноутбука"
+msgid "Удалить стенограммы"
 msgstr ""
 
 #: res://data/quests/side/side_job_6.json
-msgid "Скачать корпоративную базу себе"
+#: res://data/quests/side/side_job_6.json
+msgid "Удалить базу клиентов"
+msgstr ""
+
+#: res://data/quests/side/side_job_6.json
+#: res://data/quests/side/side_job_6.json
+msgid "Скачать базу клиентов себе"
 msgstr ""
 
 #: res://data/quests/side/side_job_6.json
@@ -7194,14 +7744,66 @@ msgstr ""
 msgid "Рано ещё спать."
 msgstr ""
 
-#: res://data/triggers/trigger_job_start.json
-msgid "Устроился в аутсорс по удалёнке. Задачи присылают на почту каждое утро. Веду этот дневник, чтобы не запутаться в командах."
+#: res://data/triggers/trigger_day1_no_visit.json
+msgid "Там комната Джейн. Как-то неудобно заходить к ней без повода."
 msgstr ""
 
-#: res://data/triggers/trigger_job_start.json
-msgid "connect <адрес> — подключиться к рабочему месту. dc — отключиться. ls / cd / cat — смотреть папки и файлы."
+#: res://data/triggers/trigger_day2_kitchen_leave.json
+msgid "Неудобно уйти молча. Надо хоть поздороваться."
 msgstr ""
 
-#: res://data/triggers/trigger_job_start.json
-msgid "put <файл> <куда> — положить файл на чужой ПК. get <файл> — забрать файл себе. rm <файл> — удалить."
+#: res://data/triggers/trigger_job_first_desktop.json
+msgid "Ого, настоящий чужой рабочий стол. Как-то непривычно."
+msgstr ""
+
+#: res://data/triggers/trigger_job_first_salary.json
+msgid "Пришли. Первая зарплата в моей жизни, а я всего-то четыре файла перетащил."
+msgstr ""
+
+#: res://data/triggers/trigger_job_first_shift_over.json
+msgid "Вчера сидел, думал, что мне в резюме писать. А сегодня уже зарплату получил."
+msgstr ""
+
+#: res://data/triggers/trigger_job_kyle_letter.json
+msgid "Я ему, оказывается, уже и компьютер чиню…"
+msgstr ""
+
+#: res://data/triggers/trigger_job_kyle_letter.json
+msgid "Макс же говорил, все заявки идут через него."
+msgstr ""
+
+#: res://data/triggers/trigger_job_kyle_letter.json
+msgid "Хотя это скорее выглядит как просьба, а не заявка. Ладно, выручу."
+msgstr ""
+
+#: res://data/triggers/trigger_job_laptop_letter.json
+msgid "Интересно, отчего такая срочность. И как он вообще умудрился украсть ноутбук?"
+msgstr ""
+
+#: res://data/triggers/trigger_job_laptop_login.json
+msgid "Стенограммы… Если я правильно помню, это записи разговоров на всяких важных встречах."
+msgstr ""
+
+#: res://data/triggers/trigger_job_laptop_login.json
+msgid "Интересно, что там. Всё равно удалять, можно глянуть одним глазком."
+msgstr ""
+
+#: res://data/triggers/trigger_job_laptop_login.json
+msgid "Или лучше не лезть. Меньше знаешь - крепче спишь."
+msgstr ""
+
+#: res://data/triggers/trigger_job_night_letter.json
+msgid "Отправлено в три часа ночи. Он вообще спит?"
+msgstr ""
+
+#: res://data/triggers/trigger_job_server_login.json
+msgid "Ни окон, ни иконок. Прямо как в кино про хакеров."
+msgstr ""
+
+#: res://data/triggers/trigger_job_server_paid.json
+msgid "И всё? Я думал, с этим сервером до вечера провожусь."
+msgstr ""
+
+#: res://data/triggers/trigger_job_todo_read.json
+msgid "Надеюсь, записку про стул он всё-таки оставил."
 msgstr ""

@@ -195,7 +195,7 @@ func _job_5() -> void:
 	_login("203.0.113.51", "walnut42")
 	var path: String = "/home/work/equipment_march.txt"
 	var text: String = str(t.execute("edit " + path).request["text"])
-	assert_string_contains(text, "Мониторы на складе — 18")
+	assert_string_contains(text, "Мониторы на складе: 18")
 	t.save_edit("node_job5_pc", path, text.replace("18", "11"))
 	run("dc")
 	_report()

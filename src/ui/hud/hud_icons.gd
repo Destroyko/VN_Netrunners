@@ -138,7 +138,7 @@ func _add(spec: Dictionary) -> void:
 static func caption_of(spec: Dictionary) -> String:
 	var title: String = Loc.t(str(spec["title"]))
 	if bool(spec.get("stub", false)):
-		return Loc.t("%s — пока недоступна") % title
+		return Loc.t("%s: пока недоступна") % title
 	return "%s · %s" % [title, str(spec["key"])]
 
 
