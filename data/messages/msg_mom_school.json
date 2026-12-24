@@ -1,0 +1,6 @@
+{
+  "_note": "Эталон текста — docs/story/script/act1-day4-favour.md, правка сначала там (сверка — tools/check_script.py). Адрес школы, сразу после звонка.",
+  "id": "msg_mom_school",
+  "from": "mother",
+  "text": "Вечерняя школа: Ривер-стрит, 18. Будни, с 16:00 до 22:00"
+}

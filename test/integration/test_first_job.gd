@@ -180,6 +180,39 @@ func test_whole_week_in_a_row() -> void:
 	assert_gt(GameState.money, 200, "на аренду хватает без оплаты заказа 4")
 
 
+func test_mom_calls_after_job_3_and_sends_school_address() -> void:
+	_start_job_chain()
+	_job_1()
+	Clock.advance(15)
+	_job_2()
+	EventBus.pc_left.emit()
+	Clock.set_time(2, 9 * 60 - 1)
+	Clock.advance(1)
+	EventBus.pc_left.emit()
+	assert_false(DialogueManager.is_active(), "заявка 3 ещё не сдана")
+	_job_3()
+	assert_false(DialogueManager.is_active(), "ещё за ПК")
+	Clock.set_time(2, 23 * 60 + 30)
+	EventBus.pc_left.emit()
+	assert_false(DialogueManager.is_active(), "ночью мама не звонит")
+	Clock.set_time(2, 12 * 60)
+	EventBus.pc_left.emit()
+	assert_eq(DialogueManager.current.id, "dlg_day4_mom_call")
+	for i: int in 100:
+		if not DialogueManager.is_active():
+			break
+		if DialogueManager.current.choices().is_empty():
+			DialogueManager.advance()
+		else:
+			DialogueManager.choose(0)
+	assert_false(DialogueManager.is_active())
+	assert_eq(Messenger.thread("mother").size(), 0, "адрес приходит после звонка")
+	Clock.advance(2)
+	assert_string_contains(Messenger.text_of(Messenger.thread("mother")[-1]), "Ривер-стрит, 18")
+	EventBus.pc_left.emit()
+	assert_false(DialogueManager.is_active(), "второй раз не звонит")
+
+
 func _job_1() -> void:
 	_read_all_mail()
 	_save_job1_attachments()

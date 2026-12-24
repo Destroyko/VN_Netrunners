@@ -1,5 +1,7 @@
 """Сверка реплик в игре с эталоном: docs/story/script/*.md против data/dialogues и data/triggers.
 
+Сообщения мессенджера, которые шлёт диалог (`send_text`), сверяются вместе с ним.
+
 Эталон — md (AGENTS.md, «Как текст попадает в игру»). Диалог и триггер с репликой называют свои файлы
 в поле `sources`; скрипт сравнивает кто говорит и что говорит в обе стороны. Реплики, которых в сцене
 намеренно нет (заглушки звука), — узлы без `speaker`, они не сверяются.
@@ -37,6 +39,12 @@ def main():
         if data.get("block"):
             game["hero", True, data["block"]] += 1
         for node in data.get("nodes", {}).values():
+            for effect in node.get("effects", []):
+                if "send_text" in effect:
+                    message = effect["send_text"]
+                    message = message["id"] if isinstance(message, dict) else message
+                    sent = json.loads((ROOT / "data/messages" / (message + ".json")).read_text(encoding="utf-8"))
+                    game[sent["from"], False, sent["text"]] += 1
             # _twin — та же реплика ещё раз, для другой ветки (поле ввода имени под ней).
             if "speaker" in node and "text" in node and "_twin" not in node:
                 game[node["speaker"], bool(node.get("thought")), " ".join(node["text"].split())] += 1
