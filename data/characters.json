@@ -4,7 +4,7 @@
     "name": "{name_hero}",
     "hidden_name": "Вы",
     "portrait": "hero",
-    "color": "#d0d4dc"
+    "color": "#e3c07a"
   },
   "roommate": {
     "name": "{name_roommate}",

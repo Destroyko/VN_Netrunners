@@ -521,7 +521,7 @@ func toggle_journal() -> void:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in DialogueRun.journal():
 		var speaker: String = str(entry.get("speaker", ""))
-		var text: String = _escape_bb(str(entry.get("text", "")))
+		var text: String = DialogueText.tint_hero(_escape_bb(str(entry.get("marked", entry.get("text", "")))), _hero_hex())
 		if bool(entry.get("choice", false)):
 			lines.append("[color=%s]→ %s[/color]" % [_hex("text_dim"), text])
 			continue
@@ -695,9 +695,15 @@ func _hex(role: String) -> String:
 	return "#" + GameTheme.color(role, _theme_id).to_html(false)
 
 
+## Цвет имени героя: им же оно выделено внутри чужих реплик.
+func _hero_hex() -> String:
+	var hero: Dictionary = DataLoader.characters().get(DialogueRun.HERO, {}) as Dictionary
+	return "#" + _character_color(hero, "text").to_html(false)
+
+
 ## Термины в окне — цвет роли `term` темы окна.
 func _themed_terms(text: String) -> String:
-	return DialogueText.to_bbcode(text, _hex("term"))
+	return DialogueText.to_bbcode(text, _hex("term"), false, _hero_hex())
 
 
 ## Квадратные скобки в тексте журнала — буквами, не разметкой.

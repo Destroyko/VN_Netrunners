@@ -114,6 +114,8 @@ const FONT_FILES: Dictionary = {
 	"mono": "res://assets/fonts/IBMPlexMono-Regular.ttf",
 	"heading": "res://assets/fonts/IBMPlexMono-SemiBold.ttf",
 }
+## Знаки каомодзи, которых нет в IBM Plex. Без него их брал бы шрифт системы — на каждом компьютере свой.
+const KAOMOJI_FONT: String = "res://assets/fonts/NotoKaomoji-Regular.ttf"
 static var _fonts: Dictionary = {}
 
 
@@ -124,6 +126,8 @@ static func font(role: String) -> Font:
 		return _fonts[role] as Font
 	var path: String = str(FONT_FILES.get(role, FONT_FILES["body"]))
 	var loaded: Font = load(path) as Font if ResourceLoader.exists(path) else ThemeDB.fallback_font
+	if ResourceLoader.exists(KAOMOJI_FONT):
+		loaded.fallbacks = [load(KAOMOJI_FONT) as Font]
 	_fonts[role] = loaded
 	return loaded
 

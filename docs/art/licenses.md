@@ -12,7 +12,8 @@
 | 3D-модели и материалы CC0 | CC0 (проверять каждую вещь) | `art/blender-scenes.md`, «Лицензии» |
 | Звуки и музыка | CC0, CC-BY и аналоги, без CC-BY-NC | `art/audio.md`, реестр файлов |
 | Карта города: OpenStreetMap через Overture Maps (проба, 23.12.2026) | ODbL; в титрах обязательно «© OpenStreetMap contributors» со ссылкой openstreetmap.org/copyright | `tools/city/README.md` |
-| Шрифт | SIL Open Font License 1.1 | `art/style-guide.md`, `assets/fonts/OFL.txt` |
+| Шрифт IBM Plex | SIL Open Font License 1.1 | `art/style-guide.md`, `assets/fonts/OFL.txt` |
+| Шрифт для каомодзи `NotoKaomoji-Regular.ttf` (24.12.2026): Noto Sans JP © Adobe, Noto Sans, Symbols 2, Math, Kannada © The Noto Project Authors; github.com/google/fonts. Изменён: оставлены нужные знаки, собраны в один файл | SIL Open Font License 1.1; имя «Source» зарезервировано, у сборки его нет | `art/style-guide.md`, `assets/fonts/OFL-Noto.txt` |
 | Клипы анимации VRM (`.vrma`) | условия библиотеки shapeweld.com | раздел ниже |
 | Одежда VRoid с BOOTH (`.vroidcustomitem`) | условия на странице вещи | раздел ниже |
 | Причёски VRoid с BOOTH (некоммерческие) | только некоммерческое; к платному релизу — разрешение или замена | раздел ниже |
@@ -104,6 +105,6 @@
 
 ## Титры
 
-Список для титров собирается из реестров этого файла, `art/audio.md` и `assets/fonts/OFL.txt`: автор, название, источник, лицензия.
+Список для титров собирается из реестров этого файла, `art/audio.md` `assets/fonts/OFL.txt` и `OFL-Noto.txt`: автор, название, источник, лицензия.
 Экран «Об игре» (`src/ui/about.tscn`) — место для титров; пополнять вместе с реестром.
 Сами титры — `data/credits.json` (`tech/credits.md`).

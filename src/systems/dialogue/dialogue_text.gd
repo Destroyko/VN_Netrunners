@@ -8,6 +8,9 @@ extends RefCounted
 
 const TERM_COLOR: String = "#9fd4ff"
 const TERM_PREFIX: String = "term:"
+## Границы имени героя в тексте: окно красит его цветом героя, чтобы обращение по имени было видно.
+const HERO_OPEN: String = "\u0003"
+const HERO_CLOSE: String = "\u0004"
 
 
 ## Имена, которые вводит игрок: метка → переменная состояния. Пока не введено — значение из
@@ -16,8 +19,11 @@ const PLAYER_NAMES: Dictionary = {"name_hero": "hero.name", "name_nick_hero": "h
 
 
 ## Подставить имена из `data/names.json`. Неизвестная подстановка остаётся как есть — видно ошибку.
-static func with_names(text: String) -> String:
+## `mark_hero` — обвести имя героя границами `HERO_OPEN` / `HERO_CLOSE`.
+static func with_names(text: String, mark_hero: bool = false) -> String:
 	var result: String = text
+	if mark_hero:
+		result = result.replace("{name_hero}", HERO_OPEN + "{name_hero}" + HERO_CLOSE)
 	for key: String in PLAYER_NAMES.keys():
 		var entered: String = str(GameState.get_var_or(str(PLAYER_NAMES[key]), ""))
 		if not entered.is_empty():
@@ -32,9 +38,9 @@ static func with_names(text: String) -> String:
 
 ## Текст для окна: имена подставлены, термины — цветные ссылки, остальной BBCode экранирован.
 ## `term_color` — цвет терминов; окно передаёт цвет роли своей темы. `mono_commands` — команды терминала
-## шрифтом консоли (справочник).
-static func to_bbcode(text: String, term_color: String = TERM_COLOR, mono_commands: bool = false) -> String:
-	var source: String = with_names(text).replace("[", "\u0001").replace("]", "\u0002")
+## шрифтом консоли (справочник). `hero_color` — цвет имени героя; пусто — имя как остальной текст.
+static func to_bbcode(text: String, term_color: String = TERM_COLOR, mono_commands: bool = false, hero_color: String = "") -> String:
+	var source: String = with_names(text, not hero_color.is_empty()).replace("[", "\u0001").replace("]", "\u0002")
 	var out: String = ""
 	var rest: String = source
 	while true:
@@ -54,12 +60,17 @@ static func to_bbcode(text: String, term_color: String = TERM_COLOR, mono_comman
 			label = "[code]%s[/code]" % label
 		out += "[color=%s][url=%s%s]%s[/url][/color]" % [term_color, TERM_PREFIX, id, label]
 		rest = rest.substr(close + 2)
-	return out + _escape(rest)
+	return tint_hero(out + _escape(rest), hero_color)
+
+
+## Границы имени героя → цвет. Текст уже экранирован.
+static func tint_hero(bb: String, hero_color: String) -> String:
+	return bb.replace(HERO_OPEN, "[color=%s]" % hero_color).replace(HERO_CLOSE, "[/color]")
 
 
 ## Текст без разметки — для журнала и тестов: «[[passhound]]» → «passhound».
-static func plain(text: String) -> String:
-	var source: String = with_names(text)
+static func plain(text: String, mark_hero: bool = false) -> String:
+	var source: String = with_names(text, mark_hero)
 	var regex := RegEx.create_from_string("\\[\\[([^\\]|]+)(\\|([^\\]]*))?\\]\\]")
 	var out: String = ""
 	var from: int = 0

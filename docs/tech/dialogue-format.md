@@ -15,10 +15,12 @@
 {
   "roommate": { "name": "{name_roommate}", "portrait": "roommate", "color": "#c98a6b" },
   "landlord": { "name": "{name_landlord}", "portrait": "landlord", "color": "#8a9bb0" },
-  "hero":     { "name": "{name_hero}",     "portrait": "",         "color": "#d0d4dc" }
+  "hero":     { "name": "{name_hero}",     "portrait": "",         "color": "#e3c07a" }
 }
 ```
 
+- **Имя героя внутри реплик** красится его цветом (`{name_hero}`), и в окне, и в истории: видно, что обращаются к
+  нему. На кнопках вариантов и на чёрном экране имя цветом не выделяется.
 - **Имена ещё не выбраны** — в тексте стоят подстановки `{name_roommate}`, а сами имена лежат в
   одном месте (`data/names.json`). Выберете имя — поменяется везде, тексты трогать не надо.
 - Спрайт — `assets/portraits/chr_<portrait>_<наряд>_<поза>_<эмоция>.png`: рендер по пояс на прозрачном фоне

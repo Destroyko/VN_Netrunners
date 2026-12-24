@@ -19,6 +19,26 @@ func test_names_are_substituted() -> void:
 	assert_eq(DialogueText.with_names("Я {name_roommate}."), "Я %s." % str(DataLoader.names()["name_roommate"]))
 
 
+func test_hero_name_is_tinted_in_text() -> void:
+	GameState.set_var("hero.name", "Ма[кс")
+	var bb: String = DialogueText.to_bbcode("Ночи, {name_hero}. Это {name_roommate}.", "#111111", false, "#e3c07a")
+	assert_string_contains(bb, "Ночи, [color=#e3c07a]Ма[lb]кс[/color]. Это ")
+	assert_eq(bb.count("[color="), 1, "красится только имя героя")
+	assert_eq(DialogueText.plain("Ночи, {name_hero}."), "Ночи, Ма[кс.", "без разметки — без границ")
+	GameState.set_var("hero.name", "")
+
+
+## Каомодзи берут знаки из шрифта игры, а не системы: на другом компьютере вид тот же.
+func test_kaomoji_glyphs_ship_with_game() -> void:
+	for role: String in GameTheme.FONT_FILES:
+		var chain: Array = [GameTheme.font(role)] + Array(GameTheme.font(role).fallbacks)
+		var plain: FontFile = (GameTheme.font(role) as FontFile).duplicate() as FontFile
+		plain.fallbacks = []
+		assert_eq(GameTheme.font(role).get_height(20), plain.get_height(20), "строки не стали выше: " + role)
+		for ch: String in "(￣▽￣;)〜¯\\_ツ/・ω╯°□︵┻━◕‿ಠʕᴥʔ≧◡≦ﾉヮ･ﾟ✧╥﹏":
+			assert_true(chain.any(func(f: Font) -> bool: return f.has_char(ch.unicode_at(0))), "%s: %s" % [role, ch])
+
+
 func test_terms_become_links_with_hint() -> void:
 	var bb: String = DialogueText.to_bbcode("Запусти [[passhound]] на порт.")
 	assert_string_contains(bb, "[url=term:passhound]passhound[/url]")

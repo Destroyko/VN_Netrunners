@@ -23,7 +23,7 @@
     {"role": "Музыка", "lines": ["Synthwave (Retro Synthwave Music Pack)", "Swarajthegreat, CC0"]},
     {"role": "Тестирование", "lines": ["[имя]", "[имя]", "[имя]"]},
     {"role": "Данные карты города", "lines": ["© OpenStreetMap contributors", "openstreetmap.org/copyright"]},
-    {"role": "Шрифты", "lines": ["IBM Plex", "SIL Open Font License 1.1"]},
+    {"role": "Шрифты", "lines": ["IBM Plex, Noto", "SIL Open Font License 1.1"]},
     {"role": "Движок", "lines": ["Godot Engine", "godotengine.org/license"]},
     {"role": "Модели и материалы", "lines": ["[список из реестра лицензий]"]},
     {"role": "Благодарности", "lines": ["[имя]", "[имя]"]},

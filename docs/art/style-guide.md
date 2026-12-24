@@ -93,7 +93,9 @@
 | `heading` | IBM Plex Mono SemiBold | заголовки окон ПК, имена персонажей, названия программ |
 | `mono` | IBM Plex Mono Regular | терминал, головоломки, адреса, пути |
 
-Для каомодзи нужен ещё один свободный шрифт (решено 24.12.2026, файла пока нет): в IBM Plex этих знаков нет.
+**Каомодзи** (`(￣▽￣;)`): в IBM Plex этих знаков нет, поэтому у всех четырёх ролей запасной шрифт `NotoKaomoji-Regular.ttf`
+(`GameTheme.KAOMOJI_FONT`), один на интерфейс игры и ПК. Это сборка из Noto Sans JP, Noto Sans, Symbols 2, Math и Kannada: кана,
+полуширинные знаки, рамки, фигуры и ходовые «лица». Не хватает знака — добавь его в `tools/fonts/build_kaomoji.py` и пересобери.
 
 Файлы — `assets/fonts/`, лицензия **SIL Open Font License 1.1** (`assets/fonts/OFL.txt`):
 © 2017 IBM Corp., имя «Plex» зарезервировано. Источник — репозиторий Google Fonts на GitHub

@@ -374,6 +374,10 @@ func _journal(speaker: String, text: String, is_choice: bool) -> void:
 	var list: Array = journal().duplicate()
 	var entry: Dictionary = {"day": GameState.day, "minute": GameState.minute, "speaker": speaker,
 		"text": DialogueText.plain(text), "choice": is_choice}
+	# Где в реплике имя героя — для цвета в истории; без имени поля нет.
+	var marked: String = DialogueText.plain(text, true)
+	if marked != str(entry["text"]):
+		entry["marked"] = marked
 	# Подпись на момент реплики: узнали имя позже — в журнале остаётся «???».
 	if not speaker.is_empty():
 		entry["name"] = CharacterNames.display(speaker)
