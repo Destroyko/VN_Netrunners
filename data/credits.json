@@ -1,23 +1,26 @@
 {
   "_note": "Титры (docs/tech/credits.md). Имена в скобках — заглушки, к релизу заменить. music — путь к треку, пусто — тишина.",
-  "music": "",
-  "city": {
-    "_note": "Секунды: lead — город горит, pause — между зонами, after — темнота после последней зоны, fade — уход в чёрный. Число в order — добавка к паузе.",
-    "lead": 3.0,
+  "music": "res://assets/audio/music_credits.ogg",
+  "timing": {
+    "_note": "Секунды трека. dim — кадр финала темнеет, reveal — из черноты появляется город. first_dark — погасла первая зона, pause — между зонами, число в order — добавка к паузе. Бас уходит на 27,0, удар на 28,8: башни начинают моргать с ударом и гаснут на 30,5. stop — последний блок встал посередине, end — тишина.",
+    "dim": [1.0, 2.6],
+    "reveal": [2.6, 5.2],
+    "first_dark": 6.2,
     "pause": 2.6,
-    "after": 1.5,
-    "fade": 2.5,
-    "order": [["far_left", "far_right"], ["side_left", "side_right"], "front_left", "front_right", ["front_mid", "slopes"],
-      ["bridge_left", "bridge_right", "embankment"], "center_west", "center_east", "center_mid", 2.4, "center"]
+    "black": [31.5, 34.0],
+    "stop": 82.0,
+    "end": [84.2, 86.4]
   },
+  "order": [["far_left", "far_right"], ["side_left", "side_right"], "front_left", "front_right", ["front_mid", "slopes"],
+    ["bridge_left", "bridge_right", "embankment"], "center_west", "center_east", "center_mid", 0.89, "center"],
   "beside_city": [
     {"title": "VN-netrunners", "lines": ["рабочее название"]},
     {"role": "Идея и разработка", "lines": ["[имя]"]},
     {"role": "Сюжет", "lines": ["[имя]"]},
-    {"role": "Графика", "lines": ["[имя]"]},
-    {"role": "Музыка", "lines": ["[трек]", "[автор, лицензия]"]}
+    {"role": "Графика", "lines": ["[имя]"]}
   ],
   "on_black": [
+    {"role": "Музыка", "lines": ["Synthwave (Retro Synthwave Music Pack)", "Swarajthegreat, CC0"]},
     {"role": "Тестирование", "lines": ["[имя]", "[имя]", "[имя]"]},
     {"role": "Данные карты города", "lines": ["© OpenStreetMap contributors", "openstreetmap.org/copyright"]},
     {"role": "Шрифты", "lines": ["IBM Plex", "SIL Open Font License 1.1"]},

@@ -1,7 +1,8 @@
 class_name CreditsScreen
 extends Control
-## Титры (docs/tech/credits.md): слева на подложке меню бежит первый столбец, за ним по зонам гаснет ночной город;
-## потом экран чёрный и второй столбец идёт по центру. Кто и когда открывает титры, экран не знает.
+## Титры (docs/tech/credits.md). Открываются поверх финальной сцены вместе с музыкой: сцена темнеет, появляется ночной
+## город, слева на подложке меню бежит первый столбец, город по зонам гаснет; потом экран чёрный и второй столбец идёт
+## по центру до тишины. Всё время — секунды трека. Кто и когда открывает титры, экран не знает.
 
 ## Титры кончились или их пропустили (Esc).
 signal finished
@@ -16,10 +17,7 @@ const LINE_GAP: float = 6.0
 var _data: Dictionary = {}
 var _time: float = 0.0
 var _done: bool = false
-var _lead: float = 0.0
-## Когда начинает чернеть экран и когда он чёрный полностью.
-var _fade_at: float = 0.0
-var _black_at: float = 0.0
+var _timing: Dictionary = {}
 var _city_started: bool = false
 var _city: CityBackdrop
 var _veil: TextureRect
@@ -33,11 +31,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = DialogueSkin.theme()
 	_data = DataLoader.load_json(DATA) as Dictionary
-	var plan: Dictionary = _data["city"]
-	_lead = float(plan["lead"])
-	_fade_at = _lead + CityPower.length(_order(), float(plan["pause"])) + float(plan["after"])
-	_black_at = _fade_at + float(plan["fade"])
-
+	_timing = _data["timing"]
+	# Пока сцена под титрами видна, она же и принимает клики.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	_add_full(back)
@@ -49,11 +45,11 @@ func _ready() -> void:
 	_veil.texture = MenuPanel.veil_texture(MenuPanel.VEIL_MENU)
 	_veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_add_full(_veil)
-	_beside = _column("Beside", _data["beside_city"] as Array, HORIZONTAL_ALIGNMENT_LEFT)
 	_black = ColorRect.new()
 	_black.name = "Black"
 	_black.color = Color(Color.BLACK, 0.0)
 	_add_full(_black)
+	_beside = _column("Beside", _data["beside_city"] as Array, HORIZONTAL_ALIGNMENT_LEFT)
 	_centered = _column("Centered", _data["on_black"] as Array, HORIZONTAL_ALIGNMENT_CENTER)
 	_music = AudioStreamPlayer.new()
 	_music.name = "Music"
@@ -70,33 +66,42 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	_time += minf(delta, 0.25)
-	if not _city_started and _time >= _lead:
+	# Долгий кадр или задержка звука — догоняем трек: погасание должно попадать в музыку.
+	if _music.playing and absf(_music.get_playback_position() - _time) > 0.1:
+		_time = _music.get_playback_position()
+	if not _city_started and _time >= _mark("reveal").x:
 		_city_started = true
-		_city.black_out(_order(), float((_data["city"] as Dictionary)["pause"]))
+		_city.black_out(_data["order"] as Array if _has_city() else [], float(_timing["pause"]), float(_timing["first_dark"]) - _time)
 	_place()
 	if _time >= length():
 		_finish()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and _time >= _mark("dim").y:
 		get_viewport().set_input_as_handled()
 		_finish()
 
 
 ## Секунда, на которой экран полностью чёрный: столбец слева к ней уже уехал.
 func black_at() -> float:
-	return _black_at
+	return _mark("black").y
 
 
 ## Вся длина титров, секунды.
 func length() -> float:
-	return _black_at + (size.y + _height(_centered)) / speed()
+	return _mark("end").y
 
 
-## Точек в секунду. Скорость задаёт столбец у города: он должен уехать ровно к чёрному экрану. Второй бежит так же.
-func speed() -> float:
-	return (size.y + _height(_beside)) / _black_at
+## Промежуток из `timing`: начало и конец.
+func _mark(id: String) -> Vector2:
+	var pair: Array = _timing[id]
+	return Vector2(float(pair[0]), float(pair[1]))
+
+
+## Доля промежутка, пройденная к этой секунде, с мягким началом и концом.
+func _passed(id: String) -> float:
+	return smoothstep(_mark(id).x, _mark(id).y, _time)
 
 
 ## Высота по содержимому: сам столбец остаётся растянутым с тех пор, как строки переносились по нулевой ширине.
@@ -104,9 +109,9 @@ func _height(column: VBoxContainer) -> float:
 	return column.get_combined_minimum_size().y
 
 
-func _order() -> Array:
+func _has_city() -> bool:
 	# Ночных слоёв нет — гасить нечего, титры идут на чёрном.
-	return (_data["city"] as Dictionary)["order"] if CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT) else []
+	return CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT)
 
 
 func _finish() -> void:
@@ -118,13 +123,22 @@ func _finish() -> void:
 
 
 func _place() -> void:
-	_beside.position.y = size.y - speed() * _time
-	_centered.position.y = size.y - speed() * maxf(0.0, _time - _black_at)
-	_black.color.a = smoothstep(_fade_at, _black_at, _time)
+	modulate.a = _passed("dim")
+	# Прозрачность у каждого слоя своя: город просвечивал бы сквозь темнеющую сцену.
+	_city.visible = _time >= _mark("dim").y and _time < black_at()
+	_veil.visible = _city.visible
+	mouse_filter = Control.MOUSE_FILTER_STOP if _time >= _mark("dim").y else Control.MOUSE_FILTER_IGNORE
+	# Столбец слева выходит снизу вместе с городом и уезжает ровно к чёрному экрану.
+	_beside.position.y = remap(maxf(_time, _mark("reveal").x), _mark("reveal").x, black_at(), size.y, -_height(_beside))
+	# Второй выходит снизу на чёрном и останавливается последним блоком посередине.
+	var last: Control = _centered.get_child(-1) as Control
+	var stop: float = (size.y - last.size.y) * 0.5 - last.position.y
+	_centered.position.y = remap(clampf(_time, black_at(), float(_timing["stop"])), black_at(), float(_timing["stop"]), size.y, stop)
+	_centered.modulate.a = 1.0 - _passed("end")
+	_black.color.a = 1.0 - _passed("reveal") + _passed("black")
 	# За чёрным экраном город рисовать незачем.
-	if _black.color.a >= 1.0 and _city.animated:
+	if _time >= black_at() and _city.animated:
 		_city.animated = false
-		_city.hide()
 
 
 func _add_full(node: Control) -> void:

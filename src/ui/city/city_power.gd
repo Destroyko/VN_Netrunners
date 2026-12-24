@@ -58,6 +58,15 @@ func _failure(id: String) -> Dictionary:
 	return FAILURES[_ways.get(id, 0)]
 
 
+## Через сколько секунд после начала квартал уже чёрный.
+func _dark_after(id: String) -> float:
+	var way: Dictionary = _failure(id)
+	for point: Vector2 in way["curve"] as Array:
+		if point.y <= 0.0:
+			return point.x * float(way["seconds"])
+	return float(way["seconds"])
+
+
 func set_lit(id: String, lit: bool) -> void:
 	if not _levels.has(id):
 		push_error("Город: нет квартала «%s»" % id)
@@ -67,8 +76,9 @@ func set_lit(id: String, lit: bool) -> void:
 
 
 ## Гасить по одному: первый сразу, следующий через `pause` секунд после предыдущего. Вложенный список гаснет разом,
-## число — добавка к паузе перед следующим.
-func black_out_in_turn(order: Array, pause: float) -> void:
+## число — добавка к паузе перед следующим. `first_dark` — через сколько секунд первый станет полностью тёмным; тогда
+## и остальные считаются по темноте, а не по началу моргания: так погасание попадает в музыку.
+func black_out_in_turn(order: Array, pause: float, first_dark: float = -1.0) -> void:
 	_queue.clear()
 	_ways.clear()
 	var wait: float = 0.0
@@ -80,25 +90,10 @@ func black_out_in_turn(order: Array, pause: float) -> void:
 		for id: String in together:
 			if _levels.has(id):
 				_ways[id] = _ways.size() % FAILURES.size()
-				_queue.append({"id": id, "wait": wait})
+				_queue.append({"id": id, "wait": wait if first_dark < 0.0 else first_dark + wait - _dark_after(id)})
 			else:
 				push_error("Город: нет квартала «%s»" % id)
 		wait += pause
-
-
-## Сколько секунд займёт такая очередь вместе с последним погасанием.
-static func length(order: Array, pause: float) -> float:
-	var wait: float = 0.0
-	var steps: int = 0
-	for step: Variant in order:
-		if step is float or step is int:
-			wait += float(step)
-		else:
-			steps += 1
-	var longest: float = 0.0
-	for failure: Dictionary in FAILURES:
-		longest = maxf(longest, float(failure["seconds"]))
-	return wait + pause * (steps - 1) + longest if steps > 0 else 0.0
 
 
 func restore() -> void:

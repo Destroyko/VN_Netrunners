@@ -64,6 +64,20 @@ func test_number_in_the_order_makes_the_pause_longer() -> void:
 	assert_eq(power.level("center"), 0.0)
 
 
+func test_darkness_can_be_timed_to_the_music() -> void:
+	var ids: PackedStringArray = ["a", "b", "c", "d", "e"]
+	var power := CityPower.new(ids)
+	power.black_out_in_turn(Array(ids), 2.0, 2.5)
+	var dark: Dictionary[String, float] = {}
+	for i: int in range(1, 1200):
+		power.advance(0.01)
+		for id: String in ids:
+			if power.brightness(id) <= 0.001 and not dark.has(id):
+				dark[id] = i * 0.01
+	for i: int in ids.size():
+		assert_almost_eq(dark[ids[i]], 2.5 + 2.0 * i, 0.04, "темно в срок: " + ids[i])
+
+
 func test_districts_fail_in_different_ways() -> void:
 	var ids: PackedStringArray = ["a", "b", "c", "d", "e"]
 	var power := CityPower.new(ids)

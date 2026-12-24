@@ -37,6 +37,19 @@ func _run() -> void:
 	match mode:
 		"credits":
 			get_tree().current_scene.queue_free()
+			# Сцены финала ещё нет — реплика-заглушка, с которой стартует музыка.
+			var night := ColorRect.new()
+			night.color = GameTheme.color("background")
+			night.set_anchors_preset(Control.PRESET_FULL_RECT)
+			root.add_child(night)
+			var stub := Label.new()
+			stub.text = "[сцена финала]\n\nДжейн: Мы справились."
+			stub.add_theme_font_size_override("font_size", 40)
+			stub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			stub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			stub.set_anchors_preset(Control.PRESET_FULL_RECT)
+			root.add_child(stub)
+			await _wait(2.0)
 			var credits := CreditsScreen.new()
 			root.add_child(credits)
 			city = credits.get_node("City") as CityBackdrop
