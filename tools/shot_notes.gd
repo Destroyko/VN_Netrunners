@@ -49,14 +49,17 @@ func _ready() -> void:
 	await _shoot("3_command")
 	var search := _app.find_child("Search", true, false) as LineEdit
 	await _click(search)
-	for letter: String in "терминал":
-		var key := InputEventKey.new()
-		key.unicode = letter.unicode_at(0)
-		key.pressed = true
-		get_viewport().push_input(key)
+	await _type("c")
+	await _shoot("4_search_c")
+	search.clear()
+	await _type("терм")
 	await _shoot("4_search")
 	search.clear()
 	search.text_changed.emit("")
+	# Новым строкам нужен кадр на раскладку, иначе щелчок придётся мимо.
+	await get_tree().create_timer(0.1).timeout
+	await _click(_app.find_child("Section_commands", true, false) as Control)
+	await _shoot("6_folded")
 	window.size = Vector2(400, 420)
 	await _shoot("5_narrow")
 	get_tree().quit()
@@ -73,6 +76,15 @@ func _click_link(meta: String) -> void:
 		if hit.has(meta):
 			return
 	print("ссылка не найдена: ", meta)
+
+
+func _type(text: String) -> void:
+	for letter: String in text:
+		var key := InputEventKey.new()
+		key.unicode = letter.unicode_at(0)
+		key.pressed = true
+		get_viewport().push_input(key)
+		await get_tree().process_frame
 
 
 func _click(control: Control) -> void:

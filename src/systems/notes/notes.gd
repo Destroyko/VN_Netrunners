@@ -14,6 +14,8 @@ extends RefCounted
 const VAR_KNOWN: String = "notes.known"
 const COMMAND_PREFIX: String = "cmd_"
 const COMMANDS_SECTION: String = "commands"
+## С какой длины слово запроса ищется и в тексте статьи, а не только в названии.
+const FULL_TEXT_FROM: int = 3
 
 
 ## Статья: {id, title, hint, section, text, syntax}. Нет такой — пусто.
@@ -92,15 +94,16 @@ static func known() -> PackedStringArray:
 
 # --- Список и поиск ---------------------------------------------------------------------
 
-## Разделы со встреченными статьями: [{title, notes: [id]}], статьи по алфавиту. Пустых разделов нет.
-static func sections() -> Array[Dictionary]:
+## Разделы со встреченными статьями: [{id, title, notes: [id]}], статьи по алфавиту. Пустых разделов нет.
+## `query` — фильтр: остаются только подходящие статьи (`matches`).
+static func sections(query: String = "") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for section: Dictionary in DataLoader.note_sections():
 		var ids: Array = Array(known()).filter(func(id: String) -> bool:
-			return str(definition(id)["section"]) == str(section["id"]))
+			return str(definition(id)["section"]) == str(section["id"]) and matches(id, query))
 		if not ids.is_empty():
 			ids.sort_custom(_by_title)
-			result.append({"title": str(section["title"]), "notes": ids})
+			result.append({"id": str(section["id"]), "title": str(section["title"]), "notes": ids})
 	return result
 
 
@@ -111,27 +114,14 @@ static func section_title(section_id: String) -> String:
 	return ""
 
 
-## Встреченные статьи, где есть все слова запроса: сначала совпавшие названием.
-static func search(query: String) -> PackedStringArray:
-	var words: PackedStringArray = _plain(query).split(" ", false)
-	var by_title: Array = []
-	var by_text: Array = []
-	for id: String in known():
-		var note: Dictionary = definition(id)
-		var title: String = _plain(str(note["title"]))
-		var all: String = _plain("%s %s %s %s" % [title, note["hint"], note["syntax"], DialogueText.plain(str(note["text"]))])
-		if _has_all(title, words):
-			by_title.append(id)
-		elif _has_all(all, words):
-			by_text.append(id)
-	by_title.sort_custom(_by_title)
-	by_text.sort_custom(_by_title)
-	return PackedStringArray(by_title + by_text)
-
-
-static func _has_all(text: String, words: PackedStringArray) -> bool:
-	for word: String in words:
-		if not text.contains(word):
+## Подходит ли статья под запрос: каждое слово есть в названии, а от трёх букв — и в подсказке, синтаксисе
+## или тексте. Одна буква нашлась бы почти в любом тексте, и фильтр ничего бы не сужал.
+static func matches(id: String, query: String) -> bool:
+	var note: Dictionary = definition(id)
+	var title: String = _plain(str(note["title"]))
+	var rest: String = _plain("%s %s %s" % [note["hint"], note["syntax"], DialogueText.plain(str(note["text"]))])
+	for word: String in _plain(query).split(" ", false):
+		if not title.contains(word) and (word.length() < FULL_TEXT_FROM or not rest.contains(word)):
 			return false
 	return true
 

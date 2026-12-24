@@ -61,13 +61,50 @@ func test_search_filters_the_list() -> void:
 	Notes.add("terminal")
 	var app: NotesApp = _open()
 	var search: LineEdit = app.find_child("Search", true, false) as LineEdit
+	search.text = "е"
+	search.text_changed.emit(search.text)
+	assert_not_null(_row(app, "remote"))
 	search.text = "терм"
 	search.text_changed.emit(search.text)
 	assert_not_null(_row(app, "terminal"))
 	assert_null(_row(app, "remote"))
+	assert_not_null(app.find_child("Section_computer", true, false), "остался раздел найденной статьи")
+	assert_null(app.find_child("Section_network", true, false))
 	search.text = "ъъъ"
 	search.text_changed.emit(search.text)
 	assert_true((app.find_child("Empty", true, false) as Label).visible)
+
+
+func test_opened_article_is_scrolled_into_view() -> void:
+	for command: String in TerminalHelp.COMMANDS:
+		Notes.add("cmd_" + command)
+	Notes.add("remote")
+	var app: NotesApp = _open()
+	app.size = Vector2(700, 200)
+	await wait_physics_frames(3)
+	app.open("remote")
+	await wait_physics_frames(4)
+	var scroll := app.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	assert_true(scroll.get_global_rect().encloses(_row(app, "remote").get_global_rect()))
+
+
+func test_section_folds_and_unfolds() -> void:
+	Notes.add("remote")
+	Notes.add("terminal")
+	var app: NotesApp = _open()
+	(app.find_child("Section_network", true, false) as Button).pressed.emit()
+	assert_null(_row(app, "remote"))
+	assert_not_null(_row(app, "terminal"), "другой раздел не тронут")
+	assert_not_null(app.find_child("Section_network", true, false).find_child("Fresh", true, false), "внутри непрочитанное")
+	var search: LineEdit = app.find_child("Search", true, false) as LineEdit
+	search.text = "удал"
+	search.text_changed.emit(search.text)
+	assert_not_null(_row(app, "remote"), "поиск раскрывает раздел с совпадением")
+	search.text = ""
+	search.text_changed.emit("")
+	assert_null(_row(app, "remote"), "поиск стёрт — раздел снова свёрнут")
+	app.open("remote")
+	assert_not_null(_row(app, "remote"), "открытая статья видна в дереве")
 
 
 func test_narrow_window_shows_list_or_note() -> void:

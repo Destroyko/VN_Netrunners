@@ -53,16 +53,32 @@ func test_opening_a_note_reads_it_and_brings_linked_ones() -> void:
 func test_unseen_note_cannot_be_opened_or_found() -> void:
 	Notes.add("terminal")
 	assert_false(Notes.open("secret"))
-	assert_eq(Notes.search("терминал"), PackedStringArray(["terminal"]))
+	assert_eq(_found("терминал"), ["terminal"])
 	assert_eq(Notes.sections().size(), 1, "пустых разделов нет: их названия — подсказка о будущем")
 
 
-func test_search_ignores_case_and_yo_and_puts_titles_first() -> void:
+func test_filter_ignores_case_and_yo() -> void:
 	for id: String in ["remote", "terminal"]:
 		Notes.add(id)
-	assert_eq(Notes.search("ТЕРМИНАЛ"), PackedStringArray(["terminal", "remote"]))
-	assert_eq(Notes.search("удаленный"), PackedStringArray(["remote"]))
-	assert_eq(Notes.search("ничего такого").size(), 0)
+	assert_eq(_found("ТЕРМИНАЛ"), ["terminal", "remote"], "по тексту статьи тоже")
+	assert_eq(_found("удаленный"), ["remote"])
+	assert_eq(_found("ничего такого"), [])
+
+
+func test_filter_narrows_from_the_first_letter() -> void:
+	for id: String in ["remote", "terminal", "cmd_dc", "cmd_cd"]:
+		Notes.add(id)
+	assert_eq(_found("т"), ["terminal", "remote"], "буква есть в обоих названиях")
+	assert_eq(_found("d"), ["cmd_cd", "cmd_dc"], "короткое слово — только по названию: в тексте remote есть dc")
+	assert_eq(_found("dc"), ["cmd_dc"])
+
+
+## Что осталось в списке при запросе, сверху вниз.
+func _found(query: String) -> Array:
+	var result: Array = []
+	for section: Dictionary in Notes.sections(query):
+		result.append_array(section["notes"] as Array)
+	return result
 
 
 func test_term_in_a_shown_line_adds_the_note() -> void:
