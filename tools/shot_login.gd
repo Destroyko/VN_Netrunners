@@ -30,21 +30,18 @@ func _ready() -> void:
 	Filesystem.for_node(Network.HOME_ID).put_file("/home/mail/access.txt", {"text": ACCESS})
 	var terminal_window: DesktopWindow = _desktop.open_app("terminal") as DesktopWindow
 	_view = terminal_window.body.get_child(0) as TerminalView
-	terminal_window.position = Vector2(20, 20)
-	terminal_window.size = Vector2(620, 420)
 	_view.submit("edit /home/mail/access.txt")
 	await get_tree().process_frame
 	_editor = _desktop.find_children("*", "FileEditor", true, false)[0].find_child("Text", true, false) as TextEdit
 	var node: Node = _editor
 	while not node is DesktopWindow:
 		node = node.get_parent()
-	(node as DesktopWindow).position = Vector2(20, 450)
+	(node as DesktopWindow).position = Vector2(300, 440)
 	(node as DesktopWindow).size = Vector2(560, 230)
 
 	_view.submit("connect 10.0.0.7")
 	await get_tree().process_frame
 	var remote: DesktopWindow = _desktop.window_of("remote")
-	remote.position = Vector2(660, 60)
 	var form: LoginForm = (remote.body.get_child(0) as RemoteSession).lock_form()
 	await _shoot("1_pc_lock")
 	await _copy_paste("dana", form.name_field())

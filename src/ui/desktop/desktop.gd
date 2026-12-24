@@ -15,7 +15,7 @@ const ICON_SIZE: Vector2 = Vector2(96, 84)
 const SPLIT_APPS: PackedStringArray = ["mail", "messenger"]
 
 ## Приложения: порядок = порядок иконок. `requires` — условие доступности на общем языке;
-## пока оно не выполнено, значка нет (`is_on_desk`).
+## пока оно не выполнено, значка нет (`is_available`).
 ## `size` — размер окна при первом открытии. Содержимое M1: терминал настоящий, остальное — заглушки.
 const APPS: Array[Dictionary] = [
 	{"id": "terminal", "title": "Терминал", "color": Color(0.2, 0.55, 0.35), "size": Vector2(860, 520), "min": Vector2(520, 320)},
@@ -285,7 +285,7 @@ func _fill_icons() -> void:
 	# Стол — папка `/home/desktop`: значок приложения — есть его ярлык, остальное — файлы и папки.
 	var on_desk: Dictionary = shortcut_apps()
 	for app: Dictionary in APPS:
-		if on_desk.has(str(app["id"])) and is_on_desk(app):
+		if on_desk.has(str(app["id"])) and is_available(app):
 			_icons.add_child(_make_icon(app))
 	for entry: Dictionary in Filesystem.for_node(Network.HOME_ID).list(Terminal.DESKTOP_DIR, true):
 		if not str(entry["name"]).ends_with(SHORTCUT_EXT):
@@ -315,7 +315,7 @@ static func ready_apps() -> PackedStringArray:
 	var result: PackedStringArray = []
 	for app: Dictionary in APPS:
 		var id: String = str(app["id"])
-		if is_on_desk(app) and (on_desk.has(id) or not made.has(id)):
+		if is_available(app) and (on_desk.has(id) or not made.has(id)):
 			result.append(id)
 	return result
 
@@ -329,7 +329,7 @@ static func ensure_shortcuts() -> void:
 	var changed: bool = false
 	for app: Dictionary in APPS:
 		var id: String = str(app["id"])
-		if made.has(id) or not is_on_desk(app):
+		if made.has(id) or not is_available(app):
 			continue
 		# Ярлык — системный файл: удалить можно, но консоль спросит.
 		fs.put_file("%s/%s%s" % [Terminal.DESKTOP_DIR, str(app["title"]), SHORTCUT_EXT], {"app": id, "system": true, "size_kb": 1})
@@ -462,17 +462,13 @@ static func app_definition(app_id: String) -> Dictionary:
 	return {}
 
 
-## Виден ли значок: у приложения без `gate` — всегда, иначе когда ворота открыты.
+## Видно ли приложение: ворота открыты (нет `gate` — всегда) и ОС та, в комплекте которой оно стоит.
 static func is_shown(app: Dictionary) -> bool:
+	var os_id: String = str(GameState.get_var_or("pc.os", "normal"))
+	if str(app.get("os", os_id)) != os_id:
+		return false
 	var gate: String = str(app.get("gate", ""))
 	return gate.is_empty() or Gates.is_open(gate)
-
-
-## Стоит ли значок на столе: только то, чем уже можно пользоваться (23.12.2026). Само приложение от этого
-## не зависит — карта при взломе открывается и без значка.
-static func is_on_desk(app: Dictionary) -> bool:
-	var os_id: String = str(GameState.get_var_or("pc.os", "normal"))
-	return is_available(app) and str(app.get("os", os_id)) == os_id
 
 
 static func is_available(app: Dictionary) -> bool:
@@ -867,7 +863,9 @@ static func pc_sound_on() -> bool:
 ## Окно консоли подписывается на всё, что она может попросить у стола.
 func _connect_view(view: TerminalView) -> void:
 	view.puzzle_requested.connect(func(request: Dictionary) -> void: _puzzles.show(request, view))
-	view.remote_requested.connect(func(request: Dictionary) -> void: _remote.open(request, view))
+	view.remote_requested.connect(func(request: Dictionary) -> void:
+		if _remote.open(request, view):
+			_widgets.place_remote())
 	view.probe_requested.connect(func(request: Dictionary) -> void: _widgets.open_defense(str(request["node"])))
 	view.edit_requested.connect(func(request: Dictionary) -> void: open_editor(request, view))
 	view.result_shown.connect(_on_result_shown)

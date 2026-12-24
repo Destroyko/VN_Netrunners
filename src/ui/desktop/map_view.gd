@@ -5,8 +5,7 @@ extends ScrollContainer
 ## импульсы, сеть спокойно «дышит». Подписи не висят постоянно — карточка узла (адрес, имя, тип,
 ## состояние) появляется при наведении. Показывает только то, что игрок уже узнал
 ## (docs/gameplay/network.md). Правил нет: читает `Network` и текущий узел терминала.
-## Подробности — тип устройства, доступ, в сети ли узел, цвет кольца по состоянию — только на
-## хакерской ОС (`pc.os = hacker`); на обычной карточка — адрес, имя и «вы здесь» (12.12.2026).
+## Окно есть только на хакерской ОС (`Desktop.APPS`, поле `os`; 24.12.2026).
 
 ## Клетка раскладки (`MapLayout`): по её центру стоит узел.
 const NODE_SIZE: Vector2 = Vector2(120, 44)
@@ -92,11 +91,6 @@ func refresh() -> void:
 	_fit_canvas()
 
 
-## Хакерская ОС показывает на карте подробности; обычная — только адрес и имя.
-static func is_detailed() -> bool:
-	return str(GameState.get_var_or(Terminal.VAR_OS, Terminal.OS_NORMAL)) == OS_HACKER
-
-
 func known_nodes() -> PackedStringArray:
 	var result: PackedStringArray = []
 	for id: String in _positions.keys():
@@ -144,8 +138,7 @@ func _place_icons() -> void:
 			_canvas.add_child(icon)
 			_canvas.move_child(_card, -1)
 			_icons[id] = icon
-		# Значок выдаёт тип устройства — на обычной ОС круг пустой (тема игрока может быть хакерской).
-		icon.texture = GameTheme.glyph("node_" + device_of(id), theme_id) if is_detailed() else null
+		icon.texture = GameTheme.glyph("node_" + device_of(id), theme_id)
 		icon.position = _center(id) - side / 2.0
 		icon.size = side
 
@@ -245,10 +238,10 @@ func _draw_node(id: String, current: bool, colors: Dictionary) -> void:
 	var ring: Color = colors["ring"] as Color
 	if current:
 		ring = colors["hot"] as Color
-	elif is_detailed() and (bool(entry.get("hacked", false)) or id == Network.HOME_ID):
+	elif bool(entry.get("hacked", false)) or id == Network.HOME_ID:
 		ring = colors["ok"] as Color
-	# Узел вне сети на хакерской ОС — блёклый: видно, куда сейчас не подключиться.
-	if is_detailed() and not current and not is_online(id):
+	# Узел вне сети — блёклый: видно, куда сейчас не подключиться.
+	if not current and not is_online(id):
 		ring = Color(ring, 0.35)
 	var phase: float = float(absi(hash(id)) % 1000) / 1000.0
 	var breath: float = 0.5 + 0.5 * sin(TAU * (_time / BREATH_SECONDS + phase))
@@ -296,8 +289,7 @@ func _hover(id: String) -> void:
 	_card.global_position = at
 
 
-## Текст карточки: адрес и имя (если узнали); на хакерской ОС — ещё тип устройства, доступ и
-## в сети ли узел. На обычной вместо состояния — только «вы здесь».
+## Текст карточки: адрес и имя (если узнали), тип устройства, доступ и в сети ли узел.
 func card_text(id: String) -> String:
 	var entry: Dictionary = _entries.get(id, {}) as Dictionary
 	var colors: Dictionary = _colors()
@@ -310,10 +302,6 @@ func card_text(id: String) -> String:
 		title = Loc.t("Мой ПК") if title.is_empty() else title
 	if not title.is_empty():
 		lines.append(title)
-	if not is_detailed():
-		if terminal != null and id == here():
-			lines.append("[color=#%s]%s[/color]" % [(colors["hot"] as Color).to_html(false), state_of(id)])
-		return "\n".join(lines)
 	lines.append("[color=#%s]%s[/color]" % [dim, Loc.t(str(DEVICE_TITLES.get(device_of(id), "")))])
 	lines.append("[color=#%s]%s[/color]" % [_state_color(id, colors).to_html(false), state_of(id)])
 	if id != Network.HOME_ID:

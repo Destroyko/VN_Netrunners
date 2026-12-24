@@ -62,9 +62,11 @@ func test_every_ready_app_has_an_icon() -> void:
 		assert_not_null(desktop.find_child("Icon_" + str(app["id"]), true, false), str(app["id"]))
 
 
-func test_net_map_icon_waits_for_hacker_os_but_the_window_opens() -> void:
+func test_net_map_belongs_to_the_hacker_os() -> void:
 	assert_null(desktop.find_child("Icon_map", true, false))
-	assert_not_null(desktop.open_app("map"), "при взломе карта открывается и без значка")
+	assert_null(desktop.open_app("map"), "на обычной ОС карты нет совсем")
+	GameState.set_var("pc.os", "hacker")
+	assert_not_null(desktop.open_app("map"))
 
 
 func test_group_site_is_hidden_until_the_gate_opens() -> void:
@@ -623,7 +625,27 @@ func test_prompt_does_not_jump_after_the_first_command() -> void:
 
 # --- Виджеты взлома рядом с консолью (шаг 7, часть 6) -----------------------------------
 
+func test_connect_opens_no_map_on_the_normal_os() -> void:
+	# ПК: рядом с консолью встаёт экран входа, окна друг друга не закрывают. Сервер: новых окон нет.
+	Effects.apply({"reveal_node": {"node": "node_training_pc", "open": ["svc_login"], "user": "dana", "password": "harbor27"}})
+	Effects.apply({"reveal_node": {"node": "node_job3_server", "open": ["svc_login"], "user": "backup", "password": "maple614"}})
+	var console: DesktopWindow = desktop.open_app("terminal")
+	var view: TerminalView = console.body.get_child(0) as TerminalView
+	view.submit("connect 10.0.0.7")
+	await wait_frames(2)
+	assert_null(desktop.window_of("map"))
+	var remote: DesktopWindow = desktop.window_of("remote")
+	assert_true(remote.is_focused)
+	assert_gte(remote.position.x, console.position.x + console.size.x, "трансляция правее консоли")
+	view.submit("dc")
+	view.submit("connect 203.0.113.31")
+	await wait_frames(2)
+	assert_null(desktop.window_of("map"))
+	assert_null(desktop.window_of("remote"))
+
+
 func test_connect_opens_the_map_beside_the_console() -> void:
+	GameState.set_var("pc.os", "hacker")
 	Effects.apply({"reveal_node": {"node": "node_training_pc"}})
 	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
 	assert_null(desktop.window_of("map"))
@@ -646,6 +668,9 @@ func test_widgets_stand_in_a_column_beside_the_console() -> void:
 	assert_lte(defense.end.y, area.y)
 	var roomy: Dictionary = HackWidgets.layout(Vector2(1920, 1040), Rect2(120, 40, 860, 520), [Rect2(0, 0, 560, 380)] as Array[Rect2])
 	assert_eq(float(roomy["console_x"]), 120.0, "место есть — консоль не двигается")
+	var tight: Dictionary = HackWidgets.layout(area, Rect2(120, 40, 860, 520), [Rect2(0, 0, 560, 400)] as Array[Rect2], 420.0)
+	assert_eq(((tight["column"] as Array)[0] as Rect2).size.x, 420.0, "под трансляцию консоль сужается")
+	assert_eq(((tight["column"] as Array)[0] as Rect2).end.x, area.x - HackWidgets.GAP)
 
 
 func test_probe_opens_defense_blocks_layer_by_layer() -> void:
@@ -670,6 +695,7 @@ func test_defense_blocks_follow_the_scan() -> void:
 
 ## Баг разработчика 25.11.2026: консоль у двери узла (`10.0.0.7>`), а карта отмечала «вы здесь» дома.
 func test_map_marks_the_node_at_the_door_as_here() -> void:
+	GameState.set_var("pc.os", "hacker")
 	Effects.apply({"reveal_node": {"node": "node_training_pc"}})
 	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
 	view.submit("connect 10.0.0.7")

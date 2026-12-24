@@ -23,13 +23,14 @@ func _init(desktop: Desktop, terminal: Terminal) -> void:
 
 ## Подключились к ПК или он спросил пароль: трансляция его стола рядом с консолью. Пароль не
 ## введён — экран блокировки; ввести можно там или в консоли. Соединение закрылось — окно тоже.
-func open(request: Dictionary, view: TerminalView) -> void:
+## true — открыто новое окно, false — уже открытое только подняли.
+func open(request: Dictionary, view: TerminalView) -> bool:
 	var node: String = str(request.get("node", ""))
 	var old: DesktopWindow = _desktop.window_of(APP_ID)
 	if old != null:
 		if str(old.get_meta("node", "")) == node:
 			_desktop.focus(old)
-			return
+			return false
 		old.close()
 	var address: String = str(request.get("address", ""))
 	var window := DesktopWindow.new()
@@ -53,6 +54,7 @@ func open(request: Dictionary, view: TerminalView) -> void:
 		view.submit_login(user, password)
 		return "" if not _terminal.login_pending() else Loc.t("доступ запрещён"), run_command)
 	_desktop.attach_window(window, Vector2(560, 400))
+	return true
 
 
 ## Выполнить действие мышью как команду консоли. Возвращает последнюю строку ответа — её

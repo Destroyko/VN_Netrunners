@@ -1,7 +1,8 @@
 class_name HackWidgets
 extends RefCounted
 ## Виджеты взлома рядом с консолью (концепция `tech/desktop-layout.md`; шаг 7, часть 6):
-## `connect` открывает карту сети справа от консоли, `probe` — виджет «Защита узла» под ней.
+## `connect` открывает карту сети справа от консоли (только на хакерской ОС, 24.12.2026; на обычной
+## её место — у окна «Удалённый сеанс»), `probe` — виджет «Защита узла» под ней.
 ## Оба живут как обычные окна стола: их можно закрыть и подвинуть; следующий `connect` или
 ## `probe` снова поставит их рядом. Свежесть — на каждом итоге консоли (`refresh`).
 ##
@@ -37,7 +38,7 @@ func sync() -> void:
 		(defense.body.get_child(0) as DefenseView).refresh()
 
 
-## Карта сети справа от консоли.
+## Карта сети справа от консоли; null — на этой ОС карты нет.
 func open_map() -> DesktopWindow:
 	var map: DesktopWindow = _desktop.window_of("map")
 	if map == null:
@@ -67,12 +68,22 @@ func open_defense(node: String) -> DesktopWindow:
 	return window
 
 
-## Консоль слева, справа от неё колонка: карта сверху, «Защита узла» под ней.
+## Обычная ОС: карты нет, новое окно трансляции встаёт рядом с консолью, а не поверх неё.
+func place_remote() -> void:
+	if not _has_map():
+		arrange()
+
+
+func _has_map() -> bool:
+	return Desktop.is_available(Desktop.app_definition("map"))
+
+
+## Консоль слева, справа от неё колонка: карта (на обычной ОС — трансляция) сверху, «Защита узла» под ней.
 func arrange() -> void:
 	var console: DesktopWindow = _desktop.window_of("terminal")
-	var map: DesktopWindow = _desktop.window_of("map")
+	var top: DesktopWindow = _desktop.window_of("map" if _has_map() else RemoteWindows.APP_ID)
 	var defense: DesktopWindow = _desktop.window_of(DEFENSE_APP)
-	if console == null or (map == null and defense == null):
+	if console == null or (top == null and defense == null):
 		return
 	# Область окон стола; до раскладки (стол только собран) она бывает меньше самой консоли —
 	# тогда берём экран.
@@ -81,12 +92,15 @@ func arrange() -> void:
 		area = console.get_viewport_rect().size
 	var column: Array[DesktopWindow] = []
 	var sizes: Array[Rect2] = []
-	for window: DesktopWindow in [map, defense]:
+	for window: DesktopWindow in [top, defense]:
 		if window != null:
 			column.append(window)
 			sizes.append(Rect2(Vector2.ZERO, window.size).merge(Rect2(Vector2.ZERO, window.get_combined_minimum_size())))
-	var plan: Dictionary = layout(area, Rect2(console.position, console.size), sizes)
+	# Трансляция уже своего минимума не бывает — под неё консоль при нехватке места сужается.
+	var least: float = top.get_combined_minimum_size().x if top != null and not _has_map() else 0.0
+	var plan: Dictionary = layout(area, Rect2(console.position, console.size), sizes, least, console.get_combined_minimum_size().x)
 	console.position.x = float(plan["console_x"])
+	console.size.x = float(plan["console_width"])
 	for i: int in column.size():
 		var rect: Rect2 = (plan["column"] as Array)[i] as Rect2
 		column[i].position = rect.position
@@ -96,15 +110,21 @@ func arrange() -> void:
 ## Расчёт расстановки без окон (тестируется отдельно). `sizes` — окна колонки сверху вниз:
 ## size — желаемый размер, он же не меньше минимального. Не помещается справа — консоль
 ## отъезжает к левому краю, колонка занимает свободную ширину, по высоте окна идут подряд.
-## Возвращает {console_x, column: [Rect2]}.
-static func layout(area: Vector2, console: Rect2, sizes: Array[Rect2]) -> Dictionary:
+## `least` — уже этого колонка быть не может: не хватает — сужается консоль, но не уже `console_least`.
+## Возвращает {console_x, console_width, column: [Rect2]}.
+static func layout(
+	area: Vector2, console: Rect2, sizes: Array[Rect2], least: float = 0.0, console_least: float = 0.0
+) -> Dictionary:
 	var want: float = 0.0
 	for size: Rect2 in sizes:
 		want = maxf(want, size.size.x)
 	var console_x: float = console.position.x
 	if console_x + console.size.x + GAP + want > area.x:
 		console_x = GAP
-	var x: float = console_x + console.size.x + GAP
+	var console_width: float = console.size.x
+	if least > 0.0:
+		console_width = minf(console_width, maxf(area.x - console_x - least - GAP * 2.0, console_least))
+	var x: float = console_x + console_width + GAP
 	var width: float = maxf(minf(want, area.x - x - GAP), 1.0)
 	var y: float = console.position.y
 	var column: Array[Rect2] = []
@@ -112,4 +132,4 @@ static func layout(area: Vector2, console: Rect2, sizes: Array[Rect2]) -> Dictio
 		var height: float = clampf(size.size.y, 1.0, maxf(1.0, area.y - y - GAP))
 		column.append(Rect2(Vector2(x, y), Vector2(width, height)))
 		y += height + GAP
-	return {"console_x": console_x, "column": column}
+	return {"console_x": console_x, "console_width": console_width, "column": column}

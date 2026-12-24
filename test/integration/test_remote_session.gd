@@ -133,6 +133,7 @@ func test_entry_by_a_client_login_opens_the_desktop_unlocked() -> void:
 
 
 func test_entry_with_a_password_from_the_order() -> void:
+	GameState.set_var("pc.os", "hacker")
 	Effects.apply({"reveal_node": {"node": "node_training_pc", "open": ["svc_login"], "user": "dana", "password": "harbor27"}})
 	var desktop: Desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
 	add_child_autofree(desktop)
