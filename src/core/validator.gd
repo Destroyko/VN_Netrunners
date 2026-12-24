@@ -22,6 +22,7 @@ const OBJECTIVE_TYPES: PackedStringArray = [
 	"read_mail",
 	"complete_quest",
 	"edit_file",
+	"files_gone",
 	"disconnect",
 	"pc_off",
 ]
@@ -577,12 +578,23 @@ func _validate_objectives(where: String, objectives: Array, nodes: Dictionary) -
 			errors.append("%s: read_mail ссылается на несуществующее письмо '%s'" % [where, objective.get("mail", "")])
 		if type == "complete_quest" and not DataLoader.quests().has(str(objective.get("quest", ""))):
 			errors.append("%s: complete_quest ссылается на несуществующий квест '%s'" % [where, objective.get("quest", "")])
+		if type == "files_gone":
+			_validate_files_gone(where, objective, nodes)
 		if type == "wait_until" and not objective.has("until") and not objective.has("after"):
 			errors.append("%s: у wait_until нужно until или after" % where)
 		if type == "visit_location" and not _locations.is_empty() and not _locations.has(str(objective.get("location", ""))):
 			errors.append("%s: visit_location ссылается на несуществующую локацию '%s'" % [where, objective.get("location", "")])
 		if objective.has("on_done"):
 			_validate_effects(where + ", on_done", objective["on_done"] as Array, {})
+
+
+## Цель `files_gone`: на узле есть хоть один файл её набора `set`, иначе она выполнена сразу.
+func _validate_files_gone(where: String, objective: Dictionary, nodes: Dictionary) -> void:
+	if str(objective.get("title", "")).is_empty():
+		errors.append("%s: у files_gone нужен title" % where)
+	var node: Dictionary = nodes.get(str(objective.get("node", "")), {}) as Dictionary
+	if not node.is_empty() and not Filesystem.from_node(node).has_set(str(objective.get("set", ""))):
+		errors.append("%s: files_gone: на узле '%s' нет файлов набора '%s'" % [where, node["id"], objective.get("set", "")])
 
 
 func _validate_choices(where: String, choices: Array, outcomes: Dictionary) -> void:

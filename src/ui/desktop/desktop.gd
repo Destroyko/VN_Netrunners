@@ -50,6 +50,8 @@ const PC_BUS: String = "PC"
 ## Стол, от которого герой отошёл: не уничтожен, а перенесён на экран монитора (`PcScreen`) — окна, программы, открытые файлы и
 ## набранная команда остаются как были (разработчик, 17.11.2026).
 static var _kept: Desktop = null
+## Герой встал из-за ПК, комната ещё не открылась (`take_left`).
+static var _left_pc: bool = false
 
 ## Терминал живёт, пока открыт рабочий стол, а не окно: закрыл и открыл — история на месте.
 var terminal: Terminal
@@ -743,6 +745,7 @@ func _leave_if_off() -> void:
 		return
 	if _kept == self:
 		_kept = null
+	_left_pc = true
 	get_tree().change_scene_to_file(Screens.ROOM)
 
 
@@ -779,7 +782,16 @@ func leave_to(path: String) -> void:
 	if tree.current_scene == self:
 		tree.current_scene = null
 	hide_pc()
+	_left_pc = path == Screens.ROOM
 	tree.change_scene_to_file(path)
+
+
+## Герой только что встал из-за ПК? Спрашивает открывшаяся комната, один раз: раньше неё событие
+## `pc_left` услышал бы только спрятанный стол.
+static func take_left() -> bool:
+	var left: bool = _left_pc
+	_left_pc = false
+	return left
 
 
 ## Убрать стол из окна игры на экран монитора: не слышно, ввод не принимает. Время и логика при этом
@@ -879,6 +891,7 @@ static func on_monitor(tree: SceneTree) -> PcScreen:
 
 ## Новая игра или выход в меню: спрятанный стол прошлой игры уничтожается.
 static func discard_kept() -> void:
+	_left_pc = false
 	if is_instance_valid(_kept):
 		_kept.queue_free()
 	_kept = null

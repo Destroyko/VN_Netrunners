@@ -40,6 +40,16 @@
     "/home/spisok_pokupok.txt": {
       "text": "Хлеб, кофе, энергетики. Много энергетиков."
     },
+    "/home/lichnoe.enc": {
+      "encrypted": true,
+      "size_kb": 1200,
+      "_note": "Проба расшифровки: скачать себе (get) и открыть дома (decrypt).",
+      "decrypted": {
+        "name": "perepiska.txt",
+        "text": "Личная переписка. (заглушка)",
+        "file_id": "file_training_lichnoe"
+      }
+    },
     "/sys/x-server.sys": {
       "system": true
     },

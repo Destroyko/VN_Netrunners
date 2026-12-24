@@ -85,9 +85,13 @@ func test_first_paid_order_starts_the_rent() -> void:
 	Quests.start("side_first_job")
 	Clock.set_time(1, 8 * 60)
 	Clock.advance(60)
-	assert_true(Quests.is_active("side_job_2"), "первый заказ пришёл")
+	for e: Dictionary in Mailbox.inbox():
+		Mailbox.mark_read(str(e["uid"]))
+		Mailbox.reply(str(e["uid"]), "accept")
+	Clock.advance(5)
+	assert_true(Quests.is_active("side_job_1"), "первый заказ пришёл")
 	assert_false(Gates.is_open(Gates.RENT), "приняли, но денег ещё не было")
-	Quests.finish("side_job_2", Quests.OUTCOME_DONE)
+	Quests.finish("side_job_1", Quests.OUTCOME_DONE)
 	assert_gt(GameState.money, 0)
 	assert_true(Gates.is_open(Gates.RENT))
 

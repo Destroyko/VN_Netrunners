@@ -97,6 +97,8 @@ func _ready() -> void:
 	_show_location()
 	_refresh_clock()
 	_show_wake()
+	if Desktop.take_left():
+		EventBus.pc_left.emit()
 
 
 # --- Показ -------------------------------------------------------------------------------

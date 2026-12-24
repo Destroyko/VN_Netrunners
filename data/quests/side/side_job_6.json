@@ -1,10 +1,10 @@
 {
-  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты письма и файлов — заглушки. Ловушка (docs/story/script/act1-day5-night-talk.md): открыл или забрал документ либо удалил базу — приходит предупреждение, на отключение 30 секунд. Успел — выключить ПК, дальше разговор на кухне (его в данных пока нет, заказ кончается здесь, без письма об оплате). Не успел — провал и конец игры. Скачать базу себе до этого — скрытая необязательная цель. Мини-квест недели (parent: side_first_job).",
+  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Мини-квест недели (parent: side_first_job): следующий заказ запускает родитель, не исход. Ловушка (docs/story/script/act1-day5-night-talk.md): удалены все четыре стенограммы — приходит предупреждение, на отключение 30 секунд (24.12.2026). Чтение, скачивание и удаление базы ничего не запускают. Успел — выключить ПК, дальше разговор на кухне (его в данных пока нет, заказ кончается здесь, без ответа и оплаты). Не успел — провал и конец игры. Скачать базу себе — скрытая необязательная цель.",
   "id": "side_job_6",
-  "title": "Заказ: возврат ноутбука",
+  "title": "Возврат корпоративного ноутбука",
   "type": "side",
   "parent": "side_first_job",
-  "giver": "autsors",
+  "giver": "max_miller",
   "channel": "email",
   "stages": [
     {
@@ -28,6 +28,8 @@
         {
           "reveal_node": {
             "node": "node_job6_laptop",
+            "user": "administrator",
+            "password": "cobalt88",
             "open": [
               "svc_login"
             ],
@@ -37,83 +39,43 @@
       ],
       "objectives": [
         {
-          "type": "download_file",
+          "type": "files_gone",
           "node": "node_job6_laptop",
-          "file": "/home/work/proekt_itog.doc"
-        },
-        {
-          "type": "delete_file",
-          "node": "node_job6_laptop",
-          "file": "/home/corp/baza_klientov.db"
+          "set": "set_job6_transcript",
+          "title": "Удалить стенограммы"
         }
       ],
       "optional": [
         {
+          "type": "files_gone",
+          "node": "node_job6_laptop",
+          "set": "set_job6_clients",
+          "title": "Удалить базу клиентов"
+        },
+        {
           "type": "download_file",
           "node": "node_job6_laptop",
-          "file": "/home/corp/baza_klientov.db",
+          "file": "/home/corp/clients.db",
           "hidden": true,
-          "title": "Скачать корпоративную базу себе",
+          "title": "Скачать базу клиентов себе",
           "on_done": [
             {
               "set_flag": "world.job6_kept"
             }
           ]
         }
-      ],
-      "interrupts": [
-        {
-          "on": "file_read",
-          "match": {
-            "node": "node_job6_laptop",
-            "path": "/home/work/proekt_itog.doc"
-          },
-          "effects": [
-            {
-              "send_text": "msg_job6_warn"
-            },
-            {
-              "send_text": "msg_job6_warn_who"
-            }
-          ],
-          "to": "leave"
-        },
-        {
-          "on": "file_downloaded",
-          "match": {
-            "node": "node_job6_laptop",
-            "path": "/home/work/proekt_itog.doc"
-          },
-          "effects": [
-            {
-              "send_text": "msg_job6_warn"
-            },
-            {
-              "send_text": "msg_job6_warn_who"
-            }
-          ],
-          "to": "leave"
-        },
-        {
-          "on": "file_deleted",
-          "match": {
-            "node": "node_job6_laptop",
-            "path": "/home/corp/baza_klientov.db"
-          },
-          "effects": [
-            {
-              "send_text": "msg_job6_warn"
-            },
-            {
-              "send_text": "msg_job6_warn_who"
-            }
-          ],
-          "to": "leave"
-        }
       ]
     },
     {
       "id": "leave",
+      "effects": [
+        {
+          "send_text": "msg_job6_warn"
+        },
+        {
+          "send_text": "msg_job6_warn_who"
+        }
+      ],
       "objectives": [
         {
           "type": "disconnect",
@@ -124,7 +86,27 @@
       "time_limit": {
         "seconds": 30,
         "outcome": "failed"
-      }
+      },
+      "optional": [
+        {
+          "type": "files_gone",
+          "node": "node_job6_laptop",
+          "set": "set_job6_clients",
+          "title": "Удалить базу клиентов"
+        },
+        {
+          "type": "download_file",
+          "node": "node_job6_laptop",
+          "file": "/home/corp/clients.db",
+          "hidden": true,
+          "title": "Скачать базу клиентов себе",
+          "on_done": [
+            {
+              "set_flag": "world.job6_kept"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pc_off",

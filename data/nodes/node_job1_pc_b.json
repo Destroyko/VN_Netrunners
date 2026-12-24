@@ -1,11 +1,11 @@
 {
-  "_note": "Контент первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки (разработчик вычитает). При работе над интерфейсом квесты придётся подправить.",
+  "_note": "Первая подработка (docs/story/side-quests/first-job.md). Тексты файлов — docs/story/script/act1-work-rewrite.md и act1-jobs-missing-texts.md.",
   "id": "node_job1_pc_b",
-  "title": "Рабочий ПК (petrova)",
+  "title": "Рабочий ПК (Оуэн)",
   "address": "203.0.113.12",
   "device": "pc",
   "desktop": {
-    "user": "petrova",
+    "user": "owen",
     "wallpaper": "#33405a",
     "apps": [
       "files"
@@ -27,8 +27,8 @@
     }
   ],
   "files": {
-    "/home/work/readme.txt": {
-      "text": "Рабочая папка сотрудника."
+    "/home/work/notes.txt": {
+      "text": "Отчёт сдаём в пятницу до обеда. Не в пятницу вечером и не в понедельник с утра, пока никто не пришёл.\n\nОуэн, это ты сам себе пишешь. Прочитай ещё раз."
     }
   }
 }

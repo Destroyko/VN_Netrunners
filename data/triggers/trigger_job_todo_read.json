@@ -1,0 +1,15 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_todo_read",
+  "on": "file_read",
+  "match": {
+    "node": "node_job2_pc",
+    "path": "/home/personal/todo.txt"
+  },
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Надеюсь, записку про стул он всё-таки оставил."
+    }
+  ]
+}

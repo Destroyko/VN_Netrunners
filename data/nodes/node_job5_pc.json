@@ -1,11 +1,11 @@
 {
-  "_note": "Контент первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки (разработчик вычитает). При работе над интерфейсом квесты придётся подправить.",
+  "_note": "Первая подработка (docs/story/side-quests/first-job.md). Тексты файлов — docs/story/script/act1-work-rewrite.md и act1-jobs-missing-texts.md.",
   "id": "node_job5_pc",
-  "title": "Рабочий ПК (архив проекта)",
+  "title": "Рабочий ПК (Нора)",
   "address": "203.0.113.51",
   "device": "pc",
   "desktop": {
-    "user": "arhiv",
+    "user": "nora",
     "wallpaper": "#33405a",
     "apps": [
       "files"
@@ -27,14 +27,14 @@
     }
   ],
   "files": {
-    "/home/proekt/klient_anketa.txt": {
-      "text": "Анкета клиента. Проект закрыт."
+    "/home/work/equipment_february.txt": {
+      "text": "Оборудование на конец февраля\n\nМониторы на рабочих местах — 60\nМониторы на складе — 20\nМониторы в ремонте — 0\nВсего — 80"
     },
-    "/home/proekt/klient_dogovor.doc": {
-      "size_kb": 90
+    "/home/work/equipment_march.txt": {
+      "text": "Оборудование на конец марта\n\nМониторы на рабочих местах — 62\nМониторы на складе — 18\nМониторы в ремонте — 0\nВсего — 80"
     },
-    "/home/proekt/perepiska.txt": {
-      "text": "Рабочая переписка по проекту."
+    "/home/work/notes.txt": {
+      "text": "Склад за март пересчитала сама, два раза. Восемнадцать."
     }
   }
 }

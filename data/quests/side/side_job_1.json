@@ -1,10 +1,10 @@
 {
-  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки. Мини-квест недели подработки (parent: side_first_job): следующий заказ запускает родитель, не исход.",
+  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Мини-квест недели (parent: side_first_job): следующий заказ запускает родитель, не исход. ",
   "id": "side_job_1",
-  "title": "Заказ: установка ПО",
+  "title": "Программа для отчётов",
   "type": "side",
   "parent": "side_first_job",
-  "giver": "autsors",
+  "giver": "max_miller",
   "channel": "email",
   "stages": [
     {
@@ -28,6 +28,8 @@
         {
           "reveal_node": {
             "node": "node_job1_pc_a",
+            "user": "dana",
+            "password": "harbor27",
             "open": [
               "svc_login"
             ],
@@ -37,24 +39,8 @@
         {
           "reveal_node": {
             "node": "node_job1_pc_b",
-            "open": [
-              "svc_login"
-            ],
-            "admin": true
-          }
-        },
-        {
-          "reveal_node": {
-            "node": "node_job1_pc_c",
-            "open": [
-              "svc_login"
-            ],
-            "admin": true
-          }
-        },
-        {
-          "reveal_node": {
-            "node": "node_job1_pc_d",
+            "user": "owen",
+            "password": "maple614",
             "open": [
               "svc_login"
             ],
@@ -66,32 +52,41 @@
         {
           "type": "file_at",
           "node": "node_job1_pc_a",
-          "path": "/home/work/programma.bin"
+          "path": "/home/work/reportStinger_2_1.exe",
+          "title": "Скопировать программу на ПК Даны"
+        },
+        {
+          "type": "file_at",
+          "node": "node_job1_pc_a",
+          "path": "/home/work/readme.txt",
+          "title": "Скопировать readme.txt на ПК Даны"
         },
         {
           "type": "file_at",
           "node": "node_job1_pc_b",
-          "path": "/home/work/programma.bin"
+          "path": "/home/work/reportStinger_2_1.exe",
+          "title": "Скопировать программу на ПК Оуэна"
         },
         {
           "type": "file_at",
-          "node": "node_job1_pc_c",
-          "path": "/home/work/programma.bin"
-        },
-        {
-          "type": "file_at",
-          "node": "node_job1_pc_d",
-          "path": "/home/work/programma.bin"
+          "node": "node_job1_pc_b",
+          "path": "/home/work/readme.txt",
+          "title": "Скопировать readme.txt на ПК Оуэна"
         }
       ]
     },
     {
       "id": "report",
+      "effects": [
+        {
+          "hero_thought": "Вроде всё, файлы у обоих на месте. Теперь надо ответить Максу."
+        }
+      ],
       "objectives": [
         {
           "type": "deliver",
-          "to": "dispatch@autsors.local",
-          "title": "Отписаться диспетчеру"
+          "to": "maxmiller@hitech.com",
+          "title": "Ответить Максу"
         }
       ]
     }
@@ -100,10 +95,13 @@
     "done": {
       "effects": [
         {
-          "send_message": "mail_job_done"
+          "send_message": "mail_job_1_done"
         },
         {
           "money": 60
+        },
+        {
+          "set_flag": "quest.side_job_1.done"
         }
       ]
     }

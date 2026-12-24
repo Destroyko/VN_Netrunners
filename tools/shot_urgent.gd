@@ -61,7 +61,9 @@ func _ending(desktop: Desktop) -> void:
 	CharacterNames.reveal("roommate")
 	var view: TerminalView = (desktop.open_app("terminal") as DesktopWindow).body.get_child(0) as TerminalView
 	view.submit("connect 203.0.113.61")
-	view.submit("get /home/work/proekt_itog.doc")
+	view.submit("cobalt88")
+	view.submit("rm /home/work/transcript*")
+	view.submit("rm /home/personal/transcript*")
 	while not QuestTimer.is_running("side_job_6"):
 		await get_tree().process_frame
 	await _snap("ending_1_warning", 1.0)

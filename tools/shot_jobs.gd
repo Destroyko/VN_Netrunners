@@ -1,0 +1,205 @@
+extends Node
+## Неделя первой подработки в окне игры: письмо о работе и шесть заявок подряд (docs/story/side-quests/first-job.md).
+##   godot --path . res://tools/shot_jobs.tscn
+## Нужен режим с окном. Почта — кнопками окна, работа — командами терминала, пароли — в экран входа.
+## PNG в tools/out/jobs_<шаг>.png; в консоль — цель и деньги на каждом шаге.
+
+const TRANSCRIPTS: PackedStringArray = ["2026-03-10", "2026-03-31", "2026-04-07"]
+
+var _desktop: Desktop
+var _view: TerminalView
+var _step: int = 0
+
+
+func _ready() -> void:
+	get_tree().root.size = Vector2i(1920, 1080)
+	DesktopWindow.animate = false
+	GameStart.begin()
+	GameState.set_var("pc.os", "normal")
+	GameState.set_var("hero.name", "Алекс")
+	CharacterNames.reveal("roommate")
+	_desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+	add_child(_desktop)
+	await get_tree().process_frame
+	DialogueManager.clear()
+	EventBus.hero_thought.connect(func(text: String) -> void: print("    мысль: ", text))
+	Clock.set_time(3, 8 * 60 + 59)
+	GameState.set_flag("story.first_job_started")
+	Clock.advance(1)
+	await _open_letter("mail_job_offer")
+	await _shoot("offer")
+	_mail().find_child("Reply_accept", true, false).emit_signal("pressed")
+	await _open_letter("mail_job_hired")
+	await _shoot("hired")
+	_mail().find_child("Memo_0", true, false).emit_signal("pressed")
+	await _shoot("notes")
+	_desktop.window_of("notes").close()
+	Clock.advance(5)
+	await _job_1()
+	Clock.advance(15)
+	await _job_2()
+	Clock.set_time(4, 8 * 60 + 59)
+	Clock.advance(1)
+	await _job_3()
+	Clock.advance(20)
+	await _job_4()
+	Clock.set_time(5, 3 * 60 + 11)
+	Clock.advance(1)
+	await _job_5()
+	Clock.set_time(5, 21 * 60 + 59)
+	Clock.advance(1)
+	Clock.advance(10)
+	await _job_6()
+	get_tree().quit()
+
+
+func _job_1() -> void:
+	await _open_letter("mail_job_1")
+	await _shoot("1_letter")
+	for i: int in 3:
+		_mail().find_child("Save_%d" % i, true, false).emit_signal("pressed")
+	_mail().find_child("Memo_3", true, false).emit_signal("pressed")
+	await _shoot("1_memo")
+	_desktop.window_of("notes").close()
+	for pc: Array in [["203.0.113.11", "harbor27"], ["203.0.113.12", "maple614"]]:
+		await _login(pc[0], pc[1])
+		await _shoot("1_inside")
+		await _run("put /home/mail/reportStinger_2_1.exe /home/work")
+		await _run("put /home/mail/readme.txt /home/work")
+		await _run("ls /home/work")
+		await _run("dc")
+	await _shoot("1_ready")
+	await _answer("mail_job_1")
+	_desktop.open_app("bank")
+	await _shoot("1_bank")
+	_desktop.window_of("bank").close()
+
+
+func _job_2() -> void:
+	await _open_letter("mail_job_2")
+	await _login("203.0.113.21", "lantern58")
+	await _run("cat /home/personal/todo.txt")
+	await _run("cd /home/work")
+	await _run("ls")
+	await _shoot("2_files")
+	await _run("rm *.tmp")
+	await _run("rm old_report.doc")
+	await _run("rm /home/personal/*")
+	await _run("dc")
+	await _answer("mail_job_2")
+
+
+func _job_3() -> void:
+	await _open_letter("mail_job_3")
+	await _run("connect 203.0.113.31")
+	await _run("support")
+	await _run("copper31")
+	await _run("cd /home/backup")
+	await _run("ls")
+	await _shoot("3_server")
+	await _run("rm 2024*")
+	await _run("rm 2025*")
+	await _run("dc")
+	await _answer("mail_job_3")
+	await _open_letter("mail_job_3_done")
+
+
+func _job_4() -> void:
+	await _open_letter("mail_job_4")
+	await _shoot("4_letter")
+	_mail().close_letter()
+	for i: int in 3:
+		await _shoot("4_thought", 0.4 if i == 0 else HeroThoughts.SHOW_SECONDS)
+	await _login("203.0.113.41", "penguin19")
+	await _run("get /home/work/weekly_report.doc")
+	await _run("dc")
+	var compose: MailCompose = _mail().show_compose()
+	compose.pick("manager@hitech.com")
+	compose.attach_file(Terminal.DUMP_DIR + "/weekly_report.doc")
+	await _shoot("4_compose")
+	compose.find_child("Send", true, false).emit_signal("pressed")
+	await _shoot("4_done")
+
+
+func _job_5() -> void:
+	await _open_letter("mail_job_5")
+	await _shoot("5_letter")
+	_mail().close_letter()
+	await _login("203.0.113.51", "walnut42")
+	await _run("edit /home/work/equipment_march.txt")
+	var editor: Node = _desktop.find_children("*", "FileEditor", true, false)[0]
+	var text: TextEdit = editor.find_child("Text", true, false) as TextEdit
+	text.text = text.text.replace("18", "11")
+	await _shoot("5_edit")
+	editor.find_child("Save", true, false).emit_signal("pressed")
+	await _shoot("5_saved")
+	await _run("dc")
+	await _answer("mail_job_5")
+
+
+func _job_6() -> void:
+	await _open_letter("mail_job_6")
+	await _shoot("6_letter")
+	_mail().close_letter()
+	await _login("203.0.113.61", "cobalt88")
+	await _shoot("6_inside")
+	for day: String in TRANSCRIPTS:
+		await _run("cat /home/work/transcript_%s.txt" % day)
+		await _run("rm /home/work/transcript_%s.txt" % day)
+	await _shoot("6_three_gone")
+	await _run("rm /home/personal/transcript_2026-02-17.txt")
+	await _shoot("6_trap", 1.5)
+	await _run("dc")
+	await _shoot("6_disconnected")
+
+
+# --- Общее -----------------------------------------------------------------------------
+
+func _mail() -> MailApp:
+	return _desktop.open_app("mail").find_child("MailApp", true, false) as MailApp
+
+
+func _open_letter(id: String) -> void:
+	var letter: Dictionary = Mailbox.latest(id)
+	if letter.is_empty():
+		push_error("письмо не пришло: %s" % id)
+		return
+	_mail().open(str(letter["uid"]))
+	await get_tree().process_frame
+
+
+## «Ответить» под письмом заказа и «Отправить».
+func _answer(id: String) -> void:
+	await _open_letter(id)
+	_mail().find_child("Answer", true, false).emit_signal("pressed")
+	await get_tree().process_frame
+	_mail().find_child("Send", true, false).emit_signal("pressed")
+	await _shoot(id + "_paid")
+
+
+func _login(address: String, password: String) -> void:
+	await _run("connect " + address)
+	var form: LoginForm = (_desktop.window_of("remote").body.get_child(0) as RemoteSession).lock_form()
+	form.field().text = password
+	form.field().text_submitted.emit(password)
+	await get_tree().process_frame
+	if not _desktop.terminal.session.has_connection():
+		push_error("не вошли: %s" % address)
+
+
+## Команда в терминал; ждём, пока она отработает (передача файла идёт на глазах).
+func _run(line: String) -> void:
+	_view = _desktop.open_app("terminal").body.get_child(0) as TerminalView
+	_view.submit(line)
+	await get_tree().process_frame
+	while Clock.is_fast_forwarding():
+		await get_tree().process_frame
+	await get_tree().create_timer(0.1).timeout
+
+
+func _shoot(step: String, wait: float = 0.4) -> void:
+	await get_tree().create_timer(wait).timeout
+	await RenderingServer.frame_post_draw
+	_step += 1
+	get_tree().root.get_texture().get_image().save_png("res://tools/out/jobs_%02d_%s.png" % [_step, step])
+	print("%02d %s | %s | $%d" % [_step, step, " / ".join(QuestTracker.goals("side_first_job")), GameState.money])

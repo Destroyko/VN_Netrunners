@@ -133,7 +133,12 @@ func use_theme(theme_id: String) -> void:
 
 
 func _ready() -> void:
-	EventBus.quest_stage_changed.connect(func(_q: String, _s: String) -> void: refresh())
+	EventBus.quest_stage_changed.connect(func(_q: String, _s: String) -> void:
+		var was_urgent: bool = _urgent
+		refresh()
+		# Начался отсчёт — игрок должен заметить новую цель сразу.
+		if _urgent and not was_urgent:
+			flash())
 	EventBus.task_tracked.connect(func(_q: String) -> void: refresh())
 	EventBus.quest_objective_done.connect(func(_q: String, _k: String, _o: bool) -> void: refresh())
 	EventBus.quest_completed.connect(_on_completed)
@@ -196,7 +201,7 @@ func refresh() -> void:
 	_has_goal = not id.is_empty()
 	if _has_goal:
 		_title.text = Planner.title_of(id)
-		_goal.text = current_goal(id)
+		_goal.text = "\n".join(goals(id))
 	_fit_width()
 	_apply_visibility()
 
@@ -231,13 +236,23 @@ static func current_goal(id: String) -> String:
 	return optional
 
 
+## Всё, что строка показывает: текущая цель, под ней — невыполненные дополнительные.
+static func goals(id: String) -> PackedStringArray:
+	var lines: PackedStringArray = [current_goal(id)]
+	for step: Dictionary in Planner.current_steps(id):
+		if bool(step["optional"]) and not bool(step["done"]) and not lines.has(str(step["text"])):
+			lines.append(str(step["text"]))
+	return lines
+
+
 ## Строка по ширине текста, но не шире `MAX_WIDTH` (длинное — с многоточием).
 func _fit_width() -> void:
 	var font: Font = get_theme_default_font()
 	var wanted: float = 0.0
 	if font != null:
-		wanted = maxf(font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _title.get_theme_font_size("font_size")).x,
-			font.get_string_size(_goal.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _goal.get_theme_font_size("font_size")).x)
+		wanted = font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _title.get_theme_font_size("font_size")).x
+		for line: String in _goal.text.split("\n"):
+			wanted = maxf(wanted, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, _goal.get_theme_font_size("font_size")).x)
 	custom_minimum_size.x = clampf(wanted + 28.0, 160.0 * _unit, MAX_WIDTH * _unit)
 	_title.clip_text = true
 	_goal.clip_text = true

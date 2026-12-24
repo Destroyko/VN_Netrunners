@@ -21,8 +21,10 @@ const BY_EVENT: Dictionary = {
 ## закончится его мини-квест (docs/tech/quest-format.md, «Квест из мини-квестов»).
 ## `read_mail` — тоже по состоянию: письмо могли прочитать раньше, чем начался этап.
 ## `disconnect` — соединения с узлом нет: `dc`, закрытый сеанс, выключенный ПК и обрыв годятся одинаково.
+## `files_gone` — на узле не осталось файлов набора `set` (удалил мышью, командой или маской; перенос и
+## переименование удалением не считаются). Файлы набора помечены тем же `set` в данных узла.
 ## `edit_file` — в файле на узле есть нужный текст (исправил отчёт, подменил цифру).
-const BY_STATE: PackedStringArray = ["file_at", "wait_until", "complete_quest", "read_mail", "edit_file", "disconnect", "pc_off"]
+const BY_STATE: PackedStringArray = ["file_at", "wait_until", "complete_quest", "read_mail", "edit_file", "files_gone", "disconnect", "pc_off"]
 ## Цели следующих этапов: валидатор их пропускает, но пока они не закрываются (`archmask` ещё нет).
 const NOT_YET: PackedStringArray = ["mask_backup"]
 
@@ -78,6 +80,8 @@ static func satisfied(objective: Dictionary, stage_day: int = 0) -> bool:
 			var fs: Filesystem = Filesystem.for_node(str(objective.get("node", Network.HOME_ID)))
 			var path: String = str(objective.get("path", ""))
 			return fs.has_file(path) and str(fs.file_data(path).get("text", "")).contains(str(objective.get("contains", "")))
+		"files_gone":
+			return not Filesystem.for_node(str(objective.get("node", ""))).has_set(str(objective.get("set", "")))
 		"read_mail":
 			# Прочитана последняя копия письма (ISS-013): прочитанная старая копия при новой,
 			# непрочитанной, цель не закрывает; прочитанная заранее — закрывает (без софтлока).

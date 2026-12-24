@@ -14,6 +14,8 @@ const FOOD: String = "food_lunch"
 const HUNGRY_BELOW: float = 60.0
 const WAKE_AT: int = 7 * 60
 const ORDER_AT: int = 9 * 60 + 30
+## Сколько ждать первого заказа после согласия.
+const ANSWER_MINUTES: int = 10
 const EVENING_AT: int = 19 * 60
 
 
@@ -61,6 +63,7 @@ static func _advance_to(minute: int) -> void:
 
 ## Сдать пришедший заказ подработки: исход done (оплата и следующий заказ назавтра).
 static func _do_job(row: Dictionary) -> void:
+	_answer_mail()
 	for id: String in Quests.active():
 		if id.begins_with("side_job_"):
 			var before: int = GameState.money
@@ -68,6 +71,19 @@ static func _do_job(row: Dictionary) -> void:
 			row["income"] = int(row["income"]) + GameState.money - before
 			row["job"] = id
 			return
+
+
+## Прочитать почту и согласиться на то, что в ней предлагают (работу дают ответом на письмо), и
+## подождать ответа.
+static func _answer_mail() -> void:
+	var answered: bool = false
+	for letter: Dictionary in Mailbox.inbox():
+		var uid: String = str(letter["uid"])
+		Mailbox.mark_read(uid)
+		for option: Dictionary in Mailbox.available_replies(uid).slice(0, 1):
+			answered = Mailbox.reply(uid, str(option["id"])) or answered
+	if answered:
+		Clock.advance(ANSWER_MINUTES)
 
 
 ## Проголодался — заказать обед, дождаться курьера, съесть.

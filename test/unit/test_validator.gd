@@ -256,6 +256,14 @@ func test_duplicate_stage_id_is_caught() -> void:
 	assert_false(_validate(quest))
 
 
+func test_files_gone_needs_title_and_existing_set() -> void:
+	var quest: Dictionary = _good_quest()
+	quest["stages"][0]["objectives"].append({"type": "files_gone", "node": "node_husband_pc", "set": "set_nope"})
+	assert_false(_validate(quest))
+	assert_string_contains(validator.summary(), "нужен title")
+	assert_string_contains(validator.summary(), "set_nope")
+
+
 func test_correct_trigger_passes() -> void:
 	# Пример trigger_collectors_step1 из docs/tech/architecture.md.
 	var trigger: Dictionary = {

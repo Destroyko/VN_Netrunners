@@ -410,6 +410,59 @@ func test_stub_apps_are_hidden() -> void:
 		assert_null(desktop.open_app(app_id))
 
 
+## Письмо с выбором: отвечают кнопкой, полный текст ответа — в «Отправленных».
+func test_choice_reply_goes_to_sent_in_full() -> void:
+	Mailbox.deliver("mail_job_offer")
+	var mail: MailApp = desktop.open_app("mail").find_child("MailApp", true, false) as MailApp
+	mail.open(str(Mailbox.inbox()[0]["uid"]))
+	var free_answer: Button = mail.find_child("Answer", true, false) as Button
+	assert_false(free_answer.visible, "сначала — выбор")
+	(mail.find_child("Reply_accept", true, false) as Button).pressed.emit()
+	assert_string_contains(str(Mailbox.sent()[-1]["body"]), "Могу начать прямо сегодня")
+	assert_true(free_answer.visible)
+
+
+## «Письмо закрыто»: другое письмо, список, закрытое или свёрнутое окно. Уйти от ПК — не закрыть.
+func test_leaving_a_letter_is_an_event() -> void:
+	watch_signals(EventBus)
+	Mailbox.deliver("mail_job_4")
+	Mailbox.deliver("mail_test_long")
+	var window: DesktopWindow = desktop.open_app("mail")
+	var mail: MailApp = window.find_child("MailApp", true, false) as MailApp
+	mail.open(str(Mailbox.inbox()[1]["uid"]))
+	assert_signal_emit_count(EventBus, "mail_closed", 0)
+	mail.open(str(Mailbox.inbox()[0]["uid"]))
+	assert_signal_emitted_with_parameters(EventBus, "mail_closed", [str(Mailbox.inbox()[1]["uid"]), "mail_job_4"])
+	desktop.hide_pc()
+	await wait_process_frames(2)
+	assert_signal_emit_count(EventBus, "mail_closed", 1, "письмо так и открыто на мониторе")
+	desktop.show_pc()
+	window.close()
+	assert_signal_emit_count(EventBus, "mail_closed", 2)
+
+
+func test_opened_bank_is_an_event() -> void:
+	watch_signals(EventBus)
+	var window: DesktopWindow = desktop.open_app("bank")
+	assert_signal_emitted(EventBus, "bank_viewed")
+	window.minimize()
+	var before: int = get_signal_emit_count(EventBus, "bank_viewed")
+	GameState.add_money(5)
+	assert_signal_emit_count(EventBus, "bank_viewed", before, "свёрнутый банк игрок не видит")
+
+
+## Несколько мыслей подряд показываются по очереди, повтор не копится.
+func test_hero_thoughts_wait_for_each_other() -> void:
+	var thoughts: HeroThoughts = desktop.find_child("HeroThoughts", true, false) as HeroThoughts
+	for text: String in ["раз", "раз", "два"]:
+		EventBus.hero_thought.emit(text)
+	assert_eq(thoughts.text(), "раз")
+	thoughts._timer.timeout.emit()
+	assert_eq(thoughts.text(), "два")
+	thoughts._timer.timeout.emit()
+	assert_false(thoughts.visible)
+
+
 func test_answer_button_opens_filled_form() -> void:
 	Mailbox.deliver("mail_job_1")
 	var window: DesktopWindow = desktop.open_app("mail")
@@ -418,9 +471,9 @@ func test_answer_button_opens_filled_form() -> void:
 	mail.open(uid)
 	assert_true((mail.find_child("Answer", true, false) as Button).visible)
 	var compose: MailCompose = mail.answer(uid)
-	assert_eq((compose.find_child("Subject", true, false) as LineEdit).text, "Готово")
+	assert_eq((compose.find_child("Subject", true, false) as LineEdit).text, "Re: Программа для отчётов")
 	(compose.find_child("Send", true, false) as Button).emit_signal("pressed")
-	assert_eq(str(Mailbox.sent()[-1]["to"]), "dispatch@autsors.local")
+	assert_eq(str(Mailbox.sent()[-1]["to"]), "maxmiller@hitech.com")
 
 
 func test_start_menu_has_only_pc_actions() -> void:

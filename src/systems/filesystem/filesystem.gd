@@ -93,6 +93,11 @@ func has_file_id(file_id: String) -> bool:
 	return false
 
 
+## Остался ли на машине хоть один файл набора `set`: общая пометка файлов, которые цель считает вместе.
+func has_set(set_id: String) -> bool:
+	return _files.values().any(func(data: Dictionary) -> bool: return str(data.get("set", "")) == set_id)
+
+
 ## Содержимое каталога: каталоги и файлы, лежащие прямо в нём.
 ## Закрытые по правам показываются, но помечаются — игрок должен видеть, что там что-то есть.
 func list(path: String, is_admin: bool = false) -> Array[Dictionary]:

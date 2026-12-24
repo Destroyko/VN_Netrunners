@@ -23,8 +23,33 @@ const ATTACHMENTS_DIR: String = "/home/mail"
 const QUEST_MAIL_KEYS: PackedStringArray = ["send_message", "mail"]
 
 
+## Письмо из данных. Подстановки имён `{name_*}` раскрыты: игрок видит их и в теме, и в тексте,
+## и в сохранённом вложении.
 static func definition(id: String) -> Dictionary:
-	return DataLoader.mail().get(id, {}) as Dictionary
+	return _with_names(DataLoader.mail().get(id, {})) as Dictionary
+
+
+static func _with_names(value: Variant) -> Variant:
+	if value is String:
+		return DialogueText.with_names(value) if (value as String).contains("{") else value
+	if value is Dictionary:
+		var result: Dictionary = {}
+		for key: Variant in (value as Dictionary).keys():
+			result[key] = _with_names(value[key])
+		return result
+	if value is Array:
+		return (value as Array).map(_with_names)
+	return value
+
+
+## Кто написал — для глаз: `from_name` («Max Miller»), нет его — адрес из `from`.
+static func sender_of(def: Dictionary) -> String:
+	return str(def.get("from_name", def.get("from", "")))
+
+
+## Отправитель в открытом письме: имя и адрес, «Max Miller <…@…>».
+static func signature_of(def: Dictionary) -> String:
+	return "%s <%s>" % [def["from_name"], def["from"]] if def.has("from_name") else str(def.get("from", ""))
 
 
 static func exists(id: String) -> bool:
@@ -172,10 +197,22 @@ static func reply(uid: String, reply_id: String) -> bool:
 			var e: Dictionary = entry(uid)
 			e["reply"] = reply_id
 			e["read"] = true
+			_keep_reply(definition(str(e["id"])), r)
 			Effects.apply_all(r.get("effects", []) as Array)
 			EventBus.mail_replied.emit(uid, str(e["id"]), reply_id)
 			return true
 	return false
+
+
+## Полный текст ответа (`body`) остаётся в «Отправленных»: на кнопке — только его суть. Это та же
+## кнопка выбора, а не письмо игрока, поэтому `mail_sent` не шлём.
+static func _keep_reply(def: Dictionary, reply_data: Dictionary) -> void:
+	if not reply_data.has("body"):
+		return
+	_state_list("sent").append({
+		"to": str(def.get("from", "")), "subject": "Re: " + str(def.get("subject", "")), "body": str(reply_data["body"]),
+		"files": [], "file_ids": [], "day": GameState.day, "minute": GameState.minute,
+	})
 
 
 # --- Удаление ------------------------------------------------------------------------

@@ -12,30 +12,38 @@ func _start_week() -> void:
 	Effects.apply({"unlock_quest": "side_first_job"})
 
 
+## Первая рабочая минута: отдел кадров написал, герой согласился, пришла заявка.
+func _hired() -> void:
+	_start_week()
+	Clock.advance(60)
+	var offer: Dictionary = Mailbox.latest("mail_job_offer")
+	Mailbox.mark_read(str(offer["uid"]))
+	Mailbox.reply(str(offer["uid"]), "accept")
+	Clock.advance(5)
+
+
 func test_parent_waits_then_runs_its_part() -> void:
 	_start_week()
 	assert_eq(Planner.tracked(), "side_first_job")
-	assert_string_contains(str(Planner.current_steps("side_first_job")[0]["text"]), "9:00", "до девяти — ждать")
-	Clock.advance(60)
-	assert_true(Quests.is_active("side_job_2"), "в 9:00 — первый заказ")
-	assert_eq(Planner.subtitle("side_first_job"), Planner.title_of("side_job_2"), "подзаголовок — идущий заказ")
+	assert_string_contains(str(Planner.current_steps("side_first_job")[0]["text"]), "Дождаться", "до девяти — ждать")
+	_hired()
+	assert_true(Quests.is_active("side_job_1"), "согласился — первый заказ")
+	assert_eq(Planner.subtitle("side_first_job"), Planner.title_of("side_job_1"), "подзаголовок — идущий заказ")
 	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Проверить почту", "шаги — из заказа")
 
 
 func test_part_is_not_a_separate_task() -> void:
-	_start_week()
-	Clock.advance(60)
+	_hired()
 	assert_eq(Planner.tasks(), ["side_first_job"], "заказ не отдельной строкой — внутри недели")
 
 
 func test_part_done_moves_parent_on() -> void:
-	_start_week()
-	Clock.advance(60)
-	Quests.finish("side_job_2", Quests.OUTCOME_DONE)
+	_hired()
+	Quests.finish("side_job_1", Quests.OUTCOME_DONE)
 	assert_eq(GameState.get_quest_stage("side_first_job"), "job_2", "заказ сдан — второй заказ дня в пути")
-	assert_false(Quests.is_active("side_job_3"), "не мгновенно")
+	assert_false(Quests.is_active("side_job_2"), "не мгновенно")
 	Clock.advance(15)
-	assert_true(Quests.is_active("side_job_3"), "через короткую задержку")
+	assert_true(Quests.is_active("side_job_2"), "через короткую задержку")
 
 
 func test_wait_counts_from_stage_start() -> void:

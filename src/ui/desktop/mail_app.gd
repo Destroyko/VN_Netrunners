@@ -43,7 +43,12 @@ var _status: Label
 var _compose: MailCompose
 
 ## Открытое письмо: uid входящего или номер отправленного ("sent:<n>"); "" — ничего не открыто.
-var _open_uid: String = ""
+var _open_uid: String = "":
+	set(value):
+		var left: String = _open_uid
+		_open_uid = value
+		if left != value:
+			_tell_closed(left)
 
 
 func _init() -> void:
@@ -241,6 +246,9 @@ func _ready() -> void:
 	EventBus.mail_sent.connect(func(_to: String, _files: PackedStringArray) -> void: refresh())
 	# Задача закончилась — письмо её задания можно удалить: кнопка оживает.
 	EventBus.quest_completed.connect(func(_id: String, _outcome: String) -> void: _refresh_actions())
+	var window: DesktopWindow = DesktopWindow.host_of(self)
+	if window != null:
+		window.closed.connect(func(_w: DesktopWindow) -> void: put_away())
 	refresh()
 	_layout()
 
@@ -277,7 +285,7 @@ func refresh() -> void:
 		for e: Dictionary in Mailbox.inbox():
 			var def: Dictionary = Mailbox.definition(str(e["id"]))
 			var icon: String = "mail_read" if bool(e["read"]) else "mail_unread"
-			_rows.add_child(_letter_row(str(e["uid"]), icon, str(def.get("from", "")), str(def.get("subject", "")),
+			_rows.add_child(_letter_row(str(e["uid"]), icon, Mailbox.sender_of(def), str(def.get("subject", "")),
 				int(e["day"]), int(e["minute"]), not bool(e["read"])))
 	else:
 		var sent: Array = Mailbox.sent()
@@ -362,8 +370,12 @@ func _row_label(text: String, variation: String) -> Label:
 ## Когда пришло: сегодня — время, раньше — дата.
 static func _when(day: int, minute: int) -> String:
 	if day == GameState.day:
-		return "%02d:%02d" % [minute / 60, minute % 60]
+		return _clock(minute)
 	return Clock.format_date(day).get_slice(", ", 1)
+
+
+static func _clock(minute: int) -> String:
+	return "%02d:%02d" % [minute / 60, minute % 60]
 
 
 # --- Письмо ---------------------------------------------------------------------------
@@ -378,7 +390,7 @@ func open(uid: String) -> void:
 	Mailbox.mark_read(uid)
 	var e: Dictionary = Mailbox.entry(uid)
 	var def: Dictionary = Mailbox.definition(str(e["id"]))
-	_from.text = "%s  ·  %s" % [str(def.get("from", "")), Clock.format_date(int(e["day"]))]
+	_from.text = "%s  ·  %s, %s" % [Mailbox.signature_of(def), Clock.format_date(int(e["day"])), _clock(int(e["minute"]))]
 	_subject.text = str(def.get("subject", ""))
 	_body.text = str(def.get("body", ""))
 	_status.text = ""
@@ -470,7 +482,9 @@ func _refresh_actions() -> void:
 	if _open_uid.is_empty():
 		return
 	var sent: bool = _open_uid.begins_with("sent:")
-	_answer.visible = not sent and not Mailbox.reply_draft(_open_uid).is_empty()
+	# Пока ждёт выбора, отвечают кнопкой выбора: своё письмо сюжет не двинуло бы.
+	_answer.visible = not sent and not Mailbox.reply_draft(_open_uid).is_empty() \
+		and Mailbox.available_replies(_open_uid).is_empty()
 	var block: String = "" if sent else Mailbox.delete_block(_open_uid)
 	_delete.disabled = not block.is_empty()
 	_delete.tooltip_text = Loc.t("Удалить письмо") if block.is_empty() else Loc.t("Нельзя удалить: ") + block
@@ -487,6 +501,29 @@ func delete_open() -> bool:
 		_open_uid = ""
 		refresh()
 	return done
+
+
+## Почту закрыли или убрали с глаз: письмо остаётся открытым в окне, но читать его перестали.
+func put_away() -> void:
+	_tell_closed(_open_uid)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree() and not is_visible_in_tree():
+		# Уходя от ПК, стол на миг прячется и снова виден — на мониторе в комнате. Письмо при этом
+		# никто не закрывал, поэтому смотрим, когда кадр устоялся.
+		_check_hidden.call_deferred()
+
+
+func _check_hidden() -> void:
+	if is_inside_tree() and not is_visible_in_tree():
+		put_away()
+
+
+func _tell_closed(uid: String) -> void:
+	var e: Dictionary = Mailbox.entry(uid)
+	if not e.is_empty():
+		EventBus.mail_closed.emit(uid, str(e["id"]))
 
 
 func close_letter() -> void:

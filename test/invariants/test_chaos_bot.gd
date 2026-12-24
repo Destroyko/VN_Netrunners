@@ -169,7 +169,7 @@ func test_no_money_for_two_weeks() -> void:
 		Rest.sleep_until(StoryWalker.MORNING)
 		await _settle()
 	_check_world("две недели без денег")
-	assert_true(Quests.active().has("side_job_2"), "первый заказ всё ещё ждёт")
+	assert_eq(GameState.get_quest_stage("side_first_job"), "offer", "письмо о работе всё ещё ждёт")
 	assert_eq(Economy.bills().size(), 0, "работы и денег ещё не было — счёт за комнату не приходит")
 
 

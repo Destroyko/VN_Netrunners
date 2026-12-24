@@ -273,14 +273,20 @@ func _apply_theme() -> void:
 	_refresh_icon()
 
 
-## Тема окна, в котором лежит узел; вне окна (телефон) — "".
-static func theme_of(node: Node) -> String:
+## Окно, в котором лежит узел; вне окна (телефон) — null.
+static func host_of(node: Node) -> DesktopWindow:
 	var parent: Node = node.get_parent()
 	while parent != null:
 		if parent is DesktopWindow:
-			return (parent as DesktopWindow).theme_id
+			return parent as DesktopWindow
 		parent = parent.get_parent()
-	return ""
+	return null
+
+
+## Тема этого окна; вне окна — "".
+static func theme_of(node: Node) -> String:
+	var window: DesktopWindow = host_of(node)
+	return window.theme_id if window != null else ""
 
 
 func _refresh_icon() -> void:

@@ -1,0 +1,19 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_first_shift_over",
+  "on": "pc_left",
+  "requires": [
+    {
+      "flag": "quest.side_job_2.done"
+    },
+    {
+      "not_flag": "quest.side_first_job.day_2"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Вчера сидел, думал, что мне в резюме писать. А сегодня уже зарплату получил."
+    }
+  ]
+}

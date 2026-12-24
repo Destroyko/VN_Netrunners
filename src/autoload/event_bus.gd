@@ -12,6 +12,8 @@ signal flag_changed(flag: String, value: bool)
 signal var_changed(key: String, value: Variant)
 signal money_changed(money: int, delta: int)
 ## Счета банка (gameplay/economy.md): выставлен, просрочен (напоминание — один раз), оплачен.
+## Игрок открыл «Банк» и видит баланс.
+signal bank_viewed
 signal bill_issued(bill_id: String)
 signal bill_overdue(bill_id: String)
 signal bill_paid(bill_id: String)
@@ -20,6 +22,8 @@ signal order_placed(item_id: String)
 ## Почта: письмо пришло, прочитано, на него ответили (квесты слушают ответ), вложение сохранено.
 signal mail_received(uid: String, mail_id: String)
 signal mail_read(uid: String, mail_id: String)
+## Игрок дочитал и ушёл с письма: открыл другое, вернулся к списку, закрыл или свернул почту.
+signal mail_closed(uid: String, mail_id: String)
 signal mail_replied(uid: String, mail_id: String, reply_id: String)
 ## Письмо удалено игроком (у отправленного `mail_id` пустой).
 signal mail_deleted(uid: String, mail_id: String)
@@ -107,6 +111,8 @@ signal woke_after_pass_out(minutes: int)
 
 ## Флешка починила свой ПК: вернула файлы из /sys и (или) поставила обычную ОС.
 signal system_restored(paths: PackedStringArray, os_changed: bool)
+## Герой встал из-за ПК и уже в комнате (стол спрятан или закрыт).
+signal pc_left
 ## Свой ПК выключили (false) или он загрузился (true): PcPower. Перезагрузка — оба подряд.
 signal pc_power_changed(on: bool)
 ## Герой сел за ПК, а вместо стола — аварийная консоль (системы нет или она сломана).

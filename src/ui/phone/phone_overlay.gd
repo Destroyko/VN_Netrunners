@@ -223,6 +223,9 @@ func open_alarm(modes: PackedStringArray) -> void:
 
 
 func show_app(app: String) -> void:
+	var mail: MailApp = app_node() as MailApp
+	if mail != null:
+		mail.put_away()
 	_app = app
 	for child: Node in _screen.get_children():
 		_screen.remove_child(child)

@@ -1,4 +1,5 @@
 {
   "id": "cmd_cp",
-  "example": "cp report.txt /home/work"
+  "example": "cp report.txt /home/work",
+  "text": "Скопировать файл в пределах одного компьютера."
 }

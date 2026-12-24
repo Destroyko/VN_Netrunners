@@ -526,8 +526,8 @@ func test_rent_bill_is_for_a_room() -> void:
 
 func test_download_whole_folder_from_node() -> void:
 	enter("node_job5_pc")
-	var text: String = run("get /home/proekt")
-	assert_true(t.home_fs().has_file(Terminal.DUMP_DIR + "/proekt/perepiska.txt"), "папка узла — к себе целиком")
+	var text: String = run("get /home/work")
+	assert_true(t.home_fs().has_file(Terminal.DUMP_DIR + "/work/notes.txt"), "папка узла — к себе целиком")
 	assert_string_contains(text, "передано файлов: 3 из 3")
 
 

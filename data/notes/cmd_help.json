@@ -1,4 +1,5 @@
 {
   "id": "cmd_help",
-  "example": "help connect"
+  "example": "help connect",
+  "text": "Показать список команд или подробности об одной."
 }

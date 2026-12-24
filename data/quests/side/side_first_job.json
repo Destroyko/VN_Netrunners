@@ -1,9 +1,9 @@
 {
-  "_note": "Неделя первой подработки одним квестом: этапы — мини-квесты заказов (complete_quest). По два заказа в день (решено 12.12.2026): второй приходит через короткую задержку после сдачи первого (эффект schedule с delay_minutes — живой ответ, а не автомат), третий — на следующее утро. Порядок заказов 2 → 3 → 1 → 4 → 5 → 6 — до переработки заказов. Тексты — заглушки. gate.rent открывается после первого оплаченного заказа: счёт за комнату — с ближайшей пятницы.",
+  "_note": "Неделя первой подработки одним квестом: письмо отдела кадров, приём, шесть заказов по порядку (этапы — мини-квесты, complete_quest). День 3 — заказы 1 и 2, день 4 — 3 и просьба «коллеги» 4, день 5 — 5 и 6. Заказ 5 приходит ночью в 03:12 (так в тексте), 6 — вечером. gate.notes — справочник встаёт на стол с письмом Макса; gate.rent — после первого оплаченного заказа: счёт за комнату с ближайшей пятницы.",
   "id": "side_first_job",
   "title": "Подработка: первая неделя",
   "type": "side",
-  "giver": "autsors",
+  "giver": "max_miller",
   "channel": "email",
   "stages": [
     {
@@ -15,7 +15,36 @@
             "days": 0,
             "at": "09:00"
           },
-          "title": "Дождаться 9:00 — придёт первый заказ"
+          "title": "Дождаться ответа на резюме"
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "effects": [
+        {
+          "send_message": "mail_job_offer"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "read_mail",
+          "mail": "mail_job_offer",
+          "title": "Проверить почту"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "objectives": [
+        {
+          "type": "wait_until",
+          "until": [
+            {
+              "flag": "quest.side_first_job.accepted"
+            }
+          ],
+          "title": "Ответить на письмо"
         }
       ]
     },
@@ -23,13 +52,38 @@
       "id": "job_1",
       "effects": [
         {
-          "unlock_quest": "side_job_2"
+          "send_message": "mail_job_hired"
+        },
+        {
+          "forget_contact": "hr@hitech.com"
+        },
+        {
+          "set_flag": "gate.notes"
+        },
+        {
+          "add_note": [
+            "remote",
+            "cirrus",
+            "terminal",
+            "commands"
+          ]
+        },
+        {
+          "schedule": {
+            "delay_minutes": 5,
+            "effects": [
+              {
+                "unlock_quest": "side_job_1"
+              }
+            ]
+          }
         }
       ],
       "objectives": [
         {
           "type": "complete_quest",
-          "quest": "side_job_2"
+          "quest": "side_job_1",
+          "title": "Первая заявка придёт скоро"
         }
       ]
     },
@@ -44,7 +98,7 @@
             "delay_minutes": 15,
             "effects": [
               {
-                "unlock_quest": "side_job_3"
+                "unlock_quest": "side_job_2"
               }
             ]
           }
@@ -53,8 +107,8 @@
       "objectives": [
         {
           "type": "complete_quest",
-          "quest": "side_job_3",
-          "title": "Следующий заказ придёт скоро"
+          "quest": "side_job_2",
+          "title": "Следующая заявка придёт скоро"
         }
       ]
     },
@@ -67,7 +121,7 @@
             "days": 1,
             "at": "09:00"
           },
-          "title": "Дождаться утра — новый заказ придёт в 9:00"
+          "title": "Дождаться утра"
         }
       ]
     },
@@ -75,13 +129,16 @@
       "id": "job_3",
       "effects": [
         {
-          "unlock_quest": "side_job_1"
+          "set_flag": "quest.side_first_job.day_2"
+        },
+        {
+          "unlock_quest": "side_job_3"
         }
       ],
       "objectives": [
         {
           "type": "complete_quest",
-          "quest": "side_job_1"
+          "quest": "side_job_3"
         }
       ]
     },
@@ -103,20 +160,7 @@
         {
           "type": "complete_quest",
           "quest": "side_job_4",
-          "title": "Следующий заказ придёт скоро"
-        }
-      ]
-    },
-    {
-      "id": "wait_2",
-      "objectives": [
-        {
-          "type": "wait_until",
-          "after": {
-            "days": 1,
-            "at": "09:00"
-          },
-          "title": "Дождаться утра — новый заказ придёт в 9:00"
+          "title": "Дождаться новых писем"
         }
       ]
     },
@@ -124,13 +168,35 @@
       "id": "job_5",
       "effects": [
         {
-          "unlock_quest": "side_job_5"
+          "schedule": {
+            "delay_days": 1,
+            "at": "03:12",
+            "effects": [
+              {
+                "unlock_quest": "side_job_5"
+              }
+            ]
+          }
         }
       ],
       "objectives": [
         {
           "type": "complete_quest",
-          "quest": "side_job_5"
+          "quest": "side_job_5",
+          "title": "Дождаться утра"
+        }
+      ]
+    },
+    {
+      "id": "wait_evening",
+      "objectives": [
+        {
+          "type": "wait_until",
+          "after": {
+            "days": 0,
+            "at": "22:00"
+          },
+          "title": "Дождаться вечера"
         }
       ]
     },
@@ -139,7 +205,7 @@
       "effects": [
         {
           "schedule": {
-            "delay_minutes": 15,
+            "delay_minutes": 10,
             "effects": [
               {
                 "unlock_quest": "side_job_6"
@@ -152,7 +218,7 @@
         {
           "type": "complete_quest",
           "quest": "side_job_6",
-          "title": "Следующий заказ придёт скоро"
+          "title": "Дождаться вечера"
         }
       ]
     }

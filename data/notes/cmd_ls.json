@@ -1,4 +1,5 @@
 {
   "id": "cmd_ls",
-  "example": "ls /home/work"
+  "example": "ls /home/work",
+  "text": "Показать, что лежит в папке."
 }

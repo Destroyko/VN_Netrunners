@@ -1,10 +1,10 @@
 {
-  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки. Мини-квест недели подработки (parent: side_first_job): следующий заказ запускает родитель, не исход.",
+  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Мини-квест недели (parent: side_first_job): следующий заказ запускает родитель, не исход. ",
   "id": "side_job_5",
-  "title": "Заказ: закрыть проект",
+  "title": "Исправление в отчёте",
   "type": "side",
   "parent": "side_first_job",
-  "giver": "autsors",
+  "giver": "max_miller",
   "channel": "email",
   "stages": [
     {
@@ -28,6 +28,8 @@
         {
           "reveal_node": {
             "node": "node_job5_pc",
+            "user": "nora",
+            "password": "walnut42",
             "open": [
               "svc_login"
             ],
@@ -37,19 +39,11 @@
       ],
       "objectives": [
         {
-          "type": "delete_file",
+          "type": "edit_file",
           "node": "node_job5_pc",
-          "file": "/home/proekt/klient_anketa.txt"
-        },
-        {
-          "type": "delete_file",
-          "node": "node_job5_pc",
-          "file": "/home/proekt/klient_dogovor.doc"
-        },
-        {
-          "type": "delete_file",
-          "node": "node_job5_pc",
-          "file": "/home/proekt/perepiska.txt"
+          "path": "/home/work/equipment_march.txt",
+          "contains": "Мониторы на складе — 11",
+          "title": "Исправить число мониторов в отчёте"
         }
       ]
     },
@@ -58,8 +52,8 @@
       "objectives": [
         {
           "type": "deliver",
-          "to": "dispatch@autsors.local",
-          "title": "Отписаться диспетчеру"
+          "to": "maxmiller@hitech.com",
+          "title": "Ответить Максу"
         }
       ]
     }
@@ -68,16 +62,13 @@
     "done": {
       "effects": [
         {
-          "send_message": "mail_job_done"
+          "send_message": "mail_job_5_done"
         },
         {
           "money": 110
-        }
-      ],
-      "news": [
+        },
         {
-          "id": "news_project_closed",
-          "delay_days": 1
+          "set_flag": "quest.side_job_5.done"
         }
       ]
     }

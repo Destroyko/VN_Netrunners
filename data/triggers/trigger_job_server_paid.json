@@ -1,0 +1,14 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_server_paid",
+  "on": "mail_read",
+  "match": {
+    "mail_id": "mail_job_3_done"
+  },
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "И всё? Я думал, с этим сервером до вечера провожусь."
+    }
+  ]
+}

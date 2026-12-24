@@ -1,4 +1,5 @@
 {
   "id": "cmd_get",
-  "example": "get report.txt"
+  "example": "get report.txt",
+  "text": "Скачать файл с удалённого компьютера к себе."
 }

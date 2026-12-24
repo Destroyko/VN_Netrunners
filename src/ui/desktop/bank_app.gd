@@ -40,7 +40,21 @@ func _ready() -> void:
 	for sig: Signal in [EventBus.bill_issued, EventBus.bill_overdue, EventBus.bill_paid]:
 		sig.connect(func(_id: String) -> void: refresh())
 	EventBus.day_started.connect(func(_day: int) -> void: refresh())
+	EventBus.money_changed.connect(func(_m: int, _d: int) -> void: _tell_viewed())
 	refresh()
+	_tell_viewed()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready():
+		_tell_viewed()
+
+
+## Игрок смотрит на баланс: открыл банк, вернулся к нему или деньги пришли у него на глазах.
+func _tell_viewed() -> void:
+	# Банк, оставленный открытым на мониторе, пока герой ходит по комнате, никто не читает.
+	if is_visible_in_tree() and not PcScreen.holds(self):
+		EventBus.bank_viewed.emit()
 
 
 func refresh() -> void:

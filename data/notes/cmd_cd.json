@@ -1,4 +1,5 @@
 {
   "id": "cmd_cd",
-  "example": "cd /home/work"
+  "example": "cd /home/work",
+  "text": "Перейти в папку, две точки вернут на уровень выше."
 }

@@ -1,11 +1,11 @@
 {
-  "_note": "Контент первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки (разработчик вычитает). При работе над интерфейсом квесты придётся подправить.",
+  "_note": "Первая подработка (docs/story/side-quests/first-job.md). Тексты файлов — docs/story/script/act1-work-rewrite.md и act1-jobs-missing-texts.md.",
   "id": "node_job2_pc",
-  "title": "Рабочий ПК (под замену)",
+  "title": "Рабочий ПК (Дерек)",
   "address": "203.0.113.21",
   "device": "pc",
   "desktop": {
-    "user": "freelancer_old",
+    "user": "derek",
     "wallpaper": "#33405a",
     "apps": [
       "files"
@@ -27,14 +27,98 @@
     }
   ],
   "files": {
-    "/home/lichnoe/foto_s_dachi.jpg": {
-      "size_kb": 1500
+    "/home/personal/photo_cabin.jpg": {
+      "size_kb": 1500,
+      "set": "set_job2_personal"
     },
-    "/home/lichnoe/spisok_del.txt": {
-      "text": "Забрать трудовую. Вернуть пропуск."
+    "/home/personal/todo.txt": {
+      "set": "set_job2_personal",
+      "text": "Вернуть пропуск. Забрать кружку из шкафа над мойкой. (Не забыть взять побольше бесплатных угощений с кухни.)\n\nОставить записку будущему работнику, которого поставят после меня, что стул опускается, если сесть резко."
     },
-    "/home/work/staryj_otchet.doc": {
-      "size_kb": 210
+    "/home/work/old_report.doc": {
+      "size_kb": 210,
+      "set": "set_job2_work",
+      "text": "Отчёт за неделю\n\nОбращений принято 41, закрыто 39.\n\nОставшиеся два — про кофемашину. Я объяснил, что это не к нам. Мне объяснили, что она тоже включается в розетку."
+    },
+    "/home/work/~report_01.tmp": {
+      "size_kb": 11,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_02.tmp": {
+      "size_kb": 15,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_03.tmp": {
+      "size_kb": 14,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_04.tmp": {
+      "size_kb": 50,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_05.tmp": {
+      "size_kb": 25,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_06.tmp": {
+      "size_kb": 89,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_07.tmp": {
+      "size_kb": 43,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_08.tmp": {
+      "size_kb": 36,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_09.tmp": {
+      "size_kb": 81,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_10.tmp": {
+      "size_kb": 31,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_11.tmp": {
+      "size_kb": 81,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_12.tmp": {
+      "size_kb": 8,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_13.tmp": {
+      "size_kb": 78,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_14.tmp": {
+      "size_kb": 24,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_15.tmp": {
+      "size_kb": 59,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_16.tmp": {
+      "size_kb": 85,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_17.tmp": {
+      "size_kb": 54,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_18.tmp": {
+      "size_kb": 69,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_19.tmp": {
+      "size_kb": 51,
+      "set": "set_job2_work"
+    },
+    "/home/work/~report_20.tmp": {
+      "size_kb": 73,
+      "set": "set_job2_work"
     }
   }
 }

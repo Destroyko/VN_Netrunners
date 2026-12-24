@@ -1,0 +1,19 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). Первым может оказаться любой из двух ПК.",
+  "id": "trigger_job_first_desktop",
+  "on": "node_connected",
+  "requires": [
+    {
+      "flag": "story.first_job_started"
+    },
+    {
+      "not_flag": "quest.side_job_1.done"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Ого, настоящий чужой рабочий стол. Как-то непривычно."
+    }
+  ]
+}

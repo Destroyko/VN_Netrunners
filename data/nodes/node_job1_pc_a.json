@@ -1,11 +1,11 @@
 {
-  "_note": "Контент первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки (разработчик вычитает). При работе над интерфейсом квесты придётся подправить.",
+  "_note": "Первая подработка (docs/story/side-quests/first-job.md). Тексты файлов — docs/story/script/act1-work-rewrite.md и act1-jobs-missing-texts.md.",
   "id": "node_job1_pc_a",
-  "title": "Рабочий ПК (ivanov)",
+  "title": "Рабочий ПК (Дана)",
   "address": "203.0.113.11",
   "device": "pc",
   "desktop": {
-    "user": "ivanov",
+    "user": "dana",
     "wallpaper": "#33405a",
     "apps": [
       "files"
@@ -27,8 +27,8 @@
     }
   ],
   "files": {
-    "/home/work/readme.txt": {
-      "text": "Рабочая папка сотрудника."
+    "/home/work/notes.txt": {
+      "text": "Если сели за этот компьютер, пока меня нет: он не завис, он думает. Дайте ему минуту и не жмите всё подряд.\n\nМои отчёты лежат здесь же, по неделям. Дана"
     }
   }
 }

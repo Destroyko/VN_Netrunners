@@ -1,10 +1,10 @@
 {
-  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки. Мини-квест недели подработки (parent: side_first_job): следующий заказ запускает родитель, не исход.",
+  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Мини-квест недели (parent: side_first_job): следующий заказ запускает родитель, не исход. ",
   "id": "side_job_3",
-  "title": "Заказ: чистка бэкапов",
+  "title": "Старые копии на сервере",
   "type": "side",
   "parent": "side_first_job",
-  "giver": "autsors",
+  "giver": "max_miller",
   "channel": "email",
   "stages": [
     {
@@ -28,6 +28,8 @@
         {
           "reveal_node": {
             "node": "node_job3_server",
+            "user": "support",
+            "password": "copper31",
             "open": [
               "svc_login"
             ],
@@ -37,14 +39,10 @@
       ],
       "objectives": [
         {
-          "type": "delete_file",
+          "type": "files_gone",
           "node": "node_job3_server",
-          "file": "/home/backup/2025-01-10.bak"
-        },
-        {
-          "type": "delete_file",
-          "node": "node_job3_server",
-          "file": "/home/backup/2025-02-02.bak"
+          "set": "set_job3_old",
+          "title": "Удалить копии за 2025 год и старше"
         }
       ]
     },
@@ -53,8 +51,8 @@
       "objectives": [
         {
           "type": "deliver",
-          "to": "dispatch@autsors.local",
-          "title": "Отписаться диспетчеру"
+          "to": "maxmiller@hitech.com",
+          "title": "Ответить Максу"
         }
       ]
     }
@@ -63,10 +61,13 @@
     "done": {
       "effects": [
         {
-          "send_message": "mail_job_done"
+          "send_message": "mail_job_3_done"
         },
         {
           "money": 80
+        },
+        {
+          "set_flag": "quest.side_job_3.done"
         }
       ]
     }

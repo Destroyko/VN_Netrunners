@@ -1,0 +1,20 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_laptop_login",
+  "on": "node_connected",
+  "match": {
+    "node": "node_job6_laptop"
+  },
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Стенограммы… Если я правильно помню, это записи разговоров на всяких важных встречах."
+    },
+    {
+      "hero_thought": "Интересно, что там. Всё равно удалять, можно глянуть одним глазком."
+    },
+    {
+      "hero_thought": "Или лучше не лезть. Меньше знаешь — крепче спишь."
+    }
+  ]
+}

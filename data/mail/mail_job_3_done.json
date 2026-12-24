@@ -1,0 +1,8 @@
+{
+  "_note": "Первая подработка (docs/story/side-quests/first-job.md). Текст — дословно из docs/story/script/act1-work-rewrite.md, правки сначала там.",
+  "id": "mail_job_3_done",
+  "from": "maxmiller@hitech.com",
+  "from_name": "Max Miller",
+  "subject": "Re: Старые копии на сервере",
+  "body": "Здравствуйте!\n\nСпасибо, места теперь достаточно. Оплату отправил.\n\nНа сегодня это всё. До завтра.\n\nС уважением,\nМакс"
+}

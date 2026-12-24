@@ -1,4 +1,5 @@
 {
   "id": "cmd_edit",
-  "example": "edit notes.txt"
+  "example": "edit notes.txt",
+  "text": "Открыть файл для правки."
 }

@@ -1,33 +1,15 @@
 {
-  "_note": "Старт первой подработки (first-job.md) — по флагу story.first_job_started: его поставит сцена поиска работы (день 2); пока её нет — консоль F1: set_flag story.first_job_started. Содержимое: первые страницы дневника и первый заказ в 9:00. gate.cover открывается здесь: за героем на подработке подчищает группа (story/main-arc.md, «Ворота рельсов»); закрыть — при вступлении в группу (M3). Заказы ведёт квест side_first_job (неделя одним квестом, M3): порядок 2 → 3 → 1 → 4 → 5 → 6 — там.",
+  "_note": "Старт первой подработки (first-job.md) — по флагу story.first_job_started: его ставит сцена поиска работы (день 2). gate.cover: за героем на подработке подчищает группа (story/main-arc.md, «Ворота рельсов»); закрыть — при вступлении в группу (M3). Неделю ведёт квест side_first_job.",
   "id": "trigger_job_start",
   "on": "flag_changed",
-  "match": {"flag": "story.first_job_started", "value": "true"},
+  "match": {
+    "flag": "story.first_job_started",
+    "value": "true"
+  },
   "once": true,
   "effects": [
     {
       "set_flag": "gate.cover"
-    },
-    {
-      "add_file": {
-        "node": "node_home_pc",
-        "path": "/home/dnevnik/01_nachalo.txt",
-        "text": "Устроился в аутсорс по удалёнке. Задачи присылают на почту каждое утро. Веду этот дневник, чтобы не запутаться в командах."
-      }
-    },
-    {
-      "add_file": {
-        "node": "node_home_pc",
-        "path": "/home/dnevnik/02_vhod.txt",
-        "text": "connect <адрес> — подключиться к рабочему месту. dc — отключиться. ls / cd / cat — смотреть папки и файлы."
-      }
-    },
-    {
-      "add_file": {
-        "node": "node_home_pc",
-        "path": "/home/dnevnik/03_faily.txt",
-        "text": "put <файл> <куда> — положить файл на чужой ПК. get <файл> — забрать файл себе. rm <файл> — удалить."
-      }
     },
     {
       "unlock_quest": "side_first_job"

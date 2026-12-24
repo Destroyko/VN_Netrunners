@@ -1,11 +1,11 @@
 {
-  "_note": "Контент первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки (разработчик вычитает). При работе над интерфейсом квесты придётся подправить.",
+  "_note": "Первая подработка (docs/story/side-quests/first-job.md). Тексты файлов — docs/story/script/act1-work-rewrite.md и act1-jobs-missing-texts.md.",
   "id": "node_job6_laptop",
   "title": "Ноутбук (возврат)",
   "address": "203.0.113.61",
   "device": "pc",
   "desktop": {
-    "user": "byvshij",
+    "user": "administrator",
     "wallpaper": "#33405a",
     "apps": [
       "files"
@@ -27,34 +27,31 @@
     }
   ],
   "files": {
-    "/home/work/proekt_itog.doc": {
-      "size_kb": 240,
-      "file_id": "file_job6_work",
-      "text": "Рабочий проект. Снять по списку."
+    "/home/work/transcript_2026-03-10.txt": {
+      "set": "set_job6_transcript",
+      "text": "Совещание директоров, закрытая часть\n\n— Расширение переносим на осень.\n— Тогда и набор людей закрываем?\n— Закрываем. Новых вакансий в этом году не будет.\n— А технический отдел?\n— Справляется своими силами."
     },
-    "/home/corp/baza_klientov.db": {
+    "/home/work/transcript_2026-03-31.txt": {
+      "set": "set_job6_transcript",
+      "text": "Совещание директоров, закрытая часть\n\n— По инвентаризации всё сошлось. На складе восемнадцать мониторов.\n— Вопросов нет. Следующий пункт прошу не записывать."
+    },
+    "/home/work/transcript_2026-04-07.txt": {
+      "set": "set_job6_transcript",
+      "text": "Совещание директоров, закрытая часть\n\n— С аномалиями в отчётах сотрудников уже разобрались?\n— Ещё нет. Мы как раз пытаемся разобраться, когда это началось и кто в этом замешан."
+    },
+    "/home/personal/transcript_2026-02-17.txt": {
+      "set": "set_job6_transcript",
+      "text": "Совещание директоров, закрытая часть\n\n— Кто вёл запись прошлого совещания?\n— Мы думали, что вы."
+    },
+    "/home/corp/clients.db": {
       "size_kb": 3200,
-      "file_id": "file_job6_corp",
-      "text": "Корпоративная база. Удалить."
+      "file_id": "file_job6_clients",
+      "set": "set_job6_clients",
+      "text": "Mercer, Laura — звонить после десяти\n\nTalbot, Henry — счёт отправлять на бумаге, почту не читает\n\nWhitmore, Grace — договор до конца года"
     },
-    "/home/lichnoe/pismo.txt": {
-      "text": "Если ты это читаешь — я ничего у них не крал.",
-      "tag": "clue"
-    },
-    "/home/lichnoe/lichnoe.enc": {
-      "encrypted": true,
-      "size_kb": 1200,
-      "_note": "Необязательная добыча: скачать себе (get) и расшифровать дома (decrypt). Не цель заказа.",
-      "decrypted": {
-        "name": "perepiska.txt",
-        "text": "Личная переписка. (заглушка)",
-        "file_id": "file_job6_lichnoe"
-      }
+    "/home/personal/letter.txt": {
+      "tag": "clue",
+      "text": "Если ты это читаешь — я ничего у них не крал."
     }
-  },
-  "on_hacked": [
-    {
-      "hero_thought": "Корпоративная база… Интересно, что там. Всё равно удалять — можно глянуть одним глазком. Или лучше не лезть: меньше знаешь — крепче спишь."
-    }
-  ]
+  }
 }

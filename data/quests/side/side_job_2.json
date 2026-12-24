@@ -1,10 +1,10 @@
 {
-  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки. Мини-квест недели подработки (parent: side_first_job): следующий заказ запускает родитель, не исход.",
+  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Мини-квест недели (parent: side_first_job): следующий заказ запускает родитель, не исход. ",
   "id": "side_job_2",
-  "title": "Заказ: подготовить ПК",
+  "title": "Рабочее место для нового сотрудника",
   "type": "side",
   "parent": "side_first_job",
-  "giver": "autsors",
+  "giver": "max_miller",
   "channel": "email",
   "stages": [
     {
@@ -28,6 +28,8 @@
         {
           "reveal_node": {
             "node": "node_job2_pc",
+            "user": "derek",
+            "password": "lantern58",
             "open": [
               "svc_login"
             ],
@@ -37,19 +39,16 @@
       ],
       "objectives": [
         {
-          "type": "delete_file",
+          "type": "files_gone",
           "node": "node_job2_pc",
-          "file": "/home/lichnoe/foto_s_dachi.jpg"
+          "set": "set_job2_personal",
+          "title": "Очистить папку /home/personal"
         },
         {
-          "type": "delete_file",
+          "type": "files_gone",
           "node": "node_job2_pc",
-          "file": "/home/lichnoe/spisok_del.txt"
-        },
-        {
-          "type": "delete_file",
-          "node": "node_job2_pc",
-          "file": "/home/work/staryj_otchet.doc"
+          "set": "set_job2_work",
+          "title": "Удалить старые и временные файлы"
         }
       ]
     },
@@ -58,8 +57,8 @@
       "objectives": [
         {
           "type": "deliver",
-          "to": "dispatch@autsors.local",
-          "title": "Отписаться диспетчеру"
+          "to": "maxmiller@hitech.com",
+          "title": "Ответить Максу"
         }
       ]
     }
@@ -68,10 +67,13 @@
     "done": {
       "effects": [
         {
-          "send_message": "mail_job_done"
+          "send_message": "mail_job_2_done"
         },
         {
           "money": 70
+        },
+        {
+          "set_flag": "quest.side_job_2.done"
         }
       ]
     }

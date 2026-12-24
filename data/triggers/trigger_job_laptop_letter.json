@@ -1,0 +1,19 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_laptop_letter",
+  "on": "mail_closed",
+  "match": {
+    "mail_id": "mail_job_6"
+  },
+  "requires": [
+    {
+      "not_flag": "story.first_job_done"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Интересно, отчего такая срочность. И как он вообще умудрился украсть ноутбук?"
+    }
+  ]
+}

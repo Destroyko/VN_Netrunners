@@ -1,11 +1,11 @@
 {
-  "_note": "Контент первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки (разработчик вычитает). При работе над интерфейсом квесты придётся подправить.",
+  "_note": "Первая подработка (docs/story/side-quests/first-job.md). Тексты файлов — docs/story/script/act1-work-rewrite.md и act1-jobs-missing-texts.md.",
   "id": "node_job4_pc",
-  "title": "Рабочий ПК (коллега)",
+  "title": "Рабочий ПК (Кайл)",
   "address": "203.0.113.41",
   "device": "pc",
   "desktop": {
-    "user": "freelancer_new",
+    "user": "kyle",
     "wallpaper": "#33405a",
     "apps": [
       "files"
@@ -27,12 +27,12 @@
     }
   ],
   "files": {
-    "/home/work/otchet_nedelya.doc": {
+    "/home/work/weekly_report.doc": {
       "size_kb": 180,
-      "file_id": "file_job4_otchet",
-      "text": "Еженедельный отчёт. Отправить начальнику отдела."
+      "file_id": "file_job4_report",
+      "text": "Отчёт за неделю\n\nЗаказов оформлено 57, отгружено 52. По четырём ждём оплату. По пятому клиент просил перезвонить после обеда и не сказал, какого числа."
     },
-    "/home/work/zametki.txt": {
+    "/home/work/notes.txt": {
       "text": "Не забыть про отчёт!!!"
     }
   }

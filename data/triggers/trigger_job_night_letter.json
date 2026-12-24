@@ -1,0 +1,19 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_night_letter",
+  "on": "mail_closed",
+  "match": {
+    "mail_id": "mail_job_5"
+  },
+  "requires": [
+    {
+      "not_flag": "quest.side_job_5.done"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Отправлено в три часа ночи. Он вообще спит?"
+    }
+  ]
+}

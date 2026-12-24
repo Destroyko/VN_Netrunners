@@ -8,6 +8,8 @@ const SHOW_SECONDS: float = 6.0
 
 var _label: Label
 var _timer: Timer
+## Мысли, которые ждут, пока погаснет текущая: сцена может дать несколько подряд.
+var _queue: PackedStringArray = []
 
 
 func _init() -> void:
@@ -21,7 +23,7 @@ func _init() -> void:
 	add_child(_label)
 	_timer = Timer.new()
 	_timer.one_shot = true
-	_timer.timeout.connect(hide)
+	_timer.timeout.connect(_next)
 	add_child(_timer)
 
 
@@ -38,6 +40,23 @@ static func thought(kind: String) -> String:
 func say(text: String) -> void:
 	if text.is_empty():
 		return
+	if visible and not _timer.is_stopped():
+		if text != _label.text and not _queue.has(text):
+			_queue.append(text)
+		return
+	_show(text)
+
+
+func _next() -> void:
+	if _queue.is_empty():
+		hide()
+		return
+	var text: String = _queue[0]
+	_queue.remove_at(0)
+	_show(text)
+
+
+func _show(text: String) -> void:
 	_label.text = text
 	show()
 	if is_inside_tree():

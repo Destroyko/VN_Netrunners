@@ -1,0 +1,14 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_server_login",
+  "on": "node_connected",
+  "match": {
+    "node": "node_job3_server"
+  },
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Ни окон, ни иконок. Прямо как в кино про хакеров."
+    }
+  ]
+}

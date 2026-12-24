@@ -364,3 +364,20 @@ func test_paths_are_sorted() -> void:
 	var sorted: PackedStringArray = all.duplicate()
 	sorted.sort()
 	assert_eq(all, sorted, "порядок устойчивый — иначе тесты и вывод ls прыгают")
+
+
+# --- Набор файлов ---------------------------------------------------------------
+
+func test_set_is_gone_only_when_every_file_is_deleted() -> void:
+	var node := Filesystem.new("node_test", {
+		"/home/work/a.txt": {"set": "set_x"},
+		"/home/personal/b.txt": {"set": "set_x"},
+	})
+	assert_true(node.has_set("set_x"))
+	node.remove("/", "/home/work/a.txt")
+	assert_true(node.has_set("set_x"), "остался второй")
+	# Переименование — не удаление: иначе цель закрывалась бы командой mv.
+	node.move("/", "/home/personal/b.txt", "/home/personal/c.txt")
+	assert_true(node.has_set("set_x"), "переименован")
+	node.remove("/", "/home/personal/c.txt")
+	assert_false(node.has_set("set_x"))

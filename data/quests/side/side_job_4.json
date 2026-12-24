@@ -1,10 +1,10 @@
 {
-  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Тексты — заглушки. Мини-квест недели подработки (parent: side_first_job): следующий заказ запускает родитель, не исход.",
+  "_note": "Заказ первой подработки (docs/story/side-quests/first-job.md). Мини-квест недели (parent: side_first_job): следующий заказ запускает родитель, не исход. Просьба «коллеги»: оплаты и ответа нет — так задумано.",
   "id": "side_job_4",
-  "title": "Заказ: отправить отчёт",
+  "title": "Отчёт для начальника",
   "type": "side",
   "parent": "side_first_job",
-  "giver": "kolleg",
+  "giver": "kyle",
   "channel": "email",
   "stages": [
     {
@@ -28,6 +28,8 @@
         {
           "reveal_node": {
             "node": "node_job4_pc",
+            "user": "kyle",
+            "password": "penguin19",
             "open": [
               "svc_login"
             ]
@@ -37,8 +39,9 @@
       "objectives": [
         {
           "type": "deliver",
-          "what": "file_job4_otchet",
-          "to": "boss@firma.local"
+          "what": "file_job4_report",
+          "to": "manager@hitech.com",
+          "title": "Отправить отчёт начальнику"
         }
       ]
     }
@@ -47,16 +50,13 @@
     "done": {
       "effects": [
         {
-          "send_message": "mail_job_4_thanks"
+          "forget_contact": "manager@hitech.com"
         },
         {
-          "money": 90
+          "forget_contact": "kyle@hitech.com"
         },
         {
-          "forget_contact": "boss@firma.local"
-        },
-        {
-          "forget_contact": "kolleg@firma.local"
+          "set_flag": "quest.side_job_4.done"
         }
       ]
     }

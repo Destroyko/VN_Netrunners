@@ -1,0 +1,19 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_first_salary",
+  "on": "bank_viewed",
+  "requires": [
+    {
+      "flag": "quest.side_job_1.done"
+    },
+    {
+      "not_flag": "quest.side_job_2.done"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Пришли. Первая зарплата в моей жизни, а я всего-то четыре файла перетащил."
+    }
+  ]
+}

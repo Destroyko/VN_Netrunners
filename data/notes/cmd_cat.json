@@ -1,4 +1,5 @@
 {
   "id": "cmd_cat",
-  "example": "cat readme.txt"
+  "example": "cat readme.txt",
+  "text": "Прочитать файл."
 }

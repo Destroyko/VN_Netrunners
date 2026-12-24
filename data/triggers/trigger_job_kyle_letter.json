@@ -1,0 +1,25 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
+  "id": "trigger_job_kyle_letter",
+  "on": "mail_closed",
+  "match": {
+    "mail_id": "mail_job_4"
+  },
+  "requires": [
+    {
+      "not_flag": "quest.side_job_4.done"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Я ему, оказывается, уже и компьютер чиню…"
+    },
+    {
+      "hero_thought": "Макс же говорил, все заявки идут через него."
+    },
+    {
+      "hero_thought": "Хотя это скорее выглядит как просьба, а не заявка. Ладно, выручу."
+    }
+  ]
+}

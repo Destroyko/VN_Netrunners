@@ -1,4 +1,5 @@
 {
   "id": "cmd_put",
-  "example": "put report.txt /home/work"
+  "example": "put /home/mail/readme.txt /home/work",
+  "text": "Отправить файл со своего компьютера на удалённый."
 }
