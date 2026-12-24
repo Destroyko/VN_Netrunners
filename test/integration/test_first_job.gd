@@ -334,6 +334,18 @@ func test_job6_only_the_last_transcript_springs_the_trap() -> void:
 	assert_eq(QuestTracker.goals("side_first_job"), PackedStringArray(["Отключиться от ноутбука"]))
 
 
+## Трейс — дело хакерской ОС: в заказах подработки нет ни полоски, ни рамки экрана, ни удара.
+func test_jobs_have_no_trace() -> void:
+	for id: String in ["node_job1_pc_a", "node_job1_pc_b", "node_job2_pc", "node_job3_server", "node_job4_pc", "node_job5_pc", "node_job6_laptop"]:
+		assert_eq(int(Network.for_game().definition(id).get("trace_minutes", -1)), 0, id)
+	_enter_job6()
+	_delete_transcripts()
+	assert_eq(GameState.get_quest_stage("side_job_6"), "leave", "отсчёт цели идёт")
+	assert_false(HackSession.new(Network.for_game()).is_tracing())
+	for command: String in ["help", "probe " + LAPTOP]:
+		assert_false(run(command).to_lower().contains("трейс"), command)
+
+
 func test_job6_clients_first() -> void:
 	_enter_job6()
 	run("rm " + CLIENTS)
