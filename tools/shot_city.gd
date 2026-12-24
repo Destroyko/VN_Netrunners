@@ -3,6 +3,7 @@ extends Node
 ##   godot --path . --write-movie tools/out/city/menu.avi --fixed-fps 30 res://tools/shot_city.tscn -- menu
 ## `credits` — черновые титры целиком.
 ## Второе слово `night` — меню с ночным городом (по ночному сейву).
+## `dark` — меню с городом без света.
 ## `menu` — меню с середины пролёта, 24 секунды; `blackout` — кварталы гаснут по одному на ночных слоях (`blackout dusk` — на закате), без меню;
 ## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта.
 
@@ -30,6 +31,7 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("night"):
 		Clock.set_time(2, 23 * 60)
 		SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	CityOutage.turn(OS.get_cmdline_user_args().has("dark"))
 	get_tree().change_scene_to_file(Screens.MAIN_MENU)
 	await _wait(0.5)
 	var city: CityBackdrop = get_tree().root.find_child("City", true, false) as CityBackdrop
@@ -131,7 +133,7 @@ func _measure(city: CityBackdrop) -> void:
 
 
 func _name(file: String) -> String:
-	return ("night_" if OS.get_cmdline_user_args().has("night") else "") + file
+	return ("dark_" if OS.get_cmdline_user_args().has("dark") else "night_" if OS.get_cmdline_user_args().has("night") else "") + file
 
 
 func _save(file: String) -> void:

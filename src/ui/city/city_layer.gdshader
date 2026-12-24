@@ -14,8 +14,17 @@ uniform float clock = 0.0;
 // Доля живых окон от обычной: на дальних планах окно мельче точки, и мигание выглядело бы рябью.
 uniform float twinkle = 1.0;
 uniform float levels[16];
+// Город без света под луной: ночная основа поднята и уведена в синеву, на небе звёзды.
+uniform bool moonlit = false;
+uniform bool is_sky = false;
 
 const float REFLECTED = 0.075;
+const vec3 MOON = vec3(0.62, 0.80, 1.12);
+const float MOON_CITY = 3.6;
+const float MOON_SKY = 1.5;
+// Сторона клетки со звездой и где небо у горизонта их прячет, в точках кадра.
+const float STAR_CELL = 26.0;
+const float STAR_FADE = 480.0;
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -63,6 +72,26 @@ vec3 lit(ivec2 at, ivec2 last) {
 	return light * street;
 }
 
+vec3 under_moon(vec3 base, vec2 at) {
+	float grey = dot(base, vec3(0.30, 0.55, 0.15));
+	vec3 color = mix(vec3(grey), base, 0.5) * MOON * (is_sky ? MOON_SKY : MOON_CITY);
+	// Основа тёмная, ступени восьми бит после усиления видны: размываем их шумом.
+	color += (hash(at) - 0.5) * (is_sky ? 1.5 : 3.6) / 255.0;
+	return max(color, vec3(0.0));
+}
+
+vec3 stars(vec2 at) {
+	vec2 cell = floor(at / STAR_CELL);
+	float kind = hash(cell);
+	vec2 place = (cell + 0.15 + 0.7 * vec2(hash(cell + 11.0), hash(cell + 37.0))) * STAR_CELL;
+	float bright = pow(hash(cell + 53.0), 4.0);
+	float size = mix(0.75, 1.25, bright);
+	vec2 away = (at - place) / size;
+	float shimmer = 0.85 + 0.15 * sin(clock * mix(0.6, 1.6, kind) + kind * 40.0);
+	float light = exp(-dot(away, away)) * step(kind, 0.6) * mix(0.16, 0.8, bright) * shimmer;
+	return mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.92, 0.82), hash(cell + 71.0)) * light * smoothstep(STAR_FADE, STAR_FADE * 0.3, at.y);
+}
+
 void fragment() {
 	vec2 uv = UV;
 	if (has_shift) {
@@ -85,6 +114,13 @@ void fragment() {
 			mix(lit(at, last), lit(at + ivec2(1, 0), last), part.x),
 			mix(lit(at + ivec2(0, 1), last), lit(at + ivec2(1, 1), last), part.x),
 			part.y);
+	}
+	if (moonlit) {
+		vec2 at = uv * layer_size;
+		base.rgb = under_moon(base.rgb, floor(at));
+		if (is_sky) {
+			light += stars(at);
+		}
 	}
 	COLOR = vec4(base.rgb * base.a + light, base.a);
 }

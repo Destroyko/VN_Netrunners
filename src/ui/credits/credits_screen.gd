@@ -71,6 +71,8 @@ func _process(delta: float) -> void:
 		_time = _music.get_playback_position()
 	if not _city_started and _time >= _mark("reveal").x:
 		_city_started = true
+		if _has_city():
+			CityOutage.turn(true)
 		_city.black_out(_data["order"] as Array if _has_city() else [], float(_timing["pause"]), float(_timing["first_dark"]) - _time)
 	_place()
 	if _time >= length():

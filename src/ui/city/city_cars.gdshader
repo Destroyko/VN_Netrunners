@@ -7,6 +7,8 @@ render_mode blend_add;
 #include "city_shift.gdshaderinc"
 
 uniform float clock = 0.0;
+// Доля машин от обычного потока.
+uniform float traffic = 1.0;
 
 // Поток и тихая улица: метров на машину, метров в секунду.
 const vec2 BUSY = vec2(26.0, 14.0);
@@ -38,7 +40,7 @@ void fragment() {
 	float cell = floor(path / flow.x);
 	// Машины идут пачками, как после светофора.
 	float pack = hash(vec2(floor(cell / 7.0), road + 17.0));
-	float there = step(hash(vec2(cell, road)), mix(0.35, 0.95, pack));
+	float there = step(hash(vec2(cell, road)), mix(0.35, 0.95, pack) * traffic);
 	float place = (0.2 + 0.6 * hash(vec2(cell + 91.0, road))) * flow.x;
 	// Метры в точки: вдоль дороги шаг сжат перспективой, поперёк полоса известной ширины.
 	float band = max(width, 12.0);

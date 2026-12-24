@@ -1,6 +1,18 @@
 extends GutTest
 ## Титры: порядок частей и обязательные строки (src/ui/credits/, data/credits.json).
 
+var _outage_path: String = CityOutage.path
+
+
+func before_each() -> void:
+	CityOutage.path = "user://test_city_outage"
+	CityOutage.turn(false)
+
+
+func after_each() -> void:
+	CityOutage.turn(false)
+	CityOutage.path = _outage_path
+
 
 func test_openstreetmap_line_is_there() -> void:
 	assert_string_contains(FileAccess.get_file_as_string(CreditsScreen.DATA), "© OpenStreetMap contributors")
@@ -43,3 +55,14 @@ func test_opens_over_the_scene_without_blocking_it() -> void:
 	add_child_autofree(credits)
 	assert_eq(credits.modulate.a, 0.0, "сцена под титрами ещё видна")
 	assert_eq(credits.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+
+func test_menu_stays_dark_after_the_blackout() -> void:
+	var credits := CreditsScreen.new()
+	add_child_autofree(credits)
+	credits.set_process(false)
+	credits._music.stop()
+	assert_false(CityOutage.is_on(), "сцена ещё темнеет")
+	credits._time = 3.0
+	credits._process(0.01)
+	assert_eq(CityOutage.is_on(), CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT))

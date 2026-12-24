@@ -20,6 +20,9 @@ const FRAME_SECONDS: float = 1.0 / 30.0
 const AD_SECONDS: float = 14.0
 const AD_FADE: float = 1.2
 const MAX_LEVELS: int = 16
+## Город без света: дымка под луной и сколько машин остаётся на дорогах.
+const MOON_HAZE := Color(0.06, 0.075, 0.13)
+const MOON_TRAFFIC: float = 0.3
 
 ## Картинки держим между экранами меню: иначе каждый «Назад» из настроек грузил бы их заново.
 static var _textures: Dictionary[String, Texture2D] = {}
@@ -33,6 +36,9 @@ var animated: bool = true:
 		_since_frame = FRAME_SECONDS
 		if _viewport != null:
 			_render()
+
+## Света нет с самого начала: город виден под луной. Ставится до добавления в сцену, нужен ночной набор.
+var moonlit: bool = false
 
 var _power := CityPower.new()
 var _districts: PackedStringArray = []
@@ -49,9 +55,10 @@ var _haze_from_city: float = 0.0
 
 
 ## Фон с нужным набором слоёв. Набор выбирается до добавления в сцену: планы собираются один раз.
-static func create(from: String = FOLDER_MENU) -> CityBackdrop:
+static func create(from: String = FOLDER_MENU, under_moon: bool = false) -> CityBackdrop:
 	var city := CityBackdrop.new()
 	city.folder = from
+	city.moonlit = under_moon
 	return city
 
 
@@ -181,6 +188,13 @@ func _build() -> void:
 	var image_scale: float = float(scene.get("scale", 1.0))
 	_haze_color = Color(str(scene.get("haze_color", _haze_color.to_html(false))))
 	_haze_from_city = float(scene.get("haze_from_city", 0.0))
+	if moonlit:
+		_haze_color = MOON_HAZE
+		_haze_from_city = 0.0
+		for id: String in _districts:
+			_power.set_lit(id, false)
+		while _power.is_busy():
+			_advance_power(CityPower.FADE_SECONDS)
 	var lanes: Dictionary = DataLoader.load_json(LANES) as Dictionary if FileAccess.file_exists(LANES) else {}
 	for data: Dictionary in scene.get("layers", []) as Array:
 		_add_plane(data, image_scale, lanes.get(str(data["id"]), []) as Array)
@@ -212,6 +226,8 @@ func _add_plane(data: Dictionary, image_scale: float, roads: Array) -> void:
 	paint.set_shader_parameter("light_map", light)
 	paint.set_shader_parameter("twinkle", float(data.get("twinkle", 1.0)))
 	paint.set_shader_parameter("id_map", ids)
+	paint.set_shader_parameter("moonlit", moonlit)
+	paint.set_shader_parameter("is_sky", id == "sky")
 	picture.material = paint
 	node.add_child(picture)
 
@@ -220,7 +236,9 @@ func _add_plane(data: Dictionary, image_scale: float, roads: Array) -> void:
 		var cars := MeshInstance2D.new()
 		cars.name = "Cars"
 		cars.mesh = lanes
-		cars.material = _material("city_cars", shift, plane_size, parts)
+		var lamps: ShaderMaterial = _material("city_cars", shift, plane_size, parts)
+		lamps.set_shader_parameter("traffic", MOON_TRAFFIC if moonlit else 1.0)
+		cars.material = lamps
 		node.add_child(cars)
 	for board: Dictionary in data.get("screens", []) as Array:
 		_add_screen(node, board, shift, plane_size, parts)

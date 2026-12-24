@@ -76,6 +76,20 @@ func test_menu_city_follows_the_last_save() -> void:
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
 
 
+func test_menu_shows_dark_city_until_a_game_starts() -> void:
+	var own: String = CityOutage.path
+	CityOutage.path = "user://test_city_outage"
+	CityOutage.turn(true)
+	var night_ready: bool = CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT)
+	assert_eq(MenuPanel.is_city_dark(), night_ready)
+	assert_eq(MenuPanel.city_folder(), CityBackdrop.FOLDER_NIGHT if night_ready else CityBackdrop.FOLDER_MENU)
+	var city: CityBackdrop = _open(Screens.MAIN_MENU).find_child("City", true, false) as CityBackdrop
+	assert_eq(city.moonlit, night_ready)
+	CityOutage.turn(false)
+	assert_false(MenuPanel.is_city_dark())
+	CityOutage.path = own
+
+
 func test_continue_is_disabled_until_saves_exist() -> void:
 	# Свой пустой каталог: настоящие сохранения разработчика тест не видит и не трогает.
 	SaveSystem.dir = "user://test_saves_menu"

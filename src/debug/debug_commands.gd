@@ -20,6 +20,7 @@ const HELP: Dictionary = {
 	"go": "go | go <loc_id> — где герой и куда можно; перейти в локацию без дверей",
 	"bed": "bed <sleep|wait> <чч:мм> — лечь в кровать до будильника: спать или подождать (как кровать в комнате)",
 	"time": "time | time +<минут> | time <день> <чч:мм> — показать, продвинуть или перевести время",
+	"outage": "outage [0|1] — город за главным меню без света (как после титров); видно при выходе в меню",
 	"seed": "seed [значение] — показать или задать сид случайности",
 	"effect": "effect <json> — применить эффект, например: effect {\"money\": 500}",
 	"cond": "cond <json> — проверить условие, например: cond {\"flag\": \"story.x\"}",
@@ -77,6 +78,9 @@ static func run(line: String) -> String:
 			return _needs(args)
 		"time":
 			return _time(args)
+		"outage":
+			CityOutage.turn(args.is_empty() or args[0] != "0")
+			return "город за меню: %s" % ("без света" if CityOutage.is_on() else "обычный")
 		"seed":
 			return _seed(args)
 		"effect":

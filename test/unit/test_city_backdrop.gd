@@ -64,6 +64,16 @@ func test_number_in_the_order_makes_the_pause_longer() -> void:
 	assert_eq(power.level("center"), 0.0)
 
 
+func test_city_without_power_is_dark_from_the_start() -> void:
+	if not CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT):
+		pass_test("ночных слоёв нет")
+		return
+	var city := CityBackdrop.create(CityBackdrop.FOLDER_NIGHT, true)
+	add_child_autofree(city)
+	for id: String in city.districts():
+		assert_eq(city.district_level(id), 0.0, id)
+
+
 func test_darkness_can_be_timed_to_the_music() -> void:
 	var ids: PackedStringArray = ["a", "b", "c", "d", "e"]
 	var power := CityPower.new(ids)

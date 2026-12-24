@@ -43,7 +43,7 @@ static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, 
 	panel._narrow = narrow
 	# До добавления в дерево: от города зависит вид самой панели.
 	if backdrop:
-		panel._city = CityBackdrop.create(city_folder())
+		panel._city = CityBackdrop.create(city_folder(), is_city_dark())
 	screen.add_child(panel)
 	screen.move_child(panel, rows.get_index())
 	if backdrop:
@@ -61,8 +61,15 @@ static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, 
 	return panel
 
 
-## Какой город за меню: последний сейв сделан ночью — ночной, в остальное время суток и без сейвов — закат.
+## За меню город без света. Без ночного набора показать его нечем.
+static func is_city_dark() -> bool:
+	return CityOutage.is_on() and CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT)
+
+
+## Какой город за меню: после погасания — ночной; последний сейв сделан ночью — ночной, в остальное время суток и без сейвов — закат.
 static func city_folder() -> String:
+	if is_city_dark():
+		return CityBackdrop.FOLDER_NIGHT
 	var saves: Array = SaveSystem.list()
 	if saves.is_empty() or not CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT):
 		return CityBackdrop.FOLDER_MENU
