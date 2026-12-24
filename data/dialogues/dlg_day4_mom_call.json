@@ -176,9 +176,16 @@
       "text": "Хорошо. Целую.",
       "effects": [
         {
-          "send_text": {
-            "id": "msg_mom_school",
-            "after_minutes": 1
+          "schedule": {
+            "delay_minutes": 1,
+            "effects": [
+              {
+                "send_text": "msg_mom_school"
+              },
+              {
+                "notice": "new_location"
+              }
+            ]
           }
         }
       ],

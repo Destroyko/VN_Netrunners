@@ -39,7 +39,9 @@ def main():
         if data.get("block"):
             game["hero", True, data["block"]] += 1
         for node in data.get("nodes", {}).values():
-            for effect in node.get("effects", []):
+            effects = node.get("effects", [])
+            # Отложенная отправка лежит внутри schedule.
+            for effect in effects + [e for s in effects if "schedule" in s for e in s["schedule"]["effects"]]:
                 if "send_text" in effect:
                     message = effect["send_text"]
                     message = message["id"] if isinstance(message, dict) else message

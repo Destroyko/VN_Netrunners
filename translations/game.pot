@@ -134,7 +134,7 @@ msgstr ""
 msgid "Сразу"
 msgstr ""
 
-#: res://src/core/effects.gd:119
+#: res://src/core/effects.gd:123
 msgid "Перевод"
 msgstr ""
 
@@ -1288,8 +1288,8 @@ msgid "Счета"
 msgstr ""
 
 #: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:800
-#: res://src/ui/dialogue/dialogue_overlay.gd:864
+#: res://src/ui/dialogue/dialogue_overlay.gd:806
+#: res://src/ui/dialogue/dialogue_overlay.gd:870
 msgid "История"
 msgstr ""
 
@@ -1933,12 +1933,12 @@ msgid "Пуск"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:100
-#: res://src/ui/hud/item_notices.gd:27
+#: res://src/ui/hud/item_notices.gd:28
 msgid "Энергия"
 msgstr ""
 
 #: res://src/ui/desktop/taskbar.gd:103
-#: res://src/ui/hud/item_notices.gd:28
+#: res://src/ui/hud/item_notices.gd:29
 msgid "Сытость"
 msgstr ""
 
@@ -2107,11 +2107,11 @@ msgstr ""
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:801
+#: res://src/ui/dialogue/dialogue_overlay.gd:807
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:871
+#: res://src/ui/dialogue/dialogue_overlay.gd:877
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2131,11 +2131,15 @@ msgstr ""
 msgid "%s: пока недоступна"
 msgstr ""
 
-#: res://src/ui/hud/item_notices.gd:99
+#: res://src/ui/hud/item_notices.gd:33
+msgid "Новая локация"
+msgstr ""
+
+#: res://src/ui/hud/item_notices.gd:113
 msgid "Получено: %s"
 msgstr ""
 
-#: res://src/ui/hud/item_notices.gd:99
+#: res://src/ui/hud/item_notices.gd:113
 msgid "Потеряно: %s"
 msgstr ""
 
@@ -3402,6 +3406,142 @@ msgstr ""
 msgid "И я тебя."
 msgstr ""
 
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Привет, мам."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Привет. Тебе удобно сейчас разговаривать?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Да, я уже закончил."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Что закончил?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Работу."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Так. А с этого места можно поподробнее?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Меня вчера помощником в технический отдел взяли. Можно из дома работать, как я и хотел."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "На полставки, конечно, но и это уже хорошо."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Ну ничего себе! А мне почему вчера не сказал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Хотел сначала убедиться."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Мам, это же просто подработка."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Хотел сначала убедиться, что я действительно им подхожу."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "И как, подходишь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Ага. Работа несложная, и её немного. Так что у меня ещё остаётся много свободного времени."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Здорово. Ну ты там не перенапрягайся сильно."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Понятно. Ну, я надеюсь, тебе хоть за неё будут платить?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Конечно, мам. Работа несложная, и за неё неплохо платят."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Хорошо, я очень рада за тебя, правда."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "А я тебе как раз по поводу вечерней школы звоню. Нашла одну недалеко от тебя."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Только теперь думаю, тебе оно ещё надо?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Надо, наверное. Работа работой, а школу я так и не закончил."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "А успевать будешь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Должен. Мне сказали, что у меня будет гибкий график."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Тогда слушай. Занятия у них по вечерам в будние дни. Оплата у них за неделю."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Но когда приходить, решаешь ты сам."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "А я думал, там сразу за весь курс надо."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Я тоже. Но это, по их словам, их фирменный подход к обучению."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Говорят, это как-то влияет на успеваемость."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Погоди, я надеюсь, ты меня не записала?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Нет. Я же обещала."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Значит, смотри, адрес я тебе сейчас отправлю, так что, как будет время, можешь к ним сходить."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Они открыты в будние дни с 16:00 до 22:00."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Ладно, не отвлекаю. И можешь иногда сам звонить, между прочим."
+msgstr ""
+
+#: res://data/dialogues/dlg_day4_mom_call.json
+msgid "Хорошо. Целую."
+msgstr ""
+
 #: res://data/dialogues/dlg_day5_caught.json
 msgid "На следующее утро к нам постучали.\nМы как раз собирались идти по своим делам."
 msgstr ""
@@ -4059,6 +4199,10 @@ msgstr ""
 
 #: res://data/messages/msg_job6_warn_who.json
 msgid "это Джейн, тебя отслеживают"
+msgstr ""
+
+#: res://data/messages/msg_mom_school.json
+msgid "Вечерняя школа: Ривер-стрит, 18. Будни, с 16:00 до 22:00"
 msgstr ""
 
 #: res://data/messages/msg_test.json
