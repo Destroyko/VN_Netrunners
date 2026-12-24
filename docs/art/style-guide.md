@@ -93,6 +93,8 @@
 | `heading` | IBM Plex Mono SemiBold | заголовки окон ПК, имена персонажей, названия программ |
 | `mono` | IBM Plex Mono Regular | терминал, головоломки, адреса, пути |
 
+Для каомодзи нужен ещё один свободный шрифт (решено 24.12.2026, файла пока нет): в IBM Plex этих знаков нет.
+
 Файлы — `assets/fonts/`, лицензия **SIL Open Font License 1.1** (`assets/fonts/OFL.txt`):
 © 2017 IBM Corp., имя «Plex» зарезервировано. Источник — репозиторий Google Fonts на GitHub
 (`google/fonts`, папки `ofl/ibmplexsans`, `ofl/ibmplexmono`). OFL разрешает встраивать шрифт в
