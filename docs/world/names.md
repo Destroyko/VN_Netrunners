@@ -66,7 +66,7 @@
 
 ### Компании
 
-- *IT и софт:* Brightloop Solutions, Pinegate Services (кандидаты для компании первой подработки — будничные), Halcyra Systems, Tessium, Dataraft, Ovenbird Software, Quillnet.
+- *IT и софт:* Pinegate Services (кандидат для компании первой подработки, ждёт ответа разработчика; Brightloop не брать: есть настоящая фирма и товарные знаки, 24.12.2026), Halcyra Systems, Tessium, Dataraft, Ovenbird Software, Quillnet.
 - *Корпорации:* Meridiane Group, Halvorsen Holdings, Orvane Industries, Castellane Corp., Aster & Vane.
 - *Медицина и фарма:* Vitalyne, Sanomed Dynamics, Curaline, Medicaltek (пример разработчика — корпорация медтехнологий).
 - *Банки и финансы:* Gildstone Bank, Copperleaf Finance, Paypocket, Ledgerly.
