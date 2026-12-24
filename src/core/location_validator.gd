@@ -50,6 +50,8 @@ func _validate_one(id: String, loc: Dictionary, locations: Dictionary, dialogues
 		if not Locations.KINDS.has(kind):
 			errors.append("%s: неизвестный kind '%s'" % [at, kind])
 		_check_rect(at, object.get("rect", null))
+		if object.has("sound") and not GameSound.known(str(object["sound"])):
+			errors.append("%s: нет звука '%s' в data/sounds.json" % [at, object["sound"]])
 		match kind:
 			"door", "turn":
 				var to: String = str(object.get("to", ""))

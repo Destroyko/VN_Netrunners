@@ -41,7 +41,11 @@ func _process(_delta: float) -> void:
 	_strip.visible = true
 	_bar.value = float(left) / float(total)
 	_minutes.text = Loc.t("%d мин") % left
-	_frame.visible = TraceAlarm.frame_on(_seconds_left)
+	var flash: bool = TraceAlarm.frame_on(_seconds_left)
+	# Импульс — на саму вспышку, а не на каждый кадр, пока рамка горит.
+	if flash and not _frame.visible:
+		GameSound.play("trace")
+	_frame.visible = flash
 	_timer.visible = TraceAlarm.stage(_seconds_left) == TraceAlarm.SOLID
 	_timer.text = TraceAlarm.timer_text(_seconds_left)
 

@@ -11,11 +11,22 @@ signal closed
 const FIELD_WIDTH: float = 230.0
 const VALUE_WIDTH: float = 52.0
 const SECTION_HEIGHT: float = 38.0
+## Громкости групп: имя строки, ключ настройки, подпись, образец (`data/sounds.json`, "click" — щелчок).
+const GROUP_ROWS: Array[Dictionary] = [
+	{"name": "Music", "key": "music_volume", "title": "Громкость музыки", "sample": ""},
+	{"name": "Sounds", "key": "sounds_volume", "title": "Громкость звуков", "sample": "door"},
+	{"name": "Interface", "key": "interface_volume", "title": "Громкость интерфейса", "sample": "click"},
+]
+const MASTER_SAMPLE: String = "door"
+## Образец звучит, когда ползунок остановился: на каждый шаг выходила бы дробь.
+const SAMPLE_DELAY: float = 0.15
 
 ## Открыты поверх игры из паузы: позади сцена, «Назад» возвращает в паузу, а не в главное меню.
 var in_game: bool = false
 
 var _settings := AppSettings.new()
+var _sample: String = ""
+var _sample_timer: Timer
 
 @onready var _volume: HSlider = $Rows/VolumeRow/Volume
 @onready var _volume_value: Label = $Rows/VolumeRow/Value
@@ -36,6 +47,12 @@ func _ready() -> void:
 	_fill_ui_scales()
 	_fill_resolutions()
 
+	_sample_timer = Timer.new()
+	_sample_timer.one_shot = true
+	_sample_timer.wait_time = SAMPLE_DELAY
+	_sample_timer.timeout.connect(_play_sample)
+	add_child(_sample_timer)
+	_add_group_volumes()
 	_volume.value_changed.connect(_on_volume_changed)
 	_fullscreen.toggled.connect(_on_fullscreen_toggled)
 	_ui_scale.item_selected.connect(_on_ui_scale_selected)
@@ -59,8 +76,49 @@ func _fit_fields() -> void:
 			var field: Control = row.get_child(1) as Control
 			field.custom_minimum_size.x = roundf(FIELD_WIDTH * unit)
 	var gap: float = float(($Rows/VolumeRow as HBoxContainer).get_theme_constant("separation"))
-	_volume_value.custom_minimum_size.x = roundf(VALUE_WIDTH * unit)
-	_volume.custom_minimum_size.x -= _volume_value.custom_minimum_size.x + gap
+	# У ползунка справа ещё проценты: вместе они шириной с остальные поля.
+	for row: Node in $Rows.get_children():
+		if row.has_node("Value"):
+			(row.get_node("Value") as Control).custom_minimum_size.x = roundf(VALUE_WIDTH * unit)
+			(row.get_child(1) as Control).custom_minimum_size.x -= roundf(VALUE_WIDTH * unit) + gap
+
+
+## Строки групп — копии строки общей громкости: вид и ширина полей те же.
+func _add_group_volumes() -> void:
+	var after: Node = $Rows/VolumeRow
+	for group: Dictionary in GROUP_ROWS:
+		var key: String = str(group["key"])
+		var row: Node = $Rows/VolumeRow.duplicate()
+		row.name = str(group["name"]) + "Row"
+		(row.get_node("Label") as Label).text = Loc.t(str(group["title"]))
+		var slider: HSlider = row.get_node("Volume") as HSlider
+		var percent: Label = row.get_node("Value") as Label
+		slider.value = _settings.group_volume(key)
+		percent.text = _percent(slider.value)
+		slider.value_changed.connect(func(value: float) -> void:
+			_settings.set_group_volume(key, value)
+			percent.text = _percent(value)
+			_apply_and_save()
+			_ask_sample(str(group["sample"])))
+		after.add_sibling(row)
+		after = row
+
+
+func _ask_sample(sample: String) -> void:
+	_sample = sample
+	if not sample.is_empty():
+		_sample_timer.start()
+
+
+func _play_sample() -> void:
+	if _sample == "click":
+		UiSound.click()
+	else:
+		GameSound.play(_sample)
+
+
+static func _percent(value: float) -> String:
+	return "%d%%" % roundi(value * 100.0)
 
 
 ## Скорость текста в диалогах (docs/tech/dialogue-format.md): строка собирается кодом, чтобы не
@@ -193,6 +251,7 @@ func _on_volume_changed(value: float) -> void:
 	_settings.set_master_volume(value)
 	_update_volume_label()
 	_apply_and_save()
+	_ask_sample(MASTER_SAMPLE)
 
 
 func _on_fullscreen_toggled(pressed: bool) -> void:
@@ -201,7 +260,7 @@ func _on_fullscreen_toggled(pressed: bool) -> void:
 
 
 func _update_volume_label() -> void:
-	_volume_value.text = "%d%%" % roundi(_settings.master_volume * 100.0)
+	_volume_value.text = _percent(_settings.master_volume)
 
 
 func _apply_and_save() -> void:

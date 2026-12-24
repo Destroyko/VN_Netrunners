@@ -41,7 +41,7 @@ func on_system(title: String, text: String) -> void:
 		var oldest: Node = get_child(0)
 		remove_child(oldest)
 		oldest.queue_free()
-	EventBus.notification_shown.emit("system")
+	_report("system")
 
 
 func on_message(uid: String) -> void:
@@ -57,7 +57,14 @@ func on_message(uid: String) -> void:
 		remove_child(oldest)
 		oldest.queue_free()
 	# Звук уведомления — шаг 17 M3 (звука в игре пока нет): событие для будущего плеера.
-	EventBus.notification_shown.emit("message")
+	_report("message")
+
+
+## Стол на мониторе в комнате уведомление рисует, но герою о нём говорит телефон: иначе сообщение в открытом на
+## телефоне чате звучало бы с пустого стола.
+func _report(kind: String) -> void:
+	if not PcScreen.holds(self):
+		EventBus.notification_shown.emit(kind)
 
 
 ## Убрать все уведомления (игрок открыл мессенджер).

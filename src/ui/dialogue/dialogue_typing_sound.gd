@@ -26,6 +26,7 @@ var _base_db: float = 0.0
 func _init() -> void:
 	name = "TypingSound"
 	stream = load(SOUND) as AudioStream
+	bus = AppSettings.BUS_INTERFACE
 
 
 ## Началась реплика: `text` — как его видит игрок, без разметки.

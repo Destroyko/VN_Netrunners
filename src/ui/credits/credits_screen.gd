@@ -53,6 +53,7 @@ func _ready() -> void:
 	_centered = _column("Centered", _data["on_black"] as Array, HORIZONTAL_ALIGNMENT_CENTER)
 	_music = AudioStreamPlayer.new()
 	_music.name = "Music"
+	_music.bus = AppSettings.BUS_MUSIC
 	add_child(_music)
 	var track: String = str(_data.get("music", ""))
 	if not track.is_empty() and ResourceLoader.exists(track):

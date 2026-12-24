@@ -128,6 +128,8 @@ func try_login() -> void:
 	_field.grab_focus()
 	if not text.strip_edges().is_empty():
 		_note.text = str(_submit.call(text))
+		if not _note.text.is_empty():
+			GameSound.play("error")
 
 
 func field() -> LineEdit:

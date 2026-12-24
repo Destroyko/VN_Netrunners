@@ -15,6 +15,8 @@ const MOUSE_SOUNDS: PackedStringArray = ["res://assets/audio/sfx_mouse_click_1.w
 	"res://assets/audio/sfx_mouse_click_2.wav", "res://assets/audio/sfx_mouse_click_3.wav"]
 ## Запись громче мягкого щелчка.
 const MOUSE_DB: float = -4.0
+## Окно или папка открылись; закрытие — та же запись чуть ниже тоном.
+const CLOSE_PITCH: float = 0.88
 const MOUSE_GROUP: StringName = &"mouse_clicks"
 const GAME_GROUP: StringName = &"game_clicks"
 
@@ -34,11 +36,13 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.stream = load(SOUND) as AudioStream
 	_player.max_polyphony = 2
+	_player.bus = AppSettings.BUS_INTERFACE
 	add_child(_player)
 	for path: String in MOUSE_SOUNDS:
 		var player := AudioStreamPlayer.new()
 		player.stream = load(path) as AudioStream
 		player.volume_db = MOUSE_DB
+		player.bus = AppSettings.BUS_INTERFACE
 		add_child(player)
 		_mouse.append(player)
 	get_tree().node_added.connect(_attach)
@@ -61,6 +65,18 @@ func click(from: Node = null) -> void:
 		last_mouse = (last_mouse + 1) % _mouse.size()
 	_previous_mouse = last_mouse
 	_mouse[last_mouse].play()
+
+
+## Открылась папка или окно: звучит только это, щелчок того же нажатия молчит — раньше он прозвучал или
+## позже, зависит от порядка подписок кнопки.
+func window(opened: bool) -> void:
+	var frame: int = Engine.get_process_frames()
+	if frame == _last_frame:
+		_player.stop()
+		for player: AudioStreamPlayer in _mouse:
+			player.stop()
+	_last_frame = frame
+	GameSound.play("window", 1.0 if opened else CLOSE_PITCH)
 
 
 static func _on_pc(from: Node) -> bool:

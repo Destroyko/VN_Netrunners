@@ -1,6 +1,18 @@
 {
-  "_note": "Фоновые звуки (src/autoload/ambient_sound.gd): начало пути картинки разговора → звук по кругу и громкость, дБ.",
+  "_note": "Фоновые звуки (src/autoload/ambient_sound.gd). backgrounds: начало пути картинки → звук по кругу и громкость, дБ. rare: далёкие звуки в тихих местах — пауза между ними в секундах (от и до), начала путей картинок и сами звуки; times — в какое время суток.",
   "backgrounds": {
-    "res://assets/backgrounds/intro/bg_ward_": {"sound": "res://assets/audio/amb_ward.wav", "db": -4}
+    "res://assets/backgrounds/intro/bg_ward_": {"sound": "res://assets/audio/amb_ward.wav", "db": -4},
+    "res://assets/backgrounds/park/bg_park_morning": {"sound": "res://assets/audio/amb_park_day.wav", "db": 0},
+    "res://assets/backgrounds/park/bg_park_day": {"sound": "res://assets/audio/amb_park_day.wav", "db": 0},
+    "res://assets/backgrounds/park/bg_park_evening": {"sound": "res://assets/audio/amb_park_night.wav", "db": 0},
+    "res://assets/backgrounds/park/bg_park_night": {"sound": "res://assets/audio/amb_park_night.wav", "db": 0}
+  },
+  "rare": {
+    "pause": [90, 240],
+    "places": ["res://assets/backgrounds/room/", "res://assets/backgrounds/kitchen/", "res://assets/backgrounds/roommate_room/"],
+    "sounds": [
+      {"sound": "res://assets/audio/sfx_far_car.wav", "db": -12},
+      {"sound": "res://assets/audio/sfx_far_bird.wav", "db": -14, "times": ["morning", "day"]}
+    ]
   }
 }

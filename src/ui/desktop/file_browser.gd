@@ -137,6 +137,7 @@ func open_item(index: int) -> void:
 	else:
 		path = str(entry["path"])
 	refresh()
+	UiSound.window(true)
 
 
 ## Пункт меню для строки `index` (-1 — пустое место списка).
@@ -228,6 +229,8 @@ func _run(line: String) -> void:
 		return
 	var answer: String = str(run_command.call(line))
 	_status.text = answer
+	if answer.begins_with(Loc.t("недостаточно")):
+		GameSound.play("error")
 	refresh()
 
 

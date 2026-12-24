@@ -47,6 +47,8 @@ const BLACK_FONT_SIZE: int = 29
 const DESIGN_SIZE: Vector2 = Vector2(1280, 720)
 ## Телефон у уха на время звонка: картинка и её место в кадре 2560×1440 (art/blender-scenes.md).
 const PHONE_IMAGE: String = "res://assets/ui/phone/phone_call.png"
+## Звонок начинается с гудка: окно и телефон у уха — когда герой ответил. Проходит сам, клик отвечает сразу.
+const RING: String = "phone_ring"
 const PHONE_LAYOUT: String = "res://assets/ui/phone/phone_call.json"
 ## Последним был чёрный экран: он проясняется, с.
 const BLACK_EXIT_SECONDS: float = 0.5
@@ -71,6 +73,10 @@ var _blocker: Control
 var _backdrop: DialogueBackdrop
 ## Телефон у уха при звонке — над фоном, под окном, не кликается.
 var _phone: TextureRect
+## Телефон звонит: таймер до ответа. null — не звонит.
+var _ringing: SceneTreeTimer
+var _ring_first: bool = false
+var _ring_node: String = ""
 ## Чёрный экран со строками (узел `fade`).
 var _black: DialogueBlackScreen
 ## Прежний кадр, пока экран темнеет.
@@ -219,10 +225,42 @@ func _on_started() -> void:
 	# Консоль под окном держит фокус — пробел уходил бы в неё, а не в разговор.
 	get_viewport().gui_release_focus()
 	_set_shown(true)
+	# Новый звонок сначала звонит; разговор из сейва и режиссёр продолжают молча.
+	var run: DialogueRun = DialogueManager.current
+	_ring_first = run != null and run.is_call() and not run.resumed and not run.directing
 	# С чёрного экрана прежнего разговора кадр проявляется — это сделает `_on_node_changed`.
 	if not _black.visible:
 		_open_picture()
 		show_node()
+
+
+func _ring(run: DialogueRun) -> void:
+	_ring_first = false
+	_ring_node = run.node_id
+	_set_box(false)
+	_phone.visible = false
+	GameSound.play(RING)
+	_ringing = get_tree().create_timer(GameSound.seconds_of(RING), false)
+	_ringing.timeout.connect(_answer)
+
+
+func is_ringing() -> bool:
+	return _ringing != null
+
+
+func _answer() -> void:
+	if not is_ringing():
+		return
+	_stop_ringing()
+	show_node()
+
+
+func _stop_ringing() -> void:
+	if not is_ringing():
+		return
+	_ringing.timeout.disconnect(_answer)
+	_ringing = null
+	GameSound.stop(RING)
 
 
 ## Разговор открывается на своей картинке. Начат за дверью — картинка проявляется прямо из темноты
@@ -292,6 +330,12 @@ func show_node() -> void:
 	if run == null:
 		_set_shown(false)
 		return
+	if _ring_first:
+		_ring(run)
+	if is_ringing():
+		if run.node_id == _ring_node:
+			return
+		_stop_ringing()
 	var node: Dictionary = run.node()
 	_director.refresh()
 	_place_choices()
@@ -346,6 +390,9 @@ func proceed() -> void:
 	# Кадр меняется — клик ждёт: иначе пролистнулась бы реплика, которой ещё не видно.
 	if DialogueManager.current == null or is_crossing():
 		return
+	if is_ringing():
+		_answer()
+		return
 	if _black.visible:
 		if not _black.skip():
 			DialogueManager.advance()
@@ -382,6 +429,7 @@ func _process(delta: float) -> void:
 
 func _set_shown(on: bool) -> void:
 	_stop_crossing()
+	_stop_ringing()
 	_exiting = false
 	_set_box(on)
 	_blocker.visible = on

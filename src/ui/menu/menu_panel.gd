@@ -14,6 +14,9 @@ const ITEM_HEIGHT: float = 54.0
 ## Длинный столбец (настройки) поджимается до этих отступов, чтобы не уйти за нижний край.
 const TOP_LEAST: float = 44.0
 const GAP_LEAST: float = 6.0
+const TITLE_LEAST: float = 44.0
+const SPACER_LEAST: float = 4.0
+const SECTION_LEAST: float = 28.0
 const BOTTOM: float = 24.0
 ## Перед городом панель уходит в прозрачность вправо (выбрал разработчик 24.12.2026). Затемнение шире панели, чтобы
 ## край не читался. Доли ширины и плотность: у главного меню текст слева, у настроек поля стоят до правого края.
@@ -176,8 +179,29 @@ func _squeeze(unit: float) -> void:
 	_rows.position.y -= ceilf(lift)
 	over -= lift
 	var gaps: int = maxi(1, _rows.get_child_count() - 1)
-	var gap: float = _rows.get_theme_constant("separation") - ceilf(maxf(over, 0.0) / gaps)
+	var before: float = _rows.get_theme_constant("separation")
+	var gap: float = before - ceilf(maxf(over, 0.0) / gaps)
 	_rows.add_theme_constant_override("separation", roundi(maxf(gap, GAP_LEAST * unit)))
+	over -= gaps * (before - _rows.get_theme_constant("separation"))
+	if over > 0.0:
+		_take_air(over, unit)
+	# Столбец сам не сжимается, когда строкам нужно меньше места.
+	_rows.size.y = 0.0
+
+
+## Строки уже вплотную, а столбец всё ещё длинный: убавить воздух под заголовком, над разделами и над «Назад».
+func _take_air(over: float, unit: float) -> void:
+	var spare: Dictionary = {}
+	var total: float = 0.0
+	for child: Node in _rows.get_children():
+		var least: float = TITLE_LEAST if child.name == "Title" else SPACER_LEAST if child.name == "Spacer" else SECTION_LEAST
+		if child.name != "Title" and child.name != "Spacer" and not str(child.name).ends_with("Section"):
+			continue
+		var can: float = maxf(0.0, (child as Control).custom_minimum_size.y - least * unit)
+		spare[child] = can
+		total += can
+	for child: Control in spare:
+		child.custom_minimum_size.y -= ceilf(float(spare[child]) * minf(1.0, over / maxf(total, 1.0)))
 
 
 ## Пункт меню — обычная кнопка; выпадающие списки и переключатели остаются собой.

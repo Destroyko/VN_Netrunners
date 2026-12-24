@@ -187,3 +187,30 @@ func test_scale_fits_the_window() -> void:
 	assert_almost_eq(AppSettings.fit_ui_scale(2.0, Vector2i(2560, 1440)), 2.0, 0.001, "2560×1440 — можно")
 	assert_almost_eq(AppSettings.fit_ui_scale(2.0, Vector2i(1920, 1080)), 1.5, 0.001, "1920×1080 — не больше 150 %")
 	assert_eq(AppSettings.fit_ui_scale(1.25, Vector2i(1024, 720)), 1.0, "минимальное окно — 100 %")
+
+
+func test_group_volumes_are_saved_and_reach_their_buses() -> void:
+	settings.set_group_volume("sounds_volume", 0.5)
+	settings.set_group_volume("interface_volume", 0.0)
+	assert_eq(settings.save_to(TEST_PATH), OK)
+	var loaded := AppSettings.new()
+	loaded.load_from(TEST_PATH)
+	assert_almost_eq(loaded.group_volume("sounds_volume"), 0.5, 0.001)
+	assert_eq(loaded.group_volume("music_volume"), 1.0, "не трогали — полная")
+	loaded.apply()
+	var sounds: int = AudioServer.get_bus_index(AppSettings.BUS_SOUNDS)
+	assert_almost_eq(AudioServer.get_bus_volume_db(sounds), linear_to_db(0.5), 0.01)
+	assert_true(AudioServer.is_bus_mute(AudioServer.get_bus_index(AppSettings.BUS_INTERFACE)), "ноль — тишина")
+	assert_gt(AudioServer.get_bus_index(AppSettings.BUS_MUSIC), 0)
+	AppSettings.new().apply()
+
+
+## Ни один проигрыватель не остаётся мимо ползунков.
+func test_every_player_is_in_a_group() -> void:
+	var known: Array = AppSettings.GROUPS.values()
+	for id: String in DataLoader.load_json(GameSound.DATA) as Dictionary:
+		if id != "_note":
+			GameSound.play(id)
+			GameSound.stop(id)
+	for player: Node in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
+		assert_true(known.has((player as AudioStreamPlayer).bus), str(player.get_path()))

@@ -13,6 +13,6 @@
     ]
   },
   "objects": [
-    {"id": "back", "title": "В коридор", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "to": "loc_corridor"}
+    {"id": "back", "title": "В коридор", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "sound": "door", "to": "loc_corridor"}
   ]
 }

@@ -4,6 +4,6 @@
   "title": "Коридор",
   "background": {"color": "#24262b", "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png"},
   "objects": [
-    {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.59, 0.25, 0.03, 0.56], "mask": "res://assets/masks/corridor/loc_corridor_arrival_door_room.png", "to": "loc_room"}
+    {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.59, 0.25, 0.03, 0.56], "mask": "res://assets/masks/corridor/loc_corridor_arrival_door_room.png", "sound": "door", "to": "loc_room"}
   ]
 }

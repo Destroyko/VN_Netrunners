@@ -13,6 +13,13 @@ const PATH: String = "user://settings.cfg"
 const SECTION: String = "app"
 
 const DEFAULT_MASTER_VOLUME: float = 0.8
+## Группы громкости (разработчик, 24.12.2026): имя настройки → шина из `default_bus_layout.tres`. Каждый
+## проигрыватель игры стоит на одной из них; общая громкость — шина Master.
+const BUS_MUSIC: StringName = &"Music"
+const BUS_SOUNDS: StringName = &"Sounds"
+const BUS_INTERFACE: StringName = &"Interface"
+const GROUPS: Dictionary = {"music_volume": BUS_MUSIC, "sounds_volume": BUS_SOUNDS, "interface_volume": BUS_INTERFACE}
+const DEFAULT_GROUP_VOLUME: float = 1.0
 const DEFAULT_FULLSCREEN: bool = false
 
 ## Масштаб интерфейса. AUTO — подобрать от высоты экрана (docs/tech/resolution.md).
@@ -57,6 +64,8 @@ const DEFAULT_MENU_ANIMATION: bool = true
 
 ## Громкость 0..1. В децибелы переводим только в apply().
 var master_volume: float = DEFAULT_MASTER_VOLUME
+## Громкость групп: ключи из `GROUPS`.
+var group_volumes: Dictionary = {}
 var fullscreen: bool = DEFAULT_FULLSCREEN
 var ui_scale: float = UI_SCALE_AUTO
 var resolution: Vector2i = RESOLUTION_WINDOW
@@ -75,6 +84,8 @@ func load_from(path: String = PATH) -> void:
 	if config.load(path) != OK:
 		return
 	master_volume = clamp_volume(float(config.get_value(SECTION, "master_volume", DEFAULT_MASTER_VOLUME)))
+	for key: String in GROUPS:
+		set_group_volume(key, float(config.get_value(SECTION, key, DEFAULT_GROUP_VOLUME)))
 	fullscreen = bool(config.get_value(SECTION, "fullscreen", DEFAULT_FULLSCREEN))
 	ui_scale = normalize_ui_scale(float(config.get_value(SECTION, "ui_scale", UI_SCALE_AUTO)))
 	resolution = config.get_value(SECTION, "resolution", RESOLUTION_WINDOW) as Vector2i
@@ -87,6 +98,8 @@ func load_from(path: String = PATH) -> void:
 func save_to(path: String = PATH) -> Error:
 	var config := ConfigFile.new()
 	config.set_value(SECTION, "master_volume", master_volume)
+	for key: String in GROUPS:
+		config.set_value(SECTION, key, group_volume(key))
 	config.set_value(SECTION, "fullscreen", fullscreen)
 	config.set_value(SECTION, "ui_scale", ui_scale)
 	config.set_value(SECTION, "resolution", resolution)
@@ -101,10 +114,9 @@ func save_to(path: String = PATH) -> Error:
 ## так класс не лазит в главный цикл и остаётся проверяемым.
 func apply(window: Window = null) -> void:
 	Loc.set_language(language)
-	var bus: int = AudioServer.get_bus_index(&"Master")
-	if bus >= 0:
-		AudioServer.set_bus_volume_db(bus, linear_to_db(master_volume))
-		AudioServer.set_bus_mute(bus, is_zero_approx(master_volume))
+	_set_bus(&"Master", master_volume)
+	for key: String in GROUPS:
+		_set_bus(GROUPS[key] as StringName, group_volume(key))
 
 	# В headless-режиме окна и экрана нет, трогать их нельзя.
 	if window == null or DisplayServer.get_name() == "headless":
@@ -122,6 +134,21 @@ func apply(window: Window = null) -> void:
 
 func set_master_volume(value: float) -> void:
 	master_volume = clamp_volume(value)
+
+
+func group_volume(key: String) -> float:
+	return float(group_volumes.get(key, DEFAULT_GROUP_VOLUME))
+
+
+func set_group_volume(key: String, value: float) -> void:
+	group_volumes[key] = clamp_volume(value)
+
+
+static func _set_bus(bus_name: StringName, volume: float) -> void:
+	var bus: int = AudioServer.get_bus_index(bus_name)
+	if bus >= 0:
+		AudioServer.set_bus_volume_db(bus, linear_to_db(volume))
+		AudioServer.set_bus_mute(bus, is_zero_approx(volume))
 
 
 func set_ui_scale(value: float) -> void:

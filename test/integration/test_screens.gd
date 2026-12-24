@@ -55,9 +55,9 @@ func test_settings_are_grouped_and_fields_line_up() -> void:
 	for row: Node in screen.get_node("Rows").get_children():
 		order.append(row.name)
 	assert_eq(", ".join(order), "Title, GameSection, TextSpeedRow, DisplaySection, ResolutionRow, Fullscreen, ScaleRow, MenuAnimation, "
-		+ "SoundSection, VolumeRow, TextSound, Spacer, Back")
+		+ "SoundSection, VolumeRow, MusicRow, SoundsRow, InterfaceRow, TextSound, Spacer, Back")
 	var left: float = (screen.get_node("Rows/ResolutionRow/Resolution") as Control).global_position.x
-	for path: String in ["TextSpeedRow/TextSpeed", "ScaleRow/Scale", "VolumeRow/Volume"]:
+	for path: String in ["TextSpeedRow/TextSpeed", "ScaleRow/Scale", "VolumeRow/Volume", "MusicRow/Volume", "SoundsRow/Volume", "InterfaceRow/Volume"]:
 		assert_almost_eq((screen.get_node("Rows/" + path) as Control).global_position.x, left, 1.0, path)
 
 
@@ -161,6 +161,25 @@ func test_settings_screen_shows_current_values() -> void:
 	assert_gt(resolution.item_count, 1, "«по размеру окна» плюс хотя бы одно разрешение")
 	assert_gt(resolution.selected, -1, "что-то выбрано")
 	assert_string_contains(resolution.get_item_text(1), "×", "размер подписан как ширина×высота")
+
+
+func test_group_slider_plays_a_sample_of_its_group() -> void:
+	var screen: Node = _open(Screens.SETTINGS)
+	GameSound.played.clear()
+	UiSound.clicks = 0
+	(screen.get_node("Rows/MusicRow/Volume") as HSlider).value = 0.5
+	await wait_seconds(0.3)
+	assert_eq(GameSound.played.size() + UiSound.clicks, 0, "музыке образца нет")
+	(screen.get_node("Rows/InterfaceRow/Volume") as HSlider).value = 0.5
+	await wait_seconds(0.3)
+	assert_eq(UiSound.clicks, 1)
+	for value: float in [0.7, 0.6, 0.5]:
+		(screen.get_node("Rows/SoundsRow/Volume") as HSlider).value = value
+	await wait_seconds(0.3)
+	assert_eq(Array(GameSound.played), ["door"], "ползунок остановился — образец один")
+	assert_eq((screen.get_node("Rows/SoundsRow/Value") as Label).text, "50%")
+	for row: String in ["MusicRow", "InterfaceRow", "SoundsRow"]:
+		(screen.get_node("Rows/%s/Volume" % row) as HSlider).value = 1.0
 
 
 func test_about_shows_version() -> void:

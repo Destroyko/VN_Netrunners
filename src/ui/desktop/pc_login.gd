@@ -84,7 +84,9 @@ func start() -> void:
 func save() -> void:
 	var error: String = PcPassword.save(_password.text, _repeat.text)
 	_error.text = error
-	if error.is_empty():
+	if not error.is_empty():
+		GameSound.play("error")
+	else:
 		finished.emit()
 		queue_free()
 
@@ -94,7 +96,9 @@ func _type_password() -> void:
 	var length: int = PcPassword.password().length()
 	var tween: Tween = create_tween()
 	for i: int in length:
-		tween.tween_callback(func() -> void: _typed.text = "*".repeat(i + 1)).set_delay(TYPE_STEP)
+		tween.tween_callback(func() -> void:
+			_typed.text = "*".repeat(i + 1)
+			KeySound.press()).set_delay(TYPE_STEP)
 	tween.tween_interval(LOGIN_HOLD)
 	tween.tween_callback(func() -> void:
 		finished.emit()

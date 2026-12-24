@@ -567,6 +567,8 @@ func attach_window(window: DesktopWindow, size: Vector2) -> void:
 	_opened_count += 1
 	focus(window)
 	window.play_open()
+	if at_pc():
+		UiSound.window(true)
 
 
 ## Содержимое окна. Терминал и остальное подключаются здесь, остальные приложения — заглушки M1.
@@ -640,6 +642,9 @@ func window_of(app_id: String) -> DesktopWindow:
 
 func _on_window_closed(window: DesktopWindow) -> void:
 	_remembered[window.app_id] = Rect2(window.position, window.size)
+	# При выключении окна закрываются сами одно за другим: дробь тут не нужна.
+	if at_pc() and PcPower.is_on():
+		UiSound.window(false)
 	_open.erase(window.app_id)
 	_taskbar.remove_window(window.app_id)
 	_sync_taskbar()
@@ -1002,6 +1007,7 @@ func _apply_login() -> void:
 	if what.is_empty():
 		return
 	_login = PcLogin.new(what)
+	_login.finished.connect(func() -> void: GameSound.play("login"))
 	add_child(_login)
 
 
