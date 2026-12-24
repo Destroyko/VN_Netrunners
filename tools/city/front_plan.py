@@ -381,7 +381,7 @@ class Plan:
                 if not self.inside(x + dx, y + dy, 2):
                     continue
                 c = self.cell(x + dx, y + dy)
-                if .5 <= self.to_road[c] and not self.busy[c] and not self.used[c]:
+                if 1 <= self.to_road[c] and not self.busy[c] and not self.used[c]:
                     cost = r + .6 * math.dist((dx, dy), last)
                     if best is None or cost < best[0]:
                         best = (cost, dx, dy)
