@@ -1,0 +1,14 @@
+{
+  "_note": "Ответы на отклики, утро дня 3 (docs/story/script/act1-work-rewrite.md). Прочитано письмо с одинаковой фразой отказа.",
+  "id": "trigger_reply_store_read",
+  "on": "mail_closed",
+  "match": {
+    "mail_id": "mail_reply_store"
+  },
+  "once": true,
+  "effects": [
+    {
+      "set_flag": "quest.side_first_job.refusal_store"
+    }
+  ]
+}

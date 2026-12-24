@@ -1,0 +1,20 @@
+{
+  "_note": "Ответы на отклики, утро дня 3 (docs/story/script/act1-work-rewrite.md). Вторым прочитано это письмо: фраза та же. Парный триггер — для другого порядка.",
+  "id": "trigger_reply_same_delivery",
+  "on": "flag_changed",
+  "match": {
+    "flag": "quest.side_first_job.refusal_delivery",
+    "value": "true"
+  },
+  "requires": [
+    {
+      "flag": "quest.side_first_job.refusal_store"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Где-то я это сегодня уже читал."
+    }
+  ]
+}

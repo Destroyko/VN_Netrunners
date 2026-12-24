@@ -1,5 +1,5 @@
 {
-  "_note": "Неделя первой подработки одним квестом: письмо отдела кадров, приём, шесть заказов по порядку (этапы — мини-квесты, complete_quest). День 3 — заказы 1 и 2, день 4 — 3 и просьба «коллеги» 4, день 5 — 5 и 6. Заказ 5 приходит ночью в 03:12 (так в тексте), 6 — вечером. gate.notes — справочник встаёт на стол с письмом Макса; gate.rent — после первого оплаченного заказа: счёт за комнату с ближайшей пятницы.",
+  "_note": "Неделя первой подработки одним квестом: утром три отказа и письмо о листовках по одному, после них письмо отдела кадров, приём, шесть заказов по порядку (этапы — мини-квесты, complete_quest). День 3 — заказы 1 и 2, день 4 — 3 и просьба «коллеги» 4, день 5 — 5 и 6. Заказ 5 приходит ночью в 03:12 (так в тексте), 6 — вечером. gate.notes — справочник встаёт на стол с письмом Макса; gate.rent — после первого оплаченного заказа: счёт за комнату с ближайшей пятницы.",
   "id": "side_first_job",
   "title": "Подработка: первая неделя",
   "type": "side",
@@ -8,6 +8,70 @@
   "stages": [
     {
       "id": "start",
+      "effects": [
+        {
+          "schedule": {
+            "delay_minutes": 5,
+            "effects": [
+              {
+                "send_message": "mail_reply_store"
+              },
+              {
+                "forget_contact": "support@webshop.com"
+              }
+            ]
+          }
+        },
+        {
+          "schedule": {
+            "delay_minutes": 15,
+            "effects": [
+              {
+                "send_message": "mail_reply_helpline"
+              },
+              {
+                "forget_contact": "hr@helpline.com"
+              }
+            ]
+          }
+        },
+        {
+          "schedule": {
+            "delay_minutes": 25,
+            "effects": [
+              {
+                "send_message": "mail_reply_delivery"
+              },
+              {
+                "forget_contact": "jobs@delivery.com"
+              }
+            ]
+          }
+        },
+        {
+          "schedule": {
+            "delay_minutes": 35,
+            "effects": [
+              {
+                "send_message": "mail_reply_flyers"
+              },
+              {
+                "forget_contact": "promo@citymall.com"
+              }
+            ]
+          }
+        },
+        {
+          "schedule": {
+            "delay_minutes": 45,
+            "effects": [
+              {
+                "set_flag": "quest.side_first_job.replies_in"
+              }
+            ]
+          }
+        }
+      ],
       "objectives": [
         {
           "type": "wait_until",
@@ -15,6 +79,11 @@
             "days": 0,
             "at": "09:00"
           },
+          "until": [
+            {
+              "flag": "quest.side_first_job.replies_in"
+            }
+          ],
           "title": "Дождаться ответа на резюме"
         }
       ]
@@ -24,6 +93,9 @@
       "effects": [
         {
           "send_message": "mail_job_offer"
+        },
+        {
+          "set_flag": "quest.side_first_job.offered"
         }
       ],
       "objectives": [

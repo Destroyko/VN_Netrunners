@@ -183,6 +183,7 @@ func test_phone_is_hidden_at_the_pc_and_needs_live_on_the_taskbar() -> void:
 func test_tracker_and_tasks_on_the_pc() -> void:
 	Clock.set_time(1, 9 * 60)
 	Effects.apply({"unlock_quest": "side_first_job"})
+	Clock.advance(45)  # сначала отказы, потом письмо о работе
 	var tracker: QuestTracker = desktop.find_child("QuestTracker", true, false) as QuestTracker
 	assert_not_null(tracker, "строка цели в углу стола")
 	assert_eq(tracker.title_text(), Planner.title_of("side_first_job"))

@@ -78,11 +78,56 @@ func _inbox_ids() -> Array:
 	return Mailbox.inbox().map(func(e: Dictionary) -> String: return str(e["id"]))
 
 
+# --- Ответы на отклики --------------------------------------------------------------
+
+func _close(mail_id: String) -> void:
+	EventBus.mail_closed.emit(str(Mailbox.latest(mail_id)["uid"]), mail_id)
+
+
+func test_refusals_come_one_by_one_before_the_offer() -> void:
+	Clock.set_time(1, 8 * 60)
+	GameState.set_flag("story.first_job_started")
+	assert_eq(_inbox_ids(), [])
+	var expected: Array = []
+	for id: String in ["mail_reply_store", "mail_reply_helpline", "mail_reply_delivery", "mail_reply_flyers"]:
+		Clock.advance(5 if expected.is_empty() else 10)
+		expected.push_front(id)
+		assert_eq(_inbox_ids(), expected)
+	assert_eq(Mailbox.contacts().size(), 0, "отвечать им не нужно")
+	_close("mail_reply_flyers")
+	assert_true(_thought("запасной вариант"))
+	Clock.advance(25)
+	assert_eq(_inbox_ids()[0], "mail_job_offer")
+
+
+func test_late_riser_still_gets_refusals_first() -> void:
+	Clock.set_time(1, 11 * 60)
+	GameState.set_flag("story.first_job_started")
+	Clock.advance(35)
+	assert_eq(_inbox_ids().size(), 4)
+	assert_false(_inbox_ids().has("mail_job_offer"))
+	Clock.advance(10)
+	assert_eq(_inbox_ids()[0], "mail_job_offer")
+	_close("mail_reply_flyers")
+	assert_false(_thought("запасной вариант"), "письмо о работе уже пришло")
+
+
+func test_same_phrase_noticed_once_in_any_order() -> void:
+	_start_week()
+	for order: String in ["mail_reply_delivery", "mail_reply_helpline"]:
+		_close(order)
+	assert_false(_thought("уже читал"))
+	_close("mail_reply_store")
+	_close("mail_reply_delivery")
+	_close("mail_reply_store")
+	assert_eq(Array(_thoughts).filter(func(t: String) -> bool: return t.contains("уже читал")).size(), 1)
+
+
 # --- Приём на работу ----------------------------------------------------------------
 
 func test_offer_reply_and_first_order() -> void:
 	_start_week()
-	assert_eq(_inbox_ids(), ["mail_job_offer"])
+	assert_eq(_inbox_ids()[0], "mail_job_offer")
 	_read_all_mail()
 	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Ответить на письмо")
 	assert_false(GameState.has_flag("gate.notes"))

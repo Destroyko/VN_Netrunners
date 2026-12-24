@@ -1,0 +1,19 @@
+{
+  "_note": "Ответы на отклики, утро дня 3 (docs/story/script/act1-work-rewrite.md). Почему герой не идёт раздавать листовки. Письмо о работе уже пришло — мысль не нужна.",
+  "id": "trigger_reply_flyers",
+  "on": "mail_closed",
+  "match": {
+    "mail_id": "mail_reply_flyers"
+  },
+  "requires": [
+    {
+      "not_flag": "quest.side_first_job.offered"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Ну вот, запасной вариант уже есть. Подожду, вдруг ответит кто-нибудь ещё."
+    }
+  ]
+}

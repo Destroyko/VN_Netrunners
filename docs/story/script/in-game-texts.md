@@ -27,12 +27,12 @@
 | Что | Исходник | Файлы игры |
 | --- | --- | --- |
 | Приём на работу, заказы 1–6: письма, файлы, памятки, мысли героя | [act1-work-rewrite.md](act1-work-rewrite.md) | `data/mail/mail_job_*`, `data/nodes/node_job*`, `data/triggers/trigger_job_*`, `data/notes/` |
+| Отказы и письмо о листовках, утро дня 3 | [act1-work-rewrite.md](act1-work-rewrite.md) | `data/mail/mail_reply_*`, `data/triggers/trigger_reply_*` |
 | Договор, записки Даны и Оуэна, копии на сервере | [act1-jobs-missing-texts.md](act1-jobs-missing-texts.md) | `mail_job_offer`, `node_job1_*`, `node_job3_server` |
 | Предупреждение Джейн и отсчёт | [act1-day5-night-talk.md](act1-day5-night-talk.md) | `data/messages/msg_job6_*` |
 
 ## Сценарий есть, в игру ещё не перенесён
 
-- Отказы и письмо о листовках утром третьего дня — [act1-work-rewrite.md](act1-work-rewrite.md), на вычитке.
 - Звонок мамы дня 4 — [act1-day4-favour.md](act1-day4-favour.md).
 - Ночной разговор на кухне — [act1-day5-night-talk.md](act1-day5-night-talk.md).
 - Повторные пробежки — [день 3](act1-day3-first-shift.md) и [день 5](act1-day5-last-shift.md).
