@@ -2,12 +2,14 @@ extends SceneTree
 ## Проверка чисел прототипа без окна:
 ##   godot --headless --path . -s res://tools/chase_map/chase_sim.gd
 ## 1) есть ли маршрут, лучший всегда; 2) что даёт порядок узлов; 3) сколько живёт одна и та же
-## цепочка, если гонять её подряд; 4) хватает ли времени на пять заказов игроку разной скорости.
+## цепочка, если гонять её подряд; 4) что игрок разной скорости успевает на пяти заказах при шуме.
 
 const Rules := preload("res://tools/chase_map/chase_rules.gd")
 const Run := preload("res://tools/chase_map/chase_run.gd")
 
 const STEP: float = 0.25
+const READ_SECONDS: int = 60
+const VALUABLE: int = 80
 ## Реальные секунды на слой: быстрый, средний, медленный игрок.
 const SPEEDS: Dictionary = {
 	"быстрый": {"dump2": 26, "dump3": 32, "dump4": 40, "matrix2": 16, "matrix3": 20, "matrix4": 26},
@@ -115,34 +117,64 @@ func _repeat(on: bool) -> void:
 		print("  %-40s %s" % [style, " ".join(times)])
 
 
+## Проиграть взлом по шагам: слои, чтение, файлы. Возвращает, сколько минут погони осталось (0 — поймали).
+func _play(rules: Rules, order: Dictionary, route: Array[String], times: Dictionary, files: Array) -> float:
+	var start: float = rules.minute
+	rules.route = route.duplicate()
+	var run := Run.new(rules, str(order["target"]))
+	var sec: float = float(rules.cfg["seconds_per_minute"])
+	for layer: String in order["layers"]:
+		_act(run, float(times[layer]) / sec, rules.noise("puzzle"))
+		run.pause()
+	_act(run, READ_SECONDS / sec, rules.noise("read"))
+	if order["goal"][0] == "del":
+		_act(run, float(rules.cfg["delete_minutes"]), rules.noise("delete"))
+	for file: Dictionary in files:
+		_act(run, rules.load_minutes(file), rules.load_noise(file))
+	rules.minute = start
+	return run.minutes_left()
+
+
+func _act(run: Run, minutes: float, noise: float) -> void:
+	while minutes > 0.0 and not run.is_caught():
+		run.advance(minf(STEP, minutes), noise)
+		minutes -= STEP
+
+
 func _orders() -> void:
-	print("\n===== пять заказов подряд, засветка ВКЛ, сверх заказов взят только ПК ночного геймера =====")
-	print("«нужно» — слои + обязательный файл, «всё» — вместе с добычей, «есть» — время до поимки, реальные секунды.")
+	print("\n===== пять заказов: сколько минут погони осталось в конце, «-» — поймали =====")
+	print("Чтение %d с. «Ценное» — файлы от $%d. Маршрут — сильнейшие из узлов за прошлые заказы и ПК ночного геймера." % [READ_SECONDS, VALUABLE])
 	for speed: String in SPEEDS:
+		print(speed)
 		var rules := Rules.new(true)
 		rules.nodes["home_d"]["owned"] = true
-		var sec: float = float(rules.cfg["seconds_per_minute"])
-		print(speed)
 		while not rules.order().is_empty():
 			var order: Dictionary = rules.order()
 			rules.minute = maxf(rules.minute, rules.order_from())
-			var need: float = 0.0
-			for layer: String in order["layers"]:
-				need += float(SPEEDS[speed][layer])
-			var all: float = need
-			for index: int in (order["files"] as Array).size():
-				all += float(order["files"][index][1]) * sec
-			need += float(order["files"][0][1]) * sec
-			var target: String = order["target"]
-			var route: Array[String] = _greedy(rules, target, rules.slots())
-			var result: Dictionary = _survive(rules, target, route)
-			var have: float = (float(result["time"]) + (order["layers"] as Array).size() * float(rules.cfg["layer_pause"])) * sec
-			print("  %-26s нужно %3.0f  всё %3.0f  есть %3.0f  %s  маршрут %s" % [order["title"], need, all, have,
-				"не успел" if have < need else ("всё" if have >= all else "только заказ"), str(route)])
-			rules.advance(need / sec)
-			if have < need:
-				rules.finish_caught(target, result["passed"])
-				rules.minute = rules.order_to()
-				rules.expire_order()
-			else:
-				rules.finish_success(target, (result["passed"] as Array).slice(0, 2), 0, true)
+			var goal: Array = []
+			var valuable: Array = []
+			var all: Array = []
+			for file: Dictionary in order["files"]:
+				if file.has("text"):
+					continue
+				if file["name"] == order["goal"][1]:
+					if order["goal"][0] == "get":
+						goal.append(file)
+				else:
+					all.append(file)
+					if int(file["price"]) >= VALUABLE:
+						valuable.append(file)
+			var none: Array[String] = []
+			var route: Array[String] = _greedy(rules, order["target"], rules.slots())
+			var line: String = "  %-20s" % order["title"]
+			for way: Array in [["без маршрута", none], ["маршрут", route]]:
+				var path: Array[String] = []
+				path.assign(way[1])
+				line += "  %s: заказ %s, +ценное %s, +всё %s" % [way[0], _left(_play(rules, order, path, SPEEDS[speed], goal)),
+					_left(_play(rules, order, path, SPEEDS[speed], goal + valuable)), _left(_play(rules, order, path, SPEEDS[speed], goal + all))]
+			print(line)
+			rules.finish_success(order["target"], route.slice(-2), 0, true)
+
+
+func _left(minutes: float) -> String:
+	return "%.0f" % minutes if minutes > 0.0 else "-"

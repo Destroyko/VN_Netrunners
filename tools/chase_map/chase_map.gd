@@ -19,12 +19,18 @@ var hacking: String = ""
 var for_order: bool = false
 var layers: Array = []
 var files: Array = []
-var got: Array[bool] = []
-## Номер скачиваемого файла или -1.
-var loading: int = -1
-var loading_left: float = 0.0
+## Имена скачанных и удалённых файлов.
+var got: Array[String] = []
+## Что сейчас качается или удаляется; пусто — ничего.
+var busy_file: Dictionary = {}
+var busy_action: String = ""
+var busy_left: float = 0.0
+var folder: String = ""
+var open_note: String = ""
 var last_route: Array[String] = []
 var puzzles_run: int = 0
+## Сколько раз вспыхнула рамка (для самопроверки).
+var flashes: int = 0
 
 var _top: Label
 var _map: ChaseView
@@ -35,7 +41,11 @@ var _side: VBoxContainer
 var _card: RichTextLabel
 var _card_buttons: HBoxContainer
 var _card_id: String = "-"
-var _chase_label: Label
+var _noise_label: RichTextLabel
+var _distance: ProgressBar
+var _path_label: RichTextLabel
+var _frame: Panel
+var _flash_tween: Tween
 var _layers_label: Label
 var _dialog: PuzzleDialog
 var _file_rows: VBoxContainer
@@ -92,6 +102,17 @@ func _build() -> void:
 	_side.add_theme_constant_override("separation", 8)
 	columns.add_child(_side)
 
+	# Рамка вокруг правой части: вспыхивает, когда погоня перешла на следующий узел. Мышь не ловит.
+	_frame = Panel.new()
+	var style := StyleBoxFlat.new()
+	style.draw_center = false
+	style.border_color = Color("#ff4d4d")
+	style.set_border_width_all(5)
+	_frame.add_theme_stylebox_override("panel", style)
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.modulate.a = 0.0
+	add_child(_frame)
+
 
 # --- Общие кусочки интерфейса --------------------------------------------------------
 
@@ -101,7 +122,9 @@ func _clear_side() -> void:
 		child.queue_free()
 	_card = null
 	_card_buttons = null
-	_chase_label = null
+	_noise_label = null
+	_distance = null
+	_path_label = null
 	_layers_label = null
 	_dialog = null
 	_file_rows = null
@@ -141,14 +164,13 @@ func _show_intro() -> void:
 	_map.rules = rules
 	_clear_side()
 	_label("Карта погони", 24, Color.WHITE)
-	_label("Пять заказов, минут на пятнадцать. Пока ломаешь цель, погоня идёт от неё по твоему маршруту к твоему ПК. Дошла - взлом сорван, самый слабый из пройденных узлов сгорел, брать его придётся заново.")
-	_label("• Щелчок по своему узлу (зелёная рамка) ставит его в маршрут, ещё щелчок убирает.\n• Домашний ПК держит погоню 5 минут, офисный 8, сервер 14. Минута - 4 секунды.\n• Офисы работают днём, домашние вечером, серверы всегда. Узел ушёл из сети - маршрут стал короче, предупреждения не будет.\n• Чужой узел можно взломать для себя. Домашние и роутеры без погони.\n• На своём роутере ставится наблюдатель: он собирает часы работы соседей.\n• Время между взломами стоит, его двигаешь ты.")
+	_label("Пять заказов. Погоня идёт от цели по твоему маршруту к твоему ПК, и её скорость зависит от шума. Дошла - взлом сорван, добыча пропала, самый слабый из пройденных узлов сгорел.")
+	_label("• Ходить по папкам и читать тихо: погоня почти стоит. Ломать слои и удалять громко. Закачка тем громче, чем тяжелее файл.\n• Внутри цели лежат чужие файлы. Сколько за них дадут, узнаешь после взлома, а что из них ценное, подскажут письма и заметки.\n• Щелчок по своему узлу (зелёная рамка) ставит его в маршрут, ещё щелчок убирает. Лёгкую цель можно взять и без маршрута.\n• Офисы работают днём, домашние вечером, серверы всегда. Узел ушёл из сети - маршрут стал короче.\n• Чужой узел можно взломать для себя. Домашние и роутеры без погони.\n• На своём роутере ставится наблюдатель: он собирает часы работы соседей.\n• Время между взломами стоит, его двигаешь ты.")
 	var toggle := CheckBox.new()
 	toggle.text = "Засветка: пройденный погоней узел сутки держит вдвое хуже"
 	toggle.button_pressed = true
 	toggle.focus_mode = Control.FOCUS_NONE
 	_side.add_child(toggle)
-	_label("Этого правила мы не обсуждали. Попробуй с ним и без него.", 13, Color("#8a93a3"))
 	_button("Начать", func() -> void:
 		rules.exposure_on = toggle.button_pressed
 		_plan("Группа дала тебе два узла и роутер квартала."))
@@ -156,6 +178,8 @@ func _show_intro() -> void:
 
 
 func _show_end() -> void:
+	_map.target = ""
+	last_route.clear()
 	_clear_side()
 	_label("Заказы кончились", 24, Color.WHITE)
 	for result: Dictionary in rules.results:
@@ -345,7 +369,7 @@ func _refresh() -> void:
 		sum += rules.hold(id)
 	if target != "":
 		sum += rules.target_hold(target)
-		_estimate.text = "Погоня идёт справа налево. Если никто не выпадет, дойдёт за %d мин, это %s." % [roundi(sum), _real(sum)]
+		_estimate.text = "Погоня идёт справа налево. Запас %d мин при шуме ×1, если никто не выпадет." % roundi(sum)
 	else:
 		_estimate.text = "Погоня идёт справа налево. Заказ ещё не начался."
 	_card_id = "-"
@@ -359,9 +383,10 @@ func _start_hack(id: String) -> void:
 	layers = rules.layers(id)
 	files = rules.order()["files"] if for_order else []
 	got.clear()
-	for _file: Array in files:
-		got.append(false)
-	loading = -1
+	busy_file = {}
+	busy_action = ""
+	folder = ""
+	open_note = ""
 	_map.target = id
 	_map.selected = id
 	last_route = rules.route.duplicate()
@@ -369,7 +394,20 @@ func _start_hack(id: String) -> void:
 	_map.run = run
 	_log_lines.clear()
 	_clear_side()
-	_chase_label = _label("", 22, Color("#ff4d4d"))
+	if run != null:
+		_noise_label = _rich()
+		_distance = ProgressBar.new()
+		_distance.max_value = run.minutes_left()
+		_distance.show_percentage = false
+		_distance.custom_minimum_size.y = 14
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("#ff4d4d")
+		_distance.add_theme_stylebox_override("fill", fill)
+		_side.add_child(_distance)
+		_path_label = _rich()
+		_refresh_path()
+	else:
+		_label("Здесь за тобой никто не гонится", 18)
 	_layers_label = _label("", 15)
 	_log = _label("", 13, Color("#f0a53a"))
 	_log.custom_minimum_size.y = 40
@@ -421,35 +459,143 @@ func _on_puzzle(gained: int) -> void:
 
 
 func _show_files() -> void:
-	_label("Ты внутри. Что забрать?", 18, Color.WHITE)
+	folder = str(files[0]["dir"])
 	_file_rows = VBoxContainer.new()
 	_side.add_child(_file_rows)
 	_refresh_files()
 
 
+## Папки, файлы открытой папки и записка. Перерисовываем целиком: файлов единицы.
 func _refresh_files() -> void:
 	for child: Node in _file_rows.get_children():
 		_file_rows.remove_child(child)
 		child.queue_free()
-	for index: int in files.size():
-		var file: Array = files[index]
-		var text: String = "%s: %s%s" % [file[0], _real(float(file[1])), ", нужен заказчику" if index == 0 else ", $%d" % int(file[2])]
-		if got[index]:
-			text = "✓ " + text
-		var button: Button = _button(text, _download.bind(index), _file_rows, loading < 0 and not got[index])
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		if index == loading:
-			var bar := ProgressBar.new()
-			bar.name = "Bar"
-			bar.max_value = float(file[1])
-			_file_rows.add_child(bar)
-	_button("Стереть следы и уйти", _win, _file_rows, got[0] and loading < 0)
+	var goal: Array = rules.order()["goal"]
+	var tabs := HBoxContainer.new()
+	_file_rows.add_child(tabs)
+	var seen: PackedStringArray = []
+	for file: Dictionary in files:
+		var dir: String = file["dir"]
+		if not seen.has(dir):
+			seen.append(dir)
+			var tab: Button = _button(("▼ " if dir == folder else "▶ ") + dir, _open_folder.bind(dir), tabs)
+			tab.modulate = Color.WHITE if dir == folder else Color(0.7, 0.7, 0.7)
+	for file: Dictionary in files:
+		if file["dir"] == folder:
+			_file_row(file, goal)
+	if not busy_file.is_empty():
+		var row := HBoxContainer.new()
+		row.name = "Busy"
+		_file_rows.add_child(row)
+		var bar := ProgressBar.new()
+		bar.name = "Bar"
+		bar.max_value = _busy_total()
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(bar)
+		_button("Прервать", _stop_busy, row)
+	_button("Уйти с добычей" if got.has(goal[1]) else "Уйти (сначала заказ: %s %s)" % [
+		"скачать" if goal[0] == "get" else "удалить", goal[1]], _win, _file_rows, got.has(goal[1]) and busy_file.is_empty())
+	for file: Dictionary in files:
+		if file.has("text") and file["name"] == open_note:
+			var note := Label.new()
+			note.text = "%s\n\n%s" % [file["name"], file["text"]]
+			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			note.add_theme_color_override("font_color", Color("#e8dfc0"))
+			_file_rows.add_child(note)
 
 
-func _download(index: int) -> void:
-	loading = index
-	loading_left = float(files[index][1])
+func _file_row(file: Dictionary, goal: Array) -> void:
+	var row := HBoxContainer.new()
+	_file_rows.add_child(row)
+	var name_label := Label.new()
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.text = ("✓ " if got.has(file["name"]) else "") + str(file["name"])
+	if file["name"] == goal[1]:
+		name_label.add_theme_color_override("font_color", Color("#f0a53a"))
+	row.add_child(name_label)
+	if file.has("text"):
+		_button("Читать", _read.bind(str(file["name"])), row)
+		return
+	var weight := Label.new()
+	weight.text = "%d МБ  %s " % [int(file["mb"]), _real(rules.load_minutes(file))]
+	weight.add_theme_color_override("font_color", Color("#8a93a3"))
+	row.add_child(weight)
+	var free: bool = busy_file.is_empty() and not got.has(file["name"])
+	if goal[0] == "del" and file["name"] == goal[1]:
+		_button("Удалить", _begin.bind(file, "delete"), row, free)
+	else:
+		_button("Скачать", _begin.bind(file, "load"), row, free)
+
+
+func _open_folder(dir: String) -> void:
+	folder = dir
 	_refresh_files()
+
+
+func _read(file_name: String) -> void:
+	open_note = file_name
+	_refresh_files()
+
+
+func _begin(file: Dictionary, action: String) -> void:
+	busy_file = file
+	busy_action = action
+	busy_left = _busy_total()
+	_refresh_files()
+
+
+func _stop_busy() -> void:
+	busy_file = {}
+	_refresh_files()
+
+
+func _busy_total() -> float:
+	return float(rules.cfg["delete_minutes"]) if busy_action == "delete" else rules.load_minutes(busy_file)
+
+
+## Самое громкое из того, что происходит сейчас.
+func _noise() -> float:
+	if _dialog != null:
+		return rules.noise("puzzle")
+	if busy_file.is_empty():
+		return rules.noise("read")
+	return rules.noise("delete") if busy_action == "delete" else rules.load_noise(busy_file)
+
+
+func _rich() -> RichTextLabel:
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_side.add_child(label)
+	return label
+
+
+## Строка над головоломкой: где погоня и кто ещё между ней и игроком.
+func _refresh_path() -> void:
+	var parts: PackedStringArray = []
+	var here: String = {Run.AT_TARGET: "цель", Run.AT_NODE: "", Run.AT_FINAL: "идёт к тебе"}.get(run.stage, "")
+	if run.stage == Run.AT_NODE:
+		here = str(rules.nodes[run.current]["name"])
+	parts.append("[color=#ff4d4d]● %s[/color]" % here)
+	for index: int in range(run.chain.size() - 1, -1, -1):
+		if run.chain[index] != run.current:
+			parts.append("[color=#4bb8e8]%s[/color]" % rules.nodes[run.chain[index]]["name"])
+	parts.append("мой ПК")
+	_path_label.text = "[font_size=13]%s[/font_size]" % " ▸ ".join(parts)
+
+
+## Короткая вспышка рамки: одна — погоня сменила узел, три — узлов не осталось.
+func _flash(times: int) -> void:
+	flashes += 1
+	_frame.position = _side.global_position - Vector2(6, 6)
+	_frame.size = _side.size + Vector2(12, 12)
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_frame.modulate.a = 0.0
+	_flash_tween = create_tween().set_loops(times)
+	_flash_tween.tween_property(_frame, "modulate:a", 1.0, 0.1)
+	_flash_tween.tween_property(_frame, "modulate:a", 0.0, 0.45)
 
 
 func _say(text: String) -> void:
@@ -461,13 +607,24 @@ func _say(text: String) -> void:
 func _win() -> void:
 	var id: String = hacking
 	var loot: int = 0
-	for index: int in files.size():
-		if got[index]:
-			loot += int(files[index][2])
+	var sold: PackedStringArray = []
+	var missed: PackedStringArray = []
+	for file: Dictionary in files:
+		if file.has("text") or file["name"] == rules.order()["goal"][1]:
+			continue
+		if got.has(file["name"]):
+			loot += int(file["price"])
+			sold.append("%s $%d" % [file["name"], int(file["price"])])
+		else:
+			missed.append("%s $%d" % [file["name"], int(file["price"])])
 	rules.finish_success(id, _passed(), loot, for_order)
 	var text: String = "%s теперь твой." % rules.nodes[id]["name"]
 	if for_order:
-		text = "Заказ выполнен: $%d. " % rules.results[-1]["money"] + text
+		text = "Заказ выполнен, всего $%d. " % rules.results[-1]["money"] + text
+		if not sold.is_empty():
+			text += "\nПродано: %s." % ", ".join(sold)
+		if not missed.is_empty():
+			text += "\nОсталось там: %s." % ", ".join(missed)
 	_plan(text + _exposed_text())
 
 
@@ -510,26 +667,31 @@ func _process(delta: float) -> void:
 		return
 	var minutes: float = delta / float(rules.cfg["seconds_per_minute"])
 	if run != null:
-		for event: String in run.advance(minutes):
+		var noise: float = _noise()
+		for event: String in run.advance(minutes, noise):
 			_on_chase(event)
 		if run.is_caught():
 			_caught()
 			return
-		_chase_label.text = "Погоня дойдёт через %s" % _real(run.minutes_left())
+		_distance.max_value = maxf(_distance.max_value, run.minutes_left())
+		_distance.value = run.minutes_left()
+		if noise <= 0.2:
+			_noise_label.text = "[color=#5fd27a]Тихо, погоня почти стоит[/color]"
+		else:
+			_noise_label.text = "[color=#ff4d4d]Шум ×%.1f, до тебя %s[/color]" % [noise, _real(run.minutes_left() / noise)]
 	else:
 		rules.advance(minutes)
-		_chase_label.text = "Здесь за тобой никто не гонится"
 	_layers_label.text = "%s. Слоёв вскрыто: %d из %d" % [rules.nodes[hacking]["name"], int(rules.nodes[hacking]["opened"]), layers.size()]
 	if not rules.is_online(hacking):
 		_leave()
 		_map.note(_map.target, "цель выключили")
 		return
-	if loading >= 0:
-		loading_left -= minutes
-		(_file_rows.get_node("Bar") as ProgressBar).value = float(files[loading][1]) - loading_left
-		if loading_left <= 0.0:
-			got[loading] = true
-			loading = -1
+	if not busy_file.is_empty():
+		busy_left -= minutes
+		(_file_rows.get_node("Busy/Bar") as ProgressBar).value = _busy_total() - busy_left
+		if busy_left <= 0.0:
+			got.append(str(busy_file["name"]))
+			busy_file = {}
 			_refresh_files()
 
 
@@ -542,6 +704,13 @@ func _on_chase(event: String) -> void:
 			_refresh_strip()
 		"final":
 			_say("Узлов больше нет, погоня идёт прямо к тебе!")
+			_flash(3)
+			_refresh_path()
+			return
+		"caught", "passed":
+			return
+	_flash(1)
+	_refresh_path()
 
 
 # --- Самопроверка (`-- check`) ---------------------------------------------------------------
@@ -604,22 +773,55 @@ func _hack(button: String, number: int) -> void:
 				break
 			if number > 0:
 				await _shot("hack%d_%s" % [number, layer])
+				if number == 2 and hacking != "":
+					Engine.time_scale = 1.0
+					print("вспышек: ", flashes, " | погоня: ", _path_label.text)
+					_flash(1)
+					await get_tree().create_timer(0.12).timeout
+					await _shot("flash")
+					Engine.time_scale = 12.0
 			if hacking != "" and _dialog != null:
 				_dialog.finished.emit(1)
-		elif _file_rows != null and loading < 0:
-			var next: int = got.find(false)
-			if next >= 0 and (next == 0 or float(files[next][1]) + 2.0 < run.minutes_left()):
-				_download(next)
-				if next == 1:
-					await _shot("files%d" % number)
-			else:
+		elif _file_rows != null and busy_file.is_empty():
+			var next: Dictionary = _bot_file()
+			if next.is_empty():
+				print("вспышек: ", flashes, " | узлов пройдено: ", run.passed.size(), " | ", _path_label.text)
+				flashes = 0
 				_win()
+			else:
+				if got.is_empty():
+					for file: Dictionary in files:
+						if file.has("text"):
+							_open_folder(str(file["dir"]))
+							_read(str(file["name"]))
+							await get_tree().create_timer(15.0).timeout
+					await _shot("read%d" % number)
+				if hacking == "":
+					break
+				var action: String = "delete" if next["name"] == rules.order()["goal"][1] and rules.order()["goal"][0] == "del" else "load"
+				_open_folder(str(next["dir"]))
+				_begin(next, action)
+				await get_tree().create_timer(2.0).timeout
+				if got.size() == 1:
+					await _shot("load%d" % number)
 		await get_tree().process_frame
 	print("заказ %d: %s | $%d" % [number, Rules.clock_text(rules.minute), rules.money])
 	for child: Node in _side.get_children():
 		if child is Label:
 			print("   ", (child as Label).text.replace("\n", " / "))
 			break
+
+
+## Сначала заказ, потом всё ценное, что по запасу ещё влезает.
+func _bot_file() -> Dictionary:
+	for file: Dictionary in files:
+		if file["name"] == rules.order()["goal"][1] and not got.has(file["name"]):
+			return file
+	for file: Dictionary in files:
+		if int(file.get("price", 0)) >= 80 and not got.has(file["name"]) \
+				and rules.load_minutes(file) * rules.load_noise(file) + 2.0 < run.minutes_left():
+			return file
+	return {}
 
 
 func _press(text: String) -> void:

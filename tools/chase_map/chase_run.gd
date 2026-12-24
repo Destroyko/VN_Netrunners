@@ -28,8 +28,8 @@ func _init(with_rules: Rules, target_id: String) -> void:
 	_enter(AT_TARGET, "", rules.target_hold(target_id))
 
 
-## Сдвинуть погоню и часы. Возвращает события: «passed:id», «dropped:id», «final», «caught».
-func advance(minutes: float) -> PackedStringArray:
+## Сдвинуть часы на `minutes`, а погоню — на столько же, умноженное на шум. Возвращает события: «entered:id», «passed:id», «dropped:id», «final», «caught».
+func advance(minutes: float, noise: float = 1.0) -> PackedStringArray:
 	var events: PackedStringArray = []
 	rules.advance(minutes)
 	for id: String in chain.duplicate():
@@ -39,7 +39,7 @@ func advance(minutes: float) -> PackedStringArray:
 			events.append("dropped:" + id)
 			if stage == AT_NODE and id == current:
 				_next(events)
-	left -= minutes
+	left -= minutes * noise
 	while left <= 0.0 and stage != AT_CAUGHT:
 		var spare: float = left
 		if stage == AT_NODE:
@@ -89,6 +89,7 @@ func _next(events: PackedStringArray) -> void:
 		var id: String = chain[-1]
 		passed.append(id)
 		_enter(AT_NODE, id, rules.hold(id))
+		events.append("entered:" + id)
 
 
 func _enter(new_stage: String, id: String, minutes: float) -> void:

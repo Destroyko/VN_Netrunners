@@ -171,6 +171,21 @@ func block_reason(id: String) -> String:
 	return ""
 
 
+# --- Шум ------------------------------------------------------------------------------
+
+func noise(action: String) -> float:
+	return float(cfg["noise"][action])
+
+
+func load_minutes(file: Dictionary) -> float:
+	return float(cfg["load"]["start"]) + float(file["mb"]) / float(cfg["load"]["mb_per_minute"])
+
+
+## Тяжёлый файл качается и дольше, и громче, поэтому цена веса растёт быстрее самого веса.
+func load_noise(file: Dictionary) -> float:
+	return minf(noise("load_base") + float(file["mb"]) / noise("load_mb"), noise("load_max"))
+
+
 # --- Итоги взлома ----------------------------------------------------------------
 
 ## `passed` — узлы, до которых погоня дошла.
