@@ -32,8 +32,11 @@ def camera(scene, view):
         scene.collection.objects.link(cam)
     scene.camera, cam.data.clip_start, cam.data.clip_end = cam, 5, 200000
     # На карте низкие дома увеличены (принятый вид), в меню и финале все размеры настоящие.
-    for name, on_map in (("houses_map", True), ("houses", False)):
+    # Проработанный ближний берег и собранные в дороги дальние огни — тоже только для меню и финала.
+    for name, on_map in (("houses_map", True), ("lamps_map", True), ("trees_map", True), ("houses", False),
+                         ("lamps", False), ("front", False)):
         bpy.data.collections[name].hide_render = on_map != (view == "map")
+    scene["city_near"] = 0.0 if view == "map" else 1.0
     if view == "map":
         # Принятый вид `low` из render_city.py, отражённый вместе с городом.
         az, el, target = math.radians(-226), math.radians(17.5), Vector((-390, 380, 0))

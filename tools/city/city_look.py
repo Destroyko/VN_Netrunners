@@ -9,13 +9,17 @@ LOOKS = {
                  fill_power=0.30, glow=1.0,
                  sky=[(0.0, (0.80, 0.33, 0.15)), (0.05, (0.52, 0.22, 0.20)), (0.13, (0.19, 0.13, 0.22)),
                       (0.28, (0.055, 0.075, 0.17)), (0.6, (0.016, 0.028, 0.085))]),
-    "night": dict(haze=(0.055, 0.050, 0.095), reach=8000, sun=(0.50, 0.62, 1.0), sun_power=0.35, fill=(0.16, 0.22, 0.42),
-                  fill_power=0.30, glow=0.0,
-                  sky=[(0.0, (0.085, 0.060, 0.100)), (0.08, (0.050, 0.045, 0.090)), (0.3, (0.018, 0.022, 0.055)),
-                       (0.6, (0.008, 0.011, 0.032))]),
+    # Ночь финала: небо почти чёрное, у горизонта зарево самого города (dome), оно гаснет вместе с огнями.
+    "night": dict(haze=(0.020, 0.015, 0.020), reach=7000, sun=(0.45, 0.58, 1.0), sun_power=0.10, fill=(0.20, 0.17, 0.22),
+                  fill_power=0.13, glow=0.0, light=1.3, dome=(0.120, 0.058, 0.030), city_air=0.8,
+                  sky=[(0.0, (0.0060, 0.0060, 0.0110)), (0.08, (0.0040, 0.0048, 0.0100)), (0.3, (0.0022, 0.0030, 0.0080)),
+                       (0.6, (0.0014, 0.0020, 0.0060))]),
 }
 # Карта снята с пяти километров: воздух прозрачнее, огни ярче, иначе город сливается в серое поле.
-LOOKS["map"] = dict(LOOKS["night"], haze=(0.040, 0.036, 0.075), reach=26000, light=2.6, center=-0.55)
+LOOKS["map"] = dict(haze=(0.040, 0.036, 0.075), reach=26000, sun=(0.50, 0.62, 1.0), sun_power=0.35, fill=(0.16, 0.22, 0.42),
+                    fill_power=0.30, glow=0.0, light=2.6, center=-0.55,
+                    sky=[(0.0, (0.085, 0.060, 0.100)), (0.08, (0.050, 0.045, 0.090)), (0.3, (0.018, 0.022, 0.055)),
+                         (0.6, (0.008, 0.011, 0.032))])
 SUNSET_AZ = math.radians(-62)     # куда село солнце: слева за башнями в кадре меню
 CELL_W, CELL_H = 4.0, 3.6
 
@@ -84,7 +88,12 @@ def haze_group():
     dense = n.math("MULTIPLY_ADD", n.math("EXPONENT", n.math("MULTIPLY", z, -1 / 160)), 0.6, 0.6)
     amount = n.math("SUBTRACT", 1.0, n.math("EXPONENT", n.math("MULTIPLY", n.math("DIVIDE", n.math("MULTIPLY", far, dense),
                                                                                        reach.outputs[0]), -1.0)))
-    air = n.new("ShaderNodeEmission", look.outputs[0])
+    # Ночью воздух светится от самого города: эта доля гаснет вместе с огнями.
+    share = n.new("ShaderNodeValue")
+    share.name = "haze_city"
+    lamps_on = n.math("MINIMUM", n.scene("city_light"), 1.0)
+    air = n.new("ShaderNodeEmission", look.outputs[0], n.math("SUBTRACT", 1.0, n.math("MULTIPLY", share.outputs[0],
+                                                                                     n.math("SUBTRACT", 1.0, lamps_on))))
     body = n.new("ShaderNodeMixShader", amount, inp.outputs["Surface"], air.outputs[0])
     keep = n.math("MULTIPLY", n.math("SUBTRACT", 1.0, n.math("MULTIPLY", amount, 0.55)), n.scene("city_light"))
     light = n.new("ShaderNodeEmission", inp.outputs["Light"], keep)
@@ -164,23 +173,28 @@ def lamp_material(name, power, blink=False):
     return mat
 
 
-def ground_material(images, inner, outer):
+def ground_material(images, inner, outer, near):
     """Земля и вода одним мешем: берег берётся из картинки с точностью 1,5 м, а не по сетке."""
     mat, n = material("city_ground")
     pos = n.new("ShaderNodeSeparateXYZ", n.new("ShaderNodeNewGeometry").outputs["Position"])
     picked = []
-    for name, grid in (("inner", inner), ("outer", outer)):
+    for name, grid in (("inner", inner), ("outer", outer), ("near", near)):
         size = grid["step"] * grid["n"]
         u, v = (n.math("DIVIDE", n.math("SUBTRACT", pos.outputs[i], grid[k]), size) for i, k in ((0, "x0"), (1, "y0")))
         at = n.new("ShaderNodeCombineXYZ", u, v).outputs[0]
         base, light = (n.new("ShaderNodeTexImage", at, image=im, extension="EXTEND") for im in images[name])
         picked.append((base, light))
+        if name == "near":
+            # Карту подробный берег не трогает: его включает render_scene.py свойством city_near.
+            close = n.math("MULTIPLY", n.math("MULTIPLY", n.math("COMPARE", u, 0.5, 0.497), n.math("COMPARE", v, 0.5, 0.497)),
+                           n.scene("city_near"))
         if name == "inner":
             # Номер квартала — без сглаживания: между 5 и 0 на границе иначе появляются чужие 1…4.
             exact = n.new("ShaderNodeTexImage", at, image=images[name][1], extension="EXTEND", interpolation="Closest")
             inside = n.math("MULTIPLY", n.math("COMPARE", u, 0.5, 0.498), n.math("COMPARE", v, 0.5, 0.498))
-    (b1, l1), (b2, l2) = picked
+    (b1, l1), (b2, l2), (b3, l3) = picked
     base, light = n.mix(inside, b2.outputs[0], b1.outputs[0]), n.mix(inside, l2.outputs[0], l1.outputs[0])
+    base, light = n.mix(close, base, b3.outputs[0]), n.mix(close, light, l3.outputs[0])
     land = n.math("ADD", n.math("MULTIPLY", inside, b1.outputs[1]),
                   n.math("MULTIPLY", n.math("SUBTRACT", 1.0, inside), b2.outputs[1]))
     ripple = n.new("ShaderNodeTexNoise", n.vec("MULTIPLY", n.new("ShaderNodeNewGeometry").outputs["Position"], (1, 1, 0)))
@@ -223,6 +237,13 @@ def make_sky(world, look):
     dense = n.new("ShaderNodeMapRange", puff.outputs[0], 0.50, 0.68, 0.0, 0.75, interpolation_type="SMOOTHSTEP").outputs[0]
     dark = n.vec("SCALE", n.mix(0.5, sky, (*look["haze"], 1)), scale=0.62)
     seen = n.mix(n.math("MULTIPLY", dense, n.math("MINIMUM", n.math("MULTIPLY", up, 25.0), 1.0)), sky, dark)
+    if "dome" in look:
+        # Зарево: полоса у горизонта и слабый отсвет выше, облака снизу чуть подсвечены.
+        lift = n.math("ADD", n.math("MULTIPLY", n.math("EXPONENT", n.math("MULTIPLY", up, -24.0)), 0.52),
+                      n.math("MULTIPLY", n.math("EXPONENT", n.math("MULTIPLY", up, -6.0)), 0.045))
+        lift = n.math("MULTIPLY", lift, n.math("MULTIPLY_ADD", dense, 0.7, 1.0))
+        lift = n.math("MULTIPLY", lift, n.math("MINIMUM", n.scene("city_light"), 1.0))
+        seen = n.vec("ADD", seen, n.vec("SCALE", (*look["dome"],), scale=lift))
     # Камера видит нарисованное небо, а на дома падает ровный свет: иначе закат красит всё в оранжевый.
     show = n.new("ShaderNodeBackground", seen)
     fill = n.new("ShaderNodeBackground", (*look["fill"], 1), look["fill_power"])
@@ -236,6 +257,7 @@ def apply_look(scene, name):
     group = haze_group()
     group.nodes["haze_color"].outputs[0].default_value = (*look["haze"], 1)
     group.nodes["haze_reach"].outputs[0].default_value = look["reach"]
+    group.nodes["haze_city"].outputs[0].default_value = look.get("city_air", 0.0)
     scene.world = scene.world or bpy.data.worlds.new("sky")
     make_sky(scene.world, look)
     sun = bpy.data.objects.get("sun")

@@ -23,9 +23,12 @@ from mathutils.geometry import tessellate_polygon
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
+import far_lights  # noqa: E402
+import front_row  # noqa: E402
 import relief as R  # noqa: E402
 from city_look import CELL_H, CELL_W, apply_look, ground_material, house_material, lamp_material  # noqa: E402
 from render_city import WINDOWS, blackout, enlarge, horizon_streets  # noqa: E402
+from render_scene import VIEWS  # noqa: E402
 
 BLEND = HERE.parents[1] / "assets/_source/blockout/city_scene.blend"
 WALLS = [(0.40, 0.30, 0.25), (0.46, 0.38, 0.31), (0.34, 0.32, 0.33), (0.42, 0.40, 0.38), (0.30, 0.24, 0.23)]
@@ -143,8 +146,11 @@ def window_light(rng, name, spot, tall):
     return (*(c * min(spec["power"], 1) for c in color), lit)
 
 
-def build_houses(city, districts, relief, eye, honest):
-    """honest — настоящие размеры (меню, финал). Иначе низкие дома увеличены, как на принятой карте."""
+def build_houses(city, districts, relief, eye, honest, front=()):
+    """honest — настоящие размеры (меню, финал). Иначе низкие дома увеличены, как на принятой карте.
+
+    front — номера домов ближнего берега: их ставит front_row.py.
+    """
     size_of = (lambda b: (b["r"], b["h"])) if honest else enlarge
     rng = random.Random(3)
     mesh, beacons, high = Mesh(), [], []
@@ -160,14 +166,23 @@ def build_houses(city, districts, relief, eye, honest):
         rows.append((ccw([(-px, py) for px, py in ring]), size_of({"r": [ring], "h": h})[1], -1, -1, (x, y)))
     middle = np.array([np.mean(r[0], axis=0) for r in rows])
     ground = relief.at(middle[:, 0], middle[:, 1])
-    towers = []
-    for (ring, height, d, k, spot), (cx, cy), z in zip(rows, middle, ground):
+    towers, front, spare = [], set(front), Mesh()
+    range_ = np.hypot(middle[:, 0] - eye[0], middle[:, 1] - eye[1])
+    # Дальние окна вместе с фонарями собираются в районы, между ними темно.
+    dim = np.where(range_ < far_lights.FROM, 1, (.03 + .55 * far_lights.district(middle[:, 0], middle[:, 1]) ** 1.5)
+                   * far_lights.fade(range_)) if honest else np.ones(len(rows))
+    whole_city = mesh
+    for n, ((ring, height, d, k, spot), (cx, cy), z) in enumerate(zip(rows, middle, ground)):
+        # Дома ближнего берега строятся вхолостую: иначе сдвинутся случайные числа и сменится вид остального города.
+        mesh = spare if n in front else whole_city
         tall = height >= TOWER_FROM
         away = math.hypot(cx - eye[0], cy - eye[1])
         wall = [c * rng.uniform(0.8, 1.15) for c in rng.choice(GLASS if height > 45 else WALLS)]
         roof = rng.choice(ROOFS)
         ident = (rng.uniform(0.05, 1), (d + 1) / 8)
         light = window_light(rng, districts[k]["id"] if k >= 0 else None, spot, tall)
+        if not tall:
+            light = (*(c * float(dim[n]) for c in light[:3]), light[3])
         ident3, z, top = (*ident, 0), float(z), float(z) + height
         if d == center and height >= SITE_FROM:
             towers.append(dict(x=round(float(cx), 1), y=round(float(cy), 1), z=round(z, 1), height=round(height, 1),
@@ -177,14 +192,13 @@ def build_houses(city, districts, relief, eye, honest):
         area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
         if tall:
             # Отдельным мешем: render_layers.py кладёт высокий дом ровно в один план.
-            whole, mesh = mesh, Mesh()
+            mesh = Mesh()
             step, narrow = z + height * rng.uniform(0.62, 0.86), shrink(ring, rng.uniform(0.7, 0.86))
             mesh.prism(ring, z - 8, step, wall, light, ident, roof, base=z)
             mesh.prism(narrow, step, top, wall, light, ident, roof, base=z)
             dress_roof(mesh, narrow, top, roof, ident3, rng, height)
             beacons.append((float(cx), float(cy), top + 8, d))
             high.append(mesh)
-            mesh = whole
             continue
         mesh.prism(ring, z - 8, top, wall, light, ident, None, base=z)
         if len(ring) == 4 and area < 420 and height < 24 and away < 7000:
@@ -193,7 +207,7 @@ def build_houses(city, districts, relief, eye, honest):
         mesh.cap(ring, top, roof, ident3)
         if area > 260 and away < 4500:
             dress_roof(mesh, ring, top, roof, ident3, rng, height)
-    return mesh, beacons, towers, high
+    return whole_city, beacons, towers, high
 
 
 def build_center(districts, relief, collections):
@@ -219,19 +233,24 @@ def build_center(districts, relief, collections):
             obj = house.build(materials, collections[name])
             obj.location, obj["city_district"] = (x, y, float(relief.at(x, y))), number
             count += 1
-    return count
+    return count, materials
 
 
-def build_trees(kind, relief, eye):
-    """Кроны на зелёных склонах перед камерой меню: без них ближний берег — голая земля."""
+def tree_points(kind, eye):
+    """Места деревьев на зелёных склонах перед камерой меню: без них ближний берег — голая земля."""
     rng = np.random.default_rng(4)
-    mesh, grid = Mesh(), R.INNER
+    grid = R.INNER
     x, y = eye[0] + rng.uniform(-1500, 1500, 90000), eye[1] + rng.uniform(-900, 1500, 90000)
     i, j = ((x - grid["x0"]) / grid["step"]).astype(int), ((y - grid["y0"]) / grid["step"]).astype(int)
     ok = (i >= 0) & (j >= 0) & (i < grid["n"]) & (j < grid["n"])
     x, y, i, j = x[ok], y[ok], i[ok], j[ok]
     ok = (kind[j, i] == 1) & (R.noise(x, y, 90, 8) > 0.3)
-    x, y = x[ok], y[ok]
+    return x[ok], y[ok]
+
+
+def build_trees(x, y, relief):
+    """Простые кроны: для карты и для дальних склонов меню. Ближние деревья делает front_row.py."""
+    rng, mesh = np.random.default_rng(5), Mesh()
     ring = [(math.cos(a * math.tau / 6), math.sin(a * math.tau / 6)) for a in range(6)]
     faces = [(k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k) for k in range(6)] + [(6 + k, 6 + (k + 1) % 6, 12) for k in range(6)]
     for a, b, c in zip(x, y, relief.at(x, y)):
@@ -287,6 +306,8 @@ def paint(city, grid, water):
     dark = np.array([r[4] == SLUMS and blackout(r[0], r[1]) for r in city["lamps"]])
     splat(lamps, looks[lamps[:, 4].astype(int) + 1] * np.where(dark, 0.05, 1)[:, None], 260 * cell)
     roads = np.array(city["arteries"], np.float32)
+    if grid is R.NEAR:
+        base = near_ground(base, kind, grid)
     splat(roads, np.tile(np.array([(255, 150, 62)], np.float32), (len(roads), 1)), 110 * cell)
     # Два радиуса: лужа под фонарём и слабый общий отсвет улицы.
     light = R.blur(light, 6 / grid["step"]) * 0.75 + R.blur(light, 26 / grid["step"]) * 0.8
@@ -295,6 +316,18 @@ def paint(city, grid, water):
     light *= np.array([0.7, 1.0, 1.25], np.float32)[kind][..., None]
     light[water > 0] = 0
     return base, light.clip(0, 255), kind
+
+
+def near_ground(base, kind, grid):
+    """Ближний берег с высоты птичьего полёта: газоны неровные, вдоль улиц тротуар и бордюр."""
+    n = grid["n"]
+    road = R.blur((kind == 2).astype(np.float32)[..., None], 2.2 / grid["step"])[..., 0]
+    x, y = np.meshgrid(np.arange(n) * grid["step"], np.arange(n) * grid["step"])
+    patch = (0.72 + 0.35 * R.noise(x, y, 14, 31) + 0.25 * R.noise(x, y, 3, 32))[..., None]
+    out = np.where((kind == 2)[..., None], np.array([52, 52, 58], np.float32), np.array([58, 70, 44], np.float32) * patch)
+    out[(kind != 2) & (road > 0.12)] = (112, 108, 102)
+    out[(kind != 2) & (road > 0.42)] = (140, 136, 128)
+    return out
 
 
 def zones(grid):
@@ -315,7 +348,7 @@ def zones(grid):
 def painted_ground(city, folder):
     """Растры земли считаются полминуты, поэтому лежат в кеше, пока не изменились данные или этот код."""
     sources = [HERE / n for n in ("city.json.gz", "districts.json", "relief.py")]
-    key = hashlib.md5(b"".join(p.read_bytes() for p in sources) + repr((GROUND, GREEN, ROAD, STREET, 130, 2)).encode()).hexdigest()
+    key = hashlib.md5(b"".join(p.read_bytes() for p in sources) + repr((GROUND, GREEN, ROAD, STREET, 130, 4)).encode()).hexdigest()
     cache = folder / f"ground_{key[:10]}.npz"
     if cache.exists():
         with np.load(cache) as data:
@@ -328,9 +361,9 @@ def painted_ground(city, folder):
         return {f"{name}_water": water, f"{name}_base": base.astype(np.uint8), f"{name}_light": light.astype(np.uint8),
                 f"{name}_kind": kind, f"{name}_zone": zones(grid)}
 
-    with ThreadPoolExecutor(2) as pool:
-        parts = list(pool.map(one, (("inner", R.INNER), ("outer", R.OUTER))))
-    result = {**parts[0], **parts[1]}
+    with ThreadPoolExecutor(3) as pool:
+        parts = list(pool.map(one, (("inner", R.INNER), ("outer", R.OUTER), ("near", R.NEAR))))
+    result = {**parts[0], **parts[1], **parts[2]}
     np.savez(cache, **result)
     return result
 
@@ -346,13 +379,17 @@ def make_image(name, rgb, alpha, folder):
     return image
 
 
-def build_lamps(city, relief, eye, water):
-    """Огоньки фонарей: крупнее с расстоянием, иначе вдали они меньше точки кадра."""
-    mesh = Mesh()
+def lamp_rows(city):
+    """Фонари из данных: место, квартал и цвет улицы."""
     rows = [(x, y, d, k) for x, y, d, _, k in city["lamps"]]
     rows = [r for r in rows if not (r[3] == SLUMS and blackout(r[0], r[1]))]
-    rows += [(x, y, -1, -1) for x, y, *_ in far_points()]
-    x, y = -np.array([r[0] for r in rows], float), np.array([r[1] for r in rows], float)
+    return [(-x, y, d, [v / 255 for v in STREET[DISTRICTS[k]["id"] if k >= 0 else None]]) for x, y, d, k in rows]
+
+
+def build_lamps(rows, relief, eye, water, size=0.00042):
+    """Огоньки фонарей (x, y, квартал, цвет): крупнее с расстоянием, иначе вдали они меньше точки кадра."""
+    mesh = Mesh()
+    x, y = np.array([r[0] for r in rows], float), np.array([r[1] for r in rows], float)
     z = relief.at(x, y)
     i, j = ((x - R.INNER["x0"]) / R.INNER["step"]).astype(int), ((y - R.INNER["y0"]) / R.INNER["step"]).astype(int)
     n = R.INNER["n"]
@@ -360,12 +397,42 @@ def build_lamps(city, relief, eye, water):
     wet = np.zeros(len(rows), bool)
     wet[ok] = water[j[ok], i[ok]] > 0
     z = np.where(wet, R.DECK_Z, z) + 9
-    size = np.maximum(0.8, np.hypot(x - eye[0], y - eye[1]) * 0.00042)
+    size = np.maximum(0.8, np.hypot(x - eye[0], y - eye[1]) * size)
     shape = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
     faces = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)]
-    for (_, _, d, k), a, b, c, s in zip(rows, x, y, z, size):
-        color = [v / 255 for v in STREET[DISTRICTS[k]["id"] if k >= 0 else None]]
+    for (_, _, d, color), a, b, c, s in zip(rows, x, y, z, size):
         mesh.add([(a + s * u, b + s * v, c + s * w) for u, v, w in shape], faces, color, ident=(0.5, (d + 1) / 8, 0))
+    return mesh
+
+
+def menu_lamps(rows, view, eye):
+    """Огни меню: ближние уходят столбам front_row.py, дальние собираются в дороги и районы."""
+    rng = np.random.default_rng(12)
+    x, y = np.array([r[0] for r in rows]), np.array([r[1] for r in rows])
+    power = far_lights.thin(x, y, np.hypot(x - eye[0], y - eye[1]), rng)
+    near = view.sees(x, y, front_row.DEPTH, 80)
+    poles = [(a, b, c) for (a, b, _, c), n in zip(rows, near) if n]
+    rest = [(a, b, d, [v * float(p) for v in c]) for (a, b, d, c), p, n in zip(rows, power, near) if not n and p > .05]
+    return poles, rest
+
+
+def far_streets(relief, eye, look):
+    """Дальние улицы лентами: издалека фонари одной дороги сливаются в полосу, а не в ряд точек."""
+    mesh = Mesh()
+    for x, y, level, color, thick in far_lights.net(eye, look, np.random.default_rng(13)):
+        z = relief.at(x, y) + 9
+        far = np.hypot(x - eye[0], y - eye[1])
+        tall = far * thick
+        for i in range(len(x) - 1):
+            if min(far[i], far[i + 1]) < 4300 or level[i] < .015:
+                continue
+            a, b = (x[i], y[i]), (x[i + 1], y[i + 1])
+            # Лента стоит торцом к камере и имеет постоянную видимую толщину.
+            nx, ny = (eye[1] - a[1]) / far[i] * tall[i] / 2, -(eye[0] - a[0]) / far[i] * tall[i] / 2
+            tone = [v * float(level[i]) for v in color]
+            mesh.add([(*a, z[i]), (*b, z[i + 1]), (*b, z[i + 1] + tall[i + 1]), (*a, z[i] + tall[i])], [(0, 1, 2, 3)], tone)
+            mesh.add([(a[0] - nx, a[1] - ny, z[i]), (a[0] + nx, a[1] + ny, z[i]), (b[0] + nx, b[1] + ny, z[i + 1]),
+                      (b[0] - nx, b[1] - ny, z[i + 1])], [(0, 1, 2, 3)], tone)
     return mesh
 
 
@@ -398,19 +465,19 @@ def main():
     folder = args.blend.with_suffix("")
     folder.mkdir(parents=True, exist_ok=True)
     collections = {}
-    for name in ("ground", "houses", "houses_map", "bridges", "lamps", "cameras"):
+    for name in ("ground", "houses", "houses_map", "front", "trees_map", "bridges", "lamps", "lamps_map", "beacons", "cameras"):
         collections[name] = bpy.data.collections.new(name)
         scene.collection.children.link(collections[name])
 
     painted = painted_ground(city, folder)
-    water = {name: painted[f"{name}_water"] for name in ("inner", "outer")}
+    water = {name: painted[f"{name}_water"] for name in ("inner", "outer", "near")}
     done("земля раскрашена")
     relief = R.Relief(water["outer"], water["inner"])
     done("рельеф")
     images = {name: (make_image(f"ground_{name}", painted[f"{name}_base"], 1.0 - water[name], folder),
                      # Номер квартала едет в прозрачности картинки света: ещё одна текстура не нужна.
                      make_image(f"light_{name}", painted[f"{name}_light"], painted[f"{name}_zone"] / 255, folder))
-              for name in ("inner", "outer")}
+              for name in ("inner", "outer", "near")}
     done("картинки земли")
 
     x, y = np.meshgrid(relief.xs, relief.ys)
@@ -418,29 +485,48 @@ def main():
     k = (np.arange(h - 1)[:, None] * w + np.arange(w - 1)).ravel()
     mesh = bpy.data.meshes.new("ground")
     mesh.from_pydata(np.stack([x, y, relief.z], -1).reshape(-1, 3), [], np.stack([k, k + 1, k + w + 1, k + w], 1))
-    mesh.materials.append(ground_material(images, R.INNER, R.OUTER))
+    mesh.materials.append(ground_material(images, R.INNER, R.OUTER, R.NEAR))
     mesh.shade_smooth()
     collections["ground"].objects.link(bpy.data.objects.new("ground", mesh))
 
     found = R.bridges((painted["inner_kind"] == 2).astype(np.uint8), water["inner"])
     done(f"мостов {len(found)}")
     material = house_material()
+    view = front_row.View(VIEWS["low"])
+    front = front_row.pick(city, view)
     for name, honest in (("houses_map", False), ("houses", True)):
-        houses, beacons, towers, high = build_houses(city, DISTRICTS, relief, eye, honest)
+        houses, beacons, towers, high = build_houses(city, DISTRICTS, relief, eye, honest, front if honest else ())
         houses.build(name, material, collections[name])
         for k, tower in enumerate(high):
             tower.build(f"{name}_high_{k}", material, collections[name])
         done(f"{name}: граней {len(houses.faces)}")
-    collections["houses_map"].hide_render = True
-    done(f"домов центра в двух наборах: {build_center(DISTRICTS, relief, collections)}")
-    build_trees(painted["inner_kind"] * (1 - water["inner"]), relief, eye).build("trees", material, collections["ground"])
+    for name in ("houses_map", "lamps_map", "trees_map"):
+        collections[name].hide_render = True
+    count, library = build_center(DISTRICTS, relief, collections)
+    done(f"домов центра в двух наборах: {count}")
+    plot = front_row.Plot(painted["inner_kind"], water["inner"])
+    front_row.build_houses(city, front, relief, plot, library, collections["houses"])
+    done(f"домов ближнего берега: {len(front)}")
+    x, y = tree_points(painted["inner_kind"] * (1 - water["inner"]), eye)
+    seen = view.sees(x, y, front_row.TREE_DEPTH)
+    build_trees(x, y, relief).build("trees_map", material, collections["trees_map"])
+    build_trees(x[~seen], y[~seen], relief).build("trees", material, collections["front"])
+    count = front_row.build_trees(list(zip(x[seen].tolist(), y[seen].tolist())), relief, plot, front, city, view, library,
+                                  collections["front"])
+    done(f"деревьев вблизи: {count}")
     build_bridges(found, relief).build("bridges", material, collections["bridges"])
-    lamps = build_lamps(city, relief, eye, water["inner"])
-    lamps.build("lamps", lamp_material("lamps", 1.1), collections["lamps"])
+    glow, rows = lamp_material("lamps", 1.1), lamp_rows(city)
+    accepted = rows + [(-x, y, -1, [v / 255 for v in STREET[None]]) for x, y, *_ in far_points()]
+    build_lamps(accepted, relief, eye, water["inner"]).build("lamps_map", glow, collections["lamps_map"])
+    poles, rows = menu_lamps(rows, view, eye)
+    build_lamps(rows, relief, eye, water["inner"], 0.00034).build("lamps", glow, collections["lamps"])
+    far_streets(relief, eye, VIEWS["low"]["look"]).build("streets", glow, collections["lamps"])
+    front_row.build_poles(poles, relief, library, collections["front"])
+    done(f"огней вдали {len(rows)}, столбов {len(poles)}")
     red = Mesh()
     for a, b, c, d in beacons:
         red.box((a, b), (1, 0), (3.5, 3.5), c - 2, c + 1.5, (1.0, 0.10, 0.06), (0.5, (d + 1) / 8, 0))
-    red.build("beacons", lamp_material("beacons", 5.0, blink=True), collections["lamps"])
+    red.build("beacons", lamp_material("beacons", 5.0, blink=True), collections["beacons"])
     apply_look(scene, "dusk")
     # Осевые магистралей с высотой: render_layers.py делает из них дороги для едущих машин.
     roads = np.array(city["arteries"], float)
@@ -451,6 +537,9 @@ def main():
                                        encoding="utf-8")
     rows = ",\n".join(json.dumps(t) for t in sorted(towers, key=lambda t: -t["height"]))
     (HERE / "center_sites.json").write_text(f"[\n{rows}\n]\n", encoding="utf-8", newline="\n")
+    # Мосты и здания башен нужны render_layers.py: финал гасит их отдельными зонами.
+    (folder / "bridges.json").write_text(json.dumps([[*map(float, c), *map(float, d), float(size), float(wide)]
+                                                     for c, d, size, wide in found]), encoding="utf-8")
     bpy.ops.wm.save_as_mainfile(filepath=str(args.blend.resolve()), compress=True)
     done("сохранено")
 

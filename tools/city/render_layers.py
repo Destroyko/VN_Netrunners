@@ -18,6 +18,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 import city_look  # noqa: E402
+import relief as R  # noqa: E402
 from render_scene import VIEWS, camera  # noqa: E402
 
 SCREEN = (2560, 1080)
@@ -88,6 +89,95 @@ def shot(scene, path, samples, raw=False):
     scene.update_tag()
     bpy.ops.render.render(write_still=True)
     return read(path)
+
+
+# Зоны погасания финала: по порядку, в каком их разумно гасить. Башни — последними.
+ZONES = ["far_left", "far_right", "side_left", "side_right", "front_left", "front_right", "front_mid", "slopes",
+         "bridge_left", "bridge_right", "embankment", "center_west", "center_east", "center_mid", "center"]
+TOWER = 85              # с этой высоты дом центра гаснет вместе с башнями
+
+
+class Zones:
+    """Номер зоны по месту точки в городе. Районы карты для финала не годятся: половины их в этом кадре нет."""
+
+    def __init__(self, view, blend):
+        folder = blend.with_suffix("")
+        self.eye, look = np.array(view["at"], float), np.array(view["look"], float)
+        self.along = (look - self.eye) / np.linalg.norm(look - self.eye)
+        self.bridges = json.loads((folder / "bridges.json").read_text(encoding="utf-8"))
+        with np.load(max(folder.glob("ground_*.npz"), key=lambda p: p.stat().st_mtime)) as data:
+            self.center = data["inner_zone"] == 2
+        self.towers = np.zeros_like(self.center)
+        x, y = (R.INNER[k] + (np.arange(R.INNER["n"]) + .5) * R.INNER["step"] for k in ("x0", "y0"))
+        for site in json.loads((Path(__file__).parent / "center_sites.json").read_text(encoding="utf-8")):
+            if site["height"] < TOWER:
+                continue
+            # Чуть шире контура: вывеска и карниз выступают за стену.
+            ring = [(site["x"] + px * 1.12, site["y"] + py * 1.12) for px, py in site["ring"]]
+            i, j = (np.nonzero(abs(v - site[k]) < 90)[0] for v, k in ((x, "x"), (y, "y")))
+            inside = np.zeros((len(j), len(i)), bool)
+            for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+                if ay != by:
+                    row = y[j][:, None]
+                    inside ^= ((ay > row) != (by > row)) & (x[i] < (bx - ax) * (row - ay) / (by - ay) + ax)
+            self.towers[np.ix_(j, i)] |= inside
+
+    def at(self, place):
+        x, y, z = place[..., 0], place[..., 1], place[..., 2]
+        dx, dy = x - self.eye[0], y - self.eye[1]
+        ahead, side = dx * self.along[0] + dy * self.along[1], dx * self.along[1] - dy * self.along[0]
+        number = {name: k for k, name in enumerate(ZONES, 1)}
+        out = np.where(side < 0, number["side_left"], number["side_right"])
+        out[ahead > 3600] = np.where(side < 0, number["far_left"], number["far_right"])[ahead > 3600]
+        out[(ahead > 700) & (ahead < 1500)] = number["embankment"]
+        out[ahead <= 700] = number["slopes"]
+        near = ahead <= 510
+        out[near] = np.select([side < -60, side > 170], [number["front_left"], number["front_right"]], number["front_mid"])[near]
+        j, i = (((v - R.INNER[k]) / R.INNER["step"]).astype(int).clip(0, R.INNER["n"] - 1) for v, k in ((y, "y0"), (x, "x0")))
+        center = self.center[j, i]
+        out[center] = np.select([side < -270, side > 190], [number["center_west"], number["center_east"]], number["center_mid"])[center]
+        out[self.towers[j, i]] = number["center"]
+        for cx, cy, ux, uy, size, wide in self.bridges:
+            a, b = (x - cx) * ux + (y - cy) * uy, -(x - cx) * uy + (y - cy) * ux
+            deck = (abs(a) < size / 2 + 30) & (abs(b) < wide / 2 + 5) & (z > R.DECK_Z - 3.5) & (ahead < 1700)
+            out[deck] = np.where(side < 0, number["bridge_left"], number["bridge_right"])[deck]
+        return out
+
+
+def spread_zone(zone, empty, passes=6):
+    """Свет, вылезший за силуэт, получает зону соседней точки: с номером 0 не остаётся ничего."""
+    zone = np.where(empty, 0, zone)
+    for _ in range(passes):
+        for shift, axis in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
+            zone = np.where(zone == 0, np.roll(zone, shift, axis), zone)
+    return zone
+
+
+def places(scene, path):
+    """Координаты города в каждой точке кадра."""
+    kind = scene.render.image_settings
+    scene.view_layers[0].use_pass_position = True
+    kind.media_type = "MULTI_LAYER_IMAGE"
+    kind.file_format, kind.color_depth = "OPEN_EXR_MULTILAYER", "32"
+    scene.eevee.taa_render_samples, scene.render.filter_size = 1, 0.01
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    kind.media_type = "IMAGE"
+    kind.file_format, kind.color_mode, kind.color_depth = "PNG", "RGBA", "8"
+    scene.view_layers[0].use_pass_position = False
+    source = oiio.ImageInput.open(str(path))
+    # Проходы лежат отдельными частями файла.
+    part, seen = 0, []
+    while source.seek_subimage(part, 0):
+        names = list(source.spec().channelnames)
+        seen += names
+        if "Position" in " ".join(names) + str(source.spec().getattribute("name")):
+            pixels = source.read_image(part, 0, 0, len(names), oiio.FLOAT)
+            source.close()
+            order = [next(i for i, c in enumerate(names) if c.split(".")[-1] == axis) for axis in "XYZ"]
+            return pixels[..., order]
+        part += 1
+    raise RuntimeError(f"в файле нет прохода Position: {seen}")
 
 
 def share_houses(scene):
@@ -178,7 +268,16 @@ def main():
     for c in hidden:
         c.hide_render = True
     frame(40)
-    write(args.out / "sky_base.png", shot(scene, work / "sky.png", args.samples)[..., :3])
+    full = city_look.LOOKS[args.look].get("light", 1.0)
+    night = "dome" in city_look.LOOKS[args.look]
+    zones = Zones(VIEWS[args.view], Path(bpy.data.filepath)) if night else None
+    scene["city_light"] = 0.0
+    dark = shot(scene, work / "sky.png", args.samples)[..., :3]
+    write(args.out / "sky_base.png", dark)
+    if night:
+        # Зарево над городом — тоже его свет: игра гасит его вместе с зонами.
+        scene["city_light"] = full
+        write(args.out / "sky_light.png", (shot(scene, work / "sky.png", args.samples)[..., :3] - dark).clip(0, 1))
     layers.append({"id": "sky", "y": 0, "travel": 40, "haze": 0})
     for c in hidden:
         c.hide_render = False
@@ -193,15 +292,18 @@ def main():
             obj.hide_render = home != name
         scene["city_light"] = 0.0
         base = shot(scene, work / "base.png", args.samples)
-        scene["city_light"] = 1.0
+        scene["city_light"] = full
         lit = shot(scene, work / "lit.png", args.samples)
         scene["city_pass"] = 1.0
         ident = shot(scene, work / "id.png", 1, raw=True)
         scene["city_pass"] = 0.0
+        if night:
+            ident[..., 0] = spread_zone(zones.at(places(scene, work / "place.exr")), ident[..., 3] < 0.5) / 255
         write(args.out / f"{name}_base.png", base)
-        light = (lit[..., :3] * lit[..., 3:] - base[..., :3] * base[..., 3:]).clip(0, 1)
+        light = (lit[..., :3] - base[..., :3]).clip(0, 1)         # oiio уже умножил цвет на прозрачность
         write(args.out / f"{name}_light.png", light)
-        write(args.out / f"{name}_id.png", claim_glow(widen_beacons(ident[..., :3] * (ident[..., 3:] > 0.5)), light))
+        write(args.out / f"{name}_id.png", claim_glow(widen_beacons(np.dstack([ident[..., :1] * (night | (ident[..., 3:] > 0.5)),
+                                                                                         ident[..., 1:3] * (ident[..., 3:] > 0.5)])), light))
         layers.append({"id": name, "y": 0, "travel": travel, "haze": 0, **AIR.get(name, {})})
         print("план", name, "ход", travel, flush=True)
     cam.clip_start, cam.clip_end = 5, 200000
@@ -213,8 +315,14 @@ def main():
             row["lanes"] = roads[row["id"]]
             print("дороги", row["id"], len(row["lanes"]), flush=True)
     districts = json.loads((Path(__file__).parent / "districts.json").read_text(encoding="utf-8"))["districts"]
-    about = {"size": list(SCREEN), "scale": args.scale, "draft": args.scale < 1, "districts": [d["id"] for d in districts],
+    about = {"size": list(SCREEN), "scale": args.scale, "draft": args.scale < 1, "districts": ZONES if night else [d["id"] for d in districts],
              "layers": layers}
+    if night:
+        # Дымку между планами рисует игра: ночью её цвет тёмный, и почти весь её свет — от города.
+        haze = city_look.LOOKS[args.look]["haze"]
+        srgb = [12.92 * v if v < 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055 for v in haze]
+        about["haze_color"] = "".join(f"{round(v * 255):02x}" for v in srgb)
+        about["haze_from_city"] = city_look.LOOKS[args.look]["city_air"]
     (args.out / "scene.json").write_text(json.dumps(about, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 

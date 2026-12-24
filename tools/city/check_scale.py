@@ -50,6 +50,16 @@ def main():
             elif b["h"] > 7 and obj["city_floors"] and not FLOOR[0] <= obj["city_floor_h"] <= FLOOR[1]:
                 bad.append((n, "центр, этаж", round(obj["city_floor_h"], 1)))
             continue
+        near = bpy.data.objects.get(f"front_{n}")
+        if near:
+            # Дом ближнего берега: карниз на высоте из данных, выше только крыша и труба. Гаражи ниже намеренно.
+            checked += 1
+            top, eaves = near["city_top"], near["city_eaves"]
+            if eaves > b["h"] + SLACK or (eaves < b["h"] - SLACK and not near["city_shed"]) or top > eaves + 9:
+                bad.append((n, "ближний берег, высота в данных", b["h"], "карниз", round(eaves, 1), "верх", round(top, 1)))
+            elif not near["city_shed"] and not FLOOR[0] <= near["city_storey"] <= FLOOR[1]:
+                bad.append((n, "ближний берег, этаж", round(near["city_storey"], 1)))
+            continue
         ends = [first.get((round(-x, 1), round(y, 1))) for x, y in b["r"][0]]
         ends = [e for e in ends if e]
         if not ends or b["h"] >= 75:
@@ -62,7 +72,7 @@ def main():
         floors.append(floor)
         if b["h"] > 7 and not FLOOR[0] <= floor <= FLOOR[1]:
             bad.append((n, b["h"], f"этаж {floor:.1f}"))
-    models = [o for o in bpy.data.objects if o.name.startswith("city_") and o.type == "MESH"]
+    models = [o for o in bpy.data.objects if o.name.startswith(("city_", "front_")) and not o.name.startswith("front_tree") and o.type == "MESH"]
     for o in models:
         if any(not math.isclose(v, 1, abs_tol=0.01) for v in o.matrix_world.to_scale()):
             bad.append((o.name, "масштаб", tuple(round(v, 2) for v in o.matrix_world.to_scale())))
