@@ -24,6 +24,7 @@ from mathutils.geometry import tessellate_polygon
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import far_lights  # noqa: E402
+import front_plan  # noqa: E402
 import front_row  # noqa: E402
 import relief as R  # noqa: E402
 from city_look import CELL_H, CELL_W, apply_look, ground_material, house_material, lamp_material  # noqa: E402
@@ -495,6 +496,12 @@ def main():
     done("земля раскрашена")
     relief = R.Relief(water["outer"], water["inner"])
     done("рельеф")
+    view = front_row.View(VIEWS["low"])
+    front = front_row.pick(city, view)
+    plan = front_plan.Plan(city, front, painted["near_kind"], painted["near_water"], painted["inner_kind"])
+    plan.color(painted["near_base"])
+    (folder / "front_lots.json").write_text(json.dumps(plan.outline()), encoding="utf-8")
+    done(f"участки: {len(plan.lots)}, сдвигов {plan.moved}, без места {len(plan.dropped)}")
     images = {name: (make_image(f"ground_{name}", painted[f"{name}_base"], 1.0 - water[name], folder),
                      # Номер квартала едет в прозрачности картинки света: ещё одна текстура не нужна.
                      make_image(f"light_{name}", painted[f"{name}_light"], painted[f"{name}_zone"] / 255, folder))
@@ -518,8 +525,6 @@ def main():
                 print(f"мост висит: ({x:.0f}, {y:.0f}) на {z - float(relief.at(x, y)):.1f} м")
     done(f"мостов {len(found)}")
     material = house_material()
-    view = front_row.View(VIEWS["low"])
-    front = front_row.pick(city, view)
     for name, honest in (("houses_map", False), ("houses", True)):
         houses, beacons, towers, high = build_houses(city, DISTRICTS, relief, eye, honest, front if honest else ())
         houses.build(name, material, collections[name])
@@ -530,16 +535,15 @@ def main():
         collections[name].hide_render = True
     count, library = build_center(DISTRICTS, relief, collections)
     done(f"домов центра в двух наборах: {count}")
-    plot = front_row.Plot(painted["inner_kind"], water["inner"])
-    front_row.build_houses(city, front, relief, plot, library, collections["houses"])
-    done(f"домов ближнего берега: {len(front)}")
+    front_row.build_houses(plan, relief, library, collections["houses"])
+    done(f"домов ближнего берега: {len(plan.lots)}")
     x, y = tree_points(painted["inner_kind"] * (1 - water["inner"]), eye)
     clear = np.isnan(decks.at(x, y, 5)[0])
     x, y = x[clear], y[clear]
     seen = view.sees(x, y, front_row.TREE_DEPTH)
     build_trees(x, y, relief).build("trees_map", material, collections["trees_map"])
     build_trees(x[~seen], y[~seen], relief).build("trees", material, collections["front"])
-    count = front_row.build_trees(list(zip(x[seen].tolist(), y[seen].tolist())), relief, plot, front, city, view, library,
+    count = front_row.build_trees(list(zip(x[seen].tolist(), y[seen].tolist())), relief, plan, view, library,
                                   collections["front"])
     done(f"деревьев вблизи: {count}")
     bridges, lit = build_bridges(found, decks, relief)
@@ -551,7 +555,7 @@ def main():
     poles, rows = menu_lamps(rows, view, eye, decks)
     build_lamps(rows, relief, eye, water["inner"], decks, 0.00034).build("lamps", glow, collections["lamps"])
     far_streets(relief, eye, VIEWS["low"]["look"]).build("streets", glow, collections["lamps"])
-    front_row.build_poles(poles, relief, library, collections["front"])
+    front_row.build_poles(poles, relief, plan, library, collections["front"])
     done(f"огней вдали {len(rows)}, столбов {len(poles)}")
     red = Mesh()
     for a, b, c, d in beacons:

@@ -1,6 +1,6 @@
 """Ближний берег в меню и финале: частные дома с дворами, машины, столбы и деревья (docs/art/city-scene.md).
 
-Место, контур и высота дома — из данных карты, выдуманы только фасад, крыша и двор. Каждый дом — отдельный объект
+Место, контур и высота дома — из данных карты, поправленные планом участков (front_plan.py); выдуманы фасад, крыша и двор. Каждый дом — отдельный объект
 `front_<номер в buildings>`: render_layers.py кладёт его ровно в один план.
 """
 import math
@@ -10,14 +10,13 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-import relief as R
 from building_kit import Kit, ngon, rect, rgb
 from city_materials import FACADE, GLOW, SOLID
+from front_plan import ring_of
 
 DEPTH = 500             # дальше домов ближнего берега нет: склон и река
 TREE_DEPTH = 1300       # деревья видны и на том берегу
-SHED = 40               # площадь, меньше которой это гараж или сарай, м²
-FLAT_FROM = 260         # с этой площади крыша плоская: многоквартирный дом или школа
+CONCRETE = ("grey", .75)
 # Цвета сайдинга и кирпича: приглушённые, вечером яркий дом выбивается из ряда.
 SIDING = [("cream", .62), ("snow", .55), ("sand_mid", .55), ("blue_mid", .55), ("grey", .7), ("steel_dark", .9),
           ("yellow_dark", .5), ("red_dark", .55), ("brown_mid", .5), ("red_mid", .4)]
@@ -44,76 +43,12 @@ class View:
         return (ahead > 40) & (ahead < depth) & (abs(side) < self.path + ahead * self.half + margin)
 
 
-class Plot:
-    """Занятые клетки двух метров: дороги, вода и дома. Двор ставит предметы только на свободные."""
-
-    def __init__(self, kind, water):
-        self.road, self.busy = kind == 2, (kind == 2) | (water > 0)
-
-    @staticmethod
-    def cell(x, y):
-        g = R.INNER
-        return int((y - g["y0"]) / g["step"]), int((x - g["x0"]) / g["step"])
-
-    def free(self, x, y, reach=0):
-        j, i = self.cell(x, y)
-        return not self.busy[j - reach:j + reach + 1, i - reach:i + reach + 1].any()
-
-    def take(self, x, y, reach=0):
-        j, i = self.cell(x, y)
-        self.busy[j - reach:j + reach + 1, i - reach:i + reach + 1] = True
-
-
-def frame_of(ring):
-    """Оси дома по самой длинной стене и контур в этих осях."""
-    a, b = max(zip(ring, ring[1:] + ring[:1]), key=lambda s: math.dist(*s))
-    turn = math.atan2(b[1] - a[1], b[0] - a[0])
-    c, s = math.cos(-turn), math.sin(-turn)
-    return turn, [(x * c - y * s, x * s + y * c) for x, y in ring]
-
-
-def rooms(ring):
-    """Раскладывает контур на прямоугольники: у углового дома два крыла, каждое под своей крышей."""
-    def lines(values):
-        out = []
-        for v in sorted(values):
-            if not out or v - out[-1] > 1.2:
-                out.append(v)
-        return out
-
-    def inside(x, y):
-        hit = False
-        for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
-            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
-                hit = not hit
-        return hit
-
-    xs, ys = lines([p[0] for p in ring]), lines([p[1] for p in ring])
-    left = {(i, j) for i in range(len(xs) - 1) for j in range(len(ys) - 1)
-            if inside((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2)}
-    out = []
-    while left and len(out) < 5:
-        best = None
-        for i, j in left:
-            for m in range(i, len(xs) - 1):
-                for n in range(j, len(ys) - 1):
-                    if all((p, q) in left for p in range(i, m + 1) for q in range(j, n + 1)):
-                        size = (xs[m + 1] - xs[i]) * (ys[n + 1] - ys[j])
-                        if best is None or size > best[0]:
-                            best = (size, i, j, m, n)
-        size, i, j, m, n = best
-        left -= {(p, q) for p in range(i, m + 1) for q in range(j, n + 1)}
-        if not out or (size > 7 and min(xs[m + 1] - xs[i], ys[n + 1] - ys[j]) > 1.8):
-            out.append((xs[i], ys[j], xs[m + 1], ys[n + 1]))
-    return out
-
-
 class House(Kit):
     """Дом в своих осях: начало в центре контура, z = 0 — земля у центра."""
 
-    def __init__(self, name, rng, ground):
+    def __init__(self, name, rng, ground, lot):
         super().__init__(name)
-        self.rng, self.ground, self.cells = rng, ground, 0
+        self.rng, self.ground, self.lot, self.cells = rng, ground, lot, 0
         self.lit, self.warm = rng.choice((.12, .3, .45, .6, .75)), rng.choice((.75, .9, 1.0))
 
     def quad(self, at, along, out, w, h, off, mat, tone, uv=None, win=(0, 0, 0, 0)):
@@ -192,7 +127,7 @@ class House(Kit):
         """Веранда вдоль улицы: настил, столбы, перила, навес и лампа у двери."""
         y0, deep = box[1], 2.2
         y = y0 - deep / 2
-        self.box(width, deep, z + 1.5, x, y, -1.5, rgb("grey", .35))
+        self.footing((x - width / 2, y0 - deep, x + width / 2, y0), z, (0, 1, 3))
         self.box(width + .2, deep + .1, .12, x, y, z, rgb("brown_mid", .45))
         n = max(2, round(width / 2.4) + 1)
         for i in range(n):
@@ -206,10 +141,21 @@ class House(Kit):
                 for i in range(int((b - a) / .3)):
                     self.quad((a + .15 + i * .3, y0 - deep + .12, z + .65), (1, 0), (0, -1), .06, .6, 0, SOLID, TRIM)
         for i in range(3):
-            self.box(gate, .35, .2, x, y0 - deep - .2 - i * .35, z - .22 * (i + 1), rgb("grey", .5))
+            self.box(gate, .35, 1.2, x, y0 - deep - .2 - i * .35, z - .22 * (i + 1) - 1, rgb(*CONCRETE))
         top = z + floor_h - .2
         self.slab([(x - width / 2 - .35, y0 - deep - .4, top), (x + width / 2 + .35, y0 - deep - .4, top),
                    (x + width / 2 + .35, y0, top + .75), (x - width / 2 - .35, y0, top + .75)], roof, .18)
+        self.entrance(x, y0, z)
+
+    def stoop(self, x, y0, z, roof):
+        """Вход без веранды: ступени и козырёк, если до улицы мало места."""
+        for i in range(2):
+            self.box(1.8, .5, 1.4, x, y0 - .25 - i * .45, z - .05 - .25 * i - 1.4, rgb(*CONCRETE))
+        self.slab([(x - 1, y0 - 1, z + 2.45), (x + 1, y0 - 1, z + 2.45), (x + 1, y0, z + 2.75), (x - 1, y0, z + 2.75)], roof, .12)
+        self.entrance(x, y0, z)
+
+    def entrance(self, x, y0, z):
+        """Дверь, лампа над ней и отсвет на стене."""
         self.quad((x, y0, z + 1.1), (1, 0), (0, -1), 1.25, 2.3, .05, SOLID, TRIM)
         self.quad((x, y0, z + 1.05), (1, 0), (0, -1), .95, 2.05, .08, SOLID,
                   rgb(self.rng.choice(("red_dark", "blue_mid", "brown_deep", "graphite")), .6))
@@ -217,6 +163,13 @@ class House(Kit):
             self.box(.22, .22, .28, x + .85, y0 - .18, z + 1.85, (1.0, .66, .32, 1.1), GLOW)
             # Отсвет лампы на стене веранды: настоящих светильников в сцене нет, их не погасить вместе с кварталом.
             self.quad((x + .6, y0, z + 1.35), (1, 0), (0, -1), 2.6, 2.2, .02, GLOW, (1.0, .52, .22, .16))
+
+    def footing(self, box, z, sides=(0, 1, 2, 3)):
+        """Бетонный цоколь до земли: освещён, как низ стены, иначе под домом видна тёмная щель."""
+        x0, y0, x1, y1 = box
+        ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        for k in sides:
+            self.wall(ring[k], ring[(k + 1) % 4], -6, z, rgb(*CONCRETE), z, (1, .7, .3, .7)[k])
 
     def garage(self, box, h, wall, roof):
         x0, y0, x1, y1 = box
@@ -234,16 +187,15 @@ class House(Kit):
         rng = self.rng
         wall = rgb(*rng.choice(SIDING))
         roof = rgb(*rng.choice(ROOF))
-        if len(boxes) == 1 and (boxes[0][2] - boxes[0][0]) * (boxes[0][3] - boxes[0][1]) < SHED:
+        if self.lot.shed:
             self.eaves, self.storey, self.shed = min(h, 2.9), 0.0, True
             self.garage(boxes[0], self.eaves, wall, roof)
             return
-        area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in boxes)
         base = .6 if h > 3.4 else .1
         floors = max(1, int((h - base) / 2.4))
         step = (h - base) / floors
         self.eaves, self.storey, self.shed = h, step, False
-        flat, hip = area > FLAT_FROM, rng.random() < .3
+        flat, hip = self.lot.flat, rng.random() < .3
         # Кирпичный первый этаж под сайдингом — у трети домов.
         lower = rgb("red_dark", .42) if rng.random() < .33 else wall
         for number, box in enumerate(boxes):
@@ -251,7 +203,7 @@ class House(Kit):
             w, d = x1 - x0, y1 - y0
             top = h if number == 0 or flat else max(h - step * rng.choice((0, .35, 1)), base + step)
             ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-            self.solid(rect(w + .16, d + .16, (x0 + x1) / 2, (y0 + y1) / 2), -6, base, rgb("grey", .33))
+            self.footing((x0 - .08, y0 - .08, x1 + .08, y1 + .08), base)
             levels = max(1, round((top - base) / step))
             for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):
                 size = math.dist(a, b)
@@ -260,25 +212,25 @@ class House(Kit):
                 for level in range(levels):
                     z = base + level * step
                     self.wall(a, b, z, min(z + step, top), lower if level == 0 else wall, base, (1, .45, 0, .45)[k])
-                    count = max(1, int(size / rng.choice((2.3, 2.8, 3.2))))
-                    wide = rng.choice((.95, 1.05, 1.7)) if size / count > 2.6 else .95
+                    # У большого здания окна ровной сеткой, у частного дома стены разные.
+                    count = max(1, int(size / (3.4 if flat else rng.choice((2.3, 2.8, 3.2)))))
+                    wide = 1.7 if flat else rng.choice((.95, 1.05, 1.7)) if size / count > 2.6 else .95
                     for i in range(count):
                         t = (i + .5) / count * size
                         x, y = a[0] + along[0] * t, a[1] + along[1] * t
                         if any(m != number and q[0] - .6 < x < q[2] + .6 and q[1] - .6 < y < q[3] + .6
                                for m, q in enumerate(boxes)):
                             continue                # стена упирается в другое крыло
-                        door = number == 0 and k == 0 and level == 0 and abs(x - self.door(box)) < 1.6
-                        if size > 1.8 and not door and rng.random() < (.95 if k in (0, 2) else .75):
+                        door = number == 0 and k == 0 and level == 0 and abs(x - self.lot.door()) < 1.6
+                        if size > 1.8 and not door and rng.random() < (1 if flat else .95 if k in (0, 2) else .75):
                             self.window((x, y, z + step * .55), along, normal, wide, min(1.5, step * .55))
                 for p in (a, b):
                     self.quad((*p, (base + top) / 2), along, normal, .24, top - base, .03, SOLID, TRIM)
                 self.quad(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, top - .12), along, normal, size, .24, .05, SOLID, TRIM)
             if flat:
                 self.cap(ring, top, rgb("graphite", .5))
-                self.rim(ring, top, .8, wall)
-                if w * d > 80:
-                    self.roof_stuff(w, d, top, rng, (x0 + x1) / 2, (y0 + y1) / 2, 5)
+                self.rim(ring, top, .6, wall)
+                self.roof_units(box, top)
                 continue
             rise = min(min(w, d) * rng.uniform(.34, .48), 5.0)
             if hip:
@@ -289,15 +241,20 @@ class House(Kit):
                 self.chimney(x0 + w * rng.choice((.22, .78)), y0 + d * rng.uniform(.45, .62), top, top + rise + 1.1)
                 if not hip and w >= d and w > 8 and rng.random() < .6:
                     self.dormers(box, top, rise, wall, roof)
-        if not flat:
-            box = boxes[0]
-            width = box[2] - box[0]
-            wide = min(width, 7.5) if rng.random() < .75 else 2.6
-            x = max(box[0] + wide / 2, min(box[2] - wide / 2, self.door(box)))
-            self.porch(box, x, wide, base, step, roof)
+        x, wide = self.lot.porch_span(7.5 if rng.random() < .75 else 2.6)
+        if flat or not self.lot.porch:
+            self.stoop(self.lot.door(), boxes[0][1], base, roof)
+        else:
+            self.porch(boxes[0], x, wide, base, step, roof)
 
-    def door(self, box):
-        return box[0] + (box[2] - box[0]) * (.3 if len(self.name) % 2 else .5)
+    def roof_units(self, box, z):
+        """Плоская крыша: выход на неё и ряд одинаковых кондиционеров."""
+        x0, y0, x1, y1 = box
+        mid, metal = (y0 + y1) / 2, rgb("silver", .35)
+        self.box(3.2, 3.2, 2.3, x0 + (x1 - x0) * .22, mid, z, rgb("grey", .45))
+        self.box(3.5, 3.5, .15, x0 + (x1 - x0) * .22, mid, z + 2.3, rgb("graphite", .6))
+        for i in range(max(1, min(4, int((x1 - x0) * .5 / 4)))):
+            self.box(1.8, 1.3, 1.0, x0 + (x1 - x0) * .45 + i * 4, mid, z + .15, metal)
 
     def dormers(self, box, z, rise, wall, roof):
         x0, y0, x1, y1 = box
@@ -332,61 +289,32 @@ class House(Kit):
                 self.solid(put(rect(.06, .36, px, py)), z + .58, z + .74, tone)
 
 
-def yard(k, boxes, plot, spot, rng, curb):
-    """Двор: машина у тротуара и на подъезде, забор сзади, дорожка. spot переводит оси дома в оси города."""
-    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
-    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
-    floor = lambda x, y: k.ground(*spot(x, y)) + .02
-    paving = rgb("grey", .42)
-    if curb:
-        for m in range(int(curb - 1)):
-            y = y0 - 2.6 - m
-            if y < y0 - curb:
-                break
-            x = k.door(boxes[0])
-            k.box(1.2, 1.02, .1, x, y, floor(x, y), paving)
-        for _ in range(2):
-            x = rng.uniform(x0 - 3, x1 + 3)
-            if rng.random() < .5 and plot.road[plot.cell(*spot(x, y0 - curb - 1.2))]:
-                k.car(x, y0 - curb - 1.2, floor(x, y0 - curb - 1.2), rng.choice((0, math.pi)), rgb(*rng.choice(CARS)))
-                break
-    side = rng.choice((x0 - 2.4, x1 + 2.4))
-    if all(plot.free(*spot(side, y0 + t)) for t in (-1, 2, 5)):
-        for t in range(-6, 7):
-            if plot.free(*spot(side, y0 + t)):
-                k.box(2.6, 1.02, .08, side, y0 + t, floor(side, y0 + t), paving)
-        if rng.random() < .7:
-            k.car(side, y0 + 2, floor(side, y0 + 2) + .08, math.pi / 2, rgb(*rng.choice(CARS)))
-            for t in (-1, 2, 5):
-                plot.take(*spot(side, y0 + t))
-    if rng.random() < .72:
-        wood = rng.random() < .55
-        tone = rgb("brown_mid", rng.uniform(.3, .5)) if wood else TRIM
-        a, b, c = x0 - 4, x1 + 4, y1 + rng.uniform(7, 11)
-        path = [(a, y1 - 1), (a, c), (b, c), (b, y1 - 1)]
-        for p, q in zip(path, path[1:]):
-            n = max(1, round(math.dist(p, q) / 2.4))
-            for i in range(n):
-                u, v = ([p[m] + (q[m] - p[m]) * (i + t) / n for m in (0, 1)] for t in (0, 1))
-                if not (plot.free(*spot(*u)) and plot.free(*spot(*v))):
-                    continue
-                zu, zv, tall = floor(*u), floor(*v), 1.7 if wood else 1.05
-                k.box(.12, .12, tall + .5, *u, zu - .4, tone)
-                if wood:
-                    k.face([(*u, zu + .08), (*v, zv + .08), (*v, zv + tall), (*u, zu + tall)], SOLID, tone)
-                else:
-                    for h in (.35, .9):
-                        k.beam((*u, zu + h), (*v, zv + h), .05, tone)
-                    for m in range(8):
-                        t = (m + .5) / 8
-                        at = [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t]
-                        k.beam((*at, zu + (zv - zu) * t + .1), (*at, zu + (zv - zu) * t + 1.05), .045, tone)
-
-
-def ring_of(b):
-    ring = [(-x, y) for x, y in b["r"][0]]
-    turn = sum(a[0] * q[1] - q[0] * a[1] for a, q in zip(ring, ring[1:] + ring[:1]))
-    return ring if turn > 0 else ring[::-1]
+def yard(k, lot, rng):
+    """Машины и забор по плану участка."""
+    floor = lambda x, y: k.ground(*lot.spot(x, y)) + .02
+    for at in (lot.car, lot.parked):
+        if at:
+            k.car(at[0], at[1], floor(*at[:2]), at[2], rgb(*rng.choice(CARS)))
+    if not lot.fence:
+        return
+    tone = rgb("brown_mid", rng.uniform(.4, .6)) if lot.wood else TRIM
+    for p, q in zip(lot.fence, lot.fence[1:]):
+        n = max(1, round(math.dist(p, q) / 2.4))
+        for i in range(n):
+            u, v = ([p[m] + (q[m] - p[m]) * (i + t) / n for m in (0, 1)] for t in (0, 1))
+            zu, zv, tall = floor(*u), floor(*v), 1.7 if lot.wood else 1.05
+            for at, z in ((u, zu), (v, zv)):
+                k.box(.12, .12, tall + .5, *at, z - .4, tone)
+            if lot.wood:
+                k.face([(*u, zu - .1), (*v, zv - .1), (*v, zv + tall), (*u, zu + tall)], SOLID, tone)
+                k.beam((*u, zu + tall), (*v, zv + tall), .09, tuple(c * 1.3 for c in tone))
+                continue
+            for h in (.35, .9):
+                k.beam((*u, zu + h), (*v, zv + h), .05, tone)
+            for m in range(8):
+                t = (m + .5) / 8
+                at = [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t]
+                k.beam((*at, zu + (zv - zu) * t + .1), (*at, zu + (zv - zu) * t + 1.05), .045, tone)
 
 
 def pick(city, view):
@@ -399,38 +327,16 @@ def pick(city, view):
     return out
 
 
-def build_houses(city, picked, relief, plot, materials, collection):
-    for n in picked:
-        for x, y in ring_of(city["buildings"][n]):
-            plot.take(x, y)
-        plot.take(*np.mean(ring_of(city["buildings"][n]), axis=0), 1)
-    for n in picked:
-        b, rng = city["buildings"][n], random.Random(n)
-        ring = ring_of(b)
-        cx, cy = map(float, np.mean(ring, axis=0))
-        turn, _ = frame_of(ring)
-        # Фасад — к ближайшей улице: от каждой стены идём наружу, пока не встретим дорогу.
-        ways = []
-        for q in range(4):
-            a = turn + q * math.pi / 2 - math.pi / 2
-            far = next((t for t in range(3, 60) if plot.road[plot.cell(cx + math.cos(a) * t, cy + math.sin(a) * t)]), 99)
-            ways.append((far, q))
-        far, q = min(ways)
-        turn += q * math.pi / 2
-        c, s = math.cos(turn), math.sin(turn)
-        local = [((x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c) for x, y in ring]
-        boxes = rooms(local)
-        if not boxes:
-            continue
-        spot = lambda x, y, c=c, s=s, cx=cx, cy=cy: (cx + x * c - y * s, cy + x * s + y * c)
-        z = float(relief.at(cx, cy))
-        k = House(f"front_{n}", rng, lambda x, y, z=z: float(relief.at(x, y)) - z)
-        k.home(boxes, b["h"])
+def build_houses(plan, relief, materials, collection):
+    for lot in plan.lots:
+        rng = random.Random(lot.number)
+        z = float(relief.at(lot.x, lot.y))
+        k = House(f"front_{lot.number}", rng, lambda x, y, z=z: float(relief.at(x, y)) - z, lot)
+        k.home(lot.boxes, lot.height)
         top = max(v[2] for v in k.verts)            # до двора: забор на склоне бывает выше крыши
-        if sum((p[2] - p[0]) * (p[3] - p[1]) for p in boxes) >= SHED:
-            yard(k, boxes, plot, spot, rng, far + boxes[0][1] if far < 50 and far + boxes[0][1] > 1 else 0)
+        yard(k, lot, rng)
         obj = k.build(materials, collection)
-        obj.matrix_world = Matrix.Translation((cx, cy, z)) @ Matrix.Rotation(turn, 4, "Z")
+        obj.matrix_world = Matrix.Translation((lot.x, lot.y, z)) @ Matrix.Rotation(lot.turn, 4, "Z")
         obj["city_eaves"], obj["city_storey"], obj["city_shed"], obj["city_top"] = k.eaves, k.storey, k.shed, top
 
 
@@ -470,10 +376,11 @@ def tree_mesh(number, material, leaves):
     mesh.from_pydata(verts, [], [tuple(f) for f in faces])
     mesh.attributes.new("tone", "FLOAT_COLOR", "FACE").data.foreach_set("color", [c for t in tones for c in t])
     mesh.materials.append(material)
+    mesh["city_reach"] = max(math.hypot(v[0], v[1]) for v in verts)
     return mesh
 
 
-def build_trees(points, relief, plot, picked, city, view, materials, collection):
+def build_trees(points, relief, plan, view, materials, collection):
     """Склон — на тех же местах, что старые деревья; плюс деревья и кусты во дворах."""
     near = [tree_mesh(i, materials[SOLID], 130) for i in range(8)]
     far = [tree_mesh(i + 20, materials[SOLID], 40) for i in range(4)]
@@ -481,47 +388,59 @@ def build_trees(points, relief, plot, picked, city, view, materials, collection)
 
     def put(x, y, tall, wide=1.0):
         nonlocal count
-        depth = view.place(x, y)[0]
-        obj = bpy.data.objects.new(f"front_tree_{count}", rng.choice(near if depth < 520 else far))
+        mesh = rng.choice(near if view.place(x, y)[0] < 520 else far)
+        half = mesh["city_reach"] * wide
+        # Не помещается большое дерево — пробуем меньше: пустое место у дороги заметнее низкой кроны.
+        for k in (1, .8, .6):
+            spot = plan.tree(x, y, half * tall * k, tall < 3)
+            if spot:
+                break
+        else:
+            return
+        tall *= k
+        obj = bpy.data.objects.new(f"front_tree_{count}", mesh)
         collection.objects.link(obj)
-        obj.location, obj.rotation_euler = (x, y, float(relief.at(x, y))), (0, 0, rng.uniform(0, 6.28))
+        obj.location, obj.rotation_euler = (*spot, float(relief.at(*spot))), (0, 0, rng.uniform(0, 6.28))
         obj.scale = (tall * wide, tall * wide, tall)
         count += 1
 
     for x, y in points:
         put(x, y, rng.uniform(8, 14), rng.uniform(.85, 1.15))
-    for n in picked:
-        cx, cy = np.mean(ring_of(city["buildings"][n]), axis=0)
-        for _ in range(9):
-            a, r = rng.uniform(0, 6.28), rng.uniform(7, 17)
-            x, y = cx + math.cos(a) * r, cy + math.sin(a) * r
-            if plot.free(x, y, 1):
-                bush = rng.random() < .6
-                put(x, y, rng.uniform(1.2, 2.2) if bush else rng.uniform(5, 10), 1.5 if bush else 1.0)
-                plot.take(x, y, 0 if bush else 1)
+    for lot in plan.lots:
+        for _ in range(4):
+            a, r = rng.uniform(0, 6.28), rng.uniform(8, 17)
+            bush = rng.random() < .6
+            put(lot.x + math.cos(a) * r, lot.y + math.sin(a) * r, rng.uniform(1.2, 2.2) if bush else rng.uniform(5, 9),
+                1.5 if bush else 1.0)
     return count
 
 
-def build_poles(lamps, relief, materials, collection):
+def build_poles(lamps, relief, plan, materials, collection):
     """Столбы с проводами на местах фонарей из данных: ближний фонарь — плафон на кронштейне, а не точка в воздухе."""
     k, wood = Kit("front_poles"), rgb("brown_deep", .6)
-    heads, last = [], None
+    heads, last, shift = [], None, (0, 0)
     for x, y, color in lamps:
+        # Фонари в данных стоят на оси улицы: столб уходит за бордюр, а лампа на кронштейне остаётся над дорогой.
+        shift = plan.pole(x, y, shift) or (0, 0)
+        x, y = x + shift[0], y + shift[1]
         z = float(relief.at(x, y))
         k.solid(ngon(.16, 6, x, y), z - 1, z + 9.5, wood, ngon(.11, 6, x, y))
-        arm = (1.0, 0.0)
+        arm = lamp = (1.0, 0.0)
         if last and math.dist(last[:2], (x, y)) < 75:
             size = math.dist(last[:2], (x, y))
             along = ((x - last[0]) / size, (y - last[1]) / size)
             arm = (-along[1], along[0])
+            lamp = arm
             for side in (-.8, .8):
                 pts = [(last[0] + (x - last[0]) * t + arm[0] * side, last[1] + (y - last[1]) * t + arm[1] * side,
                         last[2] + (z - last[2]) * t + 9.1 - 4 * t * (1 - t) * size * .025) for t in (0, .25, .5, .75, 1)]
                 for a, b in zip(pts, pts[1:]):
                     k.beam(a, b, .03, (.02, .02, .022))
         k.beam((x - arm[0], y - arm[1], z + 9.1), (x + arm[0], y + arm[1], z + 9.1), .07, wood)
-        k.beam((x, y, z + 7.6), (x + arm[0] * 1.8, y + arm[1] * 1.8, z + 8.1), .05, rgb("steel_dark", .5))
-        heads.append((x + arm[0] * 1.9, y + arm[1] * 1.9, z + 8.0, color))
+        if math.hypot(*shift) > .4:
+            lamp = tuple(-v / math.hypot(*shift) for v in shift)
+        k.beam((x, y, z + 7.6), (x + lamp[0] * 1.8, y + lamp[1] * 1.8, z + 8.1), .05, rgb("steel_dark", .5))
+        heads.append((x + lamp[0] * 1.9, y + lamp[1] * 1.9, z + 8.0, color))
         last = (x, y, z)
     for x, y, z, color in heads:
         k.box(.75, .5, .16, x, y, z + .02, rgb("steel_dark", .4))

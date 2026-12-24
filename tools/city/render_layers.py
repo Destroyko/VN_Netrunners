@@ -154,7 +154,7 @@ class Zones:
             for shift, axis in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
                 wide |= np.roll(self.signs, shift, axis)
             self.signs = wide
-        self.near = self.split_near(light.max(axis=2))
+        self.near = self.split_near(light.max(axis=2), json.loads((folder / "front_lots.json").read_text(encoding="utf-8")))
 
     def rule(self, ahead, side):
         """Зоны ближнего берега по месту: расстояние от камеры и в сторону от взгляда."""
@@ -163,7 +163,7 @@ class Zones:
         # Слева открытый склон виден целиком, делить его на две зоны нельзя: шов ничем не прикрыт.
         return np.where(ahead > 510, np.where(side < 40, number["front_left"], number["slopes"]), front)
 
-    def split_near(self, light, skip=4):
+    def split_near(self, light, lots, skip=4):
         """Граница зон идёт по самым тёмным местам между фонарями: прямая линия резала бы освещённую улицу.
 
         Зону получает каждый фонарь, от него она растекается по земле, сначала по светлому (водораздел).
@@ -191,8 +191,11 @@ class Zones:
                     heapq.heappush(queue, (-grid[a, b], order, a, b))
         # Дом гаснет целиком, даже если граница прошла под ним.
         ground = out.copy()
-        for house in city["buildings"]:
-            ring = np.array(house["r"][0]) * (-1, 1)
+        for number, house in enumerate(city["buildings"]):
+            # Дома ближнего ряда стоят по плану участков, а не там, где на карте.
+            ring = np.array(lots.get(str(number), np.array(house["r"][0]) * (-1, 1)))
+            if not len(ring):
+                continue
             (j, i), (a, b), (c, d) = cell(*ring.mean(0)), cell(*(ring.min(0) - 1.5)), cell(*(ring.max(0) + 1.5))
             if 0 <= a and 0 <= b and c < n - 1 and d < n - 1:
                 out[a:c + 1, b:d + 1] = ground[j, i]
