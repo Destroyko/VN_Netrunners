@@ -82,6 +82,20 @@ def claim_glow(ident, light, passes=2):
     return ident
 
 
+def claim_zone(ident, light, passes):
+    """То же для зоны и любого яркого места: у фонарей своего вида нет, и от погасшего оставался светлый ободок."""
+    glow, ident = light.max(axis=2), ident.copy()
+    for _ in range(passes):
+        best, zone = np.maximum(glow + 0.02, 0.55), ident[..., 0].copy()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                near = np.roll(glow, (dy, dx), (0, 1))
+                take = near > best
+                zone[take], best = np.roll(ident[..., 0], (dy, dx), (0, 1))[take], np.where(take, near, best)
+        ident[..., 0] = zone
+    return ident
+
+
 def shot(scene, path, samples, raw=False):
     scene.eevee.taa_render_samples = samples
     scene.render.filter_size = 0.01 if raw else 1.5
@@ -110,21 +124,36 @@ class Zones:
         rows = json.loads((folder / "bridges.json").read_text(encoding="utf-8"))
         self.decks.paths, self.decks.wide = [np.array(b["path"]) for b in rows], [b["wide"] for b in rows]
         with np.load(max(folder.glob("ground_*.npz"), key=lambda p: p.stat().st_mtime)) as data:
-            self.center, light = data["inner_zone"] == 2, data["near_light"]
-        self.towers = np.zeros_like(self.center)
+            # Вода целиком у набережной: граница двух зон посреди реки видна прямой линией.
+            self.center, light = (data["inner_zone"] == 2) & (data["inner_water"] == 0), data["near_light"]
+        self.towers, self.houses = np.zeros_like(self.center), np.zeros_like(self.center)
         x, y = (R.INNER[k] + (np.arange(R.INNER["n"]) + .5) * R.INNER["step"] for k in ("x0", "y0"))
-        for site in json.loads((Path(__file__).parent / "center_sites.json").read_text(encoding="utf-8")):
-            if site["height"] < TOWER:
-                continue
-            # Чуть шире контура: вывеска и карниз выступают за стену.
-            ring = [(site["x"] + px * 1.12, site["y"] + py * 1.12) for px, py in site["ring"]]
-            i, j = (np.nonzero(abs(v - site[k]) < 90)[0] for v, k in ((x, "x"), (y, "y")))
-            inside = np.zeros((len(j), len(i)), bool)
-            for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+
+        def fill(mask, ring):
+            ring = np.asarray(ring, float)
+            i, j = (np.nonzero((v > ring[:, k].min() - 2) & (v < ring[:, k].max() + 2))[0] for v, k in ((x, 0), (y, 1)))
+            inside, row = np.zeros((len(j), len(i)), bool), y[j][:, None]
+            for (ax, ay), (bx, by) in zip(ring, np.roll(ring, -1, 0)):
                 if ay != by:
-                    row = y[j][:, None]
                     inside ^= ((ay > row) != (by > row)) & (x[i] < (bx - ax) * (row - ay) / (by - ay) + ax)
-            self.towers[np.ix_(j, i)] |= inside
+            mask[np.ix_(j, i)] |= inside
+
+        for site in json.loads((Path(__file__).parent / "center_sites.json").read_text(encoding="utf-8")):
+            if site["height"] >= TOWER:
+                # Чуть шире контура: вывеска и карниз выступают за стену.
+                fill(self.towers, [(site["x"] + px * 1.12, site["y"] + py * 1.12) for px, py in site["ring"]])
+        with gzip.open(Path(__file__).parent / "city.json.gz", "rt", encoding="utf-8") as f:
+            for house in json.load(f)["buildings"]:
+                ring = np.array(house["r"][0], float) * (-1, 1)
+                away = ring - ring.mean(0)
+                fill(self.houses, ring + away / np.linalg.norm(away, axis=1)[:, None].clip(1) * 3)
+        # Вывеска стоит перед стеной: на высоте вокруг башни только её огни, поэтому там контур шире.
+        self.signs = self.towers.copy()
+        for _ in range(4):
+            wide = self.signs.copy()
+            for shift, axis in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
+                wide |= np.roll(self.signs, shift, axis)
+            self.signs = wide
         self.near = self.split_near(light.max(axis=2))
 
     def rule(self, ahead, side):
@@ -188,9 +217,11 @@ class Zones:
         j, i = (((v - R.INNER[k]) / R.INNER["step"]).astype(int).clip(0, R.INNER["n"] - 1) for v, k in ((y, "y0"), (x, "x0")))
         center = self.center[j, i]
         out[center] = np.select([side < -270, side > 190], [number["center_west"], number["center_east"]], number["center_mid"])[center]
-        out[self.towers[j, i]] = number["center"]
+        out[self.towers[j, i] | (self.signs[j, i] & ~self.houses[j, i] & (z > 60))] = number["center"]
         # Настил и всё над ним: фермы, фонари. Набережная под съездом остаётся своей зоной.
-        deck = (ahead > 0) & (ahead < 1700) & (z > self.decks.at(x, y, 4)[0] - 3.5)
+        # Дом вплотную к съезду выше настила, но гаснет со своим кварталом.
+        over = z - self.decks.at(x, y, 4)[0]
+        deck = (ahead > 0) & (ahead < 1700) & (over > -3.5) & ~((over > 2) & self.houses[j, i])
         out[deck] = np.where(side < 0, number["bridge_left"], number["bridge_right"])[deck]
         return out
 
@@ -355,9 +386,10 @@ def main():
         write(args.out / f"{name}_base.png", base)
         light = (lit[..., :3] - base[..., :3]).clip(0, 1)         # oiio уже умножил цвет на прозрачность
         write(args.out / f"{name}_light.png", light)
-        write(args.out / f"{name}_id.png", claim_glow(widen_beacons(np.dstack([ident[..., :1] * (night | (ident[..., 3:] > 0.5)),
-                                                                                         ident[..., 1:3] * (ident[..., 3:] > 0.5)]), 2 * wide), light,
-                                                           2 * wide))
+        lights = ident[..., 3:] > 0.5
+        ident = np.dstack([ident[..., :1] * (night | lights), ident[..., 1:3] * lights])
+        ident = claim_glow(widen_beacons(ident, 2 * wide), light, 2 * wide)
+        write(args.out / f"{name}_id.png", claim_zone(ident, light, 2 * wide) if night else ident)
         layers.append({"id": name, "y": 0, "travel": travel, "haze": 0, **AIR.get(name, {})})
         print("план", name, "ход", travel, flush=True)
     cam.clip_start, cam.clip_end = 5, 200000
