@@ -139,9 +139,12 @@ static func install_minutes() -> int:
 
 
 ## Перезагрузить: выключить и включить (с флешкой в гнезде — установка). Отчёт загрузки (или
-## pending) плюс `stopped` и `node` выключения.
+## pending) плюс `stopped` и `node` выключения. Включать сейчас нельзя (перехват `attempt.pc_power_on`,
+## он мог появиться от самого выключения) — ПК остаётся выключенным (ISS-031).
 static func reboot() -> Dictionary:
 	var down: Dictionary = shut_down()
+	if not bool(Triggers.check_attempt("attempt.pc_power_on")["ok"]):
+		return down
 	var up: Dictionary = power_on()
 	up.merge(down)
 	return up

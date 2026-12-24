@@ -172,7 +172,7 @@ func chaos() -> void:
 			if PcPower.is_on():
 				PcPower.shut_down()
 			else:
-				PcPower.power_on()
+				PcSwitch.turn_on()
 		3:
 			trail.append("экран ПК")
 			if PcPower.is_on() and Room.os_level() == Terminal.OS_NORMAL:

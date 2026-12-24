@@ -1,0 +1,31 @@
+{
+  "_note": "Заявка 5: отчёт Норы стёрли до правки. Через пару минут файл снова на месте, иначе заявку не сдать.",
+  "id": "trigger_job5_report_back",
+  "on": "file_deleted",
+  "match": {
+    "node": "node_job5_pc",
+    "path": "/home/work/equipment_march.txt"
+  },
+  "once": false,
+  "requires": [
+    {
+      "not_flag": "quest.side_job_5.done"
+    }
+  ],
+  "effects": [
+    {
+      "schedule": {
+        "delay_minutes": 2,
+        "effects": [
+          {
+            "add_file": {
+              "node": "node_job5_pc",
+              "path": "/home/work/equipment_march.txt",
+              "text": "Оборудование на конец марта\n\nМониторы на рабочих местах: 62\nМониторы на складе: 18\nМониторы в ремонте: 0\nВсего: 80"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

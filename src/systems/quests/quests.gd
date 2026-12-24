@@ -227,8 +227,8 @@ static func finish(id: String, outcome: String) -> void:
 static func _enter_stage(id: String, stage_id: String) -> void:
 	var entry: Dictionary = GameState.quest_entry(id)
 	entry["done"] = {}
-	# День начала этапа: от него считается «дождаться утра».
-	entry["stage_day"] = GameState.day
+	# День начала этапа: от него считается «дождаться утра». За полночь — ещё прошлый день.
+	entry["stage_day"] = Clock.waking_day()
 	# До смены этапа: кто слушает `quest_stage_changed`, уже видит отсчёт.
 	QuestTimer.start(entry, _stage_def(id, stage_id))
 	GameState.set_quest_stage(id, stage_id)

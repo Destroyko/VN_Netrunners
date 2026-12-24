@@ -24,6 +24,10 @@ static func add(spec: Dictionary) -> bool:
 			push_error("Schedule: время — ЧЧ:ММ, получено: %s" % spec["at"])
 			return false
 		at_total = (GameState.day - 1 + days) * Clock.minutes_per_day + minute
+		# «Завтра в 03:12», поставленное за полночь, — ближайшие 03:12, если они ещё впереди.
+		var tonight: int = (Clock.waking_day() - 1 + days) * Clock.minutes_per_day + minute
+		if days > 0 and tonight > Clock.total_minutes():
+			at_total = tonight
 	else:
 		at_total = Clock.total_minutes() + days * Clock.minutes_per_day + int(spec.get("delay_minutes", 0))
 	var queue: Array = (GameState.get_var_or(VAR_QUEUE, []) as Array).duplicate()

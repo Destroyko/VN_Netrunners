@@ -104,6 +104,8 @@ data/
   условия (`until`: ранг, флаг…). С `title` они читаются в трекере как задача («Дождаться утра»).
 - `wait_until` с `"after": {"days": 1, "at": "09:00"}` — относительно дня начала этапа: завтра в
   9:00. `days: 0` — сегодня (уже прошло — сразу). Можно вместе с `until`.
+- **За полночь день ещё прошлый** (`Clock.waking_day`): до 06:00 «завтра в 9:00» — ближайшие 9:00. Так же считает
+  `schedule` с `at` и `days`, если этот час ещё впереди.
 - В трекере — название родителя, под ним идущий мини-квест и его шаги (`gameplay/planner.md`).
 
 Условия (`requires`): `flag`, `not_flag`, `rank_at_least`, `episode_at_least`, `skill_at_least` (`["hacking", 4]`), `has_file` (по `file_id`, где бы он ни лежал на ПК героя), `time_of_day`, `money_at_least`, `heat_at_most`, `day_at_least`, `has_item` (id предмета из `data/items.json`), `item_in` / `item_not_in` (`["pc_usb", "item_flash_backup"]` — предмет в этом контейнере или не в нём).
