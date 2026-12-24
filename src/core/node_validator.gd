@@ -75,6 +75,11 @@ func _validate_node(id: String, node: Dictionary) -> void:
 			"%s: неизвестный тип устройства '%s' (допустимо: %s)"
 			% [where, node["device"], ", ".join(DEVICE_TYPES)]
 		)
+	# Сдвиг часов узла от часов героя: больше суток между поясами не бывает, шаг — четверть часа.
+	if node.has("time_shift"):
+		var shift: Variant = node["time_shift"]
+		if not (shift is float or shift is int) or absf(float(shift)) > 24.0 or fmod(float(shift), 0.25) != 0.0:
+			errors.append("%s: time_shift — часы от времени героя, от -24 до 24 с шагом 0.25" % where)
 	if int(node.get("trace_minutes", 0)) < 0:
 		errors.append("%s: trace_minutes не может быть отрицательным" % where)
 

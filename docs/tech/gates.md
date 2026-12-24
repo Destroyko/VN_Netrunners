@@ -83,7 +83,7 @@ set_flag gate.pressure           # включить трейс и заметно
 set_flag gate.room_settled       # комната из коробок становится обжитой
 effect {"reveal_node": "node_office_server"}              # вход в узел
 effect {"reveal_node": {"node": "node_husband_pc", "open": ["svc_firewall"]}}   # вход с логином
-effect {"reveal_node": {"node": "node_training_pc", "open": ["svc_login"], "user": "dana", "password": "harbor27"}}   # вход по имени и паролю
+effect {"reveal_node": {"node": "node_training_pc", "open": ["svc_login"], "user": "dana", "password": "harbor27"}}   # вход по паролю, на сервере ещё и по имени
 ```
 
 ## Добавляя новую механику

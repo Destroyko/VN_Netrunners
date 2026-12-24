@@ -172,3 +172,10 @@ func test_format_now_has_date_and_time() -> void:
 	Clock.set_time(1, 14 * 60 + 30)
 	assert_eq(Clock.format_now(), "сб, 4 апреля 14:30")
 
+
+func test_shifted_moment_crosses_midnight_both_ways() -> void:
+	Clock.set_time(1, 10)
+	assert_eq(Clock.shifted(0), {"day": 1, "minute": 10})
+	assert_eq(Clock.shifted(-30), {"day": 0, "minute": 80}, "западнее ещё вчера")
+	Clock.set_time(3, 90)
+	assert_eq(Clock.shifted(20), {"day": 4, "minute": 10})

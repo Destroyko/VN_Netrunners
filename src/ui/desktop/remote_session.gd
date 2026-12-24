@@ -2,9 +2,8 @@ class_name RemoteSession
 extends Control
 ## Удалённый сеанс — трансляция рабочего стола цели в окне, как в Radmin (docs/tech/desktop-layout.md,
 ## «Удалённый сеанс»). У цели обычная ОС: стол, обои, иконки, без консоли и хакерского софта.
-## Сначала экран блокировки (как Win+L): поле пароля и имя — готовое после взлома, поле для
-## учётной записи из заказа. После входа — стол цели;
-## «Проводник» открывается окном внутри трансляции.
+## Сначала экран входа (`LoginForm`): имя пользователя готовое, игрок вводит пароль. После входа —
+## стол цели; «Проводник» открывается окном внутри трансляции. Часы везде местные (`time_shift`).
 ##
 ## Правил здесь нет: пароль уходит в терминал (`submit`), файлы читает `FileBrowser`, а что разрешено
 ## (фаервол, права, трейс) решают системы — одинаково для мыши и для консоли.
@@ -14,6 +13,7 @@ const ICON_SIZE: Vector2 = Vector2(84, 68)
 const APP_TITLES: Dictionary = {"files": "Проводник", "viewer": "Блокнот"}
 ## У цели обычная ОС: окна и панель трансляции — в стандартной теме (docs/art/themes.md).
 const TARGET_THEME: String = "standard"
+const WALLPAPER_SHADER: Shader = preload("res://src/ui/desktop/remote_wallpaper.gdshader")
 
 var terminal: Terminal
 var node_id: String = ""
@@ -23,13 +23,13 @@ var _desk: Dictionary = {}
 var _submit: Callable
 ## Выполнить строку как команду консоли — так проводник копирует и удаляет.
 var _run: Callable
-var _lock: Control
+var _lock: LoginForm
 var _desktop: Control
 var _windows: Control
 var _clock: Label
 
 
-## `submit(user, password) -> String` — войти: пусто — вошли, иначе текст ошибки.
+## `submit(password) -> String` — войти: пусто — вошли, иначе текст ошибки.
 func setup(
 	shared_terminal: Terminal, node: String, host: String, desk: Dictionary, submit: Callable,
 	run: Callable = Callable()
@@ -42,11 +42,8 @@ func setup(
 	_submit = submit
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	clip_contents = true
-	var wallpaper := ColorRect.new()
-	wallpaper.color = Color(str(desk.get("wallpaper", "#24476b")))
-	wallpaper.set_anchors_preset(Control.PRESET_FULL_RECT)
-	wallpaper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(wallpaper)
+	add_child(_wallpaper(Color(str(desk.get("wallpaper", "#24476b")))))
+	EventBus.time_advanced.connect(_on_time_advanced)
 	if terminal.login_pending():
 		_show_lock()
 	else:
@@ -57,28 +54,37 @@ func is_locked() -> bool:
 	return _lock != null and is_instance_valid(_lock)
 
 
-# --- Экран блокировки --------------------------------------------------------------
+func _wallpaper(tone: Color) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = GameTheme.wallpaper(TARGET_THEME)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Цвет из данных подобран для заливки; на рисунке он тускнеет, поэтому берём его насыщеннее.
+	var tint := Color.from_hsv(tone.h, minf(tone.s * 1.4, 1.0), minf(tone.v * 1.4, 1.0))
+	var paint := ShaderMaterial.new()
+	paint.shader = WALLPAPER_SHADER
+	paint.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+	picture.material = paint
+	return picture
+
+
+# --- Экран входа -------------------------------------------------------------------
 
 func _show_lock() -> void:
-	_lock = CenterContainer.new()
-	_lock.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lock = LoginForm.create(str(_desk.get("user", "user")), _submit)
 	add_child(_lock)
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.45)
-	style.set_content_margin_all(14)
-	panel.add_theme_stylebox_override("panel", style)
-	_lock.add_child(panel)
-	panel.add_child(LoginForm.create(str(_desk.get("user", "user")), terminal.login_asks_name(), _submit))
+	_update_clock()
 
 
 func lock_form() -> LoginForm:
-	return _lock.find_children("*", "LoginForm", true, false)[0] as LoginForm if is_locked() else null
+	return _lock if is_locked() else null
 
 
 # --- Стол цели ---------------------------------------------------------------------
 
-## Вошли (в окне или в консоли): экран блокировки уходит, появляется стол цели.
+## Вошли (в окне или в консоли): экран входа уходит, появляется стол цели.
 func unlock() -> void:
 	if is_locked():
 		_lock.queue_free()
@@ -207,9 +213,27 @@ func app_windows() -> Array[DesktopWindow]:
 
 ## После команды в консоли: файлы могли поменяться, часы — уйти вперёд.
 func refresh() -> void:
-	if _clock != null:
-		_clock.text = "%02d:%02d  " % [Clock.hour(), Clock.minute_of_hour()]
+	_update_clock()
 	for window: DesktopWindow in app_windows():
 		for child: Node in window.body.get_children():
 			if child is FileBrowser:
 				(child as FileBrowser).refresh()
+
+
+func _on_time_advanced(_minute: int, _passed: int) -> void:
+	_update_clock()
+
+
+## Часы и дата цели — по её местному времени.
+func _update_clock() -> void:
+	var moment: Dictionary = Clock.shifted(int(_desk.get("time_shift", 0)))
+	var time: String = "%02d:%02d" % [int(moment["minute"]) / 60, int(moment["minute"]) % 60]
+	var date: String = Clock.format_date(int(moment["day"]))
+	if is_locked():
+		_lock.set_clock(time, date)
+	if _clock != null:
+		_clock.text = "%s  %s     " % [date, time]  # справа — место под уголок растягивания окна
+
+
+func clock_text() -> String:
+	return _clock.text.strip_edges() if _clock != null else ""

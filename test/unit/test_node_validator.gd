@@ -356,3 +356,13 @@ func test_unknown_app_on_the_target_desktop_is_error() -> void:
 	assert_false(_check(node))
 	assert_string_contains(_text(), "неизвестное приложение")
 
+
+func test_time_shift_is_hours_within_a_day() -> void:
+	for good: Variant in [0, 9, -5, 5.5, 5.75]:
+		var node: Dictionary = _good_node()
+		node["time_shift"] = good
+		assert_true(_check(node), str(good))
+	for bad: Variant in ["9", 25, -30, 1.1, null]:
+		var node: Dictionary = _good_node()
+		node["time_shift"] = bad
+		assert_false(_check(node), str(bad))

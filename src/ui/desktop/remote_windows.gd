@@ -50,9 +50,9 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	window.set_flush(true, true)
 	window.body.add_child(session)
 	_view = view
-	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(user: String, password: String) -> String:
-		view.submit_login(user, password)
-		return "" if not _terminal.login_pending() else Loc.t("доступ запрещён"), run_command)
+	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(password: String) -> String:
+		view.submit(password)
+		return "" if not _terminal.login_pending() else Loc.t("Неверный пароль"), run_command)
 	_desktop.attach_window(window, Vector2(560, 400))
 	return true
 
@@ -129,7 +129,8 @@ func sync() -> void:
 		session.refresh()
 
 
-## Стол цели из данных узла (`desktop`): имя пользователя (заказ может дать своё), обои, иконки. Чего нет — по умолчанию.
+## Стол цели из данных узла (`desktop`): имя пользователя (заказ может дать своё), обои, иконки и
+## сдвиг местного времени в минутах. Чего нет — по умолчанию.
 ## Это данные для интерфейса, поэтому они читаются здесь, а не в сети.
 static func desktop_of(net: Network, node_id: String) -> Dictionary:
 	var def: Dictionary = net.definition(node_id).get("desktop", {}) as Dictionary
@@ -137,5 +138,6 @@ static func desktop_of(net: Network, node_id: String) -> Dictionary:
 		"user": net.access.login_user(node_id),
 		"wallpaper": str(def.get("wallpaper", "#24476b")),
 		"apps": (def.get("apps", ["files"]) as Array).duplicate(),
+		"time_shift": net.time_shift(node_id),
 	}
 

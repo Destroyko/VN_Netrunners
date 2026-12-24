@@ -338,15 +338,6 @@ func submit(line: String) -> TermResult:
 	return result
 
 
-## Имя и пароль из окна входа — те же две строки, что игрок набрал бы здесь.
-func submit_login(user: String, password: String) -> void:
-	if terminal.login_asks_name():
-		terminal.restart_login()
-		_refresh()
-		submit(user)
-	submit(password)
-
-
 func _on_submitted(text: String) -> void:
 	if Clock.is_fast_forwarding():
 		return

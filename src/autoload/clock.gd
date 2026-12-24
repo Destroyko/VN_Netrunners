@@ -215,6 +215,13 @@ func total_minutes() -> int:
 	return (GameState.day - 1) * minutes_per_day + GameState.minute
 
 
+## Который день и минута там, где часы сдвинуты на `shift` минут: {day, minute}. Для показа чужого
+## местного времени; само игровое время одно. В первый день на западе от героя ещё день 0.
+func shifted(shift: int) -> Dictionary:
+	var total: int = total_minutes() + shift
+	return {"day": floori(float(total) / minutes_per_day) + 1, "minute": posmod(total, minutes_per_day)}
+
+
 ## Сколько минут до начала следующего дня.
 func minutes_until_next_day() -> int:
 	return minutes_per_day - GameState.minute

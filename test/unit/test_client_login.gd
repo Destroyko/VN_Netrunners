@@ -1,5 +1,5 @@
 extends "res://test/unit/terminal_fixture.gd"
-## Учётная запись из заказа: имя и пароль в `reveal_node`, оба вводит игрок
+## Учётная запись из заказа: имя и пароль в `reveal_node`. На сервере игрок вводит оба, на ПК — пароль
 ## (docs/gameplay/hacking.md, «Пароль после перехвата», п. 5).
 
 const PC: String = "node_training_pc"
@@ -35,6 +35,18 @@ func test_pc_opens_the_lock_screen_with_the_name_from_the_order() -> void:
 	run("connect 10.0.0.7")
 	assert_eq(last.request.get("type"), "remote")
 	assert_eq(RemoteWindows.desktop_of(t.net, PC)["user"], "dana")
+
+
+func test_pc_asks_only_for_the_password_in_the_console_too() -> void:
+	_give(PC, "dana", "harbor27")
+	run("connect 10.0.0.7")
+	assert_eq(t.prompt(), "пароль для dana@10.0.0.7: ")
+	assert_true(t.password_pending(), "пароль не печатается")
+	var before: int = minute()
+	assert_eq(run("harbor72"), "доступ запрещён")
+	assert_eq(minute(), before, "опечатка времени не стоит")
+	assert_eq(t.prompt(), "пароль для dana@10.0.0.7: ", "имя осталось")
+	assert_string_contains(run("harbor27"), "вход выполнен")
 
 
 func test_order_without_a_password_lets_in_at_once() -> void:
@@ -74,7 +86,7 @@ func test_password_is_remembered_for_this_node_only() -> void:
 	run("dc")
 	run("connect 10.0.0.7")
 	assert_true(t.login_pending(), "у другого узла свой пароль")
-	assert_string_contains(login("dana", "harbor27"), "доступ запрещён")
+	assert_string_contains(run("harbor27"), "доступ запрещён")
 
 
 func test_repeated_effect_keeps_the_entered_password_and_a_new_one_is_asked() -> void:
@@ -103,7 +115,7 @@ func test_save_and_load_keep_the_password() -> void:
 	assert_string_contains(run("connect 203.0.113.31"), "вход выполнен", "введённый пароль помнится")
 	run("dc")
 	run("connect 10.0.0.7")
-	assert_string_contains(login("dana", "maple614"), "вход выполнен", "ещё не введённый — ждёт")
+	assert_string_contains(run("maple614"), "вход выполнен", "ещё не введённый — ждёт")
 
 
 func test_save_during_the_password_question_is_not_a_dead_end() -> void:
@@ -154,7 +166,7 @@ func _problems(extra: Dictionary) -> String:
 
 func test_validator_checks_the_account() -> void:
 	assert_eq(_problems({"user": "backup", "password": "harbor27"}), "")
-	assert_string_contains(_problems({"password": "harbor27"}), "user в reveal_node", "имя игрок тоже вводит")
+	assert_string_contains(_problems({"password": "harbor27"}), "user в reveal_node", "имя видно на экране или вводится")
 	assert_string_contains(_problems({"user": "backup"}), "нет password")
 	assert_string_contains(_problems({"user": "backup", "password": "harbor27", "open": []}), "без open")
 	for bad: Variant in ["", " harbor27", "DC", 1234.0]:

@@ -1,5 +1,5 @@
 extends Node
-## Вход по учётной записи из заказа в окне игры: ПК (экран блокировки) и сервер (консоль).
+## Вход по учётной записи из заказа в окне игры: ПК (экран входа), ПК в другом поясе, сервер (консоль).
 ##   godot --path . res://tools/shot_login.tscn
 ## Нужен режим с окном. Доступ даёт консоль F1, пароли копируются из access.txt клавишами Ctrl+C /
 ## Ctrl+V. PNG в tools/out/login_<шаг>.png.
@@ -14,7 +14,7 @@ var _editor: TextEdit
 func _ready() -> void:
 	# Буфер обмена у системы один: вернём, что в нём было.
 	var clipboard: String = DisplayServer.clipboard_get()
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1080)
 	DesktopWindow.animate = false
 	GameStart.begin()
 	GameState.set_var("pc.os", "normal")
@@ -44,18 +44,21 @@ func _ready() -> void:
 	var remote: DesktopWindow = _desktop.window_of("remote")
 	var form: LoginForm = (remote.body.get_child(0) as RemoteSession).lock_form()
 	await _shoot("1_pc_lock")
-	await _copy_paste("dana", form.name_field())
 	await _copy_paste("harbor27", form.field())
 	await _shoot("2_pc_filled")
 	form.field().clear()
 	await _copy_paste("dana", form.field())
 	await _press(KEY_ENTER)
 	await _shoot("3_pc_wrong")
+	remote.size = remote.minimum_window_size
+	await _shoot("3_pc_small")
+	remote.size = Vector2(420, 400)
 	await _copy_paste("harbor27", form.field())
 	await _press(KEY_ENTER)
 	await _shoot("4_pc_inside")
 	print("ПК: вошли — ", _desktop.terminal.session.has_connection())
 
+	await _abroad()
 	_view.submit("dc")
 	_view.submit("clear")
 	_view.submit("connect 203.0.113.31")
@@ -75,6 +78,21 @@ func _ready() -> void:
 	print("Сервер: вошли — ", _desktop.terminal.session.has_connection())
 	DisplayServer.clipboard_set(clipboard)
 	get_tree().quit()
+
+
+## Тот же вход на ПК, где часы на 12 часов впереди. В данных такого узла пока нет — сдвиг ставим здесь.
+func _abroad() -> void:
+	_view.submit("dc")
+	Clock.set_time(1, 21 * 60 + 40)
+	var net: Network = _desktop.terminal.net
+	net.definition("node_training_pc")["time_shift"] = 12
+	net.definition("node_training_pc")["desktop"]["wallpaper"] = "#5a3340"
+	DebugCommands.run('effect {"reveal_node": {"node": "node_training_pc", "open": ["svc_login"], "user": "tanaka", "password": "lantern58"}}')
+	_view.submit("connect 10.0.0.7")
+	await _shoot("8_abroad")
+	(_desktop.window_of("remote").body.get_child(0) as RemoteSession).lock_form().field().text = "lantern58"
+	await _press(KEY_ENTER)
+	await _shoot("9_abroad_inside")
 
 
 ## Выделить последнее вхождение слова в access.txt, Ctrl+C, встать в поле, Ctrl+V.

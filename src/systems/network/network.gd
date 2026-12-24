@@ -87,6 +87,12 @@ func device_of(node_id: String) -> String:
 	return str(definition(node_id).get("device", DEFAULT_DEVICE))
 
 
+## Насколько часы узла опережают часы героя, в минутах (`time_shift` в часах, network.md, «Местное
+## время узла»). Нет поля — тот же часовой пояс.
+func time_shift(node_id: String) -> int:
+	return roundi(float(definition(node_id).get("time_shift", 0.0)) * 60.0)
+
+
 # --- Адресная книга ----------------------------------------------------------
 
 func is_known(node_id: String) -> bool:

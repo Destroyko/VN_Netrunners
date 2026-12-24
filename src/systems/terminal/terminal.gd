@@ -265,11 +265,10 @@ func now() -> int:
 func prompt() -> String:
 	_sync()
 	if not _login.is_empty():
-		# Учётная запись из заказа: сначала имя, потом пароль — чей и на каком узле, как у ssh.
-		if login_asks_name():
-			return Loc.t("имя пользователя: ") if not _login.has("user") \
-				else Loc.t("пароль для %s@%s: ") % [_login["user"], _login["address"]]
-		return Loc.t("пароль: ")
+		# Учётная запись из заказа: чей пароль и на каком узле, как у ssh. Сервер сначала спросит имя.
+		if _login.has("user"):
+			return Loc.t("пароль для %s@%s: ") % [_login["user"], _login["address"]]
+		return Loc.t("имя пользователя: ") if login_asks_name() else Loc.t("пароль: ")
 	var where: String = "home"
 	if is_remote():
 		where = str(net.definition(node_id()).get("address", node_id()))
@@ -355,6 +354,9 @@ func save_edit(node: String, path: String, text: String) -> TermResult:
 
 func begin_login(node: String, service: String) -> void:
 	_login = {"node": node, "service": service, "address": str(net.definition(node).get("address", ""))}
+	# Пользователь у ПК свой, он назван на экране входа: игрок вводит только пароль.
+	if service == NodeAccess.CLIENT_LOGIN and net.has_graphical_session(node):
+		_login["user"] = net.access.login_user(node)
 
 
 func login_pending() -> bool:
@@ -366,18 +368,14 @@ func password_pending() -> bool:
 	return login_pending() and (not login_asks_name() or _login.has("user"))
 
 
-## Вход по учётной записи из заказа: игрок вводит имя и пароль. После взлома имя уже известно.
+## Имя вводит игрок: учётная запись из заказа на устройстве без экрана (сервер, роутер).
 func login_asks_name() -> bool:
-	return str(_login.get("service", "")) == NodeAccess.CLIENT_LOGIN
-
-
-## Окно входа шлёт имя и пароль вместе: забыть имя, которое успели набрать в консоли.
-func restart_login() -> void:
-	_login.erase("user")
+	return str(_login.get("service", "")) == NodeAccess.CLIENT_LOGIN \
+		and not net.has_graphical_session(str(_login["node"]))
 
 
 ## Ответ на «имя пользователя:» и «пароль:». Пустая строка (или dc) — отказ от входа. Верное слово —
-## вход, как после connect. Неверное — «доступ запрещён», сервер спрашивает снова, с имени: что
+## вход, как после connect. Неверное — «доступ запрещён», узел спрашивает снова, сервер — с имени: что
 ## именно не подошло, он не говорит.
 func _attempt_login(text: String, result: TermResult) -> TermResult:
 	var node: String = str(_login["node"])
@@ -392,7 +390,8 @@ func _attempt_login(text: String, result: TermResult) -> TermResult:
 		return result
 	var service: String = str(_login["service"])
 	if not net.access.try_password(node, service, text, str(_login.get("user", ""))):
-		restart_login()
+		if login_asks_name():
+			_login.erase("user")
 		result.add(Loc.t("доступ запрещён"))
 		# Опечатка в пароле из письма времени не стоит: это не взлом.
 		if service != NodeAccess.CLIENT_LOGIN:
