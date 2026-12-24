@@ -2,7 +2,8 @@ class_name RemoteSession
 extends Control
 ## Удалённый сеанс — трансляция рабочего стола цели в окне, как в Radmin (docs/tech/desktop-layout.md,
 ## «Удалённый сеанс»). У цели обычная ОС: стол, обои, иконки, без консоли и хакерского софта.
-## Сначала экран блокировки (как Win+L): имя пользователя и поле пароля. После входа — стол цели;
+## Сначала экран блокировки (как Win+L): поле пароля и имя — готовое после взлома, поле для
+## учётной записи из заказа. После входа — стол цели;
 ## «Проводник» открывается окном внутри трансляции.
 ##
 ## Правил здесь нет: пароль уходит в терминал (`submit`), файлы читает `FileBrowser`, а что разрешено
@@ -28,7 +29,7 @@ var _windows: Control
 var _clock: Label
 
 
-## `submit(text) -> String` — ввести пароль: пусто — вошли, иначе текст ошибки.
+## `submit(user, password) -> String` — войти: пусто — вошли, иначе текст ошибки.
 func setup(
 	shared_terminal: Terminal, node: String, host: String, desk: Dictionary, submit: Callable,
 	run: Callable = Callable()
@@ -68,7 +69,7 @@ func _show_lock() -> void:
 	style.set_content_margin_all(14)
 	panel.add_theme_stylebox_override("panel", style)
 	_lock.add_child(panel)
-	panel.add_child(LoginForm.create(str(_desk.get("user", "user")), _submit))
+	panel.add_child(LoginForm.create(str(_desk.get("user", "user")), terminal.login_asks_name(), _submit))
 
 
 func lock_form() -> LoginForm:

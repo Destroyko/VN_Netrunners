@@ -49,8 +49,8 @@ func open(request: Dictionary, view: TerminalView) -> void:
 	window.set_flush(true, true)
 	window.body.add_child(session)
 	_view = view
-	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(text: String) -> String:
-		view.submit(text)
+	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(user: String, password: String) -> String:
+		view.submit_login(user, password)
 		return "" if not _terminal.login_pending() else Loc.t("доступ запрещён"), run_command)
 	_desktop.attach_window(window, Vector2(560, 400))
 
@@ -127,12 +127,12 @@ func sync() -> void:
 		session.refresh()
 
 
-## Стол цели из данных узла (`desktop`): имя пользователя, обои, иконки. Чего нет — по умолчанию.
+## Стол цели из данных узла (`desktop`): имя пользователя (заказ может дать своё), обои, иконки. Чего нет — по умолчанию.
 ## Это данные для интерфейса, поэтому они читаются здесь, а не в сети.
 static func desktop_of(net: Network, node_id: String) -> Dictionary:
 	var def: Dictionary = net.definition(node_id).get("desktop", {}) as Dictionary
 	return {
-		"user": str(def.get("user", "user")),
+		"user": net.access.login_user(node_id),
 		"wallpaper": str(def.get("wallpaper", "#24476b")),
 		"apps": (def.get("apps", ["files"]) as Array).duplicate(),
 	}

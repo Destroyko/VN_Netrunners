@@ -91,6 +91,14 @@ static func reveal_open(value: Variant) -> Array:
 	return []
 
 
+## Учётная запись из заказа {user, password}; пусто — пароля нет, узел пускает сразу.
+static func reveal_login(value: Variant) -> Dictionary:
+	if not value is Dictionary or str((value as Dictionary).get("password", "")).is_empty():
+		return {}
+	var data: Dictionary = value as Dictionary
+	return {"user": str(data.get("user", "")), "password": str(data["password"])}
+
+
 ## Все узлы, которые открывают эффекты reveal_node где-то в данных (квесты, триггеры,
 ## on_hacked узлов). Нужно валидатору: такой узел не должен находиться через scan.
 static func collect_revealed(data: Variant, found: Dictionary) -> void:
@@ -259,11 +267,12 @@ static func _apply_one(type: String, value: Variant) -> bool:
 			# Формат: {"reveal_node": "node_x"} или {"reveal_node": {"node": "node_x", "open": ["svc_login"], "admin": true}}.
 			# Заказ даёт адрес и, если клиент знает логины, открывает часть сервисов заранее;
 			# "admin": логин администратора — на узле сразу с правами.
+			# "user" и "password": учётная запись — имя и пароль при входе вводит игрок.
 			var target: String = reveal_target(value)
 			var net: Network = Network.for_game()
 			var now: int = net.abs_minute(GameState.day, GameState.minute)
 			var admin: bool = value is Dictionary and bool((value as Dictionary).get("admin", false))
-			if not net.reveal(target, reveal_open(value), now, admin):
+			if not net.reveal(target, reveal_open(value), now, admin, reveal_login(value)):
 				push_error("Effects: reveal_node: нет такого узла: '%s'" % target)
 				return false
 			return true

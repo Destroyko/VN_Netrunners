@@ -27,6 +27,10 @@ func sync() -> void:
 	var target: String = _terminal.session.target_id()
 	if not target.is_empty() and target != _last_target:
 		open_map()
+		# Узел спросил пароль — экран входа над картой, иначе она его закрывает.
+		var remote: DesktopWindow = _desktop.window_of(RemoteWindows.APP_ID)
+		if remote != null and _terminal.login_pending():
+			_desktop.focus(remote)
 	_last_target = target
 	var defense: DesktopWindow = _desktop.window_of(DEFENSE_APP)
 	if defense != null:

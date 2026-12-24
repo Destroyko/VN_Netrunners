@@ -7,6 +7,9 @@ extends RefCounted
 ## Вынесено из `Network` (технический разбор 16.11.2026): сеть — это граф, адреса и доступность,
 ## а здесь — что игрок успел сделать с узлом. Состояние — в том же словаре сейва, что у сети.
 
+## Вместо id сервиса, когда узел ждёт пароль учётной записи из заказа (`set_client_login`).
+const CLIENT_LOGIN: String = "client_login"
+
 var _net: Network
 
 
@@ -95,21 +98,71 @@ func password_of(node_id: String, service_id: String) -> String:
 	return str((passwords.get(service_id, {}) as Dictionary).get("word", ""))
 
 
-## Сервис, пароль которого добыт, но ещё не введён (пусто — вводить нечего). Сервисы, открытые
-## заказом («клиент дал логин»), пароля не требуют: слова у них нет.
+## Чей пароль ждёт узел: сервис, пароль которого добыт, но ещё не введён, или `CLIENT_LOGIN` —
+## учётная запись из заказа. Пусто — вводить нечего. Заказ без пароля («клиент дал логин») пускает сразу.
 func pending_login(node_id: String, now: int) -> String:
 	var passwords: Dictionary = _net.peek_node(node_id).get("passwords", {}) as Dictionary
+	var inside: bool = false
 	for service_id: String in passwords.keys():
-		var record: Dictionary = passwords[service_id] as Dictionary
-		if not bool(record.get("entered", false)) and is_cracked(node_id, service_id, now):
+		if not is_cracked(node_id, service_id, now):
+			continue
+		if not bool((passwords[service_id] as Dictionary).get("entered", false)):
 			return service_id
-	return ""
+		inside = true
+	# Игрок уже вошёл по перехваченному паролю — второй раз, паролем из письма, не спрашиваем.
+	var login: Dictionary = client_login(node_id)
+	return "" if inside or login.is_empty() or bool(login.get("entered", false)) else CLIENT_LOGIN
 
 
 func enter_password(node_id: String, service_id: String) -> void:
 	var passwords: Dictionary = _net.peek_node(node_id).get("passwords", {}) as Dictionary
 	if passwords.has(service_id):
 		(passwords[service_id] as Dictionary)["entered"] = true
+
+
+## Заказ дал учётную запись: имя и пароль игрок вводит сам. Это не взлом: сброс защиты
+## её не трогает. Та же запись второй раз (повтор эффекта) введённый пароль не забывает.
+func set_client_login(node_id: String, user: String, password: String) -> void:
+	var known: Dictionary = client_login(node_id)
+	if str(known.get("user", "")) == user and str(known.get("password", "")) == password:
+		return
+	_net.node_entry(node_id)["login"] = {"user": user, "password": password, "entered": false}
+
+
+## Учётная запись из заказа {user, password, entered} или пустой словарь.
+func client_login(node_id: String) -> Dictionary:
+	return _net.peek_node(node_id).get("login", {}) as Dictionary
+
+
+## Чей это стол: имя из заказа, иначе — хозяин стола из данных узла.
+func login_user(node_id: String) -> String:
+	var user: String = str(client_login(node_id).get("user", ""))
+	if not user.is_empty():
+		return user
+	return str((_net.definition(node_id).get("desktop", {}) as Dictionary).get("user", "user"))
+
+
+## Игрок ввёл пароль. Ждали учётную запись (`CLIENT_LOGIN`) — должно совпасть и имя `user`. После
+## взлома имя не спрашивают, а подходит и перехваченный пароль, и пароль из заказа: оба верные.
+func try_password(node_id: String, service_id: String, text: String, user: String = "") -> bool:
+	var typed: String = _plain(text)
+	if typed.is_empty():
+		return false
+	var login: Dictionary = client_login(node_id)
+	if service_id == CLIENT_LOGIN and _plain(user) != _plain(str(login.get("user", ""))):
+		return false
+	var by_order: bool = typed == _plain(str(login.get("password", "")))
+	if not by_order and typed != _plain(password_of(node_id, service_id)):
+		return false
+	if by_order:
+		login["entered"] = true
+	enter_password(node_id, service_id)
+	return true
+
+
+## Регистр и «ё» не важны: имя и пароль переписывают из письма руками.
+static func _plain(text: String) -> String:
+	return text.strip_edges().to_lower().replace("ё", "е")
 
 
 ## `rootstep` поднял права на узле: они держатся и после `dc`, пока цель не перенастроила защиту

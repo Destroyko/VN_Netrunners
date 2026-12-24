@@ -34,6 +34,7 @@ func test_login_window_opens_and_lets_in_with_the_password() -> void:
 	assert_not_null(login, "открылась трансляция")
 	var form: LoginForm = (login.body.get_child(0) as RemoteSession).lock_form()
 	assert_not_null(form, "сначала экран блокировки")
+	assert_null(form.name_field(), "после взлома имя уже подставлено")
 	form.field().text = "неверно"
 	form.try_login()
 	assert_eq(form.note_text(), "доступ запрещён")
@@ -129,6 +130,37 @@ func test_entry_by_a_client_login_opens_the_desktop_unlocked() -> void:
 	var remote: DesktopWindow = desktop.window_of("remote")
 	assert_not_null(remote)
 	assert_false((remote.body.get_child(0) as RemoteSession).is_locked())
+
+
+func test_entry_with_a_password_from_the_order() -> void:
+	Effects.apply({"reveal_node": {"node": "node_training_pc", "open": ["svc_login"], "user": "dana", "password": "harbor27"}})
+	var desktop: Desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+	add_child_autofree(desktop)
+	await wait_frames(2)
+	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
+	view.submit("connect 10.0.0.7")
+	await wait_frames(2)
+	var session: RemoteSession = desktop.window_of("remote").body.get_child(0) as RemoteSession
+	var form: LoginForm = session.lock_form()
+	assert_not_null(form, "экран блокировки")
+	assert_eq(form.name_field().text, "", "имя вводит игрок")
+	assert_true(desktop.window_of("remote").is_focused, "экран входа над картой сети")
+	form.field().text = "harbor27"
+	form.try_login()
+	assert_true(session.is_locked(), "без имени не отправляем")
+	# Имя уже набрали в консоли — окно всё равно входит своими двумя полями.
+	view.submit("owen")
+	form.name_field().text = "dana"
+	form.field().text = "harbor72"
+	form.try_login()
+	assert_eq(form.note_text(), "доступ запрещён")
+	assert_true(session.is_locked())
+	assert_eq(form.name_field().text, "dana", "имя осталось")
+	form.field().text = "harbor27"
+	form.try_login()
+	await wait_frames(2)
+	assert_false(session.is_locked(), "виден стол цели")
+	assert_false(view.output_text().contains("harbor"), "пароль в консоли не печатается")
 
 
 # --- Проводник в трансляции: меню как в Windows ------------------------------------

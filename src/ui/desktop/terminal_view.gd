@@ -329,12 +329,22 @@ func submit(line: String) -> TermResult:
 		return terminal.execute(line)
 	_history_pos = -1
 	# Пароль не печатается и не пишется в журнал — как в настоящей консоли.
-	var shown: String = "" if terminal.login_pending() else line
+	var secret: bool = terminal.password_pending()
+	var shown: String = "" if secret else line
 	_print_bbcode(_paint.prompt(_prompt_text) + _paint.command(shown))
-	SessionLog.write("term", _prompt_text + (shown if not terminal.login_pending() else "***"))
+	SessionLog.write("term", _prompt_text + ("***" if secret else shown))
 	var result: TermResult = terminal.execute(line)
 	show_result(result)
 	return result
+
+
+## Имя и пароль из окна входа — те же две строки, что игрок набрал бы здесь.
+func submit_login(user: String, password: String) -> void:
+	if terminal.login_asks_name():
+		terminal.restart_login()
+		_refresh()
+		submit(user)
+	submit(password)
 
 
 func _on_submitted(text: String) -> void:
@@ -348,6 +358,10 @@ func _on_submitted(text: String) -> void:
 func _on_entry_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed:
+		return
+	# Идёт вход: дополнение напечатало бы пароль на экран, а история подставила бы команду.
+	if terminal.login_pending() and [KEY_TAB, KEY_UP, KEY_DOWN].has(key.keycode):
+		_entry.accept_event()
 		return
 	match key.keycode:
 		KEY_TAB:
@@ -458,7 +472,7 @@ func output_text() -> String:
 ## Приглашение и индикатор трейса после каждой команды.
 func _refresh() -> void:
 	_prompt_text = terminal.prompt()
-	_entry.secret = terminal.login_pending()
+	_entry.secret = terminal.password_pending()
 	_redraw_line()
 	_refresh_trace()
 

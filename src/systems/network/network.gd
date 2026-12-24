@@ -131,14 +131,19 @@ func book_entry(node_id: String) -> Dictionary:
 
 ## Заказ выдал игроку точку входа: адрес попадает в книгу, а клиент ещё и называет, что это
 ## за узел, и может дать «логины» — сервисы, которые он знает и открывает заранее
-## (network.md, «Как игрок попадает в сеть»). Возвращает false, если такого узла нет.
-func reveal(node_id: String, open_services: Array, now: int, admin_login: bool = false) -> bool:
+## (network.md, «Как игрок попадает в сеть»). `login` {user, password} — учётная запись: при входе
+## узел спросит имя и пароль; пусто — пускает сразу. Возвращает false, если такого узла нет.
+func reveal(
+	node_id: String, open_services: Array, now: int, admin_login: bool = false, login: Dictionary = {}
+) -> bool:
 	if not has_node_def(node_id):
 		return false
 	mark_known(node_id)
 	_entry(node_id)["probed"] = true
 	if admin_login:
 		_entry(node_id)["admin_login"] = true
+	if not login.is_empty():
+		access.set_client_login(node_id, str(login.get("user", "")), str(login["password"]))
 	for service_id: Variant in open_services:
 		if not service(node_id, str(service_id)).is_empty():
 			access.mark_cracked(node_id, str(service_id), now)

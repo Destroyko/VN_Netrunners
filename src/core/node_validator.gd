@@ -303,6 +303,28 @@ static func check_reveal(where: String, value: Variant, nodes: Dictionary) -> Pa
 			problems.append(
 				"%s: reveal_node открывает несуществующий сервис '%s' узла %s" % [where, service_id, node_id]
 			)
+	problems.append_array(_check_login(where, value, nodes[node_id] as Dictionary))
+	return problems
+
+
+## Учётная запись в reveal_node: пароль, который можно ввести, и дверь, которая его спросит.
+static func _check_login(where: String, value: Variant, node: Dictionary) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	if not value is Dictionary:
+		return problems
+	var data: Dictionary = value as Dictionary
+	if not data.has("password"):
+		if data.has("user"):
+			problems.append("%s: в reveal_node есть user, но нет password" % where)
+		return problems
+	# Игрок вводит и имя, и пароль. Число из JSON стало бы «1234.0», пустая строка и dc в консоли
+	# отменяют вход.
+	for field: String in ["user", "password"]:
+		var text: Variant = data.get(field, "")
+		if not text is String or str(text).strip_edges() != str(text) or ["", "dc"].has(str(text).to_lower()):
+			problems.append("%s: %s в reveal_node — непустая строка без пробелов по краям и не «dc»" % [where, field])
+	if int(node.get("required_services", 0)) > 0 and Effects.reveal_open(data).is_empty():
+		problems.append("%s: password в reveal_node без open — узел не пустит к вводу пароля" % where)
 	return problems
 
 

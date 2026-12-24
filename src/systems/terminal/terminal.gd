@@ -76,7 +76,8 @@ var _local_pending: Dictionary = {}
 ## Головоломка, которую открыли программой: {"service", "kind", "difficulty", "node"}.
 var _puzzle: Dictionary = {}
 var _line: String = ""
-## Сервер спросил пароль (как ssh): {"node", "service", "address"}; пусто — не спрашивает.
+## Сервер спросил пароль (как ssh): {"node", "service", "address"}; пусто — не спрашивает. Учётная
+## запись из заказа — ещё и "user": имя, которое игрок уже ввёл (нет ключа — ждём имя).
 var _login: Dictionary = {}
 ## Лишние минуты трейса за «громкие» действия на узле с анализом действий; списываются в spend.
 var _ids_extra: int = 0
@@ -264,6 +265,10 @@ func now() -> int:
 func prompt() -> String:
 	_sync()
 	if not _login.is_empty():
+		# Учётная запись из заказа: сначала имя, потом пароль — чей и на каком узле, как у ssh.
+		if login_asks_name():
+			return Loc.t("имя пользователя: ") if not _login.has("user") \
+				else Loc.t("пароль для %s@%s: ") % [_login["user"], _login["address"]]
 		return Loc.t("пароль: ")
 	var where: String = "home"
 	if is_remote():
@@ -356,8 +361,24 @@ func login_pending() -> bool:
 	return not _login.is_empty()
 
 
-## Ответ на «пароль:». Пустая строка (или dc) — отказ от входа. Верное слово — вход, как после
-## connect. Неверное — «доступ запрещён», сервер спрашивает снова.
+## Ждём именно пароль (его не печатают). Имя пользователя видно, как обычный ввод.
+func password_pending() -> bool:
+	return login_pending() and (not login_asks_name() or _login.has("user"))
+
+
+## Вход по учётной записи из заказа: игрок вводит имя и пароль. После взлома имя уже известно.
+func login_asks_name() -> bool:
+	return str(_login.get("service", "")) == NodeAccess.CLIENT_LOGIN
+
+
+## Окно входа шлёт имя и пароль вместе: забыть имя, которое успели набрать в консоли.
+func restart_login() -> void:
+	_login.erase("user")
+
+
+## Ответ на «имя пользователя:» и «пароль:». Пустая строка (или dc) — отказ от входа. Верное слово —
+## вход, как после connect. Неверное — «доступ запрещён», сервер спрашивает снова, с имени: что
+## именно не подошло, он не говорит.
 func _attempt_login(text: String, result: TermResult) -> TermResult:
 	var node: String = str(_login["node"])
 	if text.is_empty() or text.to_lower() == "dc" or session.target_id() != node:
@@ -366,13 +387,17 @@ func _attempt_login(text: String, result: TermResult) -> TermResult:
 		if text.to_lower() == "dc":
 			return _dispatch("dc", false, result)
 		return result
-	var service: String = str(_login["service"])
-	var word: String = net.access.password_of(node, service)
-	if word.is_empty() or text.to_lower().replace("ё", "е") != word:
-		result.add(Loc.t("доступ запрещён"))
-		spend(minutes_of("terminal_command"), result)
+	if not password_pending():
+		_login["user"] = text
 		return result
-	net.access.enter_password(node, service)
+	var service: String = str(_login["service"])
+	if not net.access.try_password(node, service, text, str(_login.get("user", ""))):
+		restart_login()
+		result.add(Loc.t("доступ запрещён"))
+		# Опечатка в пароле из письма времени не стоит: это не взлом.
+		if service != NodeAccess.CLIENT_LOGIN:
+			spend(minutes_of("terminal_command"), result)
+		return result
 	var address: String = str(_login["address"])
 	_login = {}
 	_network.connect_to(PackedStringArray([address]), result)
