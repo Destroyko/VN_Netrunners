@@ -13,7 +13,8 @@ extends Node
 const SOUND: String = "res://assets/audio/sfx_ui_click.wav"
 const MOUSE_SOUNDS: PackedStringArray = ["res://assets/audio/sfx_mouse_click_1.wav",
 	"res://assets/audio/sfx_mouse_click_2.wav", "res://assets/audio/sfx_mouse_click_3.wav"]
-## Запись громче мягкого щелчка.
+## Рядом с живыми записями мягкий щелчок выделялся (разработчик, 24.12.2026): теперь он не громче мыши.
+const CLICK_DB: float = -7.0
 const MOUSE_DB: float = -4.0
 ## Окно или папка открылись; закрытие — та же запись чуть ниже тоном.
 const CLOSE_PITCH: float = 0.88
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.stream = load(SOUND) as AudioStream
 	_player.max_polyphony = 2
+	_player.volume_db = CLICK_DB
 	_player.bus = AppSettings.BUS_INTERFACE
 	add_child(_player)
 	for path: String in MOUSE_SOUNDS:
