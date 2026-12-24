@@ -60,6 +60,22 @@ func test_menu_panel_fills_left_side_and_holds_rows() -> void:
 		assert_lt(rows.end.y, 720.0, "по высоте помещается: " + path)
 
 
+func test_menu_city_follows_the_last_save() -> void:
+	assert_eq(MenuPanel.city_folder_at(23 * 60), CityBackdrop.FOLDER_NIGHT)
+	assert_eq(MenuPanel.city_folder_at(3 * 60), CityBackdrop.FOLDER_NIGHT)
+	for hour: int in [8, 14, 20]:
+		assert_eq(MenuPanel.city_folder_at(hour * 60), CityBackdrop.FOLDER_MENU, "%d:00 — закат" % hour)
+	SaveSystem.dir = "user://test_saves_city"
+	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
+	assert_eq(MenuPanel.city_folder(), CityBackdrop.FOLDER_MENU, "сейвов нет — закат")
+	Clock.set_time(2, 23 * 60)
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	var night_ready: bool = CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT)
+	assert_eq(MenuPanel.city_folder(), CityBackdrop.FOLDER_NIGHT if night_ready else CityBackdrop.FOLDER_MENU)
+	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
+	SaveSystem.dir = SaveSystem.DEFAULT_DIR
+
+
 func test_continue_is_disabled_until_saves_exist() -> void:
 	# Свой пустой каталог: настоящие сохранения разработчика тест не видит и не трогает.
 	SaveSystem.dir = "user://test_saves_menu"

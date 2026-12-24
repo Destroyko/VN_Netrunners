@@ -76,7 +76,7 @@ func _ready() -> void:
 	_bar.max_value = maxf(1.0, float(_paths.size()))
 	for path: String in _paths:
 		ResourceLoader.load_threaded_request(path)
-	CityBackdrop.request()
+	CityBackdrop.request(MenuPanel.city_folder())
 	_status.text = Loc.t("Загрузка…")
 
 

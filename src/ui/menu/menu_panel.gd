@@ -43,7 +43,7 @@ static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, 
 	panel._narrow = narrow
 	# До добавления в дерево: от города зависит вид самой панели.
 	if backdrop:
-		panel._city = CityBackdrop.new()
+		panel._city = CityBackdrop.create(city_folder())
 	screen.add_child(panel)
 	screen.move_child(panel, rows.get_index())
 	if backdrop:
@@ -59,6 +59,18 @@ static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, 
 		back.add_child(panel._city)
 		EventBus.settings_changed.connect(panel._apply_settings)
 	return panel
+
+
+## Какой город за меню: последний сейв сделан ночью — ночной, в остальное время суток и без сейвов — закат.
+static func city_folder() -> String:
+	var saves: Array = SaveSystem.list()
+	if saves.is_empty() or not CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT):
+		return CityBackdrop.FOLDER_MENU
+	return city_folder_at(int(((saves[0] as Dictionary)["meta"] as Dictionary).get("minute", 12 * 60)))
+
+
+static func city_folder_at(minute: int) -> String:
+	return CityBackdrop.FOLDER_NIGHT if Clock.time_of_day(minute) == "night" else CityBackdrop.FOLDER_MENU
 
 
 func _ready() -> void:
