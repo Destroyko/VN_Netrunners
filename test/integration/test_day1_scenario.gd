@@ -1,6 +1,6 @@
 extends GutTest
-## Пролог и первый день целиком, на настоящих данных: авария → палата → приезд → знакомство →
-## комната → ПК с ошибкой → флешка → установка → возврат → сон (docs/story/script/act0-intro.md,
+## Пролог и первый день целиком, на настоящих данных: рассказ героя → приезд → знакомство →
+## комната → ПК с ошибкой → флешка → установка → возврат → сон (docs/story/script/act0-intro-short.md,
 ## act1-jane-introduction.md, act1-day1-jane-usb.md). Комната — настоящая сцена, стол — заменён событием.
 
 const FLASH: String = "item_flash_backup"
@@ -79,14 +79,8 @@ func _said() -> String:
 	return str(DialogueManager.current.node().get("text", ""))
 
 
-## Прежний пролог с медсестрой — как его запускает разработчик: консолью на первом экране.
-func _old_prologue() -> void:
-	DebugCommands.run("dialogue dlg_intro")
-
-
 func _until_pc_error() -> void:
-	_old_prologue()
-	_read("dlg_intro")
+	_read("dlg_intro_short")
 	_open_room()
 	_read("dlg_day1_meet")
 	_go("loc_room")
@@ -186,19 +180,13 @@ func test_first_entry_never_shows_the_settled_room() -> void:
 
 
 func test_prologue_and_first_day() -> void:
-	_old_prologue()
-	_read("dlg_intro")
-	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
+	_read("dlg_intro_short")
 	assert_eq(Locations.current(), "loc_corridor_arrival")
 	assert_eq([GameState.day, GameState.minute], [1, 16 * 60], "приехал в четыре часа дня")
 	_open_room()
 	assert_eq(CharacterNames.display("roommate"), "???", "ещё не знакомы")
-	DialogueManager.advance()
-	DialogueManager.advance()
-	DialogueManager.advance()
-	assert_false(DialogueManager.current.has_input(), "имя уже ввели медсестре")
-	assert_eq(_said(), "Ага. Я {name_hero}.")
 	_read("dlg_day1_meet")
+	assert_eq(str(GameState.get_var_or("hero.name", "")), "Макс")
 	assert_true(CharacterNames.is_known("roommate"))
 	assert_eq(_stage(), "to_room")
 
@@ -260,23 +248,6 @@ func test_prologue_and_first_day() -> void:
 	assert_eq(_playing(), "dlg_day2_mom_call", "утром звонит мама")
 	assert_false(GameState.has_flag(Gates.SLEEP_NOW), "дальше кровать снова с будильником")
 	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "утром стол открыт")
-
-
-func test_nurse_is_heard_but_not_shown() -> void:
-	_old_prologue()
-	var heard: int = 0
-	for i: int in 200:
-		if _playing() != "dlg_intro":
-			break
-		if str(DialogueManager.current.node().get("speaker", "")) == "nurse":
-			heard += 1
-			assert_eq(DialogueManager.current.stage, "", "спрайта медсестры пока нет")
-			assert_false(bool(DialogueOverlay.portrait_shown()), "и плашки вместо него тоже")
-		if DialogueManager.current.node().has("input"):
-			DialogueManager.submit("Макс")
-		else:
-			DialogueManager.advance()
-	assert_gt(heard, 5)
 
 
 func test_voice_from_behind_the_door_has_no_sprite() -> void:

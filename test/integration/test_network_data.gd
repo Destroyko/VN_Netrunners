@@ -30,12 +30,11 @@ func test_router_leads_to_the_training_pc() -> void:
 	var ids: Array[String] = []
 	for entry: Dictionary in net.scan("node_home_router"):
 		ids.append(str(entry["id"]))
-	assert_true(ids.has("node_training_pc"), "адрес из письма соседки находится через scan")
+	assert_true(ids.has("node_training_pc"), "учебный ПК находится через scan")
 	assert_true(ids.has(Network.HOME_ID))
 
 
-func test_neighbours_address_from_the_mail_is_the_training_pc() -> void:
-	# В /home/mail/sosedka.txt лежит адрес для тренировки: он обязан существовать в данных.
+func test_training_address_exists() -> void:
 	assert_eq(net.id_by_address("10.0.0.7"), "node_training_pc")
 
 

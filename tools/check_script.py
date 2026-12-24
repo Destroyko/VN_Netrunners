@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "docs/story/script"
-WHO = {"ГЕРОЙ": "hero", "МЕДСЕСТРА": "nurse", "ДЖЕЙН": "roommate", "МАМА": "mother", "ХОЗЯИН": "landlord"}
+WHO = {"ГЕРОЙ": "hero", "ДЖЕЙН": "roommate", "МАМА": "mother", "ХОЗЯИН": "landlord"}
 LINE = re.compile(r"(%s)(?: \(([^)]*)\))?: (.+)$" % "|".join(WHO))
 
 

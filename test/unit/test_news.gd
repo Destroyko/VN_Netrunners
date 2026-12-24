@@ -43,21 +43,19 @@ func test_day_started_publishes_background() -> void:
 
 
 func test_scheduled_consequence_comes_with_delay() -> void:
-	Effects.apply({"schedule_news": {"id": "news_project_closed", "delay_days": 1}})
+	Effects.apply({"schedule_news": {"id": "news_crime", "delay_days": 1}})
 	assert_eq(News.published().size(), 0, "сразу новости нет")
 	News.publish_due(1)
 	assert_eq(News.published().size(), 0, "в тот же день ещё нет")
 	News.publish_due(2)
-	assert_true(_published.has("news_project_closed"), "на следующий день — пришла")
+	assert_true(_published.has("news_crime"), "на следующий день — пришла")
 
 
 func test_quest_outcome_news_reaches_feed_next_morning() -> void:
-	# Заказ 5 в исходе done планирует новость-последствие.
-	Quests.definition("side_job_5")  # прогрев кэша данных
-	Effects.apply({"schedule_news": {"id": "news_project_closed", "delay_days": 1}})
+	Effects.apply({"schedule_news": {"id": "news_crime", "delay_days": 1}})
 	Clock.advance(DAY)  # day_started(2) → publish_due + фоновая
 	var ids: Array = News.published().map(func(e: Dictionary) -> String: return str(e["id"]))
-	assert_true(ids.has("news_project_closed"))
+	assert_true(ids.has("news_crime"))
 
 
 func test_feed_newest_first_and_unread_count() -> void:

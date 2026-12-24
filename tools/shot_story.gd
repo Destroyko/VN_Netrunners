@@ -1,7 +1,7 @@
 extends Node
 ## Проход пролога и первого дня в настоящем окне, со снимком каждой реплики:
-##   godot --path . res://tools/shot_story.tscn [-- old]
-## `old` — с прежним прологом (dlg_intro); `intro` — только пролог, до первой реплики в квартире;
+##   godot --path . res://tools/shot_story.tscn [-- intro]
+## `intro` — только пролог, до первой реплики в квартире;
 ## `arrival` — пролог и заселение, до обжитой комнаты; `visit` — сразу визит к соседке за флешкой;
 ## `day2` — сразу второй день, от звонка мамы до сна; `evening` — от расстановки вещей до сна первого дня.
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
@@ -44,12 +44,8 @@ func _run() -> void:
 		await _visit()
 		_finish()
 		return
-	var old: bool = OS.get_cmdline_user_args().has("old")
-	if old:
-		DialogueManager.drop()
-		DialogueManager.request("dlg_intro")
 	if not evening:
-		await _read("dlg_intro" if old else "dlg_intro_short")
+		await _read("dlg_intro_short")
 		if OS.get_cmdline_user_args().has("intro"):
 			await _wait(1.0)
 			await _shot("meet")

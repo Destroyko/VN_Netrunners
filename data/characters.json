@@ -56,13 +56,6 @@
     "portrait": "landlord",
     "color": "#8a9bb0"
   },
-  "_note_nurse": "voice_only — только голос: подпись и реплика без спрайта и плашки (docs/story/script/act0-intro.md).",
-  "nurse": {
-    "name": "Медсестра",
-    "portrait": "",
-    "voice_only": true,
-    "color": "#9cc7c2"
-  },
   "mother": {
     "name": "{name_mother}",
     "portrait": "mother",

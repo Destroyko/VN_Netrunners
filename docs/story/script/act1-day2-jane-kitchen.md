@@ -2,7 +2,7 @@
 
 # День 2. Утро на кухне
 
-После [звонка мамы](act1-day2-mom-call.md). Биты — [«День 2»](../main-arc.md), [кухонные сцены](../act1.md), [завязка](../premise.md).
+После [звонка мамы](act1-day2-mom-call.md). Биты — [«День 2»](../main-arc.md), [завязка](../premise.md).
 Персонажи — [герой](../../characters/protagonist.md), [Джейн](../../characters/roommate.md).
 
 ## Кухня

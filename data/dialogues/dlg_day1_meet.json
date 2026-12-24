@@ -19,29 +19,13 @@
       "text": "Привет.",
       "next": "l03"
     },
-    "named": {
-      "_note": "Имя уже введено в прологе с медсестрой — герой просто называет его; иначе ввод и переспрос.",
-      "branch": [
-        {
-          "requires": [
-            {
-              "flag": "quest.main_settling.name_asked"
-            }
-          ],
-          "next": "l04"
-        },
-        {
-          "next": "l03_name"
-        }
-      ]
-    },
     "l03": {
       "speaker": "roommate",
       "emotion": "neutral",
       "text": "Ты, получается, новый сосед?",
       "image": "res://assets/backgrounds/intro/bg_corridor_arrival.png",
       "blur": true,
-      "next": "named"
+      "next": "l03_name"
     },
     "l03_name": {
       "speaker": "hero",
@@ -104,12 +88,6 @@
           "next": "again"
         }
       ]
-    },
-    "l04": {
-      "_twin": "Только после прежнего пролога (имя уже введено); в сценарии — в заметках к вычитке.",
-      "speaker": "hero",
-      "text": "Ага. Я {name_hero}.",
-      "next": "l05"
     },
     "l05": {
       "speaker": "roommate",

@@ -2476,10 +2476,6 @@ msgstr ""
 msgid "Сосед снизу"
 msgstr ""
 
-#: res://data/characters.json
-msgid "Медсестра"
-msgstr ""
-
 #: res://data/credits.json
 msgid "рабочее название"
 msgstr ""
@@ -2607,10 +2603,6 @@ msgstr ""
 
 #: res://data/dialogues/dlg_day1_meet.json
 msgid "А, {name_hero}. Теперь правильно?"
-msgstr ""
-
-#: res://data/dialogues/dlg_day1_meet.json
-msgid "Ага. Я {name_hero}."
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_meet.json
@@ -3443,276 +3435,6 @@ msgstr ""
 msgid "Возможно, мне вчера всё-таки стоило обратить внимание на странное сообщение в углу экрана."
 msgstr ""
 
-#: res://data/dialogues/dlg_intro.json
-msgid "[ шум улицы · скрежет тормозов · глухой удар · сирена скорой ]"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "…Где я?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Медицинское оборудование, я в больнице?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Скорее всего."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вроде, я возвращался в общагу..."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Не могу вспомнить что было дальше."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Блин, голова болит и тело как будто ватное."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Наверное надо поспать ещё немного."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Спустя какое-то время"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Доброе утро"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вы меня слышите? Если да, можете просто кивнуть."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-#: res://data/dialogues/dlg_intro.json
-msgid "*кивает*"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Хорошо. Я задам вам несколько простых вопросов."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Это обычная проверка в такой ситуации."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-#: res://data/dialogues/dlg_test_novel.json
-msgid "Как вас зовут?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "{name_hero}. Хорошо."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Что последнее вы помните?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Я... Я возвращался в общежитие..."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Хорошо, не спешите."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Да, я возвращался в общежитие после выпускного..."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вы помните какой сейчас год?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Две тысячи восемнадцатый."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "{name_hero}, сейчас я вам расскажу, что с вами произошло."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вы попали в аварию когда переходили дорогу."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "К счастью, обошлось без переломов, но.."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вы сильно ударились головой и провалились в кому."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "И пролежали в коме почти восемь лет."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Сейчас две тысячи двадцать шестой год."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Бессмысленно."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Ощущения как будто это было вчера."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вчера.."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вчера, мне шестнадцать. А сегодня выходит сколько?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "24? Бред!"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "{name_hero}, вам нужно будет время чтобы это осознать."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Ничего страшного, это происходит со всеми."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Продолжим."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вы в городской больнице, в {name_city}. Ваши родственники уже знают о вашем пробуждении."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вам предстоит много работы. Впереди у вас реабилитация, но вы справитесь."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "А на сегодня этого достаточно. Память будет возвращаться кусками, это нормально."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Отдыхайте и собирайтесь с мыслями."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Хорошо..."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Я устал..."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Спустя несколько месяцев реабилитации"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Ну вот и всё, {name_hero}."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Как вы себя чувствуете?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Более-менее"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Хорошо, хоть реабилитация и завершена, но это ещё не конец."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Чтобы вернуть себя в форму, вам нужно продолжать развивать своё тело."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Сейчас вы скорее всего будете быстро уставать при выполнении обычных действий.."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "..Это нормально."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Процесс будет не быстрый, но это единственный выход."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Меня наконец выписывают?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Да, документы у вас, таблетки принимайте по рецепту. И не геройствуйте первое время: ноги ещё вспоминают, как ходить."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Постараюсь. С физкультурой у меня и до комы не ладилось."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Вам есть где жить?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Да, вчера я договорился о съёмной комнате на первое время."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "А родственники?"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Мама сказала что не сможет меня встретить. Но всё хорошо, я знаю что она постоянно в разъездах, и уже привык."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Понимаю. Вы хорошо потрудились за эти месяцы. Думаю, вам уже не терпится поскорее выписаться и вернуться к обычной жизни."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Да уж. Даже немного непривычно."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Это понятно. Но не забывайте, что выписка ещё не значит, что восстановление закончилось."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Хорошо. Как будете готовы, выходите, и не забудьте отметиться на стойке регистрации."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Если вдруг что-то случится, сразу же приезжайте или звоните."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "И не забывайте хорошо питаться."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Удачи вам, {name_hero}!"
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Восемь лет. Интересно, чем закончился тот сериал... Как буду \"дома\" надо посмотреть."
-msgstr ""
-
-#: res://data/dialogues/dlg_intro.json
-msgid "Ну вот я и здесь."
-msgstr ""
-
 #: res://data/dialogues/dlg_intro_short.json
 #: res://data/dialogues/dlg_intro_short.json
 msgid "И как я вообще до такого докатился?.."
@@ -3871,6 +3593,10 @@ msgstr ""
 
 #: res://data/dialogues/dlg_test_novel.json
 msgid "Палата. Тихо пищит аппарат."
+msgstr ""
+
+#: res://data/dialogues/dlg_test_novel.json
+msgid "Как вас зовут?"
 msgstr ""
 
 #: res://data/dialogues/dlg_test_novel.json
@@ -4174,7 +3900,7 @@ msgid "Вы приняты"
 msgstr ""
 
 #: res://data/mail/mail_job_hired.json
-msgid "Здравствуйте, {name_hero}!\n\nМеня зовут Макс, я буду вашим координатором в {name_company_1}. Отдел кадров передал мне ваш ответ. Вы приняты, собеседование для этой должности не требуется.\n\nВо вложении справочник для новых сотрудников. Начните с него, дальше он будет пополняться. Там описано, как подключиться к компьютеру сотрудника, где что лежит и как пользоваться терминалом.\n\nПорядок такой. Я буду присылать вам задания отдельными письмами, во вложении будут доступы и короткие памятки. Доступы временные и действуют один рабочий день, так что работу лучше делать до полуночи. Когда закончите, ответьте на письмо с задачей, и я отправлю оплату.\n\nС вопросами пишите мне в любое время, я обычно работаю допоздна. Сотрудникам напрямую лучше не писать, все заявки по протоколу идут через меня. Также напоминаю, что данные на ПК сотрудников входят в ваш договор о неразглашении.\n\nПервую заявку пришлю через несколько минут.\n\nС уважением,\nМакс"
+msgid "Здравствуйте, {name_hero}!\n\nМеня зовут Макс, я буду вашим координатором в {name_company_1}. Отдел кадров передал мне ваш ответ. Вы приняты, собеседование для этой должности не требуется.\n\nВо вложении справочник для новых сотрудников. Начните с него, дальше он будет пополняться. Там описано, как подключиться к компьютеру сотрудника, где что лежит и как пользоваться терминалом.\n\nПорядок такой. Я буду присылать вам задания отдельными письмами, во вложении будут доступы и короткие памятки. Доступы временные и действуют, пока заявка не закрыта. Когда закончите, ответьте на письмо с задачей, и я отправлю оплату.\n\nС вопросами пишите мне в любое время, я обычно работаю допоздна. Сотрудникам напрямую лучше не писать, все заявки по протоколу идут через меня. Также напоминаю, что данные на ПК сотрудников входят в ваш договор о неразглашении.\n\nПервую заявку пришлю через несколько минут.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_hired.json
@@ -4387,14 +4113,6 @@ msgstr ""
 msgid "Участились звонки от «служб безопасности банков». Не сообщайте коды из СМС."
 msgstr ""
 
-#: res://data/news/news_project_closed.json
-msgid "Компания свернула проект, часть сотрудников уволена"
-msgstr ""
-
-#: res://data/news/news_project_closed.json
-msgid "Один из городских работодателей закрыл направление и сократил команду. В компании это назвали «плановой оптимизацией»."
-msgstr ""
-
 #: res://data/news/news_transport.json
 msgid "Сбои в работе транспорта"
 msgstr ""
@@ -4417,18 +4135,6 @@ msgstr ""
 
 #: res://data/nodes/node_home_pc.json
 msgid "Архив писем до аварии. Открывать больно, но иногда полезно."
-msgstr ""
-
-#: res://data/nodes/node_home_pc.json
-msgid "Дала тебе адрес для тренировки: 10.0.0.7, это машина в нашей же сети. Трейса там нет, сиди и разбирайся спокойно. Начни со scan, потом probe, потом passhound."
-msgstr ""
-
-#: res://data/nodes/node_home_pc.json
-msgid "Заказ: сервер фирмы, 77.61.204.12. Два слоя защиты, трейс короткий, и он в сети только в рабочие часы. Без deepscan не лезь."
-msgstr ""
-
-#: res://data/nodes/node_home_pc.json
-msgid "Записывать пароли в файл - плохая идея. Но память после комы так себе."
 msgstr ""
 
 #: res://data/nodes/node_home_pc.json
@@ -4589,10 +4295,6 @@ msgstr ""
 
 #: res://data/nodes/node_job6_laptop.json
 msgid "Mercer, Laura: звонить после десяти\n\nTalbot, Henry: счёт отправлять на бумаге, почту не читает\n\nWhitmore, Grace: договор до конца года"
-msgstr ""
-
-#: res://data/nodes/node_job6_laptop.json
-msgid "Если ты это читаешь, я ничего у них не крал."
 msgstr ""
 
 #: res://data/nodes/node_office_backup.json
@@ -4776,7 +4478,7 @@ msgid "Помощь"
 msgstr ""
 
 #: res://data/notes/company_1.json
-msgid "Компания, куда героя взяли удалённым техспециалистом."
+msgid "Компания, куда героя взяли помощником технического отдела."
 msgstr ""
 
 #: res://data/notes/copy_files.json
