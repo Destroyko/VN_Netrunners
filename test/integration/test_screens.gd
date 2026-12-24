@@ -6,6 +6,20 @@ extends GutTest
 ## она падает только при запуске. Этот тест ловит её headless.
 
 
+var _outage_path: String = CityOutage.path
+
+
+# Отметка разработчика (`outage 1`) не должна менять город в тестах.
+func before_all() -> void:
+	CityOutage.path = "user://test_city_outage"
+	CityOutage.turn(false)
+
+
+func after_all() -> void:
+	CityOutage.turn(false)
+	CityOutage.path = _outage_path
+
+
 func after_each() -> void:
 	DialogueManager.clear()
 
@@ -40,7 +54,7 @@ func test_settings_are_grouped_and_fields_line_up() -> void:
 	var order: PackedStringArray = []
 	for row: Node in screen.get_node("Rows").get_children():
 		order.append(row.name)
-	assert_eq(", ".join(order), "Title, GameSection, TextSpeedRow, DisplaySection, ResolutionRow, Fullscreen, ScaleRow, "
+	assert_eq(", ".join(order), "Title, GameSection, TextSpeedRow, DisplaySection, ResolutionRow, Fullscreen, ScaleRow, MenuAnimation, "
 		+ "SoundSection, VolumeRow, TextSound, Spacer, Back")
 	var left: float = (screen.get_node("Rows/ResolutionRow/Resolution") as Control).global_position.x
 	for path: String in ["TextSpeedRow/TextSpeed", "ScaleRow/Scale", "VolumeRow/Volume"]:
@@ -58,6 +72,33 @@ func test_menu_panel_fills_left_side_and_holds_rows() -> void:
 		var rows: Rect2 = (screen.get_node("Rows") as Control).get_global_rect()
 		assert_lt(rows.end.x, panel.end.x, "по ширине помещается: " + path)
 		assert_lt(rows.end.y, 720.0, "по высоте помещается: " + path)
+
+
+func test_menu_city_follows_the_last_save() -> void:
+	assert_eq(MenuPanel.city_folder_at(23 * 60), CityBackdrop.FOLDER_NIGHT)
+	assert_eq(MenuPanel.city_folder_at(3 * 60), CityBackdrop.FOLDER_NIGHT)
+	for hour: int in [8, 14, 20]:
+		assert_eq(MenuPanel.city_folder_at(hour * 60), CityBackdrop.FOLDER_MENU, "%d:00 — закат" % hour)
+	SaveSystem.dir = "user://test_saves_city"
+	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
+	assert_eq(MenuPanel.city_folder(), CityBackdrop.FOLDER_MENU, "сейвов нет — закат")
+	Clock.set_time(2, 23 * 60)
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	var night_ready: bool = CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT)
+	assert_eq(MenuPanel.city_folder(), CityBackdrop.FOLDER_NIGHT if night_ready else CityBackdrop.FOLDER_MENU)
+	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
+	SaveSystem.dir = SaveSystem.DEFAULT_DIR
+
+
+func test_menu_shows_dark_city_until_a_game_starts() -> void:
+	CityOutage.turn(true)
+	var night_ready: bool = CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT)
+	assert_eq(MenuPanel.is_city_dark(), night_ready)
+	assert_eq(MenuPanel.city_folder(), CityBackdrop.FOLDER_NIGHT if night_ready else CityBackdrop.FOLDER_MENU)
+	var city: CityBackdrop = _open(Screens.MAIN_MENU).find_child("City", true, false) as CityBackdrop
+	assert_eq(city.moonlit, night_ready)
+	CityOutage.turn(false)
+	assert_false(MenuPanel.is_city_dark())
 
 
 func test_continue_is_disabled_until_saves_exist() -> void:
@@ -420,3 +461,11 @@ func test_room_pause_menu_saves_and_stops_time() -> void:
 	assert_false(Clock.is_paused())
 	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
+
+
+func test_menu_panel_fades_over_the_city_only() -> void:
+	assert_true(_open(Screens.MAIN_MENU).has_node("MenuPanel/Veil"), "за меню город — панель уходит в прозрачность")
+	var paused: Node = (load(Screens.SETTINGS) as PackedScene).instantiate()
+	paused.set("in_game", true)
+	add_child_autofree(paused)
+	assert_false(paused.has_node("MenuPanel/Veil"), "поверх игры панель прежняя, глухая")

@@ -7,6 +7,7 @@ extends Control
 ## Не быстрее: полоса, мелькнувшая на пол-кадра, выглядит ошибкой.
 const MIN_SECONDS: float = 0.8
 const ASSET_DIRS: PackedStringArray = ["res://assets/backgrounds", "res://assets/masks"]
+const CITY_DIR: String = "res://assets/backgrounds/city"
 const TITLE: String = "NETRUNNERS"
 
 ## Загруженные ресурсы: без ссылки кэш Godot их сбросил бы.
@@ -35,7 +36,9 @@ static func _collect_png(dir_path: String, found: PackedStringArray) -> void:
 		if file.ends_with(".png") and not file.begins_with("bg_menu"):
 			found.append(dir_path.path_join(file))
 	for sub: String in DirAccess.get_directories_at(dir_path):
-		_collect_png(dir_path.path_join(sub), found)
+		# Город меню грузит и отпускает сам CityBackdrop: в игре он не нужен.
+		if dir_path.path_join(sub) != CITY_DIR:
+			_collect_png(dir_path.path_join(sub), found)
 
 
 func _ready() -> void:
@@ -73,6 +76,7 @@ func _ready() -> void:
 	_bar.max_value = maxf(1.0, float(_paths.size()))
 	for path: String in _paths:
 		ResourceLoader.load_threaded_request(path)
+	CityBackdrop.request(MenuPanel.city_folder())
 	_status.text = Loc.t("Загрузка…")
 
 

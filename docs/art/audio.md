@@ -24,3 +24,4 @@
 | --- | --- | --- | --- | --- | --- |
 | `assets/audio/sfx_ui_click.wav` | Щелчок интерфейса | Собран своим скриптом | `tools/audio/voice_samples.py` | Своё | Нет |
 | `assets/audio/sfx_text_tick.wav` | Стук набора текста | Собран своим скриптом | `tools/audio/voice_samples.py` | Своё | Нет |
+| `assets/audio/music_credits.ogg` | Титры, **пробный**: первые 87 с трека Synthwave (remaster) из Retro Synthwave Music Pack, конец приглушён, WAV пережат в OGG | Swarajthegreat | swarajthegreat.itch.io/retro-synthwave-music-pack | CC0 (по странице пака, 24.12.2026) | Не обязательно, указываем. Музыка создана с помощью ИИ (подтвердил автор) — для Steam указать в анкете |
