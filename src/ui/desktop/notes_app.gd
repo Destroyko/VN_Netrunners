@@ -194,7 +194,7 @@ func _heading(text: String) -> Control:
 	return margin
 
 
-## Строка статьи: название и «новое» у непрочитанной; в найденном — ещё подсказка.
+## Строка статьи: название и точка у непрочитанной (подпись «новое» у десятка статей пестрила); в найденном — ещё подсказка.
 func _row(id: String, with_hint: bool) -> Button:
 	var note: Dictionary = Notes.definition(id)
 	var row := Button.new()
@@ -221,10 +221,13 @@ func _row(id: String, with_hint: bool) -> Button:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(title)
 	if not Notes.is_read(id):
-		var fresh := Label.new()
+		var fresh := Control.new()
 		fresh.name = "Fresh"
-		fresh.text = Loc.t("новое")
-		fresh.theme_type_variation = "TodayLabel"
+		fresh.custom_minimum_size = Vector2(8, 8)
+		fresh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		# Круг рисуем сами: скругление StyleBox такого размера выходит гранёным.
+		fresh.draw.connect(func() -> void:
+			fresh.draw_circle(Vector2(4, 4), 3.5, GameTheme.color("accent", _theme_id), true, -1.0, true))
 		fresh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(fresh)
 	if with_hint:
