@@ -113,6 +113,9 @@
       "effects": [
         {
           "set_flag": "story.first_job_done"
+        },
+        {
+          "unlock_quest": "main_night_talk"
         }
       ]
     },

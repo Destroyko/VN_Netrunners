@@ -1,0 +1,18 @@
+{
+  "_note": "Вырубился после ночного разговора, не дойдя до кровати: глава 1 всё равно кончается.",
+  "id": "trigger_night_slept",
+  "on": "rested",
+  "match": {
+    "mode": "sleep"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_night_talk.bedtime"
+    }
+  ],
+  "effects": [
+    {
+      "set_flag": "quest.main_night_talk.slept"
+    }
+  ]
+}

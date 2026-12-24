@@ -1,0 +1,64 @@
+{
+  "_note": "Ночь после заказа 6 (docs/story/script/act1-day5-night-talk.md): Джейн ждёт на кухне, разговор, мысли в комнате, сон — конец главы 1. Начинается исходом side_job_6. Флаги квеста: wait — Джейн на кухне, спать рано; room — герой ещё не вернулся к себе; bedtime — сон кончает главу.",
+  "id": "main_night_talk",
+  "title": "Разговор на кухне",
+  "type": "main",
+  "abandon": false,
+  "stages": [
+    {
+      "id": "kitchen",
+      "effects": [
+        {
+          "set_flag": "quest.main_night_talk.wait"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "dialogue": "dlg_day5_night_talk",
+          "title": "Поговорить с Джейн на кухне"
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "effects": [
+        {
+          "clear_flag": "quest.main_night_talk.wait"
+        },
+        {
+          "set_flag": "quest.main_night_talk.room"
+        },
+        {
+          "set_flag": "quest.main_night_talk.bedtime"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait_until",
+          "until": [
+            {
+              "flag": "quest.main_night_talk.slept"
+            }
+          ],
+          "title": "Лечь спать"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "done": {
+      "effects": [
+        {
+          "clear_flag": "quest.main_night_talk.bedtime"
+        },
+        {
+          "end_game": {
+            "dialogue": "dlg_chapter1_end",
+            "after_minutes": 0
+          }
+        }
+      ]
+    }
+  }
+}

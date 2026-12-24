@@ -34,7 +34,6 @@
 
 ## Сценарий есть, в игру ещё не перенесён
 
-- Ночной разговор на кухне — [act1-day5-night-talk.md](act1-day5-night-talk.md).
 - Повторные пробежки — [день 3](act1-day3-first-shift.md) и [день 5](act1-day5-last-shift.md).
 - Темы для разговора с Джейн — [jane-optional-topics.md](jane-optional-topics.md).
 

@@ -1,0 +1,21 @@
+{
+  "_note": "После ночного разговора герой вернулся к себе.",
+  "id": "trigger_night_room",
+  "on": "location_entered",
+  "match": {
+    "location": "loc_room"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_night_talk.room"
+    }
+  ],
+  "effects": [
+    {
+      "clear_flag": "quest.main_night_talk.room"
+    },
+    {
+      "start_dialogue": "dlg_day5_night_room"
+    }
+  ]
+}

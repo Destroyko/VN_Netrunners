@@ -2442,6 +2442,7 @@ msgstr ""
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
+#: res://data/characters.json
 msgid "Закрыто. Наверное, она на кухне. Без неё заходить не буду."
 msgstr ""
 
@@ -2541,6 +2542,10 @@ msgstr ""
 
 #: res://data/credits.json
 msgid "Спасибо за игру"
+msgstr ""
+
+#: res://data/dialogues/dlg_chapter1_end.json
+msgid "Конец первой главы"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_bedtime.json
@@ -3573,6 +3578,293 @@ msgstr ""
 #: res://data/dialogues/dlg_day5_caught.json
 #: res://data/dialogues/dlg_day5_caught.json
 msgid "Возможно, мне вчера всё-таки стоило обратить внимание на странное сообщение в углу экрана."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_room.json
+msgid "Я что, всё это время на хакеров работал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_room.json
+msgid "А маме сказал, что меня в технический отдел взяли."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_room.json
+msgid "И что это выходит, я опять безработный?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_room.json
+msgid "Ладно, поздно уже. Завтра об этом подумаю. А сейчас надо попытаться уснуть."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Выключил?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Да. Джейн, что происходит?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Кто-то пытался выяснить, откуда ты подключился. Ты вовремя вышел."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Кто?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Я пока не знаю."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Подожди… А ты откуда вообще знаешь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Я видела, что ты делаешь у себя на компьютере."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "В смысле, видела?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Помнишь флешку, которую я тебе дала?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Когда ты поставил систему, у меня появился доступ к твоему компу."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Ещё в субботу?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+#: res://data/dialogues/dlg_day5_night_talk.json
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Да."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Я тебе за неё три раза спасибо сказал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Зачем? Я же тогда только переехал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "У меня, кроме кафе, есть ещё одна подработка."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Я работаю с одной группой хакеров."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "И что вам понадобилось на моём компе?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Тогда ещё ничего. Я просто решила, что доступ может пригодиться."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А что значит «тогда ещё»?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Помнишь, ты на кухне говорил, что собираешься искать работу?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Ну…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Той же ночью я тебя и порекомендовала."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Кому? Этим… хакерам?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Да. Все эти дни ты выполнял наши заказы."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А люди, которые меня наняли?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Тебе писали от имени компании. В самой компании понятия не имеют, кто ты такой."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Подожди. Мне же от них деньги приходили."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Мы тебе платили."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А что я тогда у них на компьютерах делал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Нам заплатили, чтобы мы украли у них кое-какие данные и помешали им работать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А почему именно я?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Когда ты сказал, что долго болел, я решила кое-что проверить."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Попробовала найти тебя в сети. Почти за десять лет вообще ничего. Ни профилей, ни знакомых…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "И тебя это не смутило?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Сначала да. А потом до меня дошло…"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Мы с тобой один раз на этой кухне кофе попили, а я уже знала о тебе больше, чем вся сеть."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Для нас это многого стоит."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Даже если бы в компании что-то заметили, про тебя в сети ничего нет. Зацепиться не за что."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Так вы поэтому меня и взяли?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А если бы я кому-нибудь рассказал?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А что бы ты рассказал? Что из дома заявки для техотдела закрываешь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Сегодня должен был быть твой последний рабочий день. Завтра тебе бы уже никто не написал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "То есть вы меня просто использовали?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "И что теперь?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Но мы за тобой присматривали. Ты ничем не рисковал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А сегодня ты мне зачем написала?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Сегодня всё пошло не так. Хорошо, что я была в сети и заметила."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А если бы не заметила?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Тебя бы нашли."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "И доказывай потом, что ты ничего не знал."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Пока не включай компьютер. Если включишь, тебя могут попытаться снова отследить."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А зачем ты мне вообще всё это рассказала?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Вообще-то я не должна была."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Но если бы я просто попросила тебя больше не включать комп, ты бы послушался?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Ну… Я бы спросил зачем."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Вот поэтому."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "И если бы нашли тебя… Им бы не составило труда выйти на меня и на группу."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Понятно."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "А что с моим ПК? Ты так и будешь видеть всё, что я делаю?"
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Пока у тебя стоит эта система, да. Но думаю, это уже ни к чему."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Ясно."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Нам надо выяснить, что случилось с твоим последним заказом. Раньше подобного не происходило."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Но это уже наши заботы. И сейчас тебе не о чем переживать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Так что можешь спокойно идти спать."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Завтра, если что-то выясним, я тебе напишу, что делать дальше."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Спокойной ночи."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "И тебе."
 msgstr ""
 
 #: res://data/dialogues/dlg_intro_short.json
@@ -7378,6 +7670,20 @@ msgstr ""
 msgid "анапест"
 msgstr ""
 
+#: res://data/quests/main/main_night_talk.json
+msgid "Разговор на кухне"
+msgstr ""
+
+#: res://data/quests/main/main_night_talk.json
+msgid "Поговорить с Джейн на кухне"
+msgstr ""
+
+#: res://data/quests/main/main_night_talk.json
+#: res://data/quests/main/main_second_day.json
+#: res://data/quests/main/main_settling.json
+msgid "Лечь спать"
+msgstr ""
+
 #: res://data/quests/main/main_second_day.json
 msgid "Второй день"
 msgstr ""
@@ -7412,11 +7718,6 @@ msgstr ""
 
 #: res://data/quests/main/main_second_day.json
 msgid "Пробежаться по дорожке в парке"
-msgstr ""
-
-#: res://data/quests/main/main_second_day.json
-#: res://data/quests/main/main_settling.json
-msgid "Лечь спать"
 msgstr ""
 
 #: res://data/quests/main/main_settling.json
@@ -7709,6 +8010,14 @@ msgstr ""
 
 #: res://data/triggers/trigger_job_todo_read.json
 msgid "Надеюсь, записку про стул он всё-таки оставил."
+msgstr ""
+
+#: res://data/triggers/trigger_night_no_pc.json
+msgid "Джейн просила пока его не трогать."
+msgstr ""
+
+#: res://data/triggers/trigger_night_no_sleep.json
+msgid "Джейн просила прийти на кухню."
 msgstr ""
 
 #: res://data/triggers/trigger_reply_flyers.json

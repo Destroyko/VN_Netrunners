@@ -1,6 +1,6 @@
 """Сверка реплик в игре с эталоном: docs/story/script/*.md против data/dialogues и data/triggers.
 
-Сообщения мессенджера, которые шлёт диалог (`send_text`), сверяются вместе с ним.
+Сообщения мессенджера с полем `sources` сверяются так же.
 
 Эталон — md (AGENTS.md, «Как текст попадает в игру»). Диалог и триггер с репликой называют свои файлы
 в поле `sources`; скрипт сравнивает кто говорит и что говорит в обе стороны. Реплики, которых в сцене
@@ -31,22 +31,17 @@ def script_lines(name):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     game, sources = collections.Counter(), set()
-    for path in sorted((ROOT / "data/dialogues").glob("*.json")) + sorted((ROOT / "data/triggers").glob("*.json")):
+    paths = [p for folder in ("dialogues", "triggers", "messages") for p in sorted((ROOT / "data" / folder).glob("*.json"))]
+    for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
         if "sources" not in data:
             continue
         sources.update(data["sources"])
         if data.get("block"):
             game["hero", True, data["block"]] += 1
+        if path.parent.name == "messages":
+            game[data["from"], False, data["text"]] += 1
         for node in data.get("nodes", {}).values():
-            effects = node.get("effects", [])
-            # Отложенная отправка лежит внутри schedule.
-            for effect in effects + [e for s in effects if "schedule" in s for e in s["schedule"]["effects"]]:
-                if "send_text" in effect:
-                    message = effect["send_text"]
-                    message = message["id"] if isinstance(message, dict) else message
-                    sent = json.loads((ROOT / "data/messages" / (message + ".json")).read_text(encoding="utf-8"))
-                    game[sent["from"], False, sent["text"]] += 1
             # _twin — та же реплика ещё раз, для другой ветки (поле ввода имени под ней).
             if "speaker" in node and "text" in node and "_twin" not in node:
                 game[node["speaker"], bool(node.get("thought")), " ".join(node["text"].split())] += 1

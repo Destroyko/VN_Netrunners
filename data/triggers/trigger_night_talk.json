@@ -1,0 +1,18 @@
+{
+  "_note": "Ночь после заказа 6: Джейн ждёт на кухне и заговаривает первой.",
+  "id": "trigger_night_talk",
+  "on": "location_entered",
+  "match": {
+    "location": "loc_kitchen"
+  },
+  "requires": [
+    {
+      "flag": "quest.main_night_talk.wait"
+    }
+  ],
+  "effects": [
+    {
+      "start_dialogue": "dlg_day5_night_talk"
+    }
+  ]
+}

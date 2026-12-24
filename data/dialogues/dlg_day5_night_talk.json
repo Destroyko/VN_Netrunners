@@ -1,0 +1,408 @@
+{
+  "_note": "Эталон текста — docs/story/script/act1-day5-night-talk.md, правка сначала там (сверка — tools/check_script.py). Ночной разговор на кухне. Фон — весь экран, Джейн — спрайтом.",
+  "id": "dlg_day5_night_talk",
+  "sources": [
+    "act1-day5-night-talk.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "roommate",
+      "image": "res://assets/backgrounds/kitchen/bg_kitchen_night.png",
+      "text": "Выключил?",
+      "pose": "cross",
+      "emotion": "worried",
+      "next": "l02"
+    },
+    "l02": {
+      "speaker": "hero",
+      "text": "Да. Джейн, что происходит?",
+      "next": "l03"
+    },
+    "l03": {
+      "speaker": "roommate",
+      "text": "Кто-то пытался выяснить, откуда ты подключился. Ты вовремя вышел.",
+      "emotion": "serious",
+      "next": "l04"
+    },
+    "l04": {
+      "speaker": "hero",
+      "text": "Кто?",
+      "next": "l05"
+    },
+    "l05": {
+      "speaker": "roommate",
+      "text": "Я пока не знаю.",
+      "emotion": "worried",
+      "next": "l06"
+    },
+    "l06": {
+      "speaker": "hero",
+      "text": "Подожди… А ты откуда вообще знаешь?",
+      "next": "l07"
+    },
+    "l07": {
+      "speaker": "roommate",
+      "text": "Я видела, что ты делаешь у себя на компьютере.",
+      "emotion": "look_away",
+      "next": "l08"
+    },
+    "l08": {
+      "speaker": "hero",
+      "text": "В смысле, видела?",
+      "next": "l09"
+    },
+    "l09": {
+      "speaker": "roommate",
+      "text": "Помнишь флешку, которую я тебе дала?",
+      "emotion": "serious",
+      "next": "l10"
+    },
+    "l10": {
+      "speaker": "hero",
+      "text": "…",
+      "next": "l11"
+    },
+    "l11": {
+      "speaker": "roommate",
+      "text": "Когда ты поставил систему, у меня появился доступ к твоему компу.",
+      "emotion": "look_away",
+      "next": "l12"
+    },
+    "l12": {
+      "speaker": "hero",
+      "text": "Ещё в субботу?",
+      "next": "l13"
+    },
+    "l13": {
+      "speaker": "roommate",
+      "text": "Да.",
+      "next": "l14"
+    },
+    "l14": {
+      "speaker": "hero",
+      "text": "Я тебе за неё три раза спасибо сказал.",
+      "next": "l15"
+    },
+    "l15": {
+      "speaker": "hero",
+      "text": "Зачем? Я же тогда только переехал.",
+      "next": "l16"
+    },
+    "l16": {
+      "speaker": "roommate",
+      "text": "У меня, кроме кафе, есть ещё одна подработка.",
+      "emotion": "look_away",
+      "next": "l17"
+    },
+    "l17": {
+      "speaker": "roommate",
+      "text": "Я работаю с одной группой хакеров.",
+      "emotion": "serious",
+      "next": "l18"
+    },
+    "l18": {
+      "speaker": "hero",
+      "text": "И что вам понадобилось на моём компе?",
+      "next": "l19"
+    },
+    "l19": {
+      "speaker": "roommate",
+      "text": "Тогда ещё ничего. Я просто решила, что доступ может пригодиться.",
+      "emotion": "neutral",
+      "next": "l20"
+    },
+    "l20": {
+      "speaker": "hero",
+      "text": "А что значит «тогда ещё»?",
+      "next": "l21"
+    },
+    "l21": {
+      "speaker": "roommate",
+      "text": "Помнишь, ты на кухне говорил, что собираешься искать работу?",
+      "pose": "calm",
+      "emotion": "look_away",
+      "next": "l22"
+    },
+    "l22": {
+      "speaker": "hero",
+      "text": "Ну…",
+      "next": "l23"
+    },
+    "l23": {
+      "speaker": "roommate",
+      "text": "Той же ночью я тебя и порекомендовала.",
+      "emotion": "serious",
+      "next": "l24"
+    },
+    "l24": {
+      "speaker": "hero",
+      "text": "Кому? Этим… хакерам?",
+      "next": "l25"
+    },
+    "l25": {
+      "speaker": "roommate",
+      "text": "Да. Все эти дни ты выполнял наши заказы.",
+      "next": "l26"
+    },
+    "l26": {
+      "speaker": "hero",
+      "text": "А люди, которые меня наняли?",
+      "next": "l27"
+    },
+    "l27": {
+      "speaker": "roommate",
+      "text": "Тебе писали от имени компании. В самой компании понятия не имеют, кто ты такой.",
+      "next": "l28"
+    },
+    "l28": {
+      "speaker": "hero",
+      "text": "Подожди. Мне же от них деньги приходили.",
+      "next": "l29"
+    },
+    "l29": {
+      "speaker": "roommate",
+      "text": "Мы тебе платили.",
+      "next": "l30"
+    },
+    "l30": {
+      "speaker": "hero",
+      "text": "А что я тогда у них на компьютерах делал?",
+      "next": "l31"
+    },
+    "l31": {
+      "speaker": "roommate",
+      "text": "Нам заплатили, чтобы мы украли у них кое-какие данные и помешали им работать.",
+      "emotion": "serious",
+      "next": "l32"
+    },
+    "l32": {
+      "speaker": "hero",
+      "text": "А почему именно я?",
+      "next": "l33"
+    },
+    "l33": {
+      "speaker": "roommate",
+      "text": "Когда ты сказал, что долго болел, я решила кое-что проверить.",
+      "emotion": "neutral",
+      "next": "l34"
+    },
+    "l34": {
+      "speaker": "roommate",
+      "text": "Попробовала найти тебя в сети. Почти за десять лет вообще ничего. Ни профилей, ни знакомых…",
+      "emotion": "doubt",
+      "next": "l35"
+    },
+    "l35": {
+      "speaker": "hero",
+      "text": "И тебя это не смутило?",
+      "next": "l36"
+    },
+    "l36": {
+      "speaker": "roommate",
+      "text": "Сначала да. А потом до меня дошло…",
+      "emotion": "neutral",
+      "next": "l37"
+    },
+    "l37": {
+      "speaker": "roommate",
+      "text": "Мы с тобой один раз на этой кухне кофе попили, а я уже знала о тебе больше, чем вся сеть.",
+      "emotion": "soft",
+      "next": "l38"
+    },
+    "l38": {
+      "speaker": "roommate",
+      "text": "Для нас это многого стоит.",
+      "emotion": "serious",
+      "next": "l39"
+    },
+    "l39": {
+      "speaker": "roommate",
+      "text": "Даже если бы в компании что-то заметили, про тебя в сети ничего нет. Зацепиться не за что.",
+      "next": "l40"
+    },
+    "l40": {
+      "speaker": "hero",
+      "text": "Так вы поэтому меня и взяли?",
+      "next": "l41"
+    },
+    "l41": {
+      "speaker": "roommate",
+      "text": "Да.",
+      "next": "l42"
+    },
+    "l42": {
+      "speaker": "hero",
+      "text": "А если бы я кому-нибудь рассказал?",
+      "next": "l43"
+    },
+    "l43": {
+      "speaker": "roommate",
+      "text": "А что бы ты рассказал? Что из дома заявки для техотдела закрываешь?",
+      "emotion": "doubt",
+      "next": "l44"
+    },
+    "l44": {
+      "speaker": "roommate",
+      "text": "Сегодня должен был быть твой последний рабочий день. Завтра тебе бы уже никто не написал.",
+      "emotion": "neutral",
+      "choices": [
+        {
+          "text": "То есть вы меня просто использовали?",
+          "next": "u01"
+        },
+        {
+          "text": "И что теперь?",
+          "next": "s01"
+        }
+      ]
+    },
+    "u01": {
+      "speaker": "roommate",
+      "text": "Да.",
+      "next": "u02"
+    },
+    "u02": {
+      "speaker": "roommate",
+      "text": "Но мы за тобой присматривали. Ты ничем не рисковал.",
+      "emotion": "look_away",
+      "next": "u03"
+    },
+    "u03": {
+      "speaker": "hero",
+      "text": "А сегодня ты мне зачем написала?",
+      "next": "u04"
+    },
+    "u04": {
+      "speaker": "roommate",
+      "text": "…",
+      "next": "u05"
+    },
+    "u05": {
+      "speaker": "roommate",
+      "text": "Сегодня всё пошло не так. Хорошо, что я была в сети и заметила.",
+      "emotion": "worried",
+      "next": "u06"
+    },
+    "u06": {
+      "speaker": "hero",
+      "text": "А если бы не заметила?",
+      "next": "u07"
+    },
+    "u07": {
+      "speaker": "roommate",
+      "text": "Тебя бы нашли.",
+      "emotion": "serious",
+      "next": "u08"
+    },
+    "u08": {
+      "speaker": "roommate",
+      "text": "И доказывай потом, что ты ничего не знал.",
+      "next": "u09"
+    },
+    "u09": {
+      "speaker": "hero",
+      "text": "И что теперь?",
+      "next": "s01"
+    },
+    "s01": {
+      "speaker": "roommate",
+      "text": "Пока не включай компьютер. Если включишь, тебя могут попытаться снова отследить.",
+      "pose": "calm",
+      "emotion": "serious",
+      "next": "s02"
+    },
+    "s02": {
+      "speaker": "hero",
+      "text": "А зачем ты мне вообще всё это рассказала?",
+      "next": "s03"
+    },
+    "s03": {
+      "speaker": "roommate",
+      "text": "Вообще-то я не должна была.",
+      "emotion": "look_away",
+      "next": "s04"
+    },
+    "s04": {
+      "speaker": "roommate",
+      "text": "Но если бы я просто попросила тебя больше не включать комп, ты бы послушался?",
+      "emotion": "doubt",
+      "next": "s05"
+    },
+    "s05": {
+      "speaker": "hero",
+      "text": "Ну… Я бы спросил зачем.",
+      "next": "s06"
+    },
+    "s06": {
+      "speaker": "roommate",
+      "text": "Вот поэтому.",
+      "emotion": "neutral",
+      "next": "s07"
+    },
+    "s07": {
+      "speaker": "roommate",
+      "text": "И если бы нашли тебя… Им бы не составило труда выйти на меня и на группу.",
+      "emotion": "serious",
+      "next": "s08"
+    },
+    "s08": {
+      "speaker": "hero",
+      "text": "Понятно.",
+      "next": "s09"
+    },
+    "s09": {
+      "speaker": "hero",
+      "text": "А что с моим ПК? Ты так и будешь видеть всё, что я делаю?",
+      "next": "s10"
+    },
+    "s10": {
+      "speaker": "roommate",
+      "text": "Пока у тебя стоит эта система, да. Но думаю, это уже ни к чему.",
+      "emotion": "look_away",
+      "next": "s11"
+    },
+    "s11": {
+      "speaker": "hero",
+      "text": "Ясно.",
+      "next": "s12"
+    },
+    "s12": {
+      "speaker": "roommate",
+      "text": "Нам надо выяснить, что случилось с твоим последним заказом. Раньше подобного не происходило.",
+      "emotion": "serious",
+      "next": "s13"
+    },
+    "s13": {
+      "speaker": "roommate",
+      "text": "Но это уже наши заботы. И сейчас тебе не о чем переживать.",
+      "emotion": "soft",
+      "next": "s14"
+    },
+    "s14": {
+      "speaker": "roommate",
+      "text": "Так что можешь спокойно идти спать.",
+      "next": "s15"
+    },
+    "s15": {
+      "speaker": "roommate",
+      "text": "Завтра, если что-то выясним, я тебе напишу, что делать дальше.",
+      "next": "s16"
+    },
+    "s16": {
+      "speaker": "roommate",
+      "text": "Спокойной ночи.",
+      "next": "s17"
+    },
+    "s17": {
+      "speaker": "hero",
+      "text": "И тебе.",
+      "effects": [
+        {
+          "set_flag": "story.roommate_revealed"
+        }
+      ],
+      "end": true
+    }
+  }
+}

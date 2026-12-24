@@ -1,0 +1,14 @@
+{
+  "_note": "Джейн ждёт на кухне: сначала разговор.",
+  "id": "trigger_night_no_sleep",
+  "sources": [
+    "act1-day5-night-talk.md"
+  ],
+  "on": "attempt.sleep",
+  "requires": [
+    {
+      "flag": "quest.main_night_talk.wait"
+    }
+  ],
+  "block": "Джейн просила прийти на кухню."
+}

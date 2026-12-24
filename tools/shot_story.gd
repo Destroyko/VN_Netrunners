@@ -3,7 +3,7 @@ extends Node
 ##   godot --path . res://tools/shot_story.tscn [-- intro]
 ## `intro` — только пролог, до первой реплики в квартире;
 ## `arrival` — пролог и заселение, до обжитой комнаты; `visit` — сразу визит к соседке за флешкой;
-## `day2` — сразу второй день, от звонка мамы до сна; `evening` — от расстановки вещей до сна первого дня.
+## `day2` — сразу второй день, от звонка мамы до сна; `night` — ночь после заказа 6, до конца главы 1; `evening` — от расстановки вещей до сна первого дня.
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
 ## чего не видят тесты: перекрытия, фокус, фоны. Кладёт PNG и список реплик в tools/out/story/.
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
@@ -31,11 +31,18 @@ func _run() -> void:
 		_skip_to_visit()
 	if OS.get_cmdline_user_args().has("day2"):
 		_skip_to_day2()
+	var night: bool = OS.get_cmdline_user_args().has("night")
+	if night:
+		_skip_to_night()
 	var evening: bool = OS.get_cmdline_user_args().has("evening")
 	if evening:
 		_drain()
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(0.5)
+	if night:
+		await _night()
+		_finish()
+		return
 	if OS.get_cmdline_user_args().has("day2"):
 		await _day2()
 		_finish()
@@ -153,6 +160,49 @@ func _skip_to_day2() -> void:
 	PcPower.power_on()
 	Clock.advance(5)
 	Effects.apply({"unlock_quest": "main_second_day"})
+
+
+## Сразу к ночи пятого дня: заказ 6 сдан, ПК выключен.
+func _skip_to_night() -> void:
+	DialogueManager.clear()
+	GameState.reset()
+	GameState.day = 5
+	GameState.minute = 22 * 60 + 40
+	GameState.set_flag("gate.room_settled", true)
+	GameState.set_flag("story.first_job_done")
+	GameState.set_var("pc.os", "normal")
+	CharacterNames.reveal("roommate")
+	GameState.set_var("hero.name", "Макс")
+	Locations.enter("loc_room")
+	PcPower.shut_down()
+	Effects.apply({"unlock_quest": "main_night_talk"})
+
+
+func _night() -> void:
+	# Пролог уходит с экрана затемнением: ждём, пока комната станет видна.
+	await _wait(3.0)
+	await _shot("night_room")
+	await _object("bed")
+	await _press("Sleep")
+	await _shot("night_sleep_refused")
+	await _close_thought()
+	PhoneOverlay.close()
+	await _door("loc_corridor")
+	await _door("loc_kitchen")
+	await _read("dlg_day5_night_talk")
+	await _wait(0.6)
+	await _shot("night_kitchen_after")
+	await _door("loc_corridor")
+	await _door("loc_room")
+	await _read("dlg_day5_night_room")
+	await _wait(0.6)
+	await _object("bed")
+	await _press("Sleep")
+	await _wait(1.0)
+	await _shot("night_end")
+	await _read("dlg_chapter1_end")
+	await _wait(3.0)
+	await _shot("night_menu")
 
 
 func _day2() -> void:

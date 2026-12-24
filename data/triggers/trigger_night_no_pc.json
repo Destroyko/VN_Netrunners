@@ -1,0 +1,14 @@
+{
+  "_note": "Просьба Джейн после заказа 6. Снять в M4, когда появится другая система (docs/story/act1.md).",
+  "id": "trigger_night_no_pc",
+  "sources": [
+    "act1-day5-night-talk.md"
+  ],
+  "on": "attempt.pc_power_on",
+  "requires": [
+    {
+      "flag": "story.first_job_done"
+    }
+  ],
+  "block": "Джейн просила пока его не трогать."
+}

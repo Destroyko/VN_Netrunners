@@ -1,0 +1,16 @@
+{
+  "_note": "Лёг спать после ночного разговора: вместо сна — конец главы 1, без мысли.",
+  "id": "trigger_night_to_bed",
+  "on": "attempt.sleep",
+  "requires": [
+    {
+      "flag": "quest.main_night_talk.bedtime"
+    }
+  ],
+  "block": "",
+  "effects": [
+    {
+      "set_flag": "quest.main_night_talk.slept"
+    }
+  ]
+}

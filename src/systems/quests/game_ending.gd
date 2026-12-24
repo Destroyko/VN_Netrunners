@@ -15,7 +15,11 @@ static func begin(spec: Dictionary) -> bool:
 	if is_running() or not DialogueRun.exists(dialogue):
 		return false
 	GameState.set_var(VAR_ENDING, dialogue)
-	return Schedule.add({"delay_minutes": int(spec.get("after_minutes", 0)), "effects": [{"start_dialogue": dialogue}]})
+	var minutes: int = int(spec.get("after_minutes", 0))
+	# Без паузы — сразу: очередь ждала бы следующей игровой минуты.
+	if minutes <= 0:
+		return DialogueManager.request(dialogue)
+	return Schedule.add({"delay_minutes": minutes, "effects": [{"start_dialogue": dialogue}]})
 
 
 static func is_running() -> bool:

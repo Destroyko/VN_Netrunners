@@ -1,0 +1,34 @@
+{
+  "_note": "Эталон текста — docs/story/script/act1-day5-night-talk.md, правка сначала там (сверка — tools/check_script.py). Мысли в комнате после разговора.",
+  "id": "dlg_day5_night_room",
+  "sources": [
+    "act1-day5-night-talk.md"
+  ],
+  "start": "l01",
+  "nodes": {
+    "l01": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Я что, всё это время на хакеров работал?",
+      "next": "l02"
+    },
+    "l02": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "А маме сказал, что меня в технический отдел взяли.",
+      "next": "l03"
+    },
+    "l03": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "И что это выходит, я опять безработный?",
+      "next": "l04"
+    },
+    "l04": {
+      "speaker": "hero",
+      "thought": true,
+      "text": "Ладно, поздно уже. Завтра об этом подумаю. А сейчас надо попытаться уснуть.",
+      "end": true
+    }
+  }
+}
