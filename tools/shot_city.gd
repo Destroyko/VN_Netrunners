@@ -3,6 +3,7 @@ extends Node
 ##   godot --path . --write-movie tools/out/city/menu.avi --fixed-fps 30 res://tools/shot_city.tscn -- menu
 ## `credits` — черновые титры целиком.
 ## Второе слово `night` — меню с ночным городом (по ночному сейву).
+## `finish` — один кадр до обработки и с двумя силами.
 ## `dark` — меню с городом без света.
 ## `menu` — меню с середины пролёта, 24 секунды; `blackout` — кварталы гаснут по одному на ночных слоях (`blackout dusk` — на закате), без меню;
 ## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта.
@@ -77,11 +78,30 @@ func _run() -> void:
 			var order: Array = NIGHT_ORDER if folder == CityBackdrop.FOLDER_NIGHT else ["home", "trade", "slums", "study", "center"]
 			city.black_out(order, 2.6)
 			await _wait(order.size() * 2.6 + 3.0)
+		"finish":
+			await _finish(city)
 		"load":
 			await _measure(city)
 		_:
 			await _stills(city)
 	get_tree().quit()
+
+
+## Один кадр без обработки, помягче и посильнее; каждый — с меню и без него.
+func _finish(city: CityBackdrop) -> void:
+	const NONE: Dictionary = {"soft": 0.0, "grain": 0.0, "black": 0.0, "contrast": 0.0, "saturation": 1.0}
+	var dusk: bool = city.folder == CityBackdrop.FOLDER_MENU
+	var strong: Dictionary = {"soft": 1.25, "grain": 0.012}
+	strong.merge({"black": 0.06, "contrast": 0.55, "saturation": 1.28} if dusk else {"black": 0.0, "contrast": 0.0, "saturation": 1.1})
+	var gentle: Dictionary = CityBackdrop.FINISH.duplicate()
+	gentle.merge(CityBackdrop.FINISH_DUSK if dusk else CityBackdrop.FINISH_NIGHT)
+	var kind: String = "dark" if city.moonlit else "dusk" if dusk else "night"
+	city.animated = false
+	city.seek(70.0)
+	for variant: Array in [["before", NONE], ["soft", gentle], ["strong", strong]]:
+		city.set_finish(variant[1] as Dictionary)
+		await _wait(0.3)
+		_save("fin_%s_%s" % [kind, variant[0]])
 
 
 func _stills(city: CityBackdrop) -> void:

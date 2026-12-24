@@ -23,6 +23,10 @@ const MAX_LEVELS: int = 16
 ## Город без света: дымка под луной и сколько машин остаётся на дорогах.
 const MOON_HAZE := Color(0.06, 0.075, 0.13)
 const MOON_TRAFFIC: float = 0.3
+## Обработка кадра (city_finish.gdshader). Закат сам по себе бледнее ночи, поэтому контраст и цвет ему подняты.
+const FINISH: Dictionary = {"soft": 0.8, "grain": 0.006}
+const FINISH_DUSK: Dictionary = {"black": 0.04, "contrast": 0.3, "saturation": 1.15}
+const FINISH_NIGHT: Dictionary = {"black": 0.0, "contrast": 0.0, "saturation": 1.0}
 
 ## Картинки держим между экранами меню: иначе каждый «Назад» из настроек грузил бы их заново.
 static var _textures: Dictionary[String, Texture2D] = {}
@@ -48,6 +52,7 @@ var _world: Node2D
 var _planes: Array[Dictionary] = []
 var _screens: Array[Dictionary] = []
 var _materials: Array[ShaderMaterial] = []
+var _finish: ShaderMaterial
 var _since_frame: float = 0.0
 ## Цвет дымки и какая доля её света — от города: ночью дымка гаснет вместе с ним.
 var _haze_color := Color(0.47, 0.33, 0.42)
@@ -109,6 +114,11 @@ func _ready() -> void:
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_finish = ShaderMaterial.new()
+	_finish.shader = load("res://src/ui/city/city_finish.gdshader") as Shader
+	set_finish(FINISH)
+	set_finish(FINISH_DUSK if folder == FOLDER_MENU else FINISH_NIGHT)
+	picture.material = _finish
 	add_child(picture)
 	resized.connect(_fit)
 	_fit()
@@ -126,6 +136,12 @@ func _process(delta: float) -> void:
 	_clock += step
 	_advance_power(step)
 	_render()
+
+
+## Поменять обработку кадра: ключи — параметры city_finish.gdshader.
+func set_finish(values: Dictionary) -> void:
+	for key: String in values:
+		_finish.set_shader_parameter(key, values[key])
 
 
 func districts() -> PackedStringArray:
@@ -344,6 +360,7 @@ func _render() -> void:
 	for paint: ShaderMaterial in _materials:
 		paint.set_shader_parameter("clock", _clock)
 		paint.set_shader_parameter("levels", levels)
+	_finish.set_shader_parameter("clock", _clock)
 	for board: Dictionary in _screens:
 		_update_screen(board, levels)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

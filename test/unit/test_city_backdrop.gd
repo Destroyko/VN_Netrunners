@@ -74,6 +74,15 @@ func test_city_without_power_is_dark_from_the_start() -> void:
 		assert_eq(city.district_level(id), 0.0, id)
 
 
+func test_only_dusk_gets_more_contrast() -> void:
+	for folder: String in [CityBackdrop.FOLDER_MENU, CityBackdrop.FOLDER_NIGHT]:
+		var city := CityBackdrop.create(folder)
+		add_child_autofree(city)
+		var paint: ShaderMaterial = (city.get_node("Picture") as TextureRect).material
+		assert_gt(float(paint.get_shader_parameter("grain")), 0.0, folder)
+		assert_eq(float(paint.get_shader_parameter("contrast")) > 0.0, folder == CityBackdrop.FOLDER_MENU, folder)
+
+
 func test_darkness_can_be_timed_to_the_music() -> void:
 	var ids: PackedStringArray = ["a", "b", "c", "d", "e"]
 	var power := CityPower.new(ids)
