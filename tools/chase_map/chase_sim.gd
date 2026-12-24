@@ -9,7 +9,6 @@ const Run := preload("res://tools/chase_map/chase_run.gd")
 
 const STEP: float = 0.25
 const READ_SECONDS: int = 60
-const VALUABLE: int = 80
 ## Реальные секунды на слой: быстрый, средний, медленный игрок.
 const SPEEDS: Dictionary = {
 	"быстрый": {"dump2": 26, "dump3": 32, "dump4": 40, "matrix2": 16, "matrix3": 20, "matrix4": 26},
@@ -143,7 +142,7 @@ func _act(run: Run, minutes: float, noise: float) -> void:
 
 func _orders() -> void:
 	print("\n===== пять заказов: сколько минут погони осталось в конце, «-» — поймали =====")
-	print("Чтение %d с. «Ценное» — файлы от $%d. Маршрут — сильнейшие из узлов за прошлые заказы и ПК ночного геймера." % [READ_SECONDS, VALUABLE])
+	print("Чтение %d с. Маршрут — сильнейшие из узлов за прошлые заказы и ПК ночного геймера." % READ_SECONDS)
 	for speed: String in SPEEDS:
 		print(speed)
 		var rules := Rules.new(true)
@@ -152,7 +151,6 @@ func _orders() -> void:
 			var order: Dictionary = rules.order()
 			rules.minute = maxf(rules.minute, rules.order_from())
 			var goal: Array = []
-			var valuable: Array = []
 			var all: Array = []
 			for file: Dictionary in order["files"]:
 				if file.has("text"):
@@ -160,18 +158,16 @@ func _orders() -> void:
 				if file["name"] == order["goal"][1]:
 					if order["goal"][0] == "get":
 						goal.append(file)
-				else:
+				elif file.has("price"):
 					all.append(file)
-					if int(file["price"]) >= VALUABLE:
-						valuable.append(file)
 			var none: Array[String] = []
 			var route: Array[String] = _greedy(rules, order["target"], rules.slots())
 			var line: String = "  %-20s" % order["title"]
 			for way: Array in [["без маршрута", none], ["маршрут", route]]:
 				var path: Array[String] = []
 				path.assign(way[1])
-				line += "  %s: заказ %s, +ценное %s, +всё %s" % [way[0], _left(_play(rules, order, path, SPEEDS[speed], goal)),
-					_left(_play(rules, order, path, SPEEDS[speed], goal + valuable)), _left(_play(rules, order, path, SPEEDS[speed], goal + all))]
+				line += "  %s: заказ %s, +контейнеры %s" % [way[0], _left(_play(rules, order, path, SPEEDS[speed], goal)),
+					_left(_play(rules, order, path, SPEEDS[speed], goal + all))]
 			print(line)
 			rules.finish_success(order["target"], route.slice(-2), 0, true)
 
