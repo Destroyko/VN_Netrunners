@@ -3943,6 +3943,54 @@ msgstr ""
 msgid "Срок оплаты за комнату прошёл. Каждый день просрочки - пеня. Оплатите, пожалуйста, как можно скорее."
 msgstr ""
 
+#: res://data/mail/mail_reply_delivery.json
+msgid "Служба доставки"
+msgstr ""
+
+#: res://data/mail/mail_reply_delivery.json
+msgid "Ваш отклик на вакансию «Диспетчер»"
+msgstr ""
+
+#: res://data/mail/mail_reply_delivery.json
+msgid "Здравствуйте, {name_hero}!\n\nМы внимательно ознакомились с вашим резюме и решили продолжить поиск."
+msgstr ""
+
+#: res://data/mail/mail_reply_flyers.json
+msgid "Отдел рекламы"
+msgstr ""
+
+#: res://data/mail/mail_reply_flyers.json
+msgid "Раздача листовок"
+msgstr ""
+
+#: res://data/mail/mail_reply_flyers.json
+msgid "Добрый день, {name_hero}!\n\nВы нам подходите. График у нас гибкий.\n\nНачать можно в любой день, место пока держим за вами. Если надумаете, подходите к стойке у главного входа в торговый центр и скажите, что вы за листовками. Отвечать на это письмо не нужно."
+msgstr ""
+
+#: res://data/mail/mail_reply_helpline.json
+msgid "Отдел подбора персонала"
+msgstr ""
+
+#: res://data/mail/mail_reply_helpline.json
+msgid "Оператор справочной службы"
+msgstr ""
+
+#: res://data/mail/mail_reply_helpline.json
+msgid "Доброе утро, {name_hero}!\n\nК сожалению, на эту вакансию мы ищем человека с опытом от трёх лет. Отметка «без опыта» попала в объявление по ошибке, сегодня мы её уберём.\n\nИзвините за путаницу и удачи в поисках!"
+msgstr ""
+
+#: res://data/mail/mail_reply_store.json
+msgid "Служба поддержки магазина"
+msgstr ""
+
+#: res://data/mail/mail_reply_store.json
+msgid "Ваш отклик на вакансию «Консультант в чате»"
+msgstr ""
+
+#: res://data/mail/mail_reply_store.json
+msgid "Здравствуйте, {name_hero}!\n\nСпасибо за интерес к нашей вакансии. Мы внимательно ознакомились с вашим резюме и решили продолжить поиск."
+msgstr ""
+
 #: res://data/mail/mail_test_courier_brief.json
 #: res://data/quests/side/side_test_courier.json
 msgid "Пробный заказ"
@@ -7517,4 +7565,13 @@ msgstr ""
 
 #: res://data/triggers/trigger_job_todo_read.json
 msgid "Надеюсь, записку про стул он всё-таки оставил."
+msgstr ""
+
+#: res://data/triggers/trigger_reply_flyers.json
+msgid "Ну вот, запасной вариант уже есть. Подожду, вдруг ответит кто-нибудь ещё."
+msgstr ""
+
+#: res://data/triggers/trigger_reply_same_delivery.json
+#: res://data/triggers/trigger_reply_same_store.json
+msgid "Где-то я это сегодня уже читал."
 msgstr ""
