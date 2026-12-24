@@ -1,0 +1,4 @@
+{
+  "id": "cmd_get",
+  "example": "get report.txt"
+}

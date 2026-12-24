@@ -7,6 +7,8 @@ const SAMPLE: Dictionary = {
 		"text": "Откройте [[terminal|терминал]] и введите [[cmd_connect]]. Отключиться: [[cmd_dc]]."},
 	"terminal": {"id": "terminal", "title": "Терминал", "hint": "Окно с командами.", "section": "computer"},
 	"secret": {"id": "secret", "title": "Тайна терминала", "hint": "Рано.", "section": "people"},
+	"commands": {"id": "commands", "title": "Команды терминала", "hint": "Что можно набрать.", "section": "computer",
+		"groups": [{"title": "Подключение", "commands": ["cmd_connect", "cmd_dc"]}, {"title": "Навигация", "commands": ["cmd_ls", "cmd_cd"]}]},
 }
 
 
@@ -24,7 +26,7 @@ func after_each() -> void:
 func test_effect_adds_one_or_several_notes_once() -> void:
 	assert_true(Effects.apply({"add_note": "terminal"}))
 	assert_true(Effects.apply({"add_note": ["terminal", "cmd_dc"]}))
-	assert_eq(Notes.known(), PackedStringArray(["terminal", "cmd_dc"]))
+	assert_eq(Notes.known(), PackedStringArray(["terminal", "commands"]))
 	assert_eq(Notes.unread_count(), 2)
 
 
@@ -46,7 +48,7 @@ func test_opening_a_note_reads_it_and_brings_linked_ones() -> void:
 	Notes.add("remote")
 	assert_true(Notes.open("remote"))
 	assert_true(Notes.is_read("remote"))
-	assert_eq(Notes.known(), PackedStringArray(["remote", "terminal", "cmd_connect", "cmd_dc"]))
+	assert_eq(Notes.known(), PackedStringArray(["remote", "terminal", "commands"]))
 	assert_false(Notes.is_read("cmd_dc"), "по ссылке пришла, но ещё не прочитана")
 
 
@@ -68,9 +70,26 @@ func test_filter_ignores_case_and_yo() -> void:
 func test_filter_narrows_from_the_first_letter() -> void:
 	for id: String in ["remote", "terminal", "cmd_dc", "cmd_cd"]:
 		Notes.add(id)
-	assert_eq(_found("т"), ["terminal", "remote"], "буква есть в обоих названиях")
-	assert_eq(_found("d"), ["cmd_cd", "cmd_dc"], "короткое слово — только по названию: в тексте remote есть dc")
-	assert_eq(_found("dc"), ["cmd_dc"])
+	assert_eq(_found("т"), ["commands", "terminal", "remote"], "буква есть в этих названиях")
+	assert_eq(_found("d"), ["commands"], "короткое слово — только по названию: в тексте remote есть dc")
+	assert_eq(_found("dc"), ["commands"])
+
+
+func test_commands_share_one_article() -> void:
+	assert_true(Notes.add("cmd_dc"))
+	assert_false(Notes.add("cmd_connect"), "статья одна на все команды")
+	assert_eq(Notes.unread_count(), 1)
+	assert_true(Notes.open("cmd_ls"))
+	assert_eq(Notes.unread_count(), 0)
+	assert_eq(DialogueText.hint("cmd_dc"), "Разорвать соединение.", "подсказка у команды своя")
+
+
+func test_search_leads_to_the_command() -> void:
+	assert_eq(Notes.find_command("cd"), "cmd_cd")
+	assert_eq(Notes.find_command("C"), "cmd_connect", "начало имени раньше середины")
+	assert_eq(Notes.find_command("соединение"), "cmd_dc", "и по описанию")
+	assert_eq(Notes.find_command("rm"), "", "этой команды в статье нет")
+	assert_eq(Notes.find_command(""), "")
 
 
 ## Что осталось в списке при запросе, сверху вниз.
@@ -100,7 +119,7 @@ func test_memo_in_a_letter_opens_notes_and_is_not_a_file() -> void:
 	assert_eq(Mailbox.save_attachment(uid, 0), "")
 	assert_eq(Mailbox.open_memo(uid, 1), "", "обычный файл — не памятка")
 	assert_eq(Mailbox.open_memo(uid, 0), "remote")
-	assert_eq(Notes.known(), PackedStringArray(["remote", "cmd_ls"]))
+	assert_eq(Notes.known(), PackedStringArray(["remote", "commands"]))
 
 
 func test_known_notes_survive_a_save() -> void:

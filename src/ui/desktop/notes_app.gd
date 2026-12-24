@@ -33,7 +33,7 @@ var _back: Button
 var _section: Label
 var _title: Label
 var _hint: Label
-var _syntax: Label
+var _commands: CommandList
 var _body: RichTextLabel
 
 
@@ -61,7 +61,7 @@ func _build_side() -> void:
 	_search.placeholder_text = Loc.t("Поиск")
 	_search.clear_button_enabled = true
 	_search.custom_minimum_size = Vector2(0, 34)
-	_search.text_changed.connect(func(_text: String) -> void: refresh())
+	_search.text_changed.connect(_on_search)
 	_bar.add_child(_search)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -110,10 +110,9 @@ func _build_sheet() -> void:
 	_hint = _label("Hint", "DimLabel")
 	_article.add_child(_hint)
 	_article.add_child(HSeparator.new())
-	# Как набирать команду — своей строкой, шрифтом консоли.
-	_syntax = _label("Syntax", "")
-	_syntax.add_theme_font_override("font", GameTheme.font("mono"))
-	_article.add_child(_syntax)
+	_commands = CommandList.new()
+	_commands.link_pressed.connect(open)
+	_article.add_child(_commands)
 	_body = RichTextLabel.new()
 	_body.name = "Body"
 	_body.bbcode_enabled = true
@@ -146,24 +145,42 @@ func _on_note_added(_id: String) -> void:
 
 
 ## Открыть статью: она прочитана, статьи по её ссылкам появились в списке.
+## Команда открывает общую статью на своей строке.
 func open(id: String) -> void:
 	if not Notes.open(id):
 		return
-	open_id = id
-	var note: Dictionary = Notes.definition(id)
+	open_id = Notes.article_of(id)
+	var note: Dictionary = Notes.definition(open_id)
 	# Пришли по ссылке — раздел статьи раскрыт, видно, где она лежит.
 	_collapsed.erase(str(note["section"]))
 	_section.text = Notes.section_title(str(note["section"]))
 	_title.text = str(note["title"])
 	_hint.text = str(note["hint"])
-	_syntax.text = str(note["syntax"])
-	_syntax.visible = not _syntax.text.is_empty()
+	var is_list: bool = open_id == Notes.COMMANDS
+	_commands.visible = is_list
+	_body.visible = not is_list
+	if is_list:
+		_commands.fill(_theme_id)
+		_commands.show_command(id if id != open_id else "")
 	_body.text = DialogueText.to_bbcode(str(note["text"]), "#" + GameTheme.color("accent", _theme_id).to_html(false), true)
 	_body.scroll_to_line(0)
 	refresh()
 	# Места строк известны только после раскладки, поэтому прокрутка — кадром позже.
 	if is_inside_tree() and not get_tree().process_frame.is_connected(_reveal_open):
 		get_tree().process_frame.connect(_reveal_open, CONNECT_ONE_SHOT)
+
+
+func _on_search(query: String) -> void:
+	refresh()
+	# Статья о командах уже открыта — строка находится прямо по ходу набора.
+	if open_id == Notes.COMMANDS and not query.strip_edges().is_empty():
+		_commands.show_command(Notes.find_command(query))
+
+
+## Строка дерева нажата: из найденного статья о командах открывается сразу на нужной команде.
+func _open_row(id: String) -> void:
+	var command: String = Notes.find_command(_search.text) if id == Notes.COMMANDS else ""
+	open(command if not command.is_empty() else id)
 
 
 ## Статью могли открыть ссылкой или памяткой: дерево прокручивается к ней.
@@ -232,7 +249,7 @@ func _row(id: String) -> Button:
 	row.toggle_mode = true
 	row.tooltip_text = str(note["hint"])
 	row.set_pressed_no_signal(id == open_id)
-	row.pressed.connect(open.bind(id))
+	row.pressed.connect(_open_row.bind(id))
 	if not Notes.is_read(id):
 		row.get_node("Line").add_child(_dot())
 	return row

@@ -1,0 +1,4 @@
+{
+  "id": "cmd_cp",
+  "example": "cp report.txt /home/work"
+}

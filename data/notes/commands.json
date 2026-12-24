@@ -1,0 +1,45 @@
+{
+  "id": "commands",
+  "title": "Команды терминала",
+  "hint": "Как подключаться, ходить по папкам и работать с файлами.",
+  "section": "computer",
+  "groups": [
+    {
+      "title": "Подключение",
+      "commands": [
+        "cmd_connect",
+        "cmd_dc"
+      ]
+    },
+    {
+      "title": "Навигация",
+      "commands": [
+        "cmd_pwd",
+        "cmd_ls",
+        "cmd_cd",
+        "cmd_cat"
+      ]
+    },
+    {
+      "title": "Копирование",
+      "commands": [
+        "cmd_put",
+        "cmd_get",
+        "cmd_cp"
+      ]
+    },
+    {
+      "title": "Правка и удаление",
+      "commands": [
+        "cmd_edit",
+        "cmd_rm"
+      ]
+    },
+    {
+      "title": "Помощь",
+      "commands": [
+        "cmd_help"
+      ]
+    }
+  ]
+}

@@ -13,7 +13,7 @@ const SAMPLE: Dictionary = {
 		+ "Откроется окно с рабочим столом другого компьютера. Если он попросит пароль, введите его и нажмите Enter.\n\n"
 		+ "Папки на нём устроены так же, как на вашем: [[files|файлы и папки]].\n\nЧтобы отключиться, закройте это окно или введите [[cmd_dc]]."},
 }
-const MEMO: Array = ["remote", "terminal", "cmd_help", "cmd_connect", "cmd_dc", "cmd_ls", "cmd_cd", "cmd_cat", "cmd_cp", "cmd_get", "cmd_put", "cmd_rm"]
+const MEMO: Array = ["remote", "terminal", "commands"]
 
 var _app: NotesApp
 
@@ -23,7 +23,8 @@ func _ready() -> void:
 	DesktopWindow.animate = false
 	GameStart.begin()
 	GameState.set_var("pc.os", "normal")
-	DataLoader._cache["@notes"] = SAMPLE.duplicate(true)
+	# Команды — из настоящих данных, остальное пробное.
+	DataLoader.notes().merge(SAMPLE.duplicate(true), true)
 	DataLoader._cache["res://data/mail/mail_test_order.json"] = {"id": "mail_test_order", "from": "max@test", "subject": "Начало работы",
 		"body": "Памятка во вложении.", "attachments": [{"name": "Памятка", "notes": MEMO}]}
 	var desktop := (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
@@ -51,14 +52,16 @@ func _ready() -> void:
 	await _click(search)
 	await _type("c")
 	await _shoot("4_search_c")
+	await _click(_app.find_child("Note_commands", true, false) as Control)
+	await _click(search)
 	search.clear()
-	await _type("терм")
+	await _type("cp")
 	await _shoot("4_search")
 	search.clear()
 	search.text_changed.emit("")
 	# Новым строкам нужен кадр на раскладку, иначе щелчок придётся мимо.
 	await get_tree().create_timer(0.1).timeout
-	await _click(_app.find_child("Section_commands", true, false) as Control)
+	await _click(_app.find_child("Section_computer", true, false) as Control)
 	await _shoot("6_folded")
 	window.size = Vector2(400, 420)
 	await _shoot("5_narrow")

@@ -1,0 +1,4 @@
+{
+  "id": "cmd_rm",
+  "example": "rm *.tmp"
+}

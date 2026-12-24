@@ -413,13 +413,17 @@ func _validate_text_message(id: String, message: Dictionary, characters: Diction
 ## Статьи справочника: раздел известен, название и подсказка есть, ссылки в тексте ведут на статьи.
 func _validate_notes() -> void:
 	var section_ids: Array = DataLoader.note_sections().map(func(s: Dictionary) -> String: return str(s["id"]))
+	for id: String in Notes.listed_commands():
+		if not Notes.is_command(id):
+			errors.append("статья %s: команды '%s' нет в справке терминала" % [Notes.COMMANDS, id])
 	for id: String in DataLoader.notes().keys():
 		var note: Dictionary = Notes.definition(id)
 		var where: String = "статья " + id
 		for field: String in ["title", "hint"]:
 			if str(note[field]).is_empty():
 				errors.append("%s: нет поля %s" % [where, field])
-		if not section_ids.has(str(note["section"])):
+		# У команды раздела нет: она строка общей статьи.
+		if not Notes.is_command(id) and not section_ids.has(str(note["section"])):
 			errors.append("%s: неизвестный раздел '%s'" % [where, note["section"]])
 		_check_notes(where + ", ссылка", Array(DialogueText.terms(str(note["text"]))))
 
@@ -429,6 +433,8 @@ func _check_notes(where: String, value: Variant) -> void:
 	for id: Variant in (value as Array if value is Array else [value]):
 		if not Notes.exists(str(id)):
 			errors.append("%s: статьи '%s' нет в data/notes" % [where, id])
+		elif Notes.is_command(str(id)) and not Notes.listed_commands().has(str(id)):
+			errors.append("%s: команды '%s' нет в статье «%s»" % [where, id, Notes.COMMANDS])
 
 
 func _validate_mail(id: String, letter: Dictionary, quests: Dictionary) -> void:

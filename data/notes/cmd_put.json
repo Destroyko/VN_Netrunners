@@ -1,0 +1,4 @@
+{
+  "id": "cmd_put",
+  "example": "put report.txt /home/work"
+}
