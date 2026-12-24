@@ -63,6 +63,9 @@ signal day_started(day: int)
 signal news_published(news_id: String)
 ## Новость прочитана: иконка обновляется.
 signal news_read(news_id: String)
+## Справочник: появилась статья; игрок открыл её впервые (gameplay/notebook.md).
+signal note_added(note_id: String)
+signal note_read(note_id: String)
 ## Фоновый подбор пароля к архиву закончился: архив расшифрован (gameplay/hacking-loop.md).
 ## Расшифровка закончилась: `path` — зашифрованный файл, `result_path` — новый расшифрованный рядом.
 signal decrypt_done(path: String, result_path: String)

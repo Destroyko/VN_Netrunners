@@ -1,0 +1,6 @@
+{
+  "id": "passhound",
+  "title": "passhound",
+  "hint": "Программа: перехват хэша пароля из дампа памяти сервиса.",
+  "section": "programs"
+}

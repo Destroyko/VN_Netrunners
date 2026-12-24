@@ -368,6 +368,9 @@ static func journal() -> Array:
 
 
 func _journal(speaker: String, text: String, is_choice: bool) -> void:
+	# Реплика прозвучала — её термины уже в справочнике (gameplay/notebook.md).
+	for term: String in DialogueText.terms(text):
+		Notes.add(term)
 	var list: Array = journal().duplicate()
 	var entry: Dictionary = {"day": GameState.day, "minute": GameState.minute, "speaker": speaker,
 		"text": DialogueText.plain(text), "choice": is_choice}

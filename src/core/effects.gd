@@ -26,6 +26,7 @@ const KNOWN_TYPES: PackedStringArray = [
 	"set_satiety",
 	"send_message",
 	"send_text",
+	"add_note",
 	"unlock_quest",
 	"quest_choice",
 	"schedule_news",
@@ -43,9 +44,7 @@ const KNOWN_TYPES: PackedStringArray = [
 
 ## Типы из документации, которым нужны системы следующих этапов.
 ## Валидатор их пропускает, применение пока только пишет предупреждение.
-const DEFERRED_TYPES: PackedStringArray = [
-	"add_note",       # блокнот заметок, docs/gameplay/notebook.md
-]
+const DEFERRED_TYPES: PackedStringArray = []
 
 ## Очередь новостей-последствий: [{id, day}] — публикует NewsManager (шаг 9 M2).
 const VAR_NEWS_QUEUE: String = "news.queue"
@@ -205,6 +204,14 @@ static func _apply_one(type: String, value: Variant, quest: String = "") -> bool
 			var fs: Filesystem = Filesystem.for_node(node_id)
 			fs.put_file(path, spec)
 			GameState.set_filesystem_state(node_id, fs.to_dict())
+			return true
+		"add_note":
+			# Формат: {"add_note": "terminal"} или {"add_note": ["terminal", "cmd_dc"]} — статьи в справочник.
+			for id: Variant in (value as Array if value is Array else [value]):
+				if not Notes.exists(str(id)):
+					push_error("Effects: add_note — нет статьи %s" % id)
+					return false
+				Notes.add(str(id))
 			return true
 		"add_contact":
 			Mailbox.learn_contact(str(value))

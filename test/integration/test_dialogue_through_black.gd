@@ -69,7 +69,7 @@ func test_dropped_dialogue_leaves_no_black_screen() -> void:
 func test_validator_wants_image() -> void:
 	var v := DialogueValidator.new()
 	v.validate({"dlg_x": {"id": "dlg_x", "start": "a", "nodes": {
-		"a": {"text": "!", "through_black": true, "end": true}}}}, DataLoader.characters(), DataLoader.glossary())
+		"a": {"text": "!", "through_black": true, "end": true}}}}, DataLoader.characters(), DataLoader.notes())
 	assert_string_contains("\n".join(v.errors), "through_black")
 
 
@@ -126,7 +126,7 @@ func test_loaded_in_the_middle_of_a_group() -> void:
 func test_validator_checks_below() -> void:
 	var v := DialogueValidator.new()
 	v.validate({"dlg_x": {"id": "dlg_x", "start": "a", "nodes": {
-		"a": {"text": "!", "next": "b"}, "b": {"fade": "!", "below": true, "end": true}}}}, DataLoader.characters(), DataLoader.glossary())
+		"a": {"text": "!", "next": "b"}, "b": {"fade": "!", "below": true, "end": true}}}}, DataLoader.characters(), DataLoader.notes())
 	assert_string_contains("\n".join(v.errors), "below")
 
 

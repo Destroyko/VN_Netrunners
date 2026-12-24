@@ -10,6 +10,8 @@ const HUNGER: String = "gate.hunger"
 const SHOP: String = "gate.shop"
 ## Приложение «Новости».
 const NEWS: String = "gate.news"
+## Приложение «Справочник». Статьи копятся и до открытия.
+const NOTES: String = "gate.notes"
 ## Команда `decrypt` и фоновый подбор пароля к архиву.
 const AUTOCRACK: String = "gate.autocrack"
 ## Клик по кровати сразу укладывает спать, без выбора будильника.

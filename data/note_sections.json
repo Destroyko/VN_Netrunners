@@ -1,0 +1,25 @@
+{
+  "_note": "Разделы справочника, порядок — как в списке слева (docs/gameplay/notebook.md).",
+  "sections": [
+    {
+      "id": "computer",
+      "title": "Компьютер"
+    },
+    {
+      "id": "commands",
+      "title": "Команды"
+    },
+    {
+      "id": "network",
+      "title": "Сеть"
+    },
+    {
+      "id": "programs",
+      "title": "Программы"
+    },
+    {
+      "id": "people",
+      "title": "Люди и компании"
+    }
+  ]
+}

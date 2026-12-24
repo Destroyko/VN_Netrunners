@@ -5,6 +5,9 @@ extends HBoxContainer
 ## «Сохранить к себе», кнопки ответа и «Удалить». На узком экране (телефон) — то список, то письмо
 ## с кнопкой «Назад». Правил здесь нет: всё делает `Mailbox`, в том числе можно ли удалить письмо.
 
+## Игрок открыл памятку: показать статью справочника (стол открывает приложение).
+signal note_requested(id: String)
+
 const FOLDER_INBOX: String = "inbox"
 const FOLDER_SENT: String = "sent"
 ## Уже этой ширины — одна колонка: список или письмо (телефон).
@@ -419,6 +422,17 @@ func _attachment_card(uid: String, index: int, file: Dictionary) -> PanelContain
 	about.add_child(_row_label(str(file.get("name", "")), ""))
 	if file.has("size_kb"):
 		about.add_child(_row_label(Loc.t("%d КБ") % int(file["size_kb"]), "SmallLabel"))
+	if Mailbox.is_memo(file):
+		var read := Button.new()
+		read.name = "Memo_%d" % index
+		read.text = Loc.t("Открыть")
+		read.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		read.pressed.connect(func() -> void:
+			var note: String = Mailbox.open_memo(uid, index)
+			_status.text = Loc.t("Добавлено в справочник")
+			note_requested.emit(note))
+		line.add_child(read)
+		return card
 	var save := Button.new()
 	save.name = "Save_%d" % index
 	save.text = Loc.t("Сохранить")

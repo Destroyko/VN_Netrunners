@@ -54,7 +54,7 @@ func test_new_windows_cascade() -> void:
 func test_every_ready_app_has_an_icon() -> void:
 	# Программы хакерской ОС встают на стол вместе с ней.
 	GameState.set_var("pc.os", "hacker")
-	for gate: String in [Gates.NEWS, Gates.SHOP, "gate.pressure"]:
+	for gate: String in [Gates.NEWS, Gates.SHOP, Gates.NOTES, "gate.pressure"]:
 		GameState.set_flag(gate)
 	for app: Dictionary in Desktop.APPS:
 		if bool(app.get("stub", false)):

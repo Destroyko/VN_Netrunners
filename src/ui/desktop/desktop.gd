@@ -12,7 +12,7 @@ const PUZZLE_APP: String = DesktopPuzzles.APP_ID
 const REMOTE_APP: String = RemoteWindows.APP_ID
 const ICON_SIZE: Vector2 = Vector2(96, 84)
 ## Приложения со списком слева: в теме с боковыми панелями (`chrome`) занимают окно до рамки.
-const SPLIT_APPS: PackedStringArray = ["mail", "messenger"]
+const SPLIT_APPS: PackedStringArray = ["mail", "messenger", "notes"]
 
 ## Приложения: порядок = порядок иконок. `requires` — условие доступности на общем языке;
 ## пока оно не выполнено, значка нет (`is_available`).
@@ -32,6 +32,8 @@ const APPS: Array[Dictionary] = [
 		"gate": Gates.SHOP},
 	{"id": "tasks", "title": "Задачи", "color": Color(0.35, 0.5, 0.35), "size": Vector2(440, 480), "min": Vector2(320, 260)},
 	{"id": "messenger", "title": "Сообщения", "color": Color(0.25, 0.5, 0.55), "size": Vector2(640, 460), "min": Vector2(460, 300)},
+	{"id": "notes", "title": "Справочник", "color": Color(0.5, 0.4, 0.3), "size": Vector2(860, 540), "min": Vector2(320, 260),
+		"gate": Gates.NOTES},
 	# «Работа» (поиск работы и подработки, devices.md) — шаг 8 M3: пока серая.
 	{"id": "work", "title": "Работа", "color": Color(0.4, 0.4, 0.4), "size": Vector2(520, 380), "min": Vector2(320, 220), "stub": true},
 	{"id": "group", "title": "Сайт группы", "color": Color(0.7, 0.25, 0.45), "size": Vector2(520, 380), "min": Vector2(320, 220),
@@ -79,6 +81,7 @@ const VAR_SHORTCUTS_MADE: String = "pc.shortcuts_made"
 const APP_ICONS: Dictionary = {
 	"terminal": "terminal", "map": "netmap", "files": "files", "mail": "mail", "bank": "bank", "news": "news",
 	"shop": "shop", "tasks": "tasks", "messenger": "messenger", "work": "work", "group": "group",
+	"notes": "book",
 }
 
 
@@ -120,6 +123,8 @@ func _ready() -> void:
 	EventBus.news_published.connect(func(_id: String) -> void: _refresh_news_icon())
 	EventBus.news_read.connect(func(_id: String) -> void: _refresh_news_icon())
 	_refresh_news_icon()
+	EventBus.note_added.connect(_on_notes_changed)
+	EventBus.note_read.connect(_on_notes_changed)
 	apply_mode()
 
 
@@ -292,6 +297,7 @@ func _fill_icons() -> void:
 			_icons.add_child(_make_file_icon(entry))
 	_refresh_news_icon()
 	_refresh_mail_icon()
+	_refresh_notes_icon()
 
 
 ## Ярлыки приложений на столе: {id приложения: путь ярлыка}.
@@ -445,6 +451,37 @@ func _refresh_mail_icon() -> void:
 	icon.text = Loc.t("Почта (%d)") % unread if unread > 0 else Loc.t("Почта")
 
 
+func _on_notes_changed(_id: String) -> void:
+	_refresh_notes_icon()
+
+
+## Непрочитанные статьи — числом в углу значка: в подписи «Справочник (12)» оно раздвигало бы столбец значков.
+func _refresh_notes_icon() -> void:
+	var icon: Button = _icons.get_node_or_null("Icon_notes") as Button
+	if icon == null:
+		return
+	var unread: int = Notes.unread_count()
+	var badge: Label = icon.get_node_or_null("Unread") as Label
+	if badge == null:
+		badge = Label.new()
+		badge.name = "Unread"
+		badge.theme_type_variation = "TodayLabel"
+		badge.add_theme_font_size_override("font_size", 12)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
+		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		icon.add_child(badge)
+	badge.text = str(unread)
+	badge.visible = unread > 0
+
+
+## Открыть справочник на статье (памятка в письме). Ворота закрыты — ничего.
+func open_note(id: String) -> void:
+	var window: DesktopWindow = open_app("notes")
+	if window != null:
+		(window.body.get_child(0) as NotesApp).open(id)
+
+
 func _add_debug_console() -> void:
 	if not OS.is_debug_build():
 		return
@@ -545,7 +582,11 @@ func _make_content(app_id: String) -> Control:
 	if app_id == "shop":
 		return ShopApp.new()
 	if app_id == "mail":
-		return MailApp.new()
+		var mail := MailApp.new()
+		mail.note_requested.connect(open_note)
+		return mail
+	if app_id == "notes":
+		return NotesApp.new()
 	if app_id == "news":
 		return NewsApp.new()
 	if app_id == "messenger":

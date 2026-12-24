@@ -123,9 +123,17 @@ static func names() -> Dictionary:
 	return _dict("res://data/names.json")
 
 
-## Термины с подсказкой при наведении.
-static func glossary() -> Dictionary:
-	return _dict("res://data/glossary.json")
+## Статьи справочника, они же термины с подсказкой (docs/gameplay/notebook.md). Кэшируются целиком: их
+## спрашивает каждая реплика и каждая буква поиска (и тест может подложить свои).
+static func notes() -> Dictionary:
+	if not _cache.has("@notes"):
+		_cache["@notes"] = load_dir(DATA_ROOT.path_join("notes"))
+	return _cache["@notes"] as Dictionary
+
+
+## Разделы справочника по порядку: [{id, title}].
+static func note_sections() -> Array:
+	return _dict("res://data/note_sections.json").get("sections", []) as Array
 
 
 static func _dict(path: String) -> Dictionary:

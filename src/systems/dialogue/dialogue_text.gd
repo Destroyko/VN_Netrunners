@@ -1,7 +1,7 @@
 class_name DialogueText
 extends RefCounted
 ## Текст реплики для экрана (docs/tech/dialogue-format.md): подстановка имён `{name_*}` и
-## термины `[[id]]` / `[[id|текст]]` — выделены цветом и показывают подсказку из глоссария.
+## термины `[[id]]` / `[[id|текст]]` — выделены цветом и показывают подсказку из справочника (`Notes`).
 ##
 ## Чистые правила: на вход строка из данных, на выход BBCode для RichTextLabel. Ссылка термина —
 ## `[url=term:<id>]`, окно по наведению показывает `hint(id)`.
@@ -31,8 +31,9 @@ static func with_names(text: String) -> String:
 
 
 ## Текст для окна: имена подставлены, термины — цветные ссылки, остальной BBCode экранирован.
-## `term_color` — цвет терминов; окно передаёт цвет роли своей темы.
-static func to_bbcode(text: String, term_color: String = TERM_COLOR) -> String:
+## `term_color` — цвет терминов; окно передаёт цвет роли своей темы. `mono_commands` — команды терминала
+## шрифтом консоли (справочник).
+static func to_bbcode(text: String, term_color: String = TERM_COLOR, mono_commands: bool = false) -> String:
 	var source: String = with_names(text).replace("[", "\u0001").replace("]", "\u0002")
 	var out: String = ""
 	var rest: String = source
@@ -48,7 +49,10 @@ static func to_bbcode(text: String, term_color: String = TERM_COLOR) -> String:
 		var parts: PackedStringArray = inner.split("|", true, 1)
 		var id: String = parts[0].strip_edges()
 		var label: String = parts[1] if parts.size() > 1 else title(id)
-		out += "[color=%s][url=%s%s]%s[/url][/color]" % [term_color, TERM_PREFIX, id, _escape(label)]
+		label = _escape(label)
+		if mono_commands and Notes.is_command(id):
+			label = "[code]%s[/code]" % label
+		out += "[color=%s][url=%s%s]%s[/url][/color]" % [term_color, TERM_PREFIX, id, label]
 		rest = rest.substr(close + 2)
 	return out + _escape(rest)
 
@@ -67,13 +71,11 @@ static func plain(text: String) -> String:
 
 
 static func title(id: String) -> String:
-	var entry: Dictionary = DataLoader.glossary().get(id, {}) as Dictionary
-	return with_names(str(entry.get("title", id)))
+	return str(Notes.definition(id).get("title", id))
 
 
 static func hint(id: String) -> String:
-	var entry: Dictionary = DataLoader.glossary().get(id, {}) as Dictionary
-	return with_names(str(entry.get("hint", "")))
+	return str(Notes.definition(id).get("hint", ""))
 
 
 ## Все термины в тексте — для валидатора.

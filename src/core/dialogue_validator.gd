@@ -17,14 +17,14 @@ var errors: PackedStringArray = []
 var warnings: PackedStringArray = []
 
 
-func validate(dialogues: Dictionary, characters: Dictionary, glossary: Dictionary) -> void:
+func validate(dialogues: Dictionary, characters: Dictionary, notes: Dictionary) -> void:
 	errors.clear()
 	warnings.clear()
 	for id: String in dialogues.keys():
-		_validate_one(id, dialogues[id] as Dictionary, characters, glossary)
+		_validate_one(id, dialogues[id] as Dictionary, characters, notes)
 
 
-func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary: Dictionary) -> void:
+func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, notes: Dictionary) -> void:
 	var where: String = "диалог " + id
 	if not id.begins_with("dlg_"):
 		errors.append("%s: id должен начинаться с 'dlg_'" % where)
@@ -86,8 +86,8 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, glossary
 			texts.append(str((choice as Dictionary).get("text", "")))
 		for text: String in texts:
 			for term: String in DialogueText.terms(text):
-				if not glossary.has(term):
-					errors.append("%s: термина '%s' нет в data/glossary.json" % [at, term])
+				if not notes.has(term) and not Notes.is_command(term):
+					errors.append("%s: статьи '%s' нет в data/notes" % [at, term])
 	for node_id: String in nodes.keys():
 		if not _reachable(nodes, start).has(node_id):
 			warnings.append("%s: узел '%s' недостижим" % [where, node_id])

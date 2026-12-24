@@ -57,7 +57,7 @@ func validate_all() -> bool:
 		DataLoader.mail()
 	)
 	var dialogue_validator := DialogueValidator.new()
-	dialogue_validator.validate(_dialogues, DataLoader.characters(), DataLoader.glossary())
+	dialogue_validator.validate(_dialogues, DataLoader.characters(), DataLoader.notes())
 	errors.append_array(dialogue_validator.errors)
 	warnings.append_array(dialogue_validator.warnings)
 	for id: String in _dialogues.keys():
@@ -113,6 +113,7 @@ func validate_all() -> bool:
 			if not owner.is_empty() and not (characters.get(owner) is Dictionary):
 				errors.append("%s: owner '%s' — нет такого персонажа в characters.json" % [at, owner])
 	_validate_schedules(characters)
+	_validate_notes()
 	ok = ok and errors.is_empty()
 	_validate_balance()
 	return ok and errors.is_empty()
@@ -409,6 +410,27 @@ func _validate_text_message(id: String, message: Dictionary, characters: Diction
 			errors.append("%s: в then нет сообщения '%s'" % [where, next_id])
 
 
+## Статьи справочника: раздел известен, название и подсказка есть, ссылки в тексте ведут на статьи.
+func _validate_notes() -> void:
+	var section_ids: Array = DataLoader.note_sections().map(func(s: Dictionary) -> String: return str(s["id"]))
+	for id: String in DataLoader.notes().keys():
+		var note: Dictionary = Notes.definition(id)
+		var where: String = "статья " + id
+		for field: String in ["title", "hint"]:
+			if str(note[field]).is_empty():
+				errors.append("%s: нет поля %s" % [where, field])
+		if not section_ids.has(str(note["section"])):
+			errors.append("%s: неизвестный раздел '%s'" % [where, note["section"]])
+		_check_notes(where + ", ссылка", Array(DialogueText.terms(str(note["text"]))))
+
+
+## Ссылка на статью или список ссылок (`add_note`, памятка в письме).
+func _check_notes(where: String, value: Variant) -> void:
+	for id: Variant in (value as Array if value is Array else [value]):
+		if not Notes.exists(str(id)):
+			errors.append("%s: статьи '%s' нет в data/notes" % [where, id])
+
+
 func _validate_mail(id: String, letter: Dictionary, quests: Dictionary) -> void:
 	var where: String = "письмо " + id
 	_require_fields(where, letter, ["id", "from", "subject", "body"])
@@ -418,6 +440,8 @@ func _validate_mail(id: String, letter: Dictionary, quests: Dictionary) -> void:
 		var file: Dictionary = file_variant as Dictionary
 		if file == null or str(file.get("name", "")).is_empty():
 			errors.append("%s: у вложения нет name" % where)
+		elif Mailbox.is_memo(file):
+			_check_notes(where + ", памятка", file["notes"])
 	var seen: Dictionary = {}
 	for reply_variant: Variant in letter.get("replies", []) as Array:
 		var reply: Dictionary = reply_variant as Dictionary
@@ -518,6 +542,8 @@ func _validate_effects(where: String, effects: Array, quests: Dictionary) -> voi
 					errors.append("%s: add_file без path" % where)
 			if type == "quest_choice":
 				errors.append_array(_check_quest_choice(where, effect[type], quests))
+			if type == "add_note":
+				_check_notes(where + ", add_note", effect[type])
 			if type == "send_message" and not _mail.has(str(effect[type])):
 				errors.append("%s: send_message ссылается на несуществующее письмо '%s'" % [where, effect[type]])
 			if type == "unlock_quest" and not quests.has(str(effect[type])):

@@ -94,10 +94,6 @@ func test_effect_rejects_unknown_type() -> void:
 	assert_eq(GameState.money, 0)
 
 
-func test_effect_reports_not_implemented() -> void:
-	assert_string_contains(DebugCommands.run('effect {"add_note": "x"}'), "не реализован")
-
-
 func test_effect_rejects_broken_json() -> void:
 	assert_string_contains(DebugCommands.run("effect {money: }"), "не разобрал JSON")
 	assert_eq(GameState.money, 0, "битый ввод ничего не меняет")

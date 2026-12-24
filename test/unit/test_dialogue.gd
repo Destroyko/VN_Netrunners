@@ -131,20 +131,20 @@ func test_validator_catches_broken_dialogues() -> void:
 			"b": {"text": "два выхода", "next": "a", "end": true},
 		}},
 		"talk_x": {"id": "talk_x", "start": "q", "nodes": {}},
-	}, DataLoader.characters(), DataLoader.glossary())
+	}, DataLoader.characters(), DataLoader.notes())
 	var text: String = "\n".join(v.errors)
 	assert_string_contains(text, "неизвестный говорящий")
 	assert_string_contains(text, "неизвестная эмоция")
 	assert_string_contains(text, "несуществующий узел 'zzz'")
 	assert_string_contains(text, "ровно одно")
-	assert_string_contains(text, "термина 'nope'")
+	assert_string_contains(text, "статьи 'nope'")
 	assert_string_contains(text, "должен начинаться с 'dlg_'")
 	assert_string_contains("\n".join(v.warnings), "недостижим")
 
 
 func test_real_dialogues_are_valid() -> void:
 	var v := DialogueValidator.new()
-	v.validate(DataLoader.dialogues(), DataLoader.characters(), DataLoader.glossary())
+	v.validate(DataLoader.dialogues(), DataLoader.characters(), DataLoader.notes())
 	assert_eq(v.errors.size(), 0, "\n".join(v.errors))
 
 
@@ -205,7 +205,7 @@ func test_validator_checks_input_and_image() -> void:
 	v.validate({"dlg_x": {"id": "dlg_x", "start": "a", "nodes": {
 		"a": {"text": "?", "input": {"var": "story.secret"}, "next": "b"},
 		"b": {"image": "res://nope.png", "text": "!", "end": true},
-	}}}, DataLoader.characters(), DataLoader.glossary())
+	}}}, DataLoader.characters(), DataLoader.notes())
 	assert_string_contains("\n".join(v.errors), "у input нужна переменная")
 	assert_string_contains("\n".join(v.warnings), "нет картинки фона")
 

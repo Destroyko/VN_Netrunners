@@ -265,6 +265,8 @@ static func save_attachment(uid: String, index: int) -> String:
 	if index < 0 or index >= files.size():
 		return ""
 	var file: Dictionary = (files[index] as Dictionary).duplicate(true)
+	if is_memo(file):
+		return ""
 	var name: String = str(file.get("name", "attachment.txt"))
 	file.erase("name")
 	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
@@ -273,6 +275,25 @@ static func save_attachment(uid: String, index: int) -> String:
 	GameState.set_filesystem_state(Network.HOME_ID, home.to_dict())
 	EventBus.attachment_saved.emit(uid, path)
 	return path
+
+
+## Памятка — вложение с полем `notes`: статьи справочника вместо файла (docs/gameplay/notebook.md).
+static func is_memo(attachment: Dictionary) -> bool:
+	return attachment.has("notes")
+
+
+## Открыть памятку: её статьи появились в справочнике. Возвращает первую из них ("" — это не памятка).
+static func open_memo(uid: String, index: int) -> String:
+	var e: Dictionary = entry(uid)
+	if e.is_empty():
+		return ""
+	var files: Array = definition(str(e["id"])).get("attachments", []) as Array
+	if index < 0 or index >= files.size() or not is_memo(files[index] as Dictionary):
+		return ""
+	var notes: Array = (files[index] as Dictionary)["notes"] as Array
+	for id: Variant in notes:
+		Notes.add(str(id))
+	return str(notes[0]) if not notes.is_empty() else ""
 
 
 ## Имя занято — «имя_2.txt»: вложение не должно молча затирать файл игрока.
