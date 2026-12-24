@@ -501,7 +501,9 @@ def main():
     plan = front_plan.Plan(city, front, painted["near_kind"], painted["near_water"], painted["inner_kind"])
     plan.color(painted["near_base"])
     (folder / "front_lots.json").write_text(json.dumps(plan.outline()), encoding="utf-8")
-    done(f"участки: {len(plan.lots)}, сдвигов {plan.moved}, без места {len(plan.dropped)}")
+    done(f"участки: {len(plan.lots)}, сдвигов {plan.moved}, без места {len(plan.dropped)}, "
+         f"стояли криво к улице {sum(a > .035 for a in plan.skew)}, "
+         f"осталось и рядом с косой улицей: {plan.report()}")
     images = {name: (make_image(f"ground_{name}", painted[f"{name}_base"], 1.0 - water[name], folder),
                      # Номер квартала едет в прозрачности картинки света: ещё одна текстура не нужна.
                      make_image(f"light_{name}", painted[f"{name}_light"], painted[f"{name}_zone"] / 255, folder))

@@ -158,14 +158,18 @@ class Plan:
             x, y = -b["r"][0][0][0], b["r"][0][0][1]
             if k not in chosen and self.inside(x, y):
                 self.busy[self.cells(ring_of(b))] += 1
+        self.others = self.busy.copy()
         self.lots, self.moved, self.dropped = [], 0, []
+        self.owner = np.full((self.n, self.n), -1, np.int32)     # чей дом на клетке по данным карты
+        for k in picked:
+            self.owner[self.cells(ring_of(city["buildings"][k]))] = k
         for k in picked:
             lot = Lot(k, city["buildings"][k])
             lot.face(0)
             if lot.boxes:
                 self.look_at_street(lot)
                 self.lots.append(lot)
-        self.settle()
+        self.straighten()
         for lot in self.lots:
             self.park(lot)
         for lot in self.lots:
@@ -206,15 +210,106 @@ class Plan:
 
     # --- дома ---
     def look_at_street(self, lot):
-        """Фасад — к ближайшей улице: от каждой стены идём наружу, пока не встретим дорогу."""
+        """Фасад — к ближайшей улице, которую не загораживает соседний дом. Мерим от стены, а не от середины."""
+        mine = self.owner == lot.number
+
         def far(q):
             a = lot.turn + q * math.pi / 2 - math.pi / 2
-            for t in np.arange(3, 60, .5):
+            wall, shut = 0, 0
+            for t in np.arange(0, 60, .5):
                 x, y = lot.x + math.cos(a) * t, lot.y + math.sin(a) * t
-                if self.inside(x, y) and self.road[self.cell(x, y)]:
-                    return t
+                if not self.inside(x, y):
+                    break
+                c = self.cell(x, y)
+                if mine[c]:
+                    wall = t
+                elif self.owner[c] >= 0:
+                    shut = 30
+                if self.road[c] and t > 2:
+                    return t - wall + shut
             return 99
         lot.face(min(range(4), key=far))
+
+    def off_street(self, lot, near=22, span=10):
+        """На сколько радиан фасад повёрнут относительно своей улицы, −45…45°. None — дорога далеко.
+
+        Направление бордюра — прямая, на которую ложится больше всего его клеток рядом с домом: на перекрёстке
+        и повороте среднее по клеткам дало бы диагональ, вдоль которой ничего не идёт."""
+        g, (j, i) = self.grid, self.cell(lot.x, lot.y)
+        reach = int((near + 15) / g["step"])
+        j0, i0 = max(j - reach, 1), max(i - reach, 1)
+        part = self.curb[j0:j + reach, i0:i + reach]
+        v, u = np.nonzero(part)
+        if not len(v):
+            return None
+        p = np.stack([(u + i0 + .5) * g["step"] + g["x0"], (v + j0 + .5) * g["step"] + g["y0"]], axis=1)
+        # Ближайшая точка считается от стен, а не от середины: у длинного дома это разные улицы.
+        c, s = math.cos(lot.turn), math.sin(lot.turn)
+        d = p - (lot.x, lot.y)
+        x, y = d[:, 0] * c + d[:, 1] * s, -d[:, 0] * s + d[:, 1] * c
+        gap = np.min([np.hypot(np.maximum(np.maximum(a - x, x - e), 0), np.maximum(np.maximum(b - y, y - f), 0))
+                      for a, b, e, f in lot.boxes], axis=0)
+        # Своя улица — та, что перед фасадом: на углу ближе может оказаться другая, идущая под углом.
+        x0, y0, x1, _ = lot.boxes[0]
+        ahead = np.where((y < y0) & (x > x0 - 1) & (x < x1 + 1), gap, 99)
+        gap = ahead if ahead.min() <= near else gap
+        k = int(np.argmin(gap))
+        if gap[k] > near:
+            return None
+        q = p[np.hypot(*(p - p[k]).T) < span] - p[k]
+        angles = np.radians(np.arange(0, 180, 1.0))
+        off = np.abs(q[:, :1] * -np.sin(angles) + q[:, 1:] * np.cos(angles))
+        best = angles[np.argmax(np.maximum(0, 1 - off / .9).sum(axis=0))]
+        return (best - lot.turn + math.pi / 4) % (math.pi / 2) - math.pi / 4
+
+    def slant(self, lot, part, reach=5.0, skew=12):
+        """Клетки ближе reach к бордюру, идущему под углом к дому: там дом выглядит криво, даже если ровен к своей улице."""
+        off = np.abs((self.along[part] - lot.turn + math.pi / 4) % (math.pi / 2) - math.pi / 4)
+        near = self.curb[part] & self.clear[part] & (off > math.radians(skew))
+        return distance(near, self.grid["step"], reach + .5) < reach
+
+    def around(self, cells, edge=42):
+        """Окно сетки вокруг дома с запасом на сдвиг и клетки дома в нём: считать по всей сетке в десять раз дольше."""
+        j0, i0 = max(cells[0].min() - edge, 0), max(cells[1].min() - edge, 0)
+        return np.s_[j0:cells[0].max() + edge, i0:cells[1].max() + edge], (cells[0] - j0, cells[1] - i0)
+
+    def curb_angles(self, half=6):
+        """Направление бордюра в каждой его клетке: главная ось клеток вокруг. На углах оно размыто, их не считаем."""
+        n = self.n
+        jj, ii = np.mgrid[0:n, 0:n].astype(np.float64)
+        e = self.curb.astype(np.float64)
+
+        def total(v):
+            c = np.pad(v, ((half + 1, half), (half + 1, half))).cumsum(0).cumsum(1)
+            m = 2 * half + 1
+            return c[m:, m:] - c[:-m, m:] - c[m:, :-m] + c[:-m, :-m]
+        k = np.maximum(total(e), 1)
+        mi, mj = total(e * ii) / k, total(e * jj) / k
+        a, b, c = total(e * ii * ii) / k - mi ** 2, total(e * jj * jj) / k - mj ** 2, total(e * ii * jj) / k - mi * mj
+        self.along = .5 * np.arctan2(2 * c, a - b)
+        self.clear = np.hypot(a - b, 2 * c) > .9 * (a + b)
+
+    def straighten(self):
+        """Ставит дома стенами вдоль своей улицы. После сдвига рядом может оказаться другая улица — повторяем."""
+        edge = np.zeros_like(self.road)
+        edge[1:-1, 1:-1] = self.road[1:-1, 1:-1] & ~(self.road[:-2, 1:-1] & self.road[2:, 1:-1]
+                                                     & self.road[1:-1, :-2] & self.road[1:-1, 2:])
+        self.curb = edge
+        self.curb_angles()
+        self.skew = [abs(a) for lot in self.lots if (a := self.off_street(lot)) is not None]     # для отчёта
+        for lot in self.lots:
+            lot.turn += self.off_street(lot) or 0
+        for _ in range(6):
+            self.busy[:] = self.others
+            self.settle()
+            crooked = [(lot, a) for lot in self.lots if abs(a := self.off_street(lot) or 0) > math.radians(2)]
+            if not crooked:
+                break
+            for lot, a in crooked:
+                lot.turn += a
+        else:
+            self.busy[:] = self.others
+            self.settle()
 
     def settle(self):
         """Разводит дома: сдвиг до 14 м, потом без веранды, потом меньше; кому места нет — убираем."""
@@ -232,18 +327,26 @@ class Plan:
             # Маленький дом уступает большому: сдвинуть сарай незаметнее, чем школу.
             for lot in sorted(self.lots, key=lambda l: len(l.roofed[0])):
                 self.busy[lot.roofed] -= 1
-                bad = self.closed | (self.busy > 0)
-                if bad[lot.roofed].any():
-                    for porch, k in ways[:(1, 2, 5)[stage]]:
+                part, mine = self.around(lot.roofed)
+                bad = self.closed[part] | (self.busy[part] > 0)
+                slant = bad | self.slant(lot, part)
+                if slant[mine].any():
+                    fits = not bad[mine].any()
+                    # Сначала место подальше от косой улицы. Его нет — остаёмся, лишь бы не на дороге и не в соседе.
+                    tries = [(slant, True, 1), (slant, False, 1)]
+                    tries += [] if fits else [(bad, *way) for way in ways[:(1, 2, 5)[stage]]]
+                    old = lot.porch, lot.scale
+                    for bad, porch, k in tries:
                         lot.porch = porch
                         lot.resize(k)
                         j, i = self.roof(lot)
-                        ok = (j.min() + dj >= 0) & (i.min() + di >= 0) & (j.max() + dj < self.n) & (i.max() + di < self.n)
+                        j, i = j - part[0].start, i - part[1].start
+                        ok = (j.min() + dj >= 0) & (i.min() + di >= 0) & (j.max() + dj < bad.shape[0]) & (i.max() + di < bad.shape[1])
                         found = None
-                        for part in np.array_split(np.nonzero(ok)[0], 12):
-                            free = ~bad[j + dj[part][:, None], i + di[part][:, None]].any(axis=1)
+                        for chunk in np.array_split(np.nonzero(ok)[0], 12):
+                            free = ~bad[j + dj[chunk][:, None], i + di[chunk][:, None]].any(axis=1)
                             if free.any():
-                                found = part[np.argmax(free)]
+                                found = chunk[np.argmax(free)]
                                 break
                         if found is not None:
                             lot.x += di[found] * self.grid["step"]
@@ -251,6 +354,11 @@ class Plan:
                             self.moved += 1
                             break
                     else:
+                        if fits:
+                            lot.porch = old[0]
+                            lot.resize(old[1])
+                            self.busy[lot.roofed] += 1
+                            continue
                         if stage == 2:
                             self.dropped.append(lot)
                             continue
@@ -310,14 +418,16 @@ class Plan:
     def curbside(self, lot, x, y0):
         """Машина у бордюра: стоит вдоль него, а рядом остаётся проезд."""
         ends = []
-        for u in (x - 2.3, x + 2.3):
+        # Бордюр прямой и на 8 м дальше машины в обе стороны: у перекрёстка не паркуются.
+        for u in (x - 2.3, x + 2.3, x - 10, x + 10):
             t = next((t for t in np.arange(0, 22, .25) if self.inside(*lot.spot(u, y0 - t))
                       and self.road[self.cell(*lot.spot(u, y0 - t))]), None)
             if t is None:
                 return False
             ends.append(t)
-        if abs(ends[0] - ends[1]) > .9:
+        if max(ends) - min(ends) > 1.8 or abs(ends[0] - ends[1]) > .9:
             return False
+        ends = ends[:2]
         y = y0 - max(ends) - 1.25
         car = self.box(lot, x - 2.5, y - 1, x + 2.5, y + 1)
         lane = self.box(lot, x - 3, y - 4.2, x + 3, y - 1)
@@ -395,6 +505,11 @@ class Plan:
             ok = ~self.road[j, i]
             base[j[ok], i[ok]] = tone
         return base
+
+    def report(self):
+        """Кто остался стоять криво: (к своей улице, рядом с косой)."""
+        return ([l.number for l in self.lots if abs(self.off_street(l) or 0) > .035],
+                [l.number for l in self.lots for part, mine in [self.around(l.roofed)] if self.slant(l, part, 3)[mine].any()])
 
     def outline(self):
         """Контуры домов по новым местам: по ним render_layers.py гасит дом целиком. Пустой контур — дома нет."""
