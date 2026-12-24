@@ -6,6 +6,20 @@ extends GutTest
 ## она падает только при запуске. Этот тест ловит её headless.
 
 
+var _outage_path: String = CityOutage.path
+
+
+# Отметка разработчика (`outage 1`) не должна менять город в тестах.
+func before_all() -> void:
+	CityOutage.path = "user://test_city_outage"
+	CityOutage.turn(false)
+
+
+func after_all() -> void:
+	CityOutage.turn(false)
+	CityOutage.path = _outage_path
+
+
 func after_each() -> void:
 	DialogueManager.clear()
 
@@ -77,8 +91,6 @@ func test_menu_city_follows_the_last_save() -> void:
 
 
 func test_menu_shows_dark_city_until_a_game_starts() -> void:
-	var own: String = CityOutage.path
-	CityOutage.path = "user://test_city_outage"
 	CityOutage.turn(true)
 	var night_ready: bool = CityBackdrop.has_set(CityBackdrop.FOLDER_NIGHT)
 	assert_eq(MenuPanel.is_city_dark(), night_ready)
@@ -87,7 +99,6 @@ func test_menu_shows_dark_city_until_a_game_starts() -> void:
 	assert_eq(city.moonlit, night_ready)
 	CityOutage.turn(false)
 	assert_false(MenuPanel.is_city_dark())
-	CityOutage.path = own
 
 
 func test_continue_is_disabled_until_saves_exist() -> void:
