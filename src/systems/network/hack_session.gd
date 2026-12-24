@@ -79,8 +79,10 @@ func trace_total() -> int:
 
 func connect_to(address: String, now: int) -> NetResult:
 	var node_id: String = _net.id_by_address(address)
-	if node_id.is_empty() or not _net.is_known(node_id):
+	if node_id.is_empty() or not _net.answers(node_id):
 		return NetResult.fail(NetResult.Code.UNKNOWN_ADDRESS, "", address)
+	if not _net.is_known(node_id):
+		_net.mark_known(node_id)
 	if node_id == Network.HOME_ID:
 		return NetResult.fail(NetResult.Code.LOCAL, node_id, address)
 	if has_connection() and target_id() == node_id:

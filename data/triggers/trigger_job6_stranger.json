@@ -1,0 +1,14 @@
+{
+  "_note": "Герой взломал ПК крота (не раньше M4, без срока): крот знает, что по его следу идут.",
+  "id": "trigger_job6_stranger",
+  "on": "node_connected",
+  "match": {
+    "node": "node_job6_stranger"
+  },
+  "once": true,
+  "effects": [
+    {
+      "set_flag": "world.job6_stranger_visited"
+    }
+  ]
+}

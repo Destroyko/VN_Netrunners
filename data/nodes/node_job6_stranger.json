@@ -1,0 +1,35 @@
+{
+  "_note": "Незнакомый ПК, которым пользовался крот (docs/story/side-quests/first-job.md, «Незнакомый компьютер»). Адрес есть только в журналах node_job4_pc и своего ПК: отвечает, если набрать его руками (unlisted). Закрыт паролем, войти можно взломом (M4). Текст записки черновой.",
+  "id": "node_job6_stranger",
+  "title": "Без имени",
+  "address": "198.51.100.77",
+  "device": "pc",
+  "desktop": {
+    "user": "user",
+    "wallpaper": "#1d1f24",
+    "apps": [
+      "files"
+    ]
+  },
+  "difficulty": 1,
+  "trace_minutes": 0,
+  "required_services": 1,
+  "root_required": false,
+  "known_from_start": false,
+  "services": [
+    {
+      "id": "svc_login",
+      "port": 22,
+      "name": "Вход по паролю",
+      "puzzle": "password",
+      "difficulty": 1,
+      "program": "passhound"
+    }
+  ],
+  "files": {
+    "/home/note.txt": {
+      "text": "Тебя втянули в очень опасную игру, дружище. Ещё увидимся (￣▽￣;)"
+    }
+  },
+  "unlisted": true
+}

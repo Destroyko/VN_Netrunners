@@ -4,6 +4,7 @@ extends "res://test/unit/terminal_fixture.gd"
 
 const MAX: String = "maxmiller@hitech.com"
 const LAPTOP: String = "203.0.113.61"
+const STRANGER: String = "198.51.100.77"
 const TRANSCRIPTS: PackedStringArray = [
 	"/home/work/transcript_2026-03-10.txt", "/home/work/transcript_2026-03-31.txt",
 	"/home/work/transcript_2026-04-07.txt", "/home/personal/transcript_2026-02-17.txt"]
@@ -283,12 +284,62 @@ func test_job6_can_be_left_and_finished_later() -> void:
 	assert_eq(GameState.get_quest_stage("side_job_6"), "leave")
 
 
-func test_job6_hidden_copy_shows_only_after_done() -> void:
+## Чужой вход виден в журнале ПК «Кайла» и в журнале своего ПК. ПК закрыт паролем.
+func _log_with_stranger(node: String) -> Dictionary:
+	var fs: Filesystem = Filesystem.for_node(node)
+	for path: String in Logbook.for_node(node).entry_paths():
+		if str(fs.file_data(path)["text"]).contains(STRANGER):
+			return fs.file_data(path)
+	return {}
+
+
+func test_stranger_was_on_the_colleague_pc_before_the_hero() -> void:
+	_start_job_chain()
+	Clock.set_time(4, 15 * 60)
+	Effects.apply({"unlock_quest": "side_job_4"})
+	Clock.advance(7)
+	_read_all_mail()
+	_login("203.0.113.41", "penguin19")
+	var entry: Dictionary = _log_with_stranger("node_job4_pc")
+	assert_false(entry.is_empty(), "запись есть")
+	assert_eq([int(entry["day"]), int(entry["minute"])], [4, 15 * 60], "вход незнакомца — когда пришло письмо")
+	assert_eq(GameState.heat, 0)
+	run("dc")
+	assert_eq(GameState.heat, 0, "чужая запись герою не в счёт")
+	assert_false(run("nodes").contains(STRANGER), "игра адрес не подсказывает")
+	assert_string_contains(run("connect " + STRANGER), "вход отклонён")
+	assert_false(t.session.has_connection(), "до взлома внутрь не попасть")
+	assert_false(GameState.has_flag("world.job6_stranger_visited"))
+	assert_true(run("nodes").contains(STRANGER), "после попытки адрес в книге")
+
+
+func test_stranger_address_stays_in_own_log_until_the_player_can_hack() -> void:
 	_enter_job6()
-	assert_false(QuestTracker.goals("side_first_job").has("Скачать базу клиентов себе"), "скрытая цель не видна")
-	run("get " + CLIENTS)
-	assert_true(GameState.has_flag("world.job6_kept"))
-	assert_eq(GameState.get_quest_stage("side_job_6"), "do")
+	assert_true(_log_with_stranger(Network.HOME_ID).is_empty())
+	_delete_transcripts()
+	run("dc")
+	assert_eq(QuestTracker.goals("side_first_job"), PackedStringArray(["Выключить компьютер"]))
+	PcPower.shut_down()
+	assert_true(GameState.has_flag("story.first_job_done"))
+	# Новая ОС — переменная `pc.os`: журнал на диске она не трогает.
+	GameState.set_var("pc.os", "hacker")
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	SaveSystem.load_slot(SaveSystem.SLOT_MANUAL)
+	var home: Logbook = Logbook.for_node(Network.HOME_ID)
+	for i: int in Logbook.max_entries_from_balance() + 5:
+		home.append(Logbook.CATEGORY_SESSION, "x", 6, i)
+	assert_false(_log_with_stranger(Network.HOME_ID).is_empty(), "запись пережила ОС, сейв и ротацию")
+	t = Terminal.new()
+	assert_string_contains(run("connect " + STRANGER), "вход отклонён")
+	# Пароль подобран (головоломка проверяется в своих тестах) — игрок вводит его сам.
+	var net: Network = Network.for_game()
+	net.access.mark_cracked("node_job6_stranger", "svc_login", Clock.total_minutes())
+	net.access.remember_password("node_job6_stranger", "svc_login", "amber")
+	run("connect " + STRANGER)
+	run("amber")
+	assert_true(t.session.has_connection())
+	assert_string_contains(run("cat /home/note.txt"), "(￣▽￣;)")
+	assert_true(GameState.has_flag("world.job6_stranger_visited"))
 
 
 func test_job6_in_time_then_turn_the_pc_off() -> void:

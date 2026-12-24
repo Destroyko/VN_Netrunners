@@ -38,6 +38,9 @@ func _definitions() -> Dictionary:
 				{"id": "svc_fw", "name": "Фаервол", "puzzle": "matrix", "program": "gridrunner", "difficulty": 2, "wall": "firewall"},
 			],
 		},
+		"node_unlisted": {
+			"id": "node_unlisted", "title": "Чужой ПК", "address": "198.51.100.9", "unlisted": true, "services": [],
+		},
 		"node_night": {
 			"id": "node_night", "title": "Ночной узел", "address": "10.9.9.9", "known_from_start": true,
 			"links": [], "online": {"from": "22:00", "to": "06:00"}, "services": [],
@@ -92,6 +95,13 @@ func test_scan_gives_address_and_device_but_not_name() -> void:
 	assert_eq(found[0]["address"], "10.0.0.1")
 	assert_eq(found[0]["device"], "router")
 	assert_eq(found[0]["title"], "", "имени пока нет")
+
+
+## Адрес, найденный игроком в чужом журнале: книга о нём молчит, пока игрок не наберёт его сам.
+func test_unlisted_node_answers_but_is_not_in_the_book() -> void:
+	assert_false(net.is_known("node_unlisted"))
+	assert_true(net.probe("198.51.100.9", 0).is_ok())
+	assert_true(net.is_known("node_unlisted"), "после первой попытки — в книге")
 
 
 func test_probe_reveals_the_name() -> void:

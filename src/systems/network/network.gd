@@ -101,6 +101,12 @@ func is_known(node_id: String) -> bool:
 	return (_state["known"] as Dictionary).has(node_id) or bool(definition(node_id).get("known_from_start", false))
 
 
+## Отвечает ли узел на адрес, набранный руками. `unlisted` — узел, которого нет ни в книге адресов, ни в
+## подсказках: игрок нашёл адрес сам (в чужом журнале). В книгу он попадает с первым `connect` или `probe`.
+func answers(node_id: String) -> bool:
+	return is_known(node_id) or bool(definition(node_id).get("unlisted", false))
+
+
 func mark_known(node_id: String) -> void:
 	if has_node_def(node_id):
 		(_state["known"] as Dictionary)[node_id] = true
@@ -239,11 +245,13 @@ func deep_scan(from_id: String) -> Array[Dictionary]:
 ## кроме времени — смотреть можно сколько угодно (hacking.md).
 func probe(address: String, now: int) -> NetResult:
 	var node_id: String = id_by_address(address)
-	if node_id.is_empty() or not is_known(node_id):
+	if node_id.is_empty() or not answers(node_id):
 		return NetResult.fail(NetResult.Code.UNKNOWN_ADDRESS, "", address)
 	if node_id == HOME_ID:
 		return NetResult.fail(NetResult.Code.LOCAL, node_id, address)
 
+	if not is_known(node_id):
+		mark_known(node_id)
 	_entry(node_id)["probed"] = true
 	var result := NetResult.ok(node_id)
 	result.info = describe(node_id, now)

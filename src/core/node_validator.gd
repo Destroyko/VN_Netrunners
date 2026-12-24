@@ -102,7 +102,8 @@ func _validate_node(id: String, node: Dictionary) -> void:
 
 
 ## Достижимость: в игру узел попадает тремя путями — известен с начала, открыт заказом
-## (reveal_node) или найден через scan по цепочке links от одного из них. Узел вне всех трёх
+## (reveal_node) или найден через scan по цепочке links от одного из них. Плюс `unlisted`: адрес игрок
+## находит сам в файлах и журналах. Остальные узлы
 ## игрок не увидит никогда. Предупреждение, а не ошибка: сюжетные узлы следующих этапов могут
 ## ждать своего заказа, но дыру в двадцати JSON-файлах глазами не найти.
 ## Без точек входа мерить не от чего — проверка молчит (так бывает в тестах).
@@ -110,7 +111,7 @@ func _check_reachability(nodes: Dictionary, revealed: Dictionary) -> void:
 	var reached: Dictionary = {}
 	var queue: Array[String] = []
 	for id: String in nodes.keys():
-		var entry: bool = bool((nodes[id] as Dictionary).get("known_from_start", false)) or revealed.has(id)
+		var entry: bool = bool((nodes[id] as Dictionary).get("known_from_start", false)) or bool((nodes[id] as Dictionary).get("unlisted", false)) or revealed.has(id)
 		if entry:
 			reached[id] = true
 			queue.append(id)
