@@ -80,7 +80,7 @@ func test_no_rent_while_the_gate_is_closed() -> void:
 	assert_eq(Economy.bills().size(), 1, "первый — в ближайшую пятницу после открытия")
 
 
-func test_first_paid_order_starts_the_rent() -> void:
+func test_first_paid_order_keeps_the_rent_off() -> void:
 	GameState.clear_flag(Gates.RENT)
 	Quests.start("side_first_job")
 	Clock.set_time(1, 8 * 60)
@@ -93,7 +93,7 @@ func test_first_paid_order_starts_the_rent() -> void:
 	assert_false(Gates.is_open(Gates.RENT), "приняли, но денег ещё не было")
 	Quests.finish("side_job_1", Quests.OUTCOME_DONE)
 	assert_gt(GameState.money, 0)
-	assert_true(Gates.is_open(Gates.RENT))
+	assert_false(Gates.is_open(Gates.RENT), "аренда выключена до M5")
 
 
 func test_rent_is_not_taken_by_itself() -> void:

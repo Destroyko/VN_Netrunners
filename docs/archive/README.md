@@ -11,6 +11,7 @@
 | `decisions-replaced.md` | Решения, заменённые после 24.12.2026 (пополняется) | `../decisions.md` |
 | `handoff-2026-12-24.md`, `handoff-history.md` | Прежние handoff: подробная хроника кода и графики до 24.12.2026 | `../handoff.md`, `../art/render-notes.md` |
 | `open-questions-closed.md` | Закрытые вопросы (пополняется) | `../open-questions.md` |
+| `m3-playtest-2026-12-24.md` | Чеклист M3, копившийся по шагам | `../tech/m3-playtest.md`, `../tech/m4-playtest.md` |
 | `roadmap-m0-m2.md`, `m2-playtest.md`, `review-2026-11-16.md` | Пройденные гейты M0–M2, проверка M2, ревизия документов 16.11.2026 | `../roadmap.md` |
 
 Отдельные архивы: старый сюжет — `../story/archive/`, выбор подхода к графике — `../art/archive/`.

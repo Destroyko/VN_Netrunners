@@ -163,9 +163,6 @@
       "id": "job_2",
       "effects": [
         {
-          "set_flag": "gate.rent"
-        },
-        {
           "schedule": {
             "delay_minutes": 15,
             "effects": [

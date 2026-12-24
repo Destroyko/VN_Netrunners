@@ -25,6 +25,7 @@ static func run(days: int, seed_value: int = 1) -> Dictionary:
 	# симуляция проверяет и голод с едой: ворота среза открыты (docs/tech/gates.md)
 	GameState.set_flag(Gates.HUNGER)
 	GameState.set_flag(Gates.SHOP)
+	GameState.set_flag(Gates.RENT)
 	Clock.reload_config()
 	Rng.set_seed(seed_value)
 	var needs_was: bool = NeedsManager.always_on

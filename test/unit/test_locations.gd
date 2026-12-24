@@ -87,7 +87,7 @@ func test_background_alias_replaces_missing_picture() -> void:
 func test_visit_location_objective() -> void:
 	var objective: Dictionary = {"type": "visit_location", "location": "loc_kitchen"}
 	assert_true(QuestObjectives.matches(objective, {"event": "location_entered", "location": "loc_kitchen"}))
-	assert_false(QuestObjectives.matches(objective, {"event": "location_entered", "location": "loc_hall"}))
+	assert_false(QuestObjectives.matches(objective, {"event": "location_entered", "location": "loc_living"}))
 
 
 func test_debug_go_command() -> void:

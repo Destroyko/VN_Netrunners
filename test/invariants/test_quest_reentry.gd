@@ -26,16 +26,16 @@ func _inject(path: String, quest: Dictionary) -> void:
 
 # --- ISS-010: цель с on_done, который сам закрывает этап ---------------------------------
 
-## Этап 1: «зайти на кухню» (on_done — герой уходит в прихожую) и «зайти в прихожую». Переход в
-## прихожую закрывает этап изнутри первой цели. Этап 2 («зайти в коридор») не должен считаться
+## Этап 1: «зайти на кухню» (on_done — герой уходит в гостиную) и «зайти в гостиную». Переход в
+## гостиную закрывает этап изнутри первой цели. Этап 2 («зайти в коридор») не должен считаться
 ## выполненным, пока герой не зашёл в коридор.
 func test_nested_stage_change_does_not_leak_done_into_next_stage() -> void:
 	_inject(SLOT_A, {
 		"id": "side_probe_walk", "title": "проба", "type": "side",
 		"stages": [
 			{"id": "s1", "objectives": [
-				{"type": "visit_location", "location": "loc_kitchen", "on_done": [{"move_to": "loc_hall"}]},
-				{"type": "visit_location", "location": "loc_hall"},
+				{"type": "visit_location", "location": "loc_kitchen", "on_done": [{"move_to": "loc_living"}]},
+				{"type": "visit_location", "location": "loc_living"},
 			]},
 			{"id": "s2", "objectives": [{"type": "visit_location", "location": "loc_corridor"}]},
 		],
@@ -78,14 +78,14 @@ func test_outcome_with_move_to_finishes_once() -> void:
 	_inject(SLOT_A, {
 		"id": "side_probe_move", "title": "проба", "type": "side",
 		"stages": [{"id": "s1", "objectives": [{"type": "visit_location", "location": "loc_kitchen"}]}],
-		"outcomes": {"done": {"effects": [{"money": 100}, {"move_to": "loc_hall"}]}},
+		"outcomes": {"done": {"effects": [{"money": 100}, {"move_to": "loc_living"}]}},
 	})
 	GameState.set_money(0)
 	assert_true(Quests.start("side_probe_move"))
 	Locations.enter("loc_kitchen")
 	assert_true(GameState.is_quest_completed("side_probe_move"))
 	assert_eq(GameState.money, 100)
-	assert_eq(Locations.current(), "loc_hall")
+	assert_eq(Locations.current(), "loc_living")
 
 
 # --- ISS-017: цель «файл на месте» после команды без события --------------------------------

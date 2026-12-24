@@ -448,9 +448,8 @@ func test_doors_walk_through_the_flat() -> void:
 	room.call("click", "back")
 	await wait_process_frames(1)
 	assert_eq(room.call("title_text"), "Коридор")
-	room.call("click", "door_hall")
 	room.call("click", "door_street")
-	assert_eq(room.call("title_text"), "Прихожая", "на улицу пока не выйти")
+	assert_eq(room.call("title_text"), "Коридор", "на улицу пока не выйти")
 	assert_string_contains(_thought(), "незачем")
 	assert_eq(room.call("output_text"), "", "полоски внизу нет")
 	DialogueManager.advance()
@@ -459,9 +458,9 @@ func test_doors_walk_through_the_flat() -> void:
 
 func test_scene_reopens_where_the_hero_is() -> void:
 	GameState.reset()
-	Locations.enter("loc_hall")
+	Locations.enter("loc_living")
 	var room: Node = _open(Screens.ROOM)
-	assert_eq(room.call("title_text"), "Прихожая", "загрузили сейв или отошли — та же локация")
+	assert_eq(room.call("title_text"), "Гостиная", "загрузили сейв или отошли — та же локация")
 
 
 func test_room_pause_menu_saves_and_stops_time() -> void:
