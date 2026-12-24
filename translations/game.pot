@@ -3853,7 +3853,7 @@ msgid "Привет! Ты же новый помощник из техотдел
 msgstr ""
 
 #: res://data/mail/mail_job_4.json
-msgid "Начальник\nпочта: manager@hitech.com"
+msgid "Начальник\nпочта: manager@pinegate.com"
 msgstr ""
 
 #: res://data/mail/mail_job_5.json

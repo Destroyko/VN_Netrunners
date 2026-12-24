@@ -474,7 +474,7 @@ func test_answer_button_opens_filled_form() -> void:
 	var compose: MailCompose = mail.answer(uid)
 	assert_eq((compose.find_child("Subject", true, false) as LineEdit).text, "Re: Программа для отчётов")
 	(compose.find_child("Send", true, false) as Button).emit_signal("pressed")
-	assert_eq(str(Mailbox.sent()[-1]["to"]), "maxmiller@hitech.com")
+	assert_eq(str(Mailbox.sent()[-1]["to"]), "maxmiller@pinegate.com")
 
 
 func test_start_menu_has_only_pc_actions() -> void:

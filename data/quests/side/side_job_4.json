@@ -47,7 +47,7 @@
         {
           "type": "deliver",
           "what": "file_job4_report",
-          "to": "manager@hitech.com",
+          "to": "manager@pinegate.com",
           "title": "Отправить отчёт начальнику"
         }
       ]
@@ -57,10 +57,10 @@
     "done": {
       "effects": [
         {
-          "forget_contact": "manager@hitech.com"
+          "forget_contact": "manager@pinegate.com"
         },
         {
-          "forget_contact": "kyle@hitech.com"
+          "forget_contact": "kyle@pinegate.com"
         },
         {
           "set_flag": "quest.side_job_4.done"

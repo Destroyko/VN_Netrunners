@@ -2,7 +2,7 @@ extends "res://test/unit/terminal_fixture.gd"
 ## Первая подработка: письмо о работе, шесть заказов подряд через настоящий терминал и почту
 ## (docs/story/side-quests/first-job.md).
 
-const MAX: String = "maxmiller@hitech.com"
+const MAX: String = "maxmiller@pinegate.com"
 const LAPTOP: String = "203.0.113.61"
 const STRANGER: String = "198.51.100.77"
 const TRANSCRIPTS: PackedStringArray = [
@@ -138,7 +138,7 @@ func test_offer_reply_and_first_order() -> void:
 	assert_false(Quests.is_active("side_job_1"), "не мгновенно")
 	Clock.advance(5)
 	assert_eq(GameState.get_quest_stage("side_job_1"), "mail", "сначала — проверить почту")
-	assert_false(Mailbox.contacts().has("hr@hitech.com"))
+	assert_false(Mailbox.contacts().has("hr@pinegate.com"))
 
 
 # --- Шесть заказов подряд -----------------------------------------------------------
@@ -230,10 +230,10 @@ func _job_4() -> void:
 	run("get /home/work/weekly_report.doc")
 	run("dc")
 	var report: String = Terminal.DUMP_DIR + "/weekly_report.doc"
-	assert_true(Mailbox.send("manager@hitech.com", "Отчёт", "", PackedStringArray([report])))
+	assert_true(Mailbox.send("manager@pinegate.com", "Отчёт", "", PackedStringArray([report])))
 	assert_true(GameState.is_quest_completed("side_job_4"))
-	assert_false(Mailbox.contacts().has("manager@hitech.com"))
-	assert_false(Mailbox.contacts().has("kyle@hitech.com"))
+	assert_false(Mailbox.contacts().has("manager@pinegate.com"))
+	assert_false(Mailbox.contacts().has("kyle@pinegate.com"))
 
 
 func _job_5() -> void:

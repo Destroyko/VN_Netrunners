@@ -144,7 +144,7 @@ func test_schedule_effect_fires_at_given_time() -> void:
 func test_reply_draft_uses_sender_and_reply_subject() -> void:
 	Mailbox.deliver("mail_job_1")
 	var draft: Dictionary = Mailbox.reply_draft(_uid())
-	assert_eq(str(draft["to"]), "maxmiller@hitech.com")
+	assert_eq(str(draft["to"]), "maxmiller@pinegate.com")
 	assert_eq(str(draft["subject"]), "Re: Программа для отчётов")
 	Mailbox.deliver("mail_rent_reminder")
 	assert_true(Mailbox.reply_draft(_uid()).is_empty(), "у домовладельца нет адреса — ответить некуда")
@@ -164,9 +164,9 @@ func test_names_are_filled_in_and_sender_has_a_name() -> void:
 
 func test_forget_contact_effect() -> void:
 	Mailbox.deliver("mail_job_4")
-	assert_true(Mailbox.contacts().has("manager@hitech.com"))
-	Effects.apply({"forget_contact": "manager@hitech.com"})
-	assert_false(Mailbox.contacts().has("manager@hitech.com"))
+	assert_true(Mailbox.contacts().has("manager@pinegate.com"))
+	Effects.apply({"forget_contact": "manager@pinegate.com"})
+	assert_false(Mailbox.contacts().has("manager@pinegate.com"))
 
 
 

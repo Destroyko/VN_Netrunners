@@ -432,7 +432,7 @@ weekly_report.doc. Скачай его к себе и отправь начал�
 ### address.txt
 
 Начальник
-почта: manager@hitech.com
+почта: manager@pinegate.com
 
 ### weekly_report.doc
 

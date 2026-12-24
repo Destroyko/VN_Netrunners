@@ -114,7 +114,7 @@ func _job_4() -> void:
 	await _run("get /home/work/weekly_report.doc")
 	await _run("dc")
 	var compose: MailCompose = _mail().show_compose()
-	compose.pick("manager@hitech.com")
+	compose.pick("manager@pinegate.com")
 	compose.attach_file(Terminal.DUMP_DIR + "/weekly_report.doc")
 	await _shoot("4_compose")
 	compose.find_child("Send", true, false).emit_signal("pressed")
