@@ -6,8 +6,8 @@ extends Node
 ## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта.
 
 ## Черновой порядок для ролика: от края кадра к башням.
-const NIGHT_ORDER: Array = [["far_left", "far_right"], ["side_left", "side_right"], "front_left", "front_right", "front_mid",
-	"slopes", ["bridge_left", "bridge_right", "embankment"], "center_west", "center_east", "center_mid", "center"]
+const NIGHT_ORDER: Array = [["far_left", "far_right"], ["side_left", "side_right"], "front_left", "front_right",
+	["front_mid", "slopes"], ["bridge_left", "bridge_right", "embankment"], "center_west", "center_east", "center_mid", 2.4, "center"]
 const OUT: String = "res://tools/out/city/"
 
 

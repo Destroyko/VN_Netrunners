@@ -53,6 +53,17 @@ func test_group_goes_dark_together() -> void:
 	assert_eq(power.level("center"), 1.0)
 
 
+func test_number_in_the_order_makes_the_pause_longer() -> void:
+	var power := CityPower.new(["bank", "center"])
+	power.black_out_in_turn(["bank", 2.0, "center"], 3.0)
+	for i: int in 48:
+		power.advance(0.1)
+	assert_eq(power.level("center"), 1.0, "ждёт 3 + 2 секунды")
+	for i: int in 15:
+		power.advance(0.1)
+	assert_eq(power.level("center"), 0.0)
+
+
 func test_failing_district_blinks_and_stays_dark() -> void:
 	var power := CityPower.new(["home"])
 	power.set_lit("home", false)

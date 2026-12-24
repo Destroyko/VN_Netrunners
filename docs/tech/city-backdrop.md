@@ -41,6 +41,7 @@ CityBackdrop.release()                                   # картинки бо
 ```gdscript
 city.black_out(["home", "trade", "center"], 3.5)  # по одному, пауза 3,5 с; без списка — все
 city.black_out(["slopes", ["bridge_left", "embankment"]])  # вложенный список гаснет разом
+city.black_out(["center_mid", 2.4, "center"])  # число — добавка к паузе перед следующим
 city.set_district_lit("center", false)            # один квартал
 city.restore_lights()
 city.district_went_dark                           # сигнал: квартал погас полностью

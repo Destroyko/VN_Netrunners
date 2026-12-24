@@ -134,7 +134,7 @@ func set_district_lit(id: String, lit: bool) -> void:
 
 
 ## Погасить кварталы по одному, пока камера едет дальше. Пустой порядок — все по списку сцены. Вложенный список
-## гаснет разом: `["slopes", ["bridge_left", "embankment"]]`.
+## гаснет разом: `["slopes", ["bridge_left", "embankment"]]`, число — добавка к паузе.
 func black_out(order: Array = [], pause: float = 3.0) -> void:
 	_power.black_out_in_turn(Array(_districts) if order.is_empty() else order, pause)
 	_settle_if_still()
