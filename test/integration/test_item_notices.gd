@@ -101,3 +101,14 @@ func test_load_clears_the_queue() -> void:
 	EventBus.game_loaded.emit("test")
 	_step()
 	assert_eq(ItemNotices.shown_texts().size(), 0)
+
+
+func test_new_location_notice() -> void:
+	assert_true(Effects.apply({"notice": "new_location"}))
+	Effects.apply({"notice": "new_location"})
+	_step()
+	_step()
+	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Новая локация"]), "без названия места и один раз")
+	for id: String in Effects.NOTICES:
+		assert_true(ItemNotices.NOTICES.has(id), id)
+		assert_not_null(GameTheme.glyph(ItemNotices.icon_of({"notice": id}), GameTheme.DEFAULT_ID), "значок есть")

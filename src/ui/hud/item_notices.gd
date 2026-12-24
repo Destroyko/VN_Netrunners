@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Подсказки слева: «Получено: …», «Потеряно: …» — когда вещь герою дал или забрал сюжет, и
-## «Энергия +5» — когда вещь изменила показатель героя (docs/gameplay/inventory.md, «Подсказки о вещах»). Видны и в разговоре: вещи чаще всего отдают в нём.
+## «Энергия +5» — когда вещь изменила показатель героя (docs/gameplay/inventory.md, «Подсказки о вещах»),
+## и короткие подсказки сюжета вроде «Новая локация» (эффект `notice`). Видны и в разговоре: вещи чаще всего отдают в нём.
 ## Несколько вещей показываются по очереди, новая строка снизу сдвигает прежние вверх.
 ##
 ## Правил здесь нет: что считать получением, решает `Inventory` (`give` / `take`); покупки и перекладывание
@@ -27,12 +28,16 @@ const STATS: Dictionary = {
 	"energy": {"title": "Энергия", "icon": "energy"},
 	"satiety": {"title": "Сытость", "icon": "food"},
 }
+## Подсказки сюжета: текст и значок. Набор id — `Effects.NOTICES`.
+const NOTICES: Dictionary = {
+	"new_location": {"title": "Новая локация", "icon": "citymap"},
+}
 
 ## Без экрана (тесты) — без движения.
 static var animate: bool = DisplayServer.get_name() != "headless"
 
 var _stack: VBoxContainer
-## Ждут показа: вещь {kind, gained, count} или показатель {stat, amount}.
+## Ждут показа: вещь {kind, gained, count} показатель {stat, amount} или подсказка сюжета {notice}.
 var _queue: Array[Dictionary] = []
 var _wait: float = 0.0
 
@@ -49,6 +54,7 @@ func _ready() -> void:
 	EventBus.item_gained.connect(func(kind: String) -> void: _add(kind, true))
 	EventBus.item_lost.connect(func(kind: String) -> void: _add(kind, false))
 	EventBus.stat_changed.connect(_add_stat)
+	EventBus.notice_requested.connect(_add_notice)
 	EventBus.game_loaded.connect(func(_slot: String) -> void: clear())
 	EventBus.game_started.connect(clear)
 
@@ -74,6 +80,12 @@ func _add_stat(stat: String, amount: int) -> void:
 	_queue.append({"stat": stat, "amount": amount})
 
 
+## Одна и та же подсказка, пока ждёт показа, не повторяется.
+func _add_notice(id: String) -> void:
+	if not _queue.any(func(item: Dictionary) -> bool: return item.get("notice", "") == id):
+		_queue.append({"notice": id})
+
+
 func _process(delta: float) -> void:
 	_wait = maxf(0.0, _wait - delta)
 	if _queue.is_empty() or _wait > 0.0:
@@ -91,6 +103,8 @@ func clear() -> void:
 
 
 static func text_of(item: Dictionary) -> String:
+	if item.has("notice"):
+		return Loc.t(str((NOTICES[item["notice"]] as Dictionary)["title"]))
 	if item.has("stat"):
 		return "%s %+d" % [Loc.t(str((STATS[item["stat"]] as Dictionary)["title"])), int(item["amount"])]
 	var title: String = Inventory.name_of(str(item["kind"]))
@@ -100,6 +114,8 @@ static func text_of(item: Dictionary) -> String:
 
 
 static func icon_of(item: Dictionary) -> String:
+	if item.has("notice"):
+		return str((NOTICES[item["notice"]] as Dictionary)["icon"])
 	return str((STATS[item["stat"]] as Dictionary)["icon"]) if item.has("stat") else "inventory"
 
 

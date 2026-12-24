@@ -129,6 +129,7 @@ func _notices() -> void:
 	await _wait(0.4)
 	Effects.apply({"give_item": "item_book_test_1"})
 	Effects.apply({"give_item": "item_book_test_1"})
+	Effects.apply({"notice": "new_location"})
 	Effects.apply({"give_item": "item_flash_backup"})
 	Effects.apply({"take_item": "item_book_test_1"})
 	await _wait(0.5)

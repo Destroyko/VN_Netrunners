@@ -39,8 +39,12 @@ const KNOWN_TYPES: PackedStringArray = [
 	"move_to",
 	"log_entry",
 	"reveal_name",
+	"notice",
 	"end_game",
 ]
+
+## Подсказки эффекта `notice`. Текст и значок — `ItemNotices.NOTICES`.
+const NOTICES: PackedStringArray = ["new_location"]
 
 ## Типы из документации, которым нужны системы следующих этапов.
 ## Валидатор их пропускает, применение пока только пишет предупреждение.
@@ -238,6 +242,14 @@ static func _apply_one(type: String, value: Variant, quest: String = "") -> bool
 				push_error("Effects: reveal_name — нет персонажа %s" % value)
 				return false
 			CharacterNames.reveal(str(value))
+			return true
+		"notice":
+			# Формат: {"notice": "new_location"} — короткая подсказка слева, как «Получено». Только показ:
+			# на карту и в список мест ничего не добавляет.
+			if not NOTICES.has(str(value)):
+				push_error("Effects: notice — нет подсказки '%s'" % value)
+				return false
+			EventBus.notice_requested.emit(str(value))
 			return true
 		"move_to":
 			# Формат: {"move_to": "loc_x"} — перевести героя в локацию (сцена, после диалога).
