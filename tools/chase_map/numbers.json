@@ -11,8 +11,8 @@
   "_note_pause": "Вскрытый слой задерживает погоню там, где она сейчас, на столько минут (как trace_ease в игре).",
   "layer_pause": 2,
 
-  "_note_noise": "Погоня идёт со скоростью шума: 1 - обычная. read - ходишь по папкам и читаешь, puzzle - ломаешь слой, delete - удаляешь. Закачка: load_base + вес в МБ / load_mb, не громче load_max.",
-  "noise": { "read": 0.1, "puzzle": 0.6, "delete": 1.5, "load_base": 0.7, "load_mb": 280, "load_max": 3.5 },
+  "_note_noise": "Погоня идёт со скоростью шума: 1 - обычная. read - ходишь по папкам и читаешь (0.25: полторы минуты чтения стоят одного домашнего узла), puzzle - ломаешь слой, delete - удаляешь. Закачка: load_base + вес в МБ / load_mb, не громче load_max.",
+  "noise": { "read": 0.25, "puzzle": 0.6, "delete": 1.5, "load_base": 0.7, "load_mb": 280, "load_max": 3.5 },
   "_note_load": "Сколько минут качается файл: start (открыть канал) + вес / mb_per_minute. delete_minutes - сколько идёт удаление.",
   "load": { "start": 1.5, "mb_per_minute": 70 },
   "delete_minutes": 3,

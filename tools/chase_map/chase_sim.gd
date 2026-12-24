@@ -8,7 +8,7 @@ const Rules := preload("res://tools/chase_map/chase_rules.gd")
 const Run := preload("res://tools/chase_map/chase_run.gd")
 
 const STEP: float = 0.25
-const READ_SECONDS: int = 60
+const READ_SECONDS: int = 90
 ## Реальные секунды на слой: быстрый, средний, медленный игрок.
 const SPEEDS: Dictionary = {
 	"быстрый": {"dump2": 26, "dump3": 32, "dump4": 40, "matrix2": 16, "matrix3": 20, "matrix4": 26},
