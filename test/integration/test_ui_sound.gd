@@ -91,3 +91,24 @@ func test_menu_items_and_lists_click() -> void:
 	list.add_item("а")
 	list.item_clicked.emit(0, Vector2.ZERO, MOUSE_BUTTON_LEFT)
 	assert_eq(UiSound.clicks, 2)
+
+
+## На столе ПК щёлкает мышь, записи чередуются; интерфейс игры поверх стола — прежний мягкий щелчок.
+func test_desktop_clicks_like_a_mouse() -> void:
+	await _press(_button(Vector2(10, 10)))
+	assert_eq(UiSound.last_mouse, -1)
+	box.add_to_group(UiSound.MOUSE_GROUP)
+	var button: Button = _button(Vector2(100, 10))
+	var before: int = -1
+	for i: int in 8:
+		await _press(button)
+		assert_between(UiSound.last_mouse, 0, 2)
+		assert_ne(UiSound.last_mouse, before, "одна запись не звучит дважды подряд")
+		before = UiSound.last_mouse
+	var hud := Control.new()
+	hud.add_to_group(UiSound.GAME_GROUP)
+	box.add_child(hud)
+	var game := Button.new()
+	hud.add_child(game)
+	await _press(game)
+	assert_eq(UiSound.last_mouse, -1)

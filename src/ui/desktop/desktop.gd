@@ -88,6 +88,7 @@ const APP_ICONS: Dictionary = {
 
 
 func _ready() -> void:
+	add_to_group(UiSound.MOUSE_GROUP)
 	terminal = Terminal.new()
 	_puzzles = DesktopPuzzles.new(self, terminal, func(gained: int) -> void: practice_finished.emit(gained))
 	_remote = RemoteWindows.new(self, terminal)
@@ -188,6 +189,7 @@ func _build() -> void:
 	# правом верхнем углу стола, мысли героя — внизу по центру.
 	_game_hud = Control.new()
 	_game_hud.name = "GameHud"
+	_game_hud.add_to_group(UiSound.GAME_GROUP)
 	_game_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_game_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_windows = Control.new()

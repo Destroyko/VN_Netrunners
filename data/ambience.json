@@ -1,0 +1,6 @@
+{
+  "_note": "Фоновые звуки (src/autoload/ambient_sound.gd): начало пути картинки разговора → звук по кругу и громкость, дБ.",
+  "backgrounds": {
+    "res://assets/backgrounds/intro/bg_ward_": {"sound": "res://assets/audio/amb_ward.wav", "db": -4}
+  }
+}

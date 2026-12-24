@@ -39,6 +39,9 @@ InventoryOverlay="*res://src/ui/inventory/inventory_overlay.gd"
 ItemNotices="*res://src/ui/hud/item_notices.gd"
 ; Экран своего ПК при выключении, загрузке и установке системы: только показ, правила — PcPower.
 BootOverlay="*res://src/ui/boot/boot_overlay.gd"
+; Звуки места и компьютера: только слушают, что на экране и включён ли ПК.
+PcSound="*res://src/autoload/pc_sound.gd"
+AmbientSound="*res://src/autoload/ambient_sound.gd"
 ; Заметный трейс поверх всего: полоска вверху, рамка и таймер в последнюю минуту (TraceAlarm).
 TraceOverlay="*res://src/ui/trace/trace_overlay.gd"
 ; Инфраструктура, а не игровая система: держит пропорции окна при ручном ресайзе.
