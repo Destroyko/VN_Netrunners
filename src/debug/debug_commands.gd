@@ -16,6 +16,7 @@ const HELP: Dictionary = {
 	"heat": "heat <±сколько> | heat =<значение> — изменить или задать заметность",
 	"needs": "needs | needs <energy|satiety> <±сколько|=значение> — показать или изменить энергию и сытость",
 	"dialogue": "dialogue <id> — запустить диалог (например, dialogue dlg_test)",
+	"day": "day <1-5> — начать с любого дня первой главы: вещи, деньги и письма как после обычного прохода",
 	"direct": "direct <id> — режиссёр диалога: позы и эмоции под реплики пишутся в файл диалога",
 	"go": "go | go <loc_id> — где герой и куда можно; перейти в локацию без дверей",
 	"bed": "bed <sleep|wait> <чч:мм> — лечь в кровать до будильника: спать или подождать (как кровать в комнате)",
@@ -91,6 +92,8 @@ static func run(line: String) -> String:
 			return _quest(args)
 		"puzzle":
 			return _puzzle(args)
+		"day":
+			return "day: " + str(HELP["day"])
 		"play":
 			return "play работает только на рабочем столе (консоль F1 в окне стола)"
 		_:

@@ -78,7 +78,8 @@ func step() -> void:
 		"jog", "run":
 			_jog()
 		"sleep":
-			Rest.sleep_until(MORNING)
+			if _toward("loc_room"):
+				Rest.sleep_until(MORNING)
 
 
 ## Дойти до пробежки: дверь открыта только днём.

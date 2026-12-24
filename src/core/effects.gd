@@ -40,6 +40,7 @@ const KNOWN_TYPES: PackedStringArray = [
 	"log_entry",
 	"reveal_name",
 	"notice",
+	"autosave",
 	"end_game",
 ]
 
@@ -250,6 +251,10 @@ static func _apply_one(type: String, value: Variant, quest: String = "") -> bool
 				push_error("Effects: notice — нет подсказки '%s'" % value)
 				return false
 			EventBus.notice_requested.emit(str(value))
+			return true
+		"autosave":
+			# Формат: {"autosave": true} — записать начало дня, когда перед ним не было сна (первый день).
+			EventBus.autosave_requested.emit()
 			return true
 		"move_to":
 			# Формат: {"move_to": "loc_x"} — перевести героя в локацию (сцена, после диалога).

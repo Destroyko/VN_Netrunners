@@ -6,7 +6,6 @@ extends Control
 ## EventBus. Окно закрыли — логика не пострадала: терминал и прочее состояние живут в
 ## `GameState` и в `Terminal`, который держит стол, а не окно.
 
-const DEBUG_CONSOLE: String = "res://src/debug/debug_console.tscn"
 ## Окна без иконки: головоломка и удалённый сеанс (их жизнь — в DesktopPuzzles и RemoteWindows).
 const PUZZLE_APP: String = DesktopPuzzles.APP_ID
 const REMOTE_APP: String = RemoteWindows.APP_ID
@@ -97,7 +96,7 @@ func _ready() -> void:
 	# должны узнать об этом и без него.
 	terminal.ticked.connect(func(_result: TermResult) -> void: _on_result_shown())
 	_build()
-	_add_debug_console()
+	DebugConsole.attach(self)
 	if at_pc():
 		set_pc_sound(true)
 		_attach_phone()
@@ -484,14 +483,6 @@ func open_note(id: String) -> void:
 	var window: DesktopWindow = open_app("notes")
 	if window != null:
 		(window.body.get_child(0) as NotesApp).open(id)
-
-
-func _add_debug_console() -> void:
-	if not OS.is_debug_build():
-		return
-	var scene: PackedScene = load(DEBUG_CONSOLE) as PackedScene
-	if scene != null:
-		add_child(scene.instantiate())
 
 
 # --- Приложения ----------------------------------------------------------------

@@ -93,7 +93,7 @@ func test_load_clears_stuck_pauses() -> void:
 
 func test_latest_is_the_newest_slot() -> void:
 	assert_eq(SaveSystem.latest(), "", "сейвов нет")
-	SaveSystem.save(SaveSystem.SLOT_AUTO)
+	SaveSystem.save(SaveSystem.OLD_AUTO)
 	SaveSystem.save(SaveSystem.SLOT_MANUAL)
 	var all: Array = SaveSystem.list()
 	assert_eq(all.size(), 2)
@@ -171,19 +171,62 @@ func test_current_version_needs_no_migration() -> void:
 
 # --- Автосейв -------------------------------------------------------------------
 
-func test_autosave_at_new_day_while_game_runs() -> void:
+func test_waking_up_in_a_new_day_saves_it() -> void:
 	Clock.start()
-	Clock.set_time(1, 23 * 60 + 59)
-	Clock.advance(1)
+	Clock.set_time(1, 23 * 60)
+	Rest.pass_time(2 * 60, Rest.MODE_WAIT)
 	await get_tree().process_frame
-	assert_true(SaveSystem.exists(SaveSystem.SLOT_AUTO), "новый день — автосейв")
+	assert_true(SaveSystem.list().is_empty(), "полночь без сна день не записывает")
+	Rest.sleep_until(8 * 60)
+	await get_tree().process_frame
+	assert_eq(int(((SaveSystem.read("day_2")["data"] as Dictionary)["meta"] as Dictionary)["minute"]), 8 * 60)
+
+
+func test_nap_does_not_overwrite_the_morning() -> void:
+	Clock.start()
+	Clock.set_time(2, 8 * 60)
+	SaveSystem.save_day()
+	Clock.set_time(2, 14 * 60)
+	Rest.pass_time(60, Rest.MODE_SLEEP)
+	await get_tree().process_frame
+	assert_eq(int(((SaveSystem.read("day_2")["data"] as Dictionary)["meta"] as Dictionary)["minute"]), 8 * 60)
 
 
 func test_no_autosave_outside_the_game() -> void:
-	Clock.set_time(1, 23 * 60 + 59)
-	Clock.advance(1)
+	Clock.set_time(1, 23 * 60)
+	Rest.sleep_until(8 * 60)
 	await get_tree().process_frame
-	assert_false(SaveSystem.exists(SaveSystem.SLOT_AUTO), "часы не запущены (тест, отладка) — без автосейва")
+	assert_true(SaveSystem.list().is_empty(), "часы не запущены (тест, отладка) — без автосейва")
+
+
+func test_three_last_days_stay_and_manual_is_kept() -> void:
+	SaveSystem.save(SaveSystem.OLD_AUTO)
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	for day: int in [2, 3, 4, 5]:
+		Clock.set_time(day, 8 * 60)
+		SaveSystem.save_day()
+	var slots: Array = SaveSystem.list().map(func(s: Dictionary) -> String: return str(s["slot"]))
+	slots.sort()
+	assert_eq(slots, ["day_3", "day_4", "day_5", "manual"], "прежний auto тоже ушёл в очередь")
+
+
+## Сейв помнит, где игрок, а не слова: правка текста видна в старом сохранении.
+func test_old_save_shows_edited_texts() -> void:
+	Mailbox.deliver("mail_job_1")
+	DialogueManager.request("dlg_day1_meet")
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	var mail: Dictionary = DataLoader.mail()["mail_job_1"]
+	var node: Dictionary = ((DataLoader.dialogues()["dlg_day1_meet"] as Dictionary)["nodes"] as Dictionary)["l01"]
+	var mail_was: String = mail["body"]
+	var text_was: String = node["text"]
+	mail["body"] = "новое письмо"
+	node["text"] = "новая реплика"
+	assert_eq(SaveSystem.load_slot(SaveSystem.SLOT_MANUAL), "")
+	assert_eq(str(Mailbox.definition("mail_job_1")["body"]), "новое письмо")
+	assert_eq(str(DialogueManager.current.node()["text"]), "новая реплика")
+	mail["body"] = mail_was
+	node["text"] = text_was
+	DialogueManager.clear()
 
 
 func test_v1_items_and_pantry_move_to_containers() -> void:

@@ -3,8 +3,8 @@ extends Control
 ## Меню игры поверх комнаты (Esc или кнопка «Меню»): продолжить, сохранить, загрузить, выйти в главное
 ## меню (плейтест M2, 17.11.2026: сохранение не место в «Пуске» ПК). То же меню — поверх окна диалога
 ## (Esc в разговоре, tech/dialogue-format.md). Пока меню открыто, время стоит.
-## Правил здесь нет: сохраняет и загружает `SaveSystem`. «Загрузить» берёт самый свежий сейв, как
-## «Продолжить» в главном меню.
+## Правил здесь нет: сохраняет и загружает `SaveSystem`. «Загрузить» и «Настройки» открывают
+## свои экраны поверх паузы.
 
 const PAUSE_REASON: String = "menu"
 
@@ -13,7 +13,9 @@ signal main_menu_requested
 var _status: Label
 var _rows: VBoxContainer
 var _panel: MenuPanel
-var _settings: Control
+## Экран поверх паузы: настройки или список сохранений.
+var _over: Control
+var _over_button: String = ""
 
 
 func _init() -> void:
@@ -39,7 +41,7 @@ func _init() -> void:
 	box.add_child(title)
 	_button(box, "Continue", Loc.t("Продолжить"), close)
 	_button(box, "Save", Loc.t("Сохранить игру"), save)
-	_button(box, "Load", Loc.t("Загрузить"), load_latest)
+	_button(box, "Load", Loc.t("Загрузить"), open_load)
 	_button(box, "Settings", Loc.t("Настройки"), open_settings)
 	_button(box, "MainMenu", Loc.t("В главное меню"), func() -> void:
 		close()
@@ -61,40 +63,49 @@ func open() -> void:
 
 
 func close() -> void:
-	close_settings()
+	close_over()
 	hide()
 	Clock.resume(PAUSE_REASON)
 
 
 ## Esc: из настроек — в паузу, из паузы — в игру.
 func back() -> void:
-	if _settings != null:
-		close_settings()
+	if _over != null:
+		close_over()
 	else:
 		close()
 
 
-## Настройки поверх паузы: сцену не меняем, иначе игра за меню пропала бы.
 func open_settings() -> void:
-	if _settings != null:
+	_open_over(Screens.SETTINGS, "Settings")
+
+
+func open_load() -> void:
+	_open_over(Screens.LOAD, "Load")
+
+
+## Экран поверх паузы: сцену не меняем, иначе игра за меню пропала бы.
+func _open_over(path: String, from: String) -> void:
+	if _over != null:
 		return
-	_settings = (load(Screens.SETTINGS) as PackedScene).instantiate() as Control
-	_settings.set("in_game", true)
-	_settings.connect("closed", close_settings)
-	add_child(_settings)
+	_over = (load(path) as PackedScene).instantiate() as Control
+	_over.set("in_game", true)
+	_over.connect("closed", close_over)
+	_over_button = from
+	add_child(_over)
 	_rows.hide()
 	_panel.hide()
 
 
-func close_settings() -> void:
-	if _settings == null:
+func close_over() -> void:
+	if _over == null:
 		return
-	_settings.queue_free()
-	_settings = null
+	_over.queue_free()
+	_over = null
 	_rows.show()
 	_panel.show()
 	if visible:
-		(find_child("Settings", true, false) as Button).grab_focus()
+		(_rows.get_node(_over_button) as Button).grab_focus()
 
 
 func toggle() -> void:
@@ -107,21 +118,6 @@ func toggle() -> void:
 func save() -> void:
 	var error: String = SaveSystem.save(SaveSystem.SLOT_MANUAL)
 	_status.text = SaveSystem.result_text(error)
-
-
-## Загрузить самый свежий сейв и вернуться в комнату: сцена соберётся заново (стол, диалог из сейва).
-func load_latest() -> void:
-	var slot: String = SaveSystem.latest()
-	if slot.is_empty():
-		return
-	Desktop.discard_kept()
-	var error: String = SaveSystem.load_slot(slot)
-	if not error.is_empty():
-		_status.text = error
-		return
-	hide()
-	Clock.start()
-	get_tree().change_scene_to_file(Screens.ROOM)
 
 
 func status_text() -> String:

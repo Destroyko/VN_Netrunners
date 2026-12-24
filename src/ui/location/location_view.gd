@@ -62,6 +62,7 @@ func _ready() -> void:
 	_pause = PauseMenu.new()
 	_pause.main_menu_requested.connect(_on_menu)
 	add_child(_pause)
+	DebugConsole.attach(self)
 	PhoneOverlay.attach(self)
 	# Сон и ожидание идут из будильника в телефоне; итог — строкой внизу.
 	EventBus.rested.connect(_on_rested)

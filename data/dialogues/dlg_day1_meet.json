@@ -11,6 +11,11 @@
       "speaker": "roommate",
       "voice": true,
       "text": "Привет.",
+      "effects": [
+        {
+          "autosave": true
+        }
+      ],
       "image": "res://assets/backgrounds/intro/bg_corridor_arrival_jane.png",
       "next": "l02"
     },

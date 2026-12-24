@@ -27,7 +27,12 @@ func _run() -> void:
 	GameState.reset()
 	Clock.reset_pauses()
 	GameState.minute = 21 * 60
-	for screen: Array in [[Screens.MAIN_MENU, "main_menu"], ["res://src/ui/settings_screen.tscn", "settings"], ["res://src/ui/new_game.tscn", "new_game"], [Screens.ABOUT, "about"]]:
+	for day: int in [3, 4, 5]:
+		Clock.set_time(day, 8 * 60)
+		SaveSystem.save_day()
+	Clock.set_time(5, 21 * 60)
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	for screen: Array in [[Screens.MAIN_MENU, "main_menu"], [Screens.LOAD, "load"], ["res://src/ui/settings_screen.tscn", "settings"], ["res://src/ui/new_game.tscn", "new_game"], [Screens.ABOUT, "about"]]:
 		get_tree().change_scene_to_file(str(screen[0]))
 		await _wait(0.4)
 		await _shot(str(screen[1]))
@@ -42,6 +47,10 @@ func _run() -> void:
 	(get_tree().current_scene.call("pause_menu") as PauseMenu).open_settings()
 	await _wait(0.2)
 	await _shot("pause_settings")
+	(get_tree().current_scene.call("pause_menu") as PauseMenu).close_over()
+	(get_tree().current_scene.call("pause_menu") as PauseMenu).open_load()
+	await _wait(0.2)
+	await _shot("pause_load")
 	(get_tree().current_scene.call("pause_menu") as PauseMenu).close()
 	Messenger.deliver("msg_test")
 	Mailbox.deliver("mail_job_1")

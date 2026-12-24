@@ -1,7 +1,8 @@
 class_name SaveSystem
 extends RefCounted
 ## Сохранения (docs/tech/architecture.md, «Сохранения»): сейв = сериализованный `GameState` +
-## снимок `Rng` + версия формата. Слоты — файлы в `user://saves/`: `auto` (автосейв) и ручные.
+## снимок `Rng` + версия формата. Слоты — файлы в `user://saves/`: `day_N` (утро дня N, хранятся
+## три последних) и ручной.
 ##
 ## Чистые правила без сцен; кнопки меню и стола только зовут их, автосейв — `SaveManager`.
 ##
@@ -14,7 +15,14 @@ extends RefCounted
 ## Запись атомарная: сначала во временный файл, потом переименование — оборванная запись не
 ## портит прежний сейв.
 
-const SLOT_AUTO: String = "auto"
+## Автосейв дня: `day_3`. Прежний единственный автосейв `auto` считается таким же и уходит в свою очередь.
+const DAY_PREFIX: String = "day_"
+const OLD_AUTO: String = "auto"
+## Сколько последних дней хранится (разработчик, 23.12.2026).
+const DAYS_KEPT: int = 3
+## За какой день утро уже записано (в сейве). Проснулся среди ночи — утром запись обновится.
+const VAR_SAVED_DAY: String = "save.day"
+const MORNING: int = 5 * 60
 const SLOT_MANUAL: String = "manual"
 const DEFAULT_DIR: String = "user://saves"
 
@@ -24,6 +32,33 @@ static var dir: String = DEFAULT_DIR
 
 static func path_of(slot: String) -> String:
 	return dir.path_join("%s.json" % slot)
+
+
+static func slot_of_day(day: int) -> String:
+	return DAY_PREFIX + str(day)
+
+
+static func is_auto(slot: String) -> bool:
+	return slot == OLD_AUTO or slot.begins_with(DAY_PREFIX)
+
+
+static func is_day_saved() -> bool:
+	return int(GameState.get_var_or(VAR_SAVED_DAY, 0)) == GameState.day
+
+
+## Автосейв текущего дня; лишние, самые давние по времени записи, убираются. Ручной не трогаем.
+static func save_day() -> String:
+	if not can_save():
+		return block_reason()
+	if GameState.minute >= MORNING:
+		GameState.set_var(VAR_SAVED_DAY, GameState.day)
+	var slot: String = slot_of_day(GameState.day)
+	var error: String = save(slot)
+	if error.is_empty():
+		var old: Array = list().filter(func(s: Dictionary) -> bool: return is_auto(str(s["slot"])) and str(s["slot"]) != slot)
+		for extra: Dictionary in old.slice(DAYS_KEPT - 1):
+			delete(str(extra["slot"]))
+	return error
 
 
 static func exists(slot: String) -> bool:
@@ -97,9 +132,13 @@ static func save(slot: String) -> String:
 
 ## Прочитать сейв, не применяя: {ok, data, error}. Битый файл или версия из будущего — ok=false.
 static func read(slot: String) -> Dictionary:
-	if not exists(slot):
+	return read_file(path_of(slot))
+
+
+static func read_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
 		return {"ok": false, "data": {}, "error": Loc.t("сейва нет")}
-	var text: String = FileAccess.get_file_as_string(path_of(slot))
+	var text: String = FileAccess.get_file_as_string(path)
 	var json := JSON.new()
 	if text.is_empty() or json.parse(text) != OK or not (json.data is Dictionary):
 		return {"ok": false, "data": {}, "error": Loc.t("сейв повреждён")}
@@ -118,7 +157,12 @@ static func load_slot(slot: String) -> String:
 	var got: Dictionary = read(slot)
 	if not bool(got["ok"]):
 		return str(got["error"])
-	var data: Dictionary = got["data"]
+	apply(got["data"] as Dictionary, slot)
+	return ""
+
+
+## Прочитанный сейв (`read`) становится игрой.
+static func apply(data: Dictionary, slot: String) -> void:
 	GameState.from_dict(data["state"] as Dictionary)
 	Rng.restore(data.get("rng", {}) as Dictionary)
 	# Живое подключение сбрасываем: терминала, к которому оно относилось, больше нет.
@@ -127,7 +171,6 @@ static func load_slot(slot: String) -> String:
 		network["session"] = {}
 	Clock.reset_pauses()
 	EventBus.game_loaded.emit(slot)
-	return ""
 
 
 ## Сейвы, новые сверху: [{slot, meta}]. Битые пропускаются.
@@ -143,7 +186,10 @@ static func list() -> Array:
 		if bool(got["ok"]):
 			found.append({"slot": slot, "meta": (got["data"] as Dictionary).get("meta", {})})
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return int((a["meta"] as Dictionary).get("saved_at", 0)) > int((b["meta"] as Dictionary).get("saved_at", 0)))
+		var at: int = int((a["meta"] as Dictionary).get("saved_at", 0))
+		var other: int = int((b["meta"] as Dictionary).get("saved_at", 0))
+		# Записаны в одну секунду — новее тот, где игра ушла дальше.
+		return at > other if at != other else int((a["meta"] as Dictionary).get("day", 0)) > int((b["meta"] as Dictionary).get("day", 0)))
 	return found
 
 

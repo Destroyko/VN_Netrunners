@@ -1,0 +1,1105 @@
+{
+	"meta": {
+		"date": "вс, 5 апреля 08:00",
+		"day": 2.0,
+		"minute": 480.0,
+		"money": 150.0,
+		"saved_at": 1798147349.0,
+		"slot": "day_2"
+	},
+	"rng": {
+		"seed": 20260404.0,
+		"state": "-7620815541832836963",
+		"streams": {
+			"typing_sound": "6984872010174934114"
+		}
+	},
+	"state": {
+		"day": 2.0,
+		"difficulty": 3.0,
+		"economy": {
+			"orders": []
+		},
+		"filesystems": {
+			"node_home_pc": {
+				"dirs": {},
+				"files": {
+					"/home/desktop/Банк.lnk": {
+						"app": "bank",
+						"size_kb": 1.0,
+						"system": true
+					},
+					"/home/desktop/Задачи.lnk": {
+						"app": "tasks",
+						"size_kb": 1.0,
+						"system": true
+					},
+					"/home/desktop/Почта.lnk": {
+						"app": "mail",
+						"size_kb": 1.0,
+						"system": true
+					},
+					"/home/desktop/Сообщения.lnk": {
+						"app": "messenger",
+						"size_kb": 1.0,
+						"system": true
+					},
+					"/home/desktop/Терминал.lnk": {
+						"app": "terminal",
+						"size_kb": 1.0,
+						"system": true
+					},
+					"/home/desktop/Файлы.lnk": {
+						"app": "files",
+						"size_kb": 1.0,
+						"system": true
+					},
+					"/home/mail/archive.txt": {
+						"text": "Архив писем до аварии. Открывать больно, но иногда полезно."
+					},
+					"/home/photos/school.jpg": {
+						"size_kb": 1200.0
+					},
+					"/home/readme.txt": {
+						"text": "Старая ОС, восемь лет без обновлений. Половина программ уже не запускается."
+					},
+					"/log/auth/old_01_session.txt": {
+						"log": true,
+						"text": "Первая загрузка после восьми лет простоя. Вход: локальный пользователь."
+					},
+					"/sys/net.sys": {
+						"system": true
+					},
+					"/sys/theme.sys": {
+						"_note": "Скопируешь чужой — сменится оформление. Безобидная игрушка для любопытных.",
+						"system": true
+					},
+					"/sys/x-server.sys": {
+						"_note": "Удалишь — рабочий стол не загрузится. Чинится флешкой соседки.",
+						"system": true
+					}
+				}
+			}
+		},
+		"flags": {
+			"gate.room_settled": true,
+			"quest.main_settling.slept": true
+		},
+		"heat": 0.0,
+		"inventory": {
+			"containers": {
+				"hero": [
+					{
+						"kind": "item_flash_backup",
+						"label": "",
+						"quest": "main_settling",
+						"uid": "it_1"
+					}
+				],
+				"pc_usb": []
+			},
+			"next": 2.0
+		},
+		"mail": {
+			"inbox": []
+		},
+		"minute": 480.0,
+		"money": 150.0,
+		"network": {
+			"known": {},
+			"nodes": {},
+			"session": {}
+		},
+		"puzzles": {},
+		"quests": {
+			"main_second_day": {
+				"done": {},
+				"stage": "call",
+				"stage_day": 2.0,
+				"started_day": 2.0
+			},
+			"main_settling": {
+				"completed": true,
+				"done": {
+					"o0": true
+				},
+				"outcome": "done",
+				"stage": "sleep",
+				"stage_day": 1.0,
+				"started_day": 1.0
+			}
+		},
+		"vars": {
+			"bg.tasks": [],
+			"dialogue.current": {
+				"background": "",
+				"blur": null,
+				"id": "dlg_day2_mom_call",
+				"looks": {},
+				"node": "l01",
+				"pc_view": "",
+				"queue": [],
+				"stage": ""
+			},
+			"dialogue.journal": [
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 0.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "И как я вообще до такого докатился?.."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 0.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "А, ну да."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 0.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Мне было шестнадцать. Я заканчивал школу и думал, что вот-вот стану взрослым."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 0.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Поступлю в университет, найду девушку, буду жить как все."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 0.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Строить своё будущее..."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Но будущее наступило неожиданно."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Оказалось, я попал в аварию и на восемь лет впал в кому."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Ни того, ни другого я, естественно, не помню."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Помню, как очнулся и первым делом спросил, есть ли тут вайфай."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "О том, что в коме смартфон под рукой не держат, я как-то не подумал."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Следующие несколько месяцев я заново учился ходить и делать вещи, о которых раньше даже не задумывался."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "И потихоньку навёрстывал всё, что пропустил."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Если честно, от будущего я ожидал большего."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Думал, выгляну в окно, а там летающие машины и андроиды ходят по улицам."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Ну или хотя бы восстание машин, как в кино."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Но ничего такого там, конечно, не было."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Мир как мир. Даже телефоны те же. Только теперь в них залипают при любом удобном случае."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "А потом меня выписали, и надо было куда-то возвращаться."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "До аварии я жил в общежитии."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Но там вышла небольшая заминка. Восемь лет прогулов мне почему-то не простили."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Пришлось искать съёмное жильё. Спасибо родителям, что подсобили деньгами на первое время."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Ну вот. Так я здесь и оказался."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "???",
+					"speaker": "roommate",
+					"text": "Привет."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Привет."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "???",
+					"speaker": "roommate",
+					"text": "Ты, получается, новый сосед?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Вы",
+					"speaker": "hero",
+					"text": "Да. Меня зовут…"
+				},
+				{
+					"choice": true,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Макс"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"marked": "Макс.",
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Макс."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"marked": "Макс, верно?",
+					"minute": 960.0,
+					"name": "???",
+					"speaker": "roommate",
+					"text": "Макс, верно?"
+				},
+				{
+					"choice": true,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Да"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Джейн. Приятно познакомиться."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Взаимно."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Твоя комната дальше по коридору, справа."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Ага, спасибо."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Кухня и гостиная слева. Ванная в самом конце коридора."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Если что понадобится, обращайся. Я обычно или у себя, или в гостиной."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Хорошо. Спасибо."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "А вот и моя комната."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 960.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Вроде места хватает. Теперь бы ещё вещи разобрать…"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1290.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Фух… Вроде всё."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1290.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "М-да… Это заняло больше времени, чем я думал."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1290.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Хотя ещё не очень поздно. Может, посидеть часик за компьютером?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Да блин…"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "И что мне теперь с тобой делать?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Может, у Джейн спросить?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Сама же сказала, если что, обращайся."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Надеюсь, она ещё не спит."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"speaker": "",
+					"text": "[ стук в дверь ]"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Входи."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Да? Что-то хотел?"
+				},
+				{
+					"choice": true,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Сломанный ПК"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Слушай, я тебя не сильно отвлекаю? Ты вроде читала."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Нет, не отвлекаешь. Я просто отдыхала."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Ну как там твои коробки? Всё разобрал?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Вроде да. Только пока они в коридоре стояли, я хотя бы знал, где что лежит."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "А теперь всё расставил по местам и полчаса искал зарядку от телефона."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Нашёл?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Нашёл. В кармане."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Но я вообще-то по другому поводу. Ты случайно в компьютерах не разбираешься?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Ну так, немного. Что-то случилось?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Да вот, собрал комп, включил, а он мне ошибку на весь экран."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Прямо сразу? Или сначала вроде как грузится, а потом передумал?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Второе. Пошумел немного, я уже обрадовался, и тут он передумал."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Может, в дороге что-нибудь отошло. До переезда он у тебя нормально работал?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Ну… Когда я его в последний раз включал, всё было хорошо."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "А в последний раз это когда?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Я тогда ещё в школе учился."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "А потом… К сожалению, потом было уже не до него."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Как и до всего остального."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Раньше я бы посидел с ним вечерок и, наверное, сам бы разобрался."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "А сейчас даже не знаю, с какой стороны подойти."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "По твоему описанию, скорее всего, у тебя просто сильно устарела система."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Не так давно было крупное обновление безопасности."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "После него старые системы просто не запускаются, пока их не обновишь."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Ну, у меня была идея в случае чего просто поставить новую систему."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Вот только где мне её взять в такое время?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Слушай, а давай я тебе свою флешку дам? На ней как раз последняя версия."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Серьёзно? Было бы здорово."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Держи."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Она что, достала её из кармана?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "На твоём тоже должна пойти. Я её на старый ноут ставила, а он и в лучшие годы еле дышал."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "А файлы мои не пропадут? Я уже и не помню, что там, но всё равно жалко."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Не пропадут, их она не трогает."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "В общем, выключи комп, вставь флешку и включи обратно. Дальше она всё сама сделает."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Только потом вынуть её не забудь. А то включишь в следующий раз, и всё по новой."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Я так однажды два раза подряд систему поставила, потому что забыла."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Понял. Выключить, вставить, включить, вынуть."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Спасибо! А то я тут первый день, мне, кроме тебя, и обратиться-то не к кому."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1292.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Да без проблем. Если не получится, приходи. Я всё равно поздно ложусь."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1323.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "О, заработало!"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Так, она там что-то говорила про флешку…"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "А, точно. Надо её вынуть."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Пойду верну Джейн, пока не забыл."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Ну что, получилось?"
+				},
+				{
+					"choice": true,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Вернуть флешку"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Получилось. Система действительно установилась сама. Даже настраивать не пришлось."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Мне почему-то казалось, раньше это было сложнее."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Я же говорила. А флешку вынуть не забыл?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Не забыл. Вот, возвращаю в целости и сохранности. Спасибо тебе большое."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Да оставь себе."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "В смысле? А ты как без неё?"
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "У меня ещё есть. А тебе пригодится, вдруг с системой опять что-нибудь случится."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Вставишь её, и всё. И среди ночи ко мне стучать не придётся."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Даже как-то неудобно. Я тут и дня не прожил, а мне уже подарки дарят."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Тоже мне подарок. Это всего лишь флешка."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Сказала и почему-то отвела взгляд."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Сегодня я тебе помогла, а завтра, может, ты мне поможешь."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Договорились. Правда, даже не знаю, с чем я мог бы тебе помочь."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Ну, жизнь - дело такое. Никогда не знаешь, что может случиться завтра."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Ладно, не буду тебе мешать. Ещё раз спасибо. И спокойной ночи."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"marked": "Спокойной ночи, Макс.",
+					"minute": 1328.0,
+					"name": "Джейн",
+					"speaker": "roommate",
+					"text": "Спокойной ночи, Макс."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Блин, что-то я сегодня совсем вымотался."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Ладно, компьютер и завтра никуда не денется."
+				},
+				{
+					"choice": false,
+					"day": 1.0,
+					"minute": 1328.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Пойду спать."
+				},
+				{
+					"choice": false,
+					"day": 2.0,
+					"minute": 480.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "Алло…"
+				}
+			],
+			"heat.quiet_since": 1440.0,
+			"hero.name": "Макс",
+			"location.current": "loc_room",
+			"messages.log": [],
+			"name_known.roommate": true,
+			"needs.energy": 85.0,
+			"news.published": [
+				{
+					"day": 2.0,
+					"id": "news_crime",
+					"read": false
+				}
+			],
+			"news.used_background": [
+				"news_crime"
+			],
+			"pc.applied_theme": "",
+			"pc.os": "normal",
+			"pc.power": "on",
+			"pc.shortcuts_made": [
+				"terminal",
+				"files",
+				"mail",
+				"bank",
+				"tasks",
+				"messenger"
+			],
+			"rest.asleep": false,
+			"save.day": 2.0,
+			"topic_used.roommate.return_usb": true,
+			"trigger_fired.trigger_day1_installed": true,
+			"trigger_fired.trigger_day1_knock": true,
+			"trigger_fired.trigger_day1_pc_error": true,
+			"trigger_fired.trigger_new_game": true
+		},
+		"version": 5.0
+	}
+}

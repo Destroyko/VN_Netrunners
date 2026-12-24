@@ -34,7 +34,7 @@ func _open(path: String) -> Node:
 
 func test_main_menu_has_all_buttons() -> void:
 	var menu: Node = _open(Screens.MAIN_MENU)
-	for button_name: String in ["NewGame", "Continue", "Settings", "About", "Quit"]:
+	for button_name: String in ["NewGame", "Continue", "Load", "Settings", "About", "Quit"]:
 		var button: Button = menu.get_node_or_null("Rows/" + button_name) as Button
 		assert_not_null(button, "кнопка на месте: " + button_name)
 
@@ -104,16 +104,35 @@ func test_menu_shows_dark_city_until_a_game_starts() -> void:
 func test_continue_is_disabled_until_saves_exist() -> void:
 	# Свой пустой каталог: настоящие сохранения разработчика тест не видит и не трогает.
 	SaveSystem.dir = "user://test_saves_menu"
-	for slot: String in [SaveSystem.SLOT_AUTO, SaveSystem.SLOT_MANUAL]:
-		SaveSystem.delete(slot)
+	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
 	var menu: Node = _open(Screens.MAIN_MENU)
 	var button: Button = menu.get_node("Rows/Continue") as Button
 	assert_true(button.disabled, "сейвов нет — «Продолжить» серая")
+	assert_true((menu.get_node("Rows/Load") as Button).disabled)
 	GameState.reset()
 	SaveSystem.save(SaveSystem.SLOT_MANUAL)
 	menu = _open(Screens.MAIN_MENU)
 	assert_false((menu.get_node("Rows/Continue") as Button).disabled, "есть сейв — можно продолжить")
 	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
+	SaveSystem.dir = SaveSystem.DEFAULT_DIR
+
+
+func test_load_screen_lists_days_and_own_save() -> void:
+	SaveSystem.dir = "user://test_saves_menu"
+	GameState.reset()
+	for day: int in [2, 3, 4, 5]:
+		Clock.set_time(day, 8 * 60)
+		SaveSystem.save_day()
+	Clock.set_time(5, 21 * 60 + 5)
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	var screen: Node = _open(Screens.LOAD)
+	var texts: Array = screen.get_node("Rows").get_children().filter(func(n: Node) -> bool:
+		return str(n.name).begins_with("Save_")).map(func(n: Node) -> String: return (n as Button).text)
+	assert_eq(texts.size(), 4, "три дня и ручное")
+	for text: String in ["День 3, 08:00", "День 4, 08:00", "День 5, 08:00", "Своё сохранение: День 5, 21:05"]:
+		assert_has(texts, text)
+	for save: Dictionary in SaveSystem.list():
+		SaveSystem.delete(str(save["slot"]))
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
 
 

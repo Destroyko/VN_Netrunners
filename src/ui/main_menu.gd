@@ -21,10 +21,13 @@ func _ready() -> void:
 	_continue_button.pressed.connect(_on_continue)
 
 	$Rows/NewGame.pressed.connect(_on_new_game)
+	$Rows/Load.disabled = _continue_button.disabled
+	$Rows/Load.pressed.connect(func() -> void: get_tree().change_scene_to_file(Screens.LOAD))
 	$Rows/Settings.pressed.connect(_on_settings)
 	$Rows/About.pressed.connect(_on_about)
 	$Rows/Quit.pressed.connect(_on_quit)
 	MenuPanel.attach(self, $Rows)
+	DebugConsole.attach(self)
 	(_continue_button if not _continue_button.disabled else $Rows/NewGame as Button).grab_focus()
 	if settings.language.is_empty() and Loc.available().size() > 1:
 		_ask_language(settings)
@@ -70,16 +73,10 @@ func _on_continue() -> void:
 	var slot: String = SaveSystem.latest()
 	if slot.is_empty():
 		return
-	Desktop.discard_kept()
-	var error: String = SaveSystem.load_slot(slot)
+	var error: String = LoadGame.from_slot(get_tree(), slot)
 	if not error.is_empty():
 		_continue_button.disabled = true
 		_continue_button.tooltip_text = error
-		return
-	CityOutage.turn(false)
-	CityBackdrop.release()
-	Clock.start()
-	get_tree().change_scene_to_file(Screens.ROOM)
 
 
 func _on_settings() -> void:

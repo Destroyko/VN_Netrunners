@@ -27,8 +27,8 @@ func after_each() -> void:
 	StoryEngine.set_process(true)
 	Clock.set_process(true)
 	SaveManager.autosave_enabled = _autosave_was
-	for slot: String in [SaveSystem.SLOT_AUTO, SaveSystem.SLOT_MANUAL]:
-		SaveSystem.delete(slot)
+	for save: Dictionary in SaveSystem.list():
+		SaveSystem.delete(str(save["slot"]))
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
 
 
@@ -126,10 +126,10 @@ func test_autosave_waits_for_the_end() -> void:
 	_interrupted()
 	assert_eq(SaveManager.autosave(), SaveSystem.URGENT_ERROR)
 	await wait_process_frames(2)
-	assert_false(SaveSystem.exists(SaveSystem.SLOT_AUTO))
+	assert_true(SaveSystem.list().is_empty())
 	run("dc")
 	await wait_process_frames(2)
-	assert_true(SaveSystem.exists(SaveSystem.SLOT_AUTO))
+	assert_true(SaveSystem.exists(SaveSystem.slot_of_day(GameState.day)))
 
 
 func test_clock_text() -> void:

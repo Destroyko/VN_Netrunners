@@ -95,6 +95,8 @@ signal wake_requested(reason: String)
 ## Сон или ожидание закончились: `mode` — "sleep" / "wait", сколько минут прошло, что разбудило
 ## ("" — будильник).
 signal rested(mode: String, minutes: int, interrupted: String)
+## Сюжет просит записать начало дня (эффект `autosave`): сна перед ним не было.
+signal autosave_requested
 ## Герой что-то почувствовал: "energy_low" — скоро пора отдыхать, "hungry" — пора поесть
 ## (gameplay/needs.md). Интерфейс показывает мысль героя.
 signal need_warned(kind: String)

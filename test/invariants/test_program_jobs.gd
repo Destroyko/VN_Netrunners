@@ -82,14 +82,15 @@ func test_autosave_waits_for_the_program() -> void:
 	Clock.tick(5.0)
 	assert_eq(GameState.day, 2, "полночь прошла посреди полоски")
 	assert_true(t.has_job())
+	EventBus.autosave_requested.emit()
 	await wait_frames(1)
-	assert_false(FileAccess.file_exists(SaveSystem.path_of(SaveSystem.SLOT_AUTO)), "автосейв ждёт")
+	assert_false(SaveSystem.exists(SaveSystem.slot_of_day(2)), "автосейв ждёт")
 	Clock.tick(120.0)
 	assert_false(t.has_job())
 	await wait_frames(2)
 	SaveManager.autosave_enabled = false
 	Clock.stop()
-	assert_eq(SaveSystem.load_slot(SaveSystem.SLOT_AUTO), "")
+	assert_eq(SaveSystem.load_slot(SaveSystem.slot_of_day(2)), "")
 	assert_true(Filesystem.for_node(Network.HOME_ID).has_file("/home/downloads/2025-01-10.bak"),
 		"сейв — после полоски, с итогом")
 

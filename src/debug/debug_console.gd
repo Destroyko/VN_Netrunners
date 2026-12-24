@@ -1,9 +1,11 @@
+class_name DebugConsole
 extends CanvasLayer
 ## Интерфейс отладочной консоли: поле ввода, журнал, история команд.
 ## Открывается и закрывается клавишей F1. Только в отладочной сборке.
 ##
 ## Логики игры здесь нет: строка уходит в DebugCommands, ответ печатается в журнал.
 
+const SCENE: String = "res://src/debug/debug_console.tscn"
 const TOGGLE_KEY: Key = KEY_F1
 const HISTORY_LIMIT: int = 50
 
@@ -13,6 +15,12 @@ const HISTORY_LIMIT: int = 50
 
 var _history: PackedStringArray = []
 var _history_pos: int = -1
+
+
+## Консоль на экране `to`: главное меню, комната, рабочий стол.
+static func attach(to: Node) -> void:
+	if OS.is_debug_build():
+		to.add_child((load(SCENE) as PackedScene).instantiate())
 
 
 func _ready() -> void:
@@ -27,7 +35,7 @@ func _input(event: InputEvent) -> void:
 	var key_event: InputEventKey = event as InputEventKey
 	if key_event == null or not key_event.pressed or key_event.echo:
 		return
-	# Консоль живёт на рабочем столе: пока стол спрятан (герой в комнате), она молчит.
+	# У стола и у комнаты консоль своя: пока экран спрятан, она молчит.
 	var owner_ui: CanvasItem = get_parent() as CanvasItem
 	if owner_ui != null and not owner_ui.is_visible_in_tree():
 		return
@@ -117,6 +125,9 @@ func _run(text: String) -> String:
 	var command: String = text.strip_edges().to_lower()
 	if command.begins_with("play"):
 		return _play(text)
+	if command.begins_with("day "):
+		var error: String = LoadGame.from_day(get_tree(), int(command.trim_prefix("day ")))
+		return error if not error.is_empty() else "утро дня"
 	if command == "bug" or command.begins_with("bug "):
 		var folder: String = SessionLog.snapshot(text.strip_edges().substr(3).strip_edges())
 		return "снимок: %s" % folder if not folder.is_empty() else "журнал выключен (не отладочная сборка)"

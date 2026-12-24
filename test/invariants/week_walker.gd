@@ -117,7 +117,8 @@ func _wait() -> void:
 	if at_pc:
 		_stand_up()
 	elif GameState.minute >= 23 * 60 or GameState.minute < 7 * 60:
-		_sleep()
+		if walker._toward("loc_room"):
+			_sleep()
 	else:
 		Rest.pass_time(30, Rest.MODE_WAIT)
 

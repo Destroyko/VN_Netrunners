@@ -7,6 +7,8 @@ const MAIN_MENU: String = "res://src/ui/main_menu.tscn"
 ## Выбор сложности; из меню сейчас не открывается (см. new_game.gd).
 const NEW_GAME: String = "res://src/ui/new_game.tscn"
 const SETTINGS: String = "res://src/ui/settings_screen.tscn"
+## Список сохранений: из главного меню и поверх паузы.
+const LOAD: String = "res://src/ui/load_screen.tscn"
 const ABOUT: String = "res://src/ui/about.tscn"
 ## Квартира: сцена текущей локации (docs/gameplay/locations.md). Отсюда начинается игра, сюда
 ## уходят от ПК. Имя константы осталось с M1, когда была одна комната.
