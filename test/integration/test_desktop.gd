@@ -152,6 +152,15 @@ func test_taskbar_strip_shows_window_state() -> void:
 	assert_lt(button.strip_color.a, 0.5, "свёрнуто — едва заметная")
 
 
+func test_heat_bar_appears_with_the_pressure_gate() -> void:
+	var box: Control = desktop.find_child("HeatBox", true, false) as Control
+	assert_false(box.visible, "давления ещё нет — шкалы нет вместе со значком")
+	GameState.set_flag(Programs.GATE_PRESSURE)
+	assert_true(box.visible)
+	GameState.set_flag(Programs.GATE_PRESSURE, false)
+	assert_false(box.visible)
+
+
 func test_heat_bar_colors_follow_stages() -> void:
 	assert_eq(HeatBar.color_of_cell(0), HeatBar.color_of_cell(1), "этап = два деления")
 	assert_ne(HeatBar.color_of_cell(1), HeatBar.color_of_cell(2))

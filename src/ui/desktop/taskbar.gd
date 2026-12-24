@@ -35,6 +35,7 @@ var _money: Label
 var _energy: ProgressBar
 var _satiety: ProgressBar
 var _heat: HeatBar
+var _heat_box: Control
 var _windows: HBoxContainer
 var _buttons: Dictionary = {}
 var _start: Button
@@ -66,7 +67,10 @@ func _init() -> void:
 	_build_menu()
 
 	# Риск раскрытия: значок глаза и полоска делений, вместе — один элемент с подсказкой.
+	# Видна только за воротами давления: до них заметность не растёт, и шкала ничего не сообщает.
 	var heat_box := HBoxContainer.new()
+	heat_box.name = "HeatBox"
+	_heat_box = heat_box
 	heat_box.add_theme_constant_override("separation", 6)
 	heat_box.tooltip_text = Loc.t("Риск раскрытия")
 	heat_box.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -205,7 +209,7 @@ func _ready() -> void:
 	EventBus.money_changed.connect(func(_money_now: int, _delta: int) -> void: refresh())
 	EventBus.needs_changed.connect(refresh)
 	EventBus.flag_changed.connect(func(flag: String, _value: bool) -> void:
-		if flag == Gates.HUNGER:
+		if flag == Gates.HUNGER or flag == Programs.GATE_PRESSURE:
 			refresh())
 	refresh()
 
@@ -217,6 +221,7 @@ func refresh() -> void:
 	_energy.max_value = Needs.energy_max()
 	_energy.value = Needs.energy()
 	_energy.tooltip_text = Loc.t("Энергия: %d / %d") % [int(Needs.energy()), int(Needs.energy_max())]
+	_heat_box.visible = Gates.is_open(Programs.GATE_PRESSURE)
 	_satiety.visible = Gates.is_open(Gates.HUNGER)
 	# Прячется вся строка со значком, иначе значок висел бы без шкалы.
 	(_satiety.get_parent() as Control).visible = _satiety.visible
