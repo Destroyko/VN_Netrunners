@@ -224,6 +224,8 @@ def main():
             for spot, mark, d in zip(lane, marks, course):
                 z = world.height(*spot, d)
                 seen = world.look(Vector((*spot, z + 1.0))) if z is not None else None
+                # Ближний берег — спальный район: машин на нём нет (разработчик, 24.12.2026).
+                seen = None if seen and seen[0] == "near" else seen
                 name = seen[0] if seen else None
                 if z is not None and seen is None and np.hypot(*(spot - eye)) < 700:
                     closed[world.why] += 1
