@@ -261,17 +261,37 @@ def build_trees(x, y, relief):
     return mesh
 
 
-def build_bridges(found, relief):
-    """Американские мосты: настил, быки и дуги ферм над ним."""
-    mesh, steel = Mesh(), (0.50, 0.42, 0.24)
-    for c, d, length, wide in found:
+def build_bridges(found, decks, relief):
+    """Американские мосты: настил со съездами до земли, быки и дуги ферм над водой. Второй меш — свет фонарей на настиле."""
+    mesh, lit, steel, stone = Mesh(), Mesh(), (0.50, 0.42, 0.24), (0.34, 0.32, 0.30)
+    for (c, d, length, wide), path in zip(found, decks.paths):
         n = (-d[1], d[0])
-        full = length + 90
-        mesh.box(c, d, (full, wide), R.DECK_Z - 3, R.DECK_Z, (0.20, 0.20, 0.22))
+        way = np.gradient(path[:, :2], axis=0)
+        way /= np.linalg.norm(way, axis=1)[:, None]
+        edge = np.stack([-way[:, 1], way[:, 0]], 1) * wide / 2
+        ground = relief.at(path[:, 0], path[:, 1])
+        for i in range(len(path) - 1):
+            j = i + 1
+            left, right = [[(*(path[k, :2] + s * edge[k]), path[k, 2]) for k in (i, j)] for s in (1, -1)]
+            mesh.add([right[0], right[1], left[1], left[0]], [(0, 1, 2, 3)], (0.20, 0.20, 0.22))
+            # Пятна света под фонарями: без них настил чёрный и кажется оборванным на фоне освещённой набережной.
+            tone = 0.085 + 0.02 * math.cos(i * math.pi / 2)
+            lit.add([(x, y, z + 0.06) for x, y, z in (right[0], right[1], left[1], left[0])], [(0, 1, 2, 3)],
+                    (0.20, 0.20, 0.22), (tone, tone * 0.62, tone * 0.30, 2))
+            for side in (left, right):
+                # У берега под настилом сплошная стена, дальше от него — балка и опоры.
+                low = [z - 3 if path[k, 2] - ground[k] > 4.5 else min(ground[k] - 2, z - 3) for (_, _, z), k in zip(side, (i, j))]
+                mesh.add([(*side[0][:2], low[0]), (*side[1][:2], low[1]), (*side[1][:2], side[1][2] + 1.1),
+                          (*side[0][:2], side[0][2] + 1.1)], [(0, 1, 2, 3)], stone)
+            over = abs((path[i, :2] - c) @ d) < length / 2 - 1
+            if not over and i % 4 == 0 and path[i, 2] - ground[i] > 4.5:
+                # Пара столбов, а не стенка: сплошные опоры сливались издали в лестницу, и съезд казался обрывом.
+                for q in (-0.32, 0.32):
+                    mesh.box(path[i, :2] + edge[i] * 2 * q, way[i], (1.8, 1.8), ground[i] - 4, path[i, 2] - 0.2, stone)
         spans = max(1, round(length / 190))
         for i in range(spans + 1):
             at = c + d * (i / spans - 0.5) * length
-            mesh.box(at, d, (9, wide * 0.9), -5, R.DECK_Z - 3, (0.34, 0.32, 0.30))
+            mesh.box(at, d, (9, wide * 0.9), -5, R.DECK_Z - 0.2, stone)
         span = length / spans
         for s in range(spans):
             for side in (-1, 1):
@@ -283,7 +303,7 @@ def build_bridges(found, relief):
                 for (p, za), (q, zb) in zip(pts, pts[1:]):
                     mesh.add([(*p, za), (*q, zb), (*q, zb + 3), (*p, za + 3)], [(0, 1, 2, 3)], steel)
                     mesh.box((p + q) / 2, d, (1.2, 1.2), R.DECK_Z, (za + zb) / 2 + 1, steel)
-    return mesh
+    return mesh, lit
 
 
 def paint(city, grid, water):
@@ -386,7 +406,7 @@ def lamp_rows(city):
     return [(-x, y, d, [v / 255 for v in STREET[DISTRICTS[k]["id"] if k >= 0 else None]]) for x, y, d, k in rows]
 
 
-def build_lamps(rows, relief, eye, water, size=0.00042):
+def build_lamps(rows, relief, eye, water, decks, size=0.00042):
     """Огоньки фонарей (x, y, квартал, цвет): крупнее с расстоянием, иначе вдали они меньше точки кадра."""
     mesh = Mesh()
     x, y = np.array([r[0] for r in rows], float), np.array([r[1] for r in rows], float)
@@ -396,7 +416,8 @@ def build_lamps(rows, relief, eye, water, size=0.00042):
     ok = (i >= 0) & (j >= 0) & (i < n) & (j < n)
     wet = np.zeros(len(rows), bool)
     wet[ok] = water[j[ok], i[ok]] > 0
-    z = np.where(wet, R.DECK_Z, z) + 9
+    deck, _ = decks.at(x, y)
+    z = np.where(np.isnan(deck), np.where(wet, R.DECK_Z, z), deck) + 9
     size = np.maximum(0.8, np.hypot(x - eye[0], y - eye[1]) * size)
     shape = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
     faces = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)]
@@ -405,12 +426,12 @@ def build_lamps(rows, relief, eye, water, size=0.00042):
     return mesh
 
 
-def menu_lamps(rows, view, eye):
+def menu_lamps(rows, view, eye, decks):
     """Огни меню: ближние уходят столбам front_row.py, дальние собираются в дороги и районы."""
     rng = np.random.default_rng(12)
     x, y = np.array([r[0] for r in rows]), np.array([r[1] for r in rows])
     power = far_lights.thin(x, y, np.hypot(x - eye[0], y - eye[1]), rng)
-    near = view.sees(x, y, front_row.DEPTH, 80)
+    near = view.sees(x, y, 760, 80) & np.isnan(decks.at(x, y, 6)[0])
     poles = [(a, b, c) for (a, b, _, c), n in zip(rows, near) if n]
     rest = [(a, b, d, [v * float(p) for v in c]) for (a, b, d, c), p, n in zip(rows, power, near) if not n and p > .05]
     return poles, rest
@@ -490,6 +511,11 @@ def main():
     collections["ground"].objects.link(bpy.data.objects.new("ground", mesh))
 
     found = R.bridges((painted["inner_kind"] == 2).astype(np.uint8), water["inner"])
+    decks = R.Decks(found, painted["inner_kind"] == 2, relief)
+    for path in decks.paths:
+        for x, y, z in (path[0], path[-1]):
+            if z - float(relief.at(x, y)) > 0.5:
+                print(f"мост висит: ({x:.0f}, {y:.0f}) на {z - float(relief.at(x, y)):.1f} м")
     done(f"мостов {len(found)}")
     material = house_material()
     view = front_row.View(VIEWS["low"])
@@ -508,18 +534,22 @@ def main():
     front_row.build_houses(city, front, relief, plot, library, collections["houses"])
     done(f"домов ближнего берега: {len(front)}")
     x, y = tree_points(painted["inner_kind"] * (1 - water["inner"]), eye)
+    clear = np.isnan(decks.at(x, y, 5)[0])
+    x, y = x[clear], y[clear]
     seen = view.sees(x, y, front_row.TREE_DEPTH)
     build_trees(x, y, relief).build("trees_map", material, collections["trees_map"])
     build_trees(x[~seen], y[~seen], relief).build("trees", material, collections["front"])
     count = front_row.build_trees(list(zip(x[seen].tolist(), y[seen].tolist())), relief, plot, front, city, view, library,
                                   collections["front"])
     done(f"деревьев вблизи: {count}")
-    build_bridges(found, relief).build("bridges", material, collections["bridges"])
+    bridges, lit = build_bridges(found, decks, relief)
+    bridges.build("bridges", material, collections["bridges"])
+    lit.build("bridge_light", material, collections["front"])
     glow, rows = lamp_material("lamps", 1.1), lamp_rows(city)
     accepted = rows + [(-x, y, -1, [v / 255 for v in STREET[None]]) for x, y, *_ in far_points()]
-    build_lamps(accepted, relief, eye, water["inner"]).build("lamps_map", glow, collections["lamps_map"])
-    poles, rows = menu_lamps(rows, view, eye)
-    build_lamps(rows, relief, eye, water["inner"], 0.00034).build("lamps", glow, collections["lamps"])
+    build_lamps(accepted, relief, eye, water["inner"], decks).build("lamps_map", glow, collections["lamps_map"])
+    poles, rows = menu_lamps(rows, view, eye, decks)
+    build_lamps(rows, relief, eye, water["inner"], decks, 0.00034).build("lamps", glow, collections["lamps"])
     far_streets(relief, eye, VIEWS["low"]["look"]).build("streets", glow, collections["lamps"])
     front_row.build_poles(poles, relief, library, collections["front"])
     done(f"огней вдали {len(rows)}, столбов {len(poles)}")
@@ -532,14 +562,17 @@ def main():
     roads = np.array(city["arteries"], float)
     x, y = -roads[:, 0], roads[:, 1]
     i, j = (((v - R.INNER[k]) / R.INNER["step"]).astype(int).clip(0, R.INNER["n"] - 1) for v, k in ((x, "x0"), (y, "y0")))
-    z = np.where(water["inner"][j, i] > 0, R.DECK_Z, relief.at(x, y)) + 1.5
+    deck, way = decks.at(x, y)
+    # Набережная проходит под съездом: на мосту только те машины, что едут вдоль него.
+    on = ~np.isnan(deck) & (abs(-roads[:, 2] * way[:, 0] + roads[:, 3] * way[:, 1]) > 0.8)
+    z = np.where(on, deck, np.where(water["inner"][j, i] > 0, R.DECK_Z, relief.at(x, y))) + 1.5
     (folder / "roads.json").write_text(json.dumps(np.stack([x, y, z, -roads[:, 2], roads[:, 3]], 1).round(2).tolist()),
                                        encoding="utf-8")
     rows = ",\n".join(json.dumps(t) for t in sorted(towers, key=lambda t: -t["height"]))
     (HERE / "center_sites.json").write_text(f"[\n{rows}\n]\n", encoding="utf-8", newline="\n")
     # Мосты и здания башен нужны render_layers.py: финал гасит их отдельными зонами.
-    (folder / "bridges.json").write_text(json.dumps([[*map(float, c), *map(float, d), float(size), float(wide)]
-                                                     for c, d, size, wide in found]), encoding="utf-8")
+    rows = [{"wide": wide, "path": path.round(2).tolist()} for path, wide in zip(decks.paths, decks.wide)]
+    (folder / "bridges.json").write_text(json.dumps(rows), encoding="utf-8")
     bpy.ops.wm.save_as_mainfile(filepath=str(args.blend.resolve()), compress=True)
     done("сохранено")
 

@@ -114,12 +114,22 @@ class Relief:
 
 
 def bridges(roads, water, min_length=110):
-    """Мосты: связные куски дороги над водой. Отдаёт (центр, направление, длина, ширина)."""
-    k = 4
-    n = INNER["n"] // k * k
-    both = (roads[:n, :n] & water[:n, :n]).reshape(n // k, k, n // k, k).max(axis=(1, 3))
-    left = set(zip(*np.nonzero(both)))
-    found, step = [], INNER["step"] * k
+    """Мосты: связные куски дороги над глубокой водой. Отдаёт (центр, направление, длина над водой, ширина).
+
+    Набережная местами заходит на воду и слипается с мостом, поэтому ось считается только по точкам дальше BANK от берега.
+    """
+    k, bank = 4, 22.0
+    n, step = INNER["n"] // k * k, INNER["step"] * k
+
+    def coarse(mask, how):
+        return getattr(mask[:n, :n].reshape(n // k, k, n // k, k), how)(axis=(1, 3))
+
+    wet = coarse(water, "min") > 0
+    deep = wet.copy()
+    for _ in range(round(bank / step)):
+        deep[1:-1, 1:-1] = deep[1:-1, 1:-1] & deep[2:, 1:-1] & deep[:-2, 1:-1] & deep[1:-1, 2:] & deep[1:-1, :-2]
+    left = set(zip(*np.nonzero(deep & (coarse(roads, "max") > 0))))
+    found = []
     while left:
         stack, part = [left.pop()], []
         while stack:
@@ -136,12 +146,76 @@ def bridges(roads, water, min_length=110):
         c = p.mean(0)
         _, _, axes = np.linalg.svd(p - c, full_matrices=False)
         along, across = (p - c) @ axes[0], (p - c) @ axes[1]
-        length = np.ptp(along)
-        wide = len(p) * step * step / max(length, 1)
+        c, reach = c + axes[1] * np.median(across), [along.min(), along.max()]
+        wide = len(p) * step * step / max(np.ptp(along), 1)
+        # От глубокой воды доходим до берега.
+        for m, way in ((0, -1), (1, 1)):
+            for _ in range(80):
+                i, j = ((c + axes[0] * reach[m] - (INNER["x0"], INNER["y0"])) / INNER["step"]).astype(int)
+                if not (0 <= i < INNER["n"] and 0 <= j < INNER["n"]) or not water[j, i]:
+                    break
+                reach[m] += way * 2.0
+        length = reach[1] - reach[0]
         if length > min_length and np.ptp(across) < length * 0.45:
-            c = c + axes[0] * (along.max() + along.min()) / 2
-            found.append((c, axes[0], length, float(np.clip(wide, 12, 34))))
+            found.append((c + axes[0] * (reach[0] + reach[1]) / 2, axes[0], length, float(np.clip(wide, 12, 34))))
     return found
+
+
+class Decks:
+    """Полотно каждого моста вместе со съездами: ломаная по оси (x, y, z), от земли до земли."""
+
+    STEP, FALL, REACH = 6.0, 0.05, 320.0
+
+    def __init__(self, found, roads, relief):
+        self.wide = [b[3] for b in found]
+        self.paths = [self.follow(*b, roads, relief) for b in found]
+
+    def follow(self, center, along, length, wide, roads, relief):
+        ends = []
+        for way in (-1, 1):
+            here, turn = center + along * way * length / 2, math.atan2(along[1] * way, along[0] * way)
+            line, run = [(*here, DECK_Z)], 0.0
+            while run < self.REACH:
+                # Съезд идёт по дороге из данных; где дорога теряется — прямо.
+                def road(a):
+                    seen = [here + np.array((math.cos(a), math.sin(a))) * t + np.array((-math.sin(a), math.cos(a))) * q
+                            for t in (10, 18, 26, 34) for q in (-wide * .3, 0, wide * .3)]
+                    cells = [((p - (INNER["x0"], INNER["y0"])) / INNER["step"]).astype(int) for p in seen]
+                    return sum(bool(roads[j, i]) for i, j in cells if 0 <= i < INNER["n"] and 0 <= j < INNER["n"])
+                turn = max((turn + math.radians(d) for d in (0, -3, 3, -6, 6)), key=lambda a: road(a) - abs(a - turn) * 4)
+                here, run = here + np.array((math.cos(turn), math.sin(turn))) * self.STEP, run + self.STEP
+                z, ground = DECK_Z - max(run - 12, 0) * self.FALL, float(relief.at(*here))
+                if z <= ground + .15:
+                    line.append((*here, ground + .15))
+                    break
+                line.append((*here, z))
+            ends.append(line)
+        n = max(2, round(length / 12))
+        middle = [(*(center + along * length * (i / n - .5)), DECK_Z) for i in range(1, n)]
+        return np.array(ends[0][::-1] + middle + ends[1])
+
+    def at(self, x, y, margin=0.0):
+        """Высота полотна над точками (nan — моста нет) и направление моста там."""
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        z, way = np.full(x.shape, np.nan), np.zeros(x.shape + (2,))
+        for path, wide in zip(self.paths, self.wide):
+            half = wide / 2 + margin
+            lo, hi = path[:, :2].min(0) - half, path[:, :2].max(0) + half
+            near = np.nonzero((x > lo[0]) & (x < hi[0]) & (y > lo[1]) & (y < hi[1]))
+            if not len(near[0]):
+                continue
+            px, py = x[near], y[near]
+            best, height, side = np.full(px.shape, half), np.full(px.shape, np.nan), np.zeros(px.shape + (2,))
+            for a, b in zip(path, path[1:]):
+                v = b[:2] - a[:2]
+                t = np.clip(((px - a[0]) * v[0] + (py - a[1]) * v[1]) / (v @ v), 0, 1)
+                far = np.hypot(px - a[0] - v[0] * t, py - a[1] - v[1] * t)
+                ok = far < best
+                best[ok], height[ok], side[ok] = far[ok], (a[2] + (b[2] - a[2]) * t)[ok], v / np.linalg.norm(v)
+            ok = ~np.isnan(height)
+            into = tuple(k[ok] for k in near)
+            z[into], way[into] = height[ok], side[ok]
+        return z, way
 
 
 def blur(image, radius):

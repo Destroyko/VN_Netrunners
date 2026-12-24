@@ -143,6 +143,13 @@
 - Проверка — `tools/city/check_scale.py`, после каждой пересборки. У домов центра
   меряется и модель: не ниже данных и не выше их больше чем на треть.
 
+## Мосты
+
+Полотно моста — ломаная от земли до земли (`Decks` в `relief.py`): над водой 14 м, дальше съезд с уклоном 5 % по дороге из
+данных, под ним пары столбов. Сборка пишет «мост висит», если конец съезда не дошёл до земли. Фонари и машины на мосту
+берут высоту оттуда же. Свет на настиле (`bridge_light`) есть только в меню и финале. Полотна лежат в `bridges.json` рядом
+со сценой: ширина и точки `x, y, z`.
+
 ## Сборка
 
 ```
@@ -153,13 +160,22 @@ blender -b assets/_source/blockout/city_scene.blend -P tools/city/render_layers.
 blender -b assets/_source/blockout/city_scene.blend -P tools/city/render_layers.py -- --out assets/backgrounds/city/night --look night
 ```
 
+Полный размер, оба набора; запускать после «да» разработчика:
+
+```
+blender -b assets/_source/blockout/city_scene.blend -P tools/city/render_layers.py -- --out assets/backgrounds/city/dusk --scale 1.333 --samples 64
+blender -b assets/_source/blockout/city_scene.blend -P tools/city/render_layers.py -- --out assets/backgrounds/city/night --look night --scale 1.333 --samples 64
+```
+
+1,333 — это 1440 точек по высоте, 1,0 — 1080. Черновик одного набора идёт около 40 секунд, полный размер ещё не запускался.
+
 Первая сборка около минуты, дальше растры земли берутся из кеша. Сцена лежит вне git; картинки земли — в папке рядом с
 ней, поэтому копировать `.blend` в другое место без них нельзя.
 
 | Файл в `tools/city/` | Что в нём |
 | --- | --- |
 | `build_scene.py` | сборка: земля, дома, мосты, деревья, фонари |
-| `relief.py` | холмы, растры земли, поиск мостов; только расчёты |
+| `relief.py` | холмы, растры земли, поиск мостов и их съезды; только расчёты |
 | `city_look.py` | материалы, воздух, небо; закат и ночь — таблица `LOOKS` |
 | `render_scene.py` | камеры (`VIEWS`), кадры и пробы движения |
 | `front_row.py` | ближний берег: дома, дворы, машины, столбы, деревья |

@@ -106,7 +106,9 @@ class Zones:
         folder = blend.with_suffix("")
         self.eye, look = np.array(view["at"], float), np.array(view["look"], float)
         self.along = (look - self.eye) / np.linalg.norm(look - self.eye)
-        self.bridges = json.loads((folder / "bridges.json").read_text(encoding="utf-8"))
+        self.decks = R.Decks.__new__(R.Decks)
+        rows = json.loads((folder / "bridges.json").read_text(encoding="utf-8"))
+        self.decks.paths, self.decks.wide = [np.array(b["path"]) for b in rows], [b["wide"] for b in rows]
         with np.load(max(folder.glob("ground_*.npz"), key=lambda p: p.stat().st_mtime)) as data:
             self.center, light = data["inner_zone"] == 2, data["near_light"]
         self.towers = np.zeros_like(self.center)
@@ -187,10 +189,9 @@ class Zones:
         center = self.center[j, i]
         out[center] = np.select([side < -270, side > 190], [number["center_west"], number["center_east"]], number["center_mid"])[center]
         out[self.towers[j, i]] = number["center"]
-        for cx, cy, ux, uy, size, wide in self.bridges:
-            a, b = (x - cx) * ux + (y - cy) * uy, -(x - cx) * uy + (y - cy) * ux
-            deck = (abs(a) < size / 2 + 30) & (abs(b) < wide / 2 + 5) & (z > R.DECK_Z - 3.5) & (ahead < 1700)
-            out[deck] = np.where(side < 0, number["bridge_left"], number["bridge_right"])[deck]
+        # Настил и всё над ним: фермы, фонари. Набережная под съездом остаётся своей зоной.
+        deck = (ahead > 0) & (ahead < 1700) & (z > self.decks.at(x, y, 4)[0] - 3.5)
+        out[deck] = np.where(side < 0, number["bridge_left"], number["bridge_right"])[deck]
         return out
 
 
@@ -307,6 +308,8 @@ def main():
     cam.sensor_fit = "HORIZONTAL"
     focus = cam.lens / 36 * FRAME
     layers = []
+    # Каймы номеров заданы в точках черновика: в полном размере то же свечение вдвое шире.
+    wide = max(1, round(args.scale / 0.5))
 
     def frame(travel):
         width = round((SCREEN[0] + travel) * args.scale / 2) * 2
@@ -348,12 +351,13 @@ def main():
         ident = shot(scene, work / "id.png", 1, raw=True)
         scene["city_pass"] = 0.0
         if night:
-            ident[..., 0] = spread_zone(zones.at(places(scene, work / "place.exr")), ident[..., 3] < 0.5) / 255
+            ident[..., 0] = spread_zone(zones.at(places(scene, work / "place.exr")), ident[..., 3] < 0.5, 6 * wide) / 255
         write(args.out / f"{name}_base.png", base)
         light = (lit[..., :3] - base[..., :3]).clip(0, 1)         # oiio уже умножил цвет на прозрачность
         write(args.out / f"{name}_light.png", light)
         write(args.out / f"{name}_id.png", claim_glow(widen_beacons(np.dstack([ident[..., :1] * (night | (ident[..., 3:] > 0.5)),
-                                                                                         ident[..., 1:3] * (ident[..., 3:] > 0.5)])), light))
+                                                                                         ident[..., 1:3] * (ident[..., 3:] > 0.5)]), 2 * wide), light,
+                                                           2 * wide))
         layers.append({"id": name, "y": 0, "travel": travel, "haze": 0, **AIR.get(name, {})})
         print("план", name, "ход", travel, flush=True)
     cam.clip_start, cam.clip_end = 5, 200000
