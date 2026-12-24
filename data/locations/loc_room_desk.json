@@ -2,6 +2,7 @@
   "_note": "ПК героя вблизи (камера frame_pc): монитор и системный блок. Второй кадр комнаты — loc_room. Прямоугольники прикидочные — уточнить по фону.",
   "id": "loc_room_desk",
   "title": "Комната",
+  "pc_sound": -7,
   "background": {"color": "#1f2433", "image": "res://assets/backgrounds/room/bg_room_pc_{time}_pc_{pc}.png"},
   "objects": [
     {"id": "monitor", "title": "Монитор", "kind": "monitor", "rect": [0.04, 0.17, 0.45, 0.58], "mask": "res://assets/masks/room/loc_room_desk_monitor.png", "screen": [[0.0629, 0.2861], [0.4382, 0.199], [0.4669, 0.5358], [0.1189, 0.7218]]},

@@ -24,4 +24,8 @@
 | --- | --- | --- | --- | --- | --- |
 | `assets/audio/sfx_ui_click.wav` | Щелчок интерфейса | Собран своим скриптом | `tools/audio/voice_samples.py` | Своё | Нет |
 | `assets/audio/sfx_text_tick.wav` | Стук набора текста | Собран своим скриптом | `tools/audio/voice_samples.py` | Своё | Нет |
+| `assets/audio/sfx_mouse_click_1.wav`, `_2`, `_3` | Щелчок мыши на столе ПК: три нажатия клавиш, по звуку как мышь | Joseph SARDIN | bigsoundbank.com/slow-imac-keyboard-s1730.html | CC0 | Нет |
+| `assets/audio/sfx_pc_run.wav` | Запуск ПК (2,8 с) и гул по кругу (36 с), сведено из четырёх записей | kyles; VKProduktion; FOSSarts; Joseph SARDIN | freesound.org/people/kyles/sounds/453818, freesound.org/people/VKProduktion/sounds/344974, freesound.org/people/FOSSarts/sounds/740546, bigsoundbank.com/computer-2-ventilation-s0126.html | CC0 (страницы проверены 24.12.2026) | Нет |
+| `assets/audio/sfx_pc_beep.wav` | Писк проверки железа | Собран своим скриптом | `tools/audio/sfx_samples.py`, `06a` | Своё | Нет |
+| `assets/audio/amb_ward.wav` | Писк аппаратуры в палате, по кругу | Собран своим скриптом | `tools/audio/sfx_samples.py`, `21a` | Своё | Нет |
 | `assets/audio/music_credits.ogg` | Титры, **пробный**: первые 87 с трека Synthwave (remaster) из Retro Synthwave Music Pack, конец приглушён, WAV пережат в OGG | Swarajthegreat | swarajthegreat.itch.io/retro-synthwave-music-pack | CC0 (по странице пака, 24.12.2026) | Не обязательно, указываем. Музыка создана с помощью ИИ (подтвердил автор) — для Steam указать в анкете |

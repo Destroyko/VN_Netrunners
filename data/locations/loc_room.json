@@ -2,6 +2,7 @@
   "_note": "Комната героя, общий кадр (камера frame_main). Кровать, стеллаж, подход к ПК и дверь в коридор. Второй кадр комнаты — loc_room_desk, ПК вблизи. Прямоугольники прикидочные — уточнить по фону.",
   "id": "loc_room",
   "title": "Комната",
+  "pc_sound": -11,
   "background": {"color": "#1d2130", "image": "res://assets/backgrounds/room/bg_room_main_{time}_pc_{pc}.png"},
   "objects": [
     {"id": "bed", "title": "Кровать", "kind": "bed", "rect": [0.0, 0.62, 0.39, 0.38], "mask": "res://assets/masks/room/loc_room_bed.png"},
