@@ -45,14 +45,16 @@ func set_lit(id: String, lit: bool) -> void:
 	_targets[id] = 1.0 if lit else 0.0
 
 
-## Гасить по одному: первый сразу, следующий через `pause` секунд после предыдущего.
-func black_out_in_turn(order: PackedStringArray, pause: float) -> void:
+## Гасить по одному: первый сразу, следующий через `pause` секунд после предыдущего. Вложенный список гаснет разом.
+func black_out_in_turn(order: Array, pause: float) -> void:
 	_queue.clear()
 	for index: int in order.size():
-		if _levels.has(order[index]):
-			_queue.append({"id": order[index], "wait": pause * index})
-		else:
-			push_error("Город: нет квартала «%s»" % order[index])
+		var together: Array = order[index] if order[index] is Array else [order[index]]
+		for id: String in together:
+			if _levels.has(id):
+				_queue.append({"id": id, "wait": pause * index})
+			else:
+				push_error("Город: нет квартала «%s»" % id)
 
 
 func restore() -> void:

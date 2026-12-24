@@ -1,9 +1,13 @@
 extends Node
 ## Живой фон главного меню в настоящем окне. Свои сейвы и настройки не трогать: запускать с другой папкой APPDATA.
 ##   godot --path . --write-movie tools/out/city/menu.avi --fixed-fps 30 res://tools/shot_city.tscn -- menu
+## Второе слово `night` — меню с ночным городом (по ночному сейву).
 ## `menu` — меню с середины пролёта, 24 секунды; `blackout` — кварталы гаснут по одному на ночных слоях (`blackout dusk` — на закате), без меню;
 ## `still` — снимки: разные размеры окна и выключенная анимация; `load` — сколько тратит видеокарта.
 
+## Черновой порядок для ролика: от края кадра к башням.
+const NIGHT_ORDER: Array = [["far_left", "far_right"], ["side_left", "side_right"], "front_left", "front_right", "front_mid",
+	"slopes", ["bridge_left", "bridge_right", "embankment"], "center_west", "center_east", "center_mid", "center"]
 const OUT: String = "res://tools/out/city/"
 
 
@@ -19,6 +23,12 @@ func _run() -> void:
 	root.size = Vector2i(1920, 1080)
 	root.theme = GameTheme.build()
 	var mode: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "still"
+	# Ночное меню — от ночного сейва в отдельной папке.
+	SaveSystem.dir = "user://shot_saves"
+	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
+	if OS.get_cmdline_user_args().has("night"):
+		Clock.set_time(2, 23 * 60)
+		SaveSystem.save(SaveSystem.SLOT_MANUAL)
 	get_tree().change_scene_to_file(Screens.MAIN_MENU)
 	await _wait(0.5)
 	var city: CityBackdrop = get_tree().root.find_child("City", true, false) as CityBackdrop
@@ -40,9 +50,9 @@ func _run() -> void:
 			city.seek(40.0)
 			await _wait(3.0)
 			# Центр с башнями последним.
-			var order: Array = Array(city.districts()).filter(func(id: String) -> bool: return id != "center")
-			city.black_out(PackedStringArray(order + ["center"]), 3.5)
-			await _wait(order.size() * 3.5 + 4.0)
+			var order: Array = NIGHT_ORDER if folder == CityBackdrop.FOLDER_NIGHT else ["home", "trade", "slums", "study", "center"]
+			city.black_out(order, 2.6)
+			await _wait(order.size() * 2.6 + 3.0)
 		"load":
 			await _measure(city)
 		_:
@@ -55,10 +65,10 @@ func _stills(city: CityBackdrop) -> void:
 	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1900, 800)]:
 		get_tree().root.size = size
 		await _wait(0.4)
-		_save("menu_%dx%d" % [size.x, size.y])
+		_save(_name("menu_%dx%d") % [size.x, size.y])
 		get_tree().change_scene_to_file(Screens.SETTINGS)
 		await _wait(0.4)
-		_save("settings_%dx%d" % [size.x, size.y])
+		_save(_name("settings_%dx%d") % [size.x, size.y])
 		get_tree().change_scene_to_file(Screens.MAIN_MENU)
 		await _wait(0.4)
 	get_tree().root.size = Vector2i(1920, 1080)
@@ -74,7 +84,7 @@ func _stills(city: CityBackdrop) -> void:
 	for second_of_pan: float in [0.0, 55.0, 110.0]:
 		city.seek(second_of_pan)
 		await _wait(0.2)
-		_save("city_%d" % int(second_of_pan))
+		_save(_name("city_%d") % int(second_of_pan))
 
 
 ## Время кадра без ожидания монитора: город рисуется в каждом кадре и не рисуется вовсе, разница — его цена.
@@ -96,6 +106,10 @@ func _measure(city: CityBackdrop) -> void:
 	CityBackdrop.release()
 	await _wait(0.5)
 	print("картинки города в памяти: %.0f МБ" % ((before - Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)) / 1048576.0))
+
+
+func _name(file: String) -> String:
+	return ("night_" if OS.get_cmdline_user_args().has("night") else "") + file
 
 
 func _save(file: String) -> void:

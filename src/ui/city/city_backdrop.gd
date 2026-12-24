@@ -133,9 +133,10 @@ func set_district_lit(id: String, lit: bool) -> void:
 	_settle_if_still()
 
 
-## Погасить кварталы по одному, пока камера едет дальше. Пустой порядок — все по списку сцены.
-func black_out(order: PackedStringArray = [], pause: float = 3.0) -> void:
-	_power.black_out_in_turn(_districts if order.is_empty() else order, pause)
+## Погасить кварталы по одному, пока камера едет дальше. Пустой порядок — все по списку сцены. Вложенный список
+## гаснет разом: `["slopes", ["bridge_left", "embankment"]]`.
+func black_out(order: Array = [], pause: float = 3.0) -> void:
+	_power.black_out_in_turn(Array(_districts) if order.is_empty() else order, pause)
 	_settle_if_still()
 
 
@@ -203,7 +204,8 @@ func _add_plane(data: Dictionary, image_scale: float) -> void:
 	var paint: ShaderMaterial = _material("city_layer", shift, plane_size, parts)
 	var light: Texture2D = _texture(id + "_light.png")
 	var ids: Texture2D = _texture(id + "_id.png")
-	paint.set_shader_parameter("has_light", light != null and ids != null)
+	paint.set_shader_parameter("has_light", light != null)
+	paint.set_shader_parameter("has_id", ids != null)
 	paint.set_shader_parameter("light_map", light)
 	paint.set_shader_parameter("twinkle", float(data.get("twinkle", 1.0)))
 	paint.set_shader_parameter("id_map", ids)

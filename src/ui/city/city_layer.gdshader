@@ -8,6 +8,8 @@ render_mode blend_premul_alpha;
 uniform sampler2D light_map : filter_linear, repeat_disable;
 uniform sampler2D id_map : filter_nearest, repeat_disable;
 uniform bool has_light = false;
+// Без номеров (зарево на небе) свет общий: яркость — доля ещё горящего города.
+uniform bool has_id = true;
 uniform float clock = 0.0;
 // Доля живых окон от обычной: на дальних планах окно мельче точки, и мигание выглядело бы рябью.
 uniform float twinkle = 1.0;
@@ -70,7 +72,9 @@ void fragment() {
 	}
 	vec4 base = texture(TEXTURE, uv);
 	vec3 light = vec3(0.0);
-	if (has_light) {
+	if (has_light && !has_id) {
+		light = texture(light_map, uv).rgb * levels[0];
+	} else if (has_light) {
 		// Сглаживаем уже погашенный свет: номера смешивать нельзя, а по целым точкам край окна рубленый.
 		vec2 size = vec2(textureSize(light_map, 0));
 		vec2 point = uv * size - 0.5;

@@ -43,6 +43,16 @@ func test_districts_go_dark_in_turn() -> void:
 	assert_eq(power.level("center"), 1.0)
 
 
+func test_group_goes_dark_together() -> void:
+	var power := CityPower.new(["bridge", "bank", "center"])
+	power.black_out_in_turn([["bridge", "bank"], "center"], 3.0)
+	for i: int in 15:
+		power.advance(0.1)
+	assert_eq(power.level("bridge"), 0.0)
+	assert_eq(power.level("bank"), 0.0)
+	assert_eq(power.level("center"), 1.0)
+
+
 func test_failing_district_blinks_and_stays_dark() -> void:
 	var power := CityPower.new(["home"])
 	power.set_lit("home", false)
@@ -87,14 +97,15 @@ func _check_set(folder: String) -> void:
 	var city: CityBackdrop = CityBackdrop.create(folder)
 	city.animated = false
 	add_child_autofree(city)
-	assert_eq(city.districts().size(), 5)
+	assert_between(city.districts().size(), 3, CityBackdrop.MAX_LEVELS - 1)
+	var first: String = city.districts()[0]
 	watch_signals(city)
-	city.black_out(["trade", "center"], 3.0)
-	assert_eq(city.district_level("trade"), 0.0, "без анимации свет меняется сразу")
-	assert_eq(city.district_level("home"), 1.0)
+	city.black_out([first, "center"], 3.0)
+	assert_eq(city.district_level(first), 0.0, "без анимации свет меняется сразу")
+	assert_eq(city.district_level(city.districts()[2]), 1.0)
 	assert_signal_emit_count(city, "district_went_dark", 2)
 	city.restore_lights()
-	assert_eq(city.district_level("trade"), 1.0)
+	assert_eq(city.district_level(first), 1.0)
 
 
 func test_menu_stays_plain_without_pictures() -> void:
