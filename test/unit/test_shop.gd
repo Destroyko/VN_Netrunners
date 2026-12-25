@@ -67,12 +67,12 @@ func test_full_inventory_blocks_order() -> void:
 func test_energy_drink_now_and_crash_later() -> void:
 	NeedsManager.always_on = true
 	Needs.set_satiety(50.0)
-	Needs.set_energy(30.0)
+	Needs.set_energy(70.0)
 	Shop.order("drink_energy")
 	Clock.advance(40)
 	var at_start: float = Needs.energy()
 	_eat("drink_energy")
-	assert_almost_eq(Needs.energy(), at_start + 10.0 - 2.0 / 60.0, 0.01, "+10 сразу (минута на банку)")
+	assert_almost_eq(Needs.energy(), at_start + 10.0 - Needs.drain_per_hour() / 60.0, 0.01, "+10 сразу (минута на банку)")
 	Clock.advance(298)
 	var before_crash: float = Needs.energy()
 	Clock.advance(2)
@@ -87,7 +87,7 @@ func test_coffee_gives_energy_without_a_crash() -> void:
 	var before: int = Clock.total_minutes()
 	assert_true(_eat("drink_coffee"))
 	assert_eq(Clock.total_minutes() - before, 5, "чашка — 5 минут")
-	assert_almost_eq(Needs.energy(), 35.0 - Needs.drain_per_hour() * 5.0 / 60.0, 0.01, "+5 сразу")
+	assert_almost_eq(Needs.energy(), 40.0 - Needs.drain_per_hour() * 5.0 / 60.0, 0.01, "+10 сразу")
 	assert_true((GameState.get_var_or(Needs.VAR_CRASHES, []) as Array).is_empty(), "отката нет")
 	NeedsManager.always_on = false
 
@@ -100,7 +100,7 @@ func test_coffee_is_not_for_sale() -> void:
 
 
 func test_food_hint_names_only_what_it_gives() -> void:
-	assert_eq(Inventory.about("drink_coffee"), "Энергия +5")
+	assert_eq(Inventory.about("drink_coffee"), "Энергия +10")
 	assert_eq(Inventory.about("food_sandwich"), "Сытость +30")
 
 

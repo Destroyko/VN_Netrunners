@@ -44,14 +44,19 @@ func test_awake_energy_and_satiety_melt_slowly() -> void:
 	GameState.set_flag(Gates.HUNGER)
 	Needs.set_satiety(50.0)  # обычная сытость: без множителей
 	Clock.advance(10 * HOUR)
-	assert_almost_eq(Needs.energy(), 60.0, 0.01, "2 в час за ПК")
+	assert_almost_eq(Needs.energy(), 30.0, 0.01, "5 в час")
 	assert_almost_eq(Needs.satiety(), 20.0, 0.01, "3 в час")
 
 
-func test_full_energy_lasts_about_two_days_awake() -> void:
+## Встал в 08:00 — к ночи клонит в сон, но за ПК ещё пускает.
+func test_full_energy_lasts_a_long_day() -> void:
 	Needs.set_energy(100.0)
 	Needs.set_satiety(50.0)
-	assert_almost_eq(Needs.hours_left(), 50.0, 0.01)
+	assert_almost_eq(Needs.hours_left(), 20.0, 0.01)
+	Clock.set_time(1, 8 * HOUR)
+	Clock.advance(14 * HOUR + 10)
+	assert_almost_eq(Needs.energy(), 29.2, 0.1, "22:10")
+	assert_false(Needs.is_energy_red())
 
 
 func test_sleep_restores_energy() -> void:
@@ -74,14 +79,14 @@ func test_waiting_is_not_sleep() -> void:
 	Needs.set_satiety(50.0)
 	Clock.set_time(1, 22 * HOUR)
 	Rest.wait_until(23 * HOUR)
-	assert_almost_eq(Needs.energy(), 48.0, 0.01)
+	assert_almost_eq(Needs.energy(), 45.0, 0.01)
 
 
 func test_fed_hero_melts_slower_and_rests_better() -> void:
 	GameState.set_flag(Gates.HUNGER)
 	Needs.set_satiety(90.0)
 	assert_eq(Needs.band(), Needs.BAND_FED)
-	assert_almost_eq(Needs.drain_per_hour(), 1.6, 0.001)
+	assert_almost_eq(Needs.drain_per_hour(), 4.0, 0.001)
 	assert_almost_eq(Needs.restore_per_hour(), 14.4, 0.001)
 
 
@@ -89,7 +94,7 @@ func test_hungry_hero_melts_faster_and_rests_worse() -> void:
 	GameState.set_flag(Gates.HUNGER)
 	Needs.set_satiety(10.0)
 	assert_eq(Needs.band(), Needs.BAND_HUNGRY)
-	assert_almost_eq(Needs.drain_per_hour(), 3.0, 0.001)
+	assert_almost_eq(Needs.drain_per_hour(), 7.5, 0.001)
 	assert_almost_eq(Needs.restore_per_hour(), 6.0, 0.001)
 
 
@@ -128,7 +133,7 @@ func test_warns_once_a_day_even_after_a_nap() -> void:
 func test_warns_once_at_thirty_percent() -> void:
 	Needs.set_satiety(50.0)
 	Needs.set_energy(30.2)
-	Clock.advance(5)
+	Clock.advance(2)
 	assert_eq(_warned, [] as Array[String])
 	Clock.advance(10)
 	assert_eq(_warned, [Needs.EVENT_ENERGY_LOW] as Array[String])
@@ -177,15 +182,17 @@ func test_zero_energy_passes_out_and_sleeps_until_full() -> void:
 	assert_gt(Clock.total_minutes(), 14 * HOUR + 8 * HOUR, "проспал несколько часов")
 
 
-func test_pass_out_interrupts_waiting() -> void:
-	Needs.set_satiety(50.0)
-	Needs.set_energy(1.0)
-	Clock.set_time(1, 10 * HOUR)
-	# Кровать закрыта сюжетом: усталость ожидание не останавливает, вырубание — да.
+## Кровать закрыта сюжетом: силы замирают на 5 %, а бывшие ниже не прибавляются. Открылась — тают дальше.
+func test_no_passing_out_while_the_bed_is_closed() -> void:
 	GameState.set_flag("quest.main_settling.no_sleep", true)
-	var report: Dictionary = Rest.wait_until(22 * HOUR)
-	assert_eq(str(report["interrupted"]), "вырубился")
-	assert_lt(int(report["minutes"]), 60)
+	for pair: Array in [[20.0, 5.0], [3.0, 3.0]]:
+		Needs.set_energy(float(pair[0]))
+		Clock.set_time(1, 10 * HOUR)
+		assert_eq(str(Rest.wait_until(22 * HOUR)["interrupted"]), "")
+		assert_almost_eq(Needs.energy(), float(pair[1]), 0.01)
+	assert_eq(_passed_out, 0)
+	GameState.set_flag("quest.main_settling.no_sleep", false)
+	Clock.advance(HOUR)
 	await get_tree().process_frame
 	assert_eq(_passed_out, 1)
 

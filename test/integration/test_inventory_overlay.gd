@@ -47,7 +47,7 @@ func test_coffee_is_drunk_without_the_hunger_gate() -> void:
 	assert_eq((InventoryOverlay.detail("Eat").find_child("Title", true, false) as Label).text, "Выпить")
 	InventoryOverlay.detail("Eat").emit_signal("pressed")
 	assert_eq(Inventory.count("drink_coffee"), 0)
-	assert_almost_eq(Needs.energy(), 55.0, 0.01)
+	assert_almost_eq(Needs.energy(), 60.0, 0.01)
 
 
 func test_no_inventory_outside_the_game() -> void:

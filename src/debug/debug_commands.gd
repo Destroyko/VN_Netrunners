@@ -293,7 +293,7 @@ static func _bed(args: PackedStringArray) -> String:
 	return line
 
 
-## Энергия и сытость руками: проверить предупреждение и вырубание, не дожидаясь двух суток.
+## Энергия и сытость руками: проверить предупреждение и вырубание, не дожидаясь ночи.
 static func _needs(args: PackedStringArray) -> String:
 	if args.size() == 2 and args[0] in ["energy", "satiety"]:
 		var raw: String = args[1].trim_prefix("=")

@@ -132,6 +132,8 @@ func test_night_owl_does_not_lose_a_day(at: String = use_parameters(["side_job_2
 	_skip_to_week()
 	if not await _play_to(at):
 		return
+	# Подремал днём: иначе свалился бы ещё до часа ночи.
+	Needs.set_energy(100.0)
 	Clock.advance(posmod(60 - GameState.minute, DAY))
 	await _settle()
 	var day: int = GameState.day

@@ -74,7 +74,7 @@ static func band() -> String:
 
 ## Сколько энергии уходит за час бодрствования сейчас (с поправкой на сытость).
 static func drain_per_hour() -> float:
-	return _num("energy_per_hour_awake", 2.0) * _band_mult("drain")
+	return _num("energy_per_hour_awake", 5.0) * _band_mult("drain")
 
 
 static func restore_per_hour() -> float:
@@ -131,6 +131,10 @@ static func pass_minutes(minutes: int, asleep: bool, sitting: bool = false, wait
 			set_energy(energy() + restore_per_hour() / 60.0)
 		elif energy() > 0.0:
 			set_energy(energy() - drain_per_hour() * effort / 60.0)
+		# Лечь сюжет не даёт — вырубиться тоже нельзя: медленный игрок упал бы посреди сцены.
+		var floor_value: float = energy_max() * _num("energy_floor_percent", 5.0) / 100.0
+		if not asleep and energy() < minf(before, floor_value) and Fatigue.is_bed_closed():
+			set_energy(minf(before, floor_value))
 		# Вырубился — только в ту минуту, когда энергия дошла до нуля (от усталости или отката).
 		if not asleep and before > 0.0 and energy() <= 0.0:
 			events.append(EVENT_PASSED_OUT)

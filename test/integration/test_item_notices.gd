@@ -60,16 +60,16 @@ func test_consumed_in_a_scene_shows_the_stat() -> void:
 	_step()
 	_step()
 	_step()
-	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Получено: Кофе", "Энергия +5"]))
+	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Получено: Кофе", "Энергия +10"]))
 	assert_false(Inventory.has("drink_coffee"))
-	assert_almost_eq(Needs.energy(), 55.0, 0.01)
+	assert_almost_eq(Needs.energy(), 60.0, 0.01)
 	assert_eq(Clock.total_minutes(), before)
 
 
 func test_drinking_from_inventory_shows_the_same() -> void:
 	Inventory.eat(Inventory.add(Inventory.HERO, "drink_coffee"))
 	_step()
-	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Энергия +5"]))
+	assert_eq(ItemNotices.shown_texts(), PackedStringArray(["Энергия +10"]))
 
 
 func test_stats_are_summed_and_signed() -> void:

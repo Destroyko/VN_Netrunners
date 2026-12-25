@@ -201,7 +201,7 @@ func test_energy_through_the_day() -> void:
 	NeedsManager.always_on = true
 	assert_almost_eq(Needs.energy(), 85.0, 0.01, "звонок разбудил")
 	_until_job()
-	assert_almost_eq(Needs.energy(), 90.0, 0.5, "кофе на кухне")
+	assert_almost_eq(Needs.energy(), 95.0, 0.5, "кофе на кухне")
 	_go("loc_corridor")
 	_go("loc_room")
 	_go("loc_room_desk")

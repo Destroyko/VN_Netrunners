@@ -16,12 +16,17 @@ const WAIT: String = "wait"
 static func refusal(action: String) -> String:
 	if not Needs.is_energy_red():
 		return ""
-	if not bool(Triggers.check_attempt("attempt.sleep")["ok"]):
+	if is_bed_closed():
 		return ""
 	# Подключён к чужому узлу: отключиться можно только за ПК, а там могут идти трейс и отсчёт задания.
 	if action == PC and HackSession.new(Network.for_game()).has_connection():
 		return ""
 	return text_of(action)
+
+
+## Сюжет не даёт лечь спать.
+static func is_bed_closed() -> bool:
+	return not bool(Triggers.check_attempt("attempt.sleep")["ok"])
 
 
 static func text_of(action: String) -> String:

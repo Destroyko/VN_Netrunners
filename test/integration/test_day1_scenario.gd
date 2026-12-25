@@ -428,21 +428,26 @@ func test_tired_after_unpacking_but_the_evening_fits() -> void:
 	assert_gt(Needs.energy(), 80.0, "к утру силы вернулись (сколько именно — решает день 2)")
 
 
-## Доходил до нуля на любом шаге — просыпается у себя и доигрывает вечер, тупика нет.
+## Тянул до упора на любом шаге: пока кровать закрыта — силы стоят на нижней отметке, иначе вырубился и
+## проснулся у себя. Вечер доигрывается, тупика нет.
 func test_passing_out_that_evening_is_not_a_dead_end(at: String = use_parameters(["pc", "ask", "install", "eject", "return_usb", "go_back", "sleep"])) -> void:
 	_unpacked()
 	while _stage() != at:
 		_evening_step()
 	# Занавес вырубания идёт в реальном времени — прокручиваем быстрее.
 	Engine.time_scale = 20.0
+	var closed: bool = Fatigue.is_bed_closed()
 	Clock.advance(ceili(Needs.hours_left() * 60.0) + 10)
 	await wait_process_frames(3)
 	if NeedsManager.is_pass_out_pending():
 		await wait_for_signal(EventBus.woke_after_pass_out, 15.0)
 	await wait_process_frames(3)
 	assert_ne(_playing(), DialogueRun.THOUGHT_ID, "«скоро пора отдыхать» после сна не висит")
-	assert_gt(Needs.energy(), 80.0, "выспался")
-	assert_eq(Locations.current(), "loc_room", "проснулся у себя")
+	if closed:
+		assert_almost_eq(Needs.energy(), 5.0, 0.01, "лечь нельзя — не вырубается")
+	else:
+		assert_gt(Needs.energy(), 80.0, "выспался")
+		assert_eq(Locations.current(), "loc_room", "проснулся у себя")
 	if _playing() == "dlg_day1_bedtime":
 		_read("dlg_day1_bedtime")
 	for i: int in 10:

@@ -104,7 +104,7 @@ func test_waiting_goes_on_while_the_bed_is_closed() -> void:
 ## На скамейке силы тают вчетверо медленнее, в остальных местах — как обычно.
 func test_bench_saves_strength() -> void:
 	NeedsManager.always_on = true
-	for pair: Array in [[false, 78.0], [true, 79.5]]:
+	for pair: Array in [[false, 75.0], [true, 78.75]]:
 		Clock.set_time(2, 12 * 60)
 		Needs.set_satiety(50.0)
 		Needs.set_energy(80.0)
