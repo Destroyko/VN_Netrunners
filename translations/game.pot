@@ -1467,7 +1467,7 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:436
 #: res://src/ui/desktop/desktop.gd:471
-#: res://src/ui/desktop/remote_session.gd:238
+#: res://src/ui/desktop/remote_session.gd:245
 msgid "Блокнот - %s"
 msgstr ""
 
@@ -1965,7 +1965,7 @@ msgstr ""
 msgid "Блокнот"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:240
+#: res://src/ui/desktop/remote_session.gd:247
 msgid "(двоичный файл)"
 msgstr ""
 
@@ -3650,11 +3650,11 @@ msgid "Но когда приходить, решаешь ты сам."
 msgstr ""
 
 #: res://data/dialogues/dlg_day4_mom_call.json
-msgid "А я думал, там сразу за весь курс надо."
+msgid "Я думал, что обычно платят за весь курс."
 msgstr ""
 
 #: res://data/dialogues/dlg_day4_mom_call.json
-msgid "Я тоже. Но это, по их словам, их фирменный подход к обучению."
+msgid "Я тоже. Но, по их словам, это их фирменный подход к обучению."
 msgstr ""
 
 #: res://data/dialogues/dlg_day4_mom_call.json
@@ -8196,7 +8196,7 @@ msgstr ""
 msgid "Ни окон, ни иконок. Прямо как в кино про хакеров."
 msgstr ""
 
-#: res://data/triggers/trigger_job_server_paid.json
+#: res://data/triggers/trigger_job_server_sent.json
 msgid "И всё? Я думал, с этим сервером до вечера провожусь."
 msgstr ""
 

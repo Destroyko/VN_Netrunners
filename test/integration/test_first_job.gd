@@ -222,9 +222,8 @@ func test_whole_week_in_a_row() -> void:
 	Clock.set_time(2, 9 * 60 - 1)
 	Clock.advance(1)
 	_job_3()
-	assert_true(_thought("И всё?") == false, "письмо ещё не прочитано")
+	assert_true(_thought("И всё?"), "сразу после ответа Максу")
 	_read_all_mail()
-	assert_true(_thought("И всё?"))
 	Clock.advance(20)
 	var paid: int = GameState.money
 	_job_4()
