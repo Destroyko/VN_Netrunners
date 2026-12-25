@@ -129,6 +129,7 @@ func list(path: String, is_admin: bool = false) -> Array[Dictionary]:
 				"locked": FsPath.requires_admin(file_path) and not is_admin,
 				"system": bool(data.get("system", false)),
 				"log": bool(data.get("log", false)),
+				"size_kb": size_kb(data),
 			})
 		else:
 			# Файл лежит глубже: значит между ним и нами есть подкаталог.
@@ -153,6 +154,30 @@ func list(path: String, is_admin: bool = false) -> Array[Dictionary]:
 
 	entries.sort_custom(_compare_entries)
 	return entries
+
+
+## Поиск по имени в каталоге и во всём, что внутри: файлы и каталоги, записи как у `list`.
+## Закрытое по правам пропускаем целиком: иначе поиск выдавал бы имена, до которых игрок ещё не добрался.
+func search(path: String, query: String, is_admin: bool = false) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var wanted: String = query.strip_edges().to_lower()
+	if wanted.is_empty():
+		return found
+	for entry: Dictionary in list(path, is_admin):
+		if bool(entry["locked"]):
+			continue
+		if str(entry["name"]).to_lower().contains(wanted):
+			found.append(entry)
+		if bool(entry["is_dir"]):
+			found.append_array(search(str(entry["path"]), wanted, is_admin))
+	return found
+
+
+## Размер файла: из данных, у текста — по длине.
+static func size_kb(data: Dictionary) -> int:
+	if data.has("size_kb"):
+		return int(data["size_kb"])
+	return maxi(1, ceili(float(str(data.get("text", "")).length()) / 1024.0))
 
 
 ## Каталоги сверху, дальше по алфавиту — так список читается глазами.

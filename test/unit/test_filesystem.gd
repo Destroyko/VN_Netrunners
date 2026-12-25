@@ -56,6 +56,26 @@ func test_guest_can_read_logs() -> void:
 	assert_true(fs.read("/log/access.log", false).is_ok())
 
 
+# --- Поиск -------------------------------------------------------------------
+
+func _found(path: String, query: String, admin: bool = false) -> Array:
+	return fs.search(path, query, admin).map(func(row: Dictionary) -> String: return str(row["path"]))
+
+
+func test_search_looks_into_nested_folders() -> void:
+	assert_eq(_found("/", "KOT"), ["/home/photos/kot.jpg"], "регистр не важен")
+	assert_eq(_found("/home", "photo"), ["/home/photos"], "папки тоже находятся")
+	assert_eq(_found("/home/mail", "kot"), [], "выше текущей папки не ищет")
+	assert_eq(_found("/", "  "), [])
+
+
+func test_search_hides_what_needs_admin_rights() -> void:
+	assert_eq(_found("/", "x-server"), [])
+	assert_eq(_found("/", "sys"), [], "и сама закрытая папка")
+	assert_eq(_found("/sys", "x-server"), [])
+	assert_eq(_found("/", "x-server", true), ["/sys/x-server.sys"])
+
+
 # --- ls ----------------------------------------------------------------------
 
 func test_ls_root_shows_four_roots() -> void:

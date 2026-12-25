@@ -120,17 +120,17 @@ msgid "вырубился"
 msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
-#: res://src/ui/desktop/file_browser.gd:81
+#: res://src/ui/desktop/file_browser.gd:111
 msgid "Вырезать"
 msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
-#: res://src/ui/desktop/file_browser.gd:80
+#: res://src/ui/desktop/file_browser.gd:110
 msgid "Копировать"
 msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
-#: res://src/ui/desktop/file_browser.gd:82
+#: res://src/ui/desktop/file_browser.gd:112
 #: res://src/ui/desktop/remote_windows.gd:105
 #: res://src/ui/inventory/inventory_overlay.gd:340
 msgid "Вставить"
@@ -187,7 +187,7 @@ msgstr ""
 #: res://src/systems/background/background_tasks.gd:63
 #: res://src/systems/background/background_tasks.gd:113
 #: res://src/systems/filesystem/fs_result.gd:80
-#: res://src/systems/terminal/file_commands.gd:361
+#: res://src/systems/terminal/file_commands.gd:355
 msgid "файл не найден: %s"
 msgstr ""
 
@@ -243,7 +243,7 @@ msgstr ""
 msgid "Доставка: "
 msgstr ""
 
-#: res://src/systems/filesystem/filesystem.gd:180
+#: res://src/systems/filesystem/filesystem.gd:205
 msgid "[двоичный файл, %d КБ]"
 msgstr ""
 
@@ -256,9 +256,9 @@ msgid "является каталогом: %s"
 msgstr ""
 
 #: res://src/systems/filesystem/fs_result.gd:86
-#: res://src/systems/terminal/file_commands.gd:469
+#: res://src/systems/terminal/file_commands.gd:463
 #: res://src/systems/terminal/program_commands.gd:222
-#: res://src/systems/terminal/terminal.gd:396
+#: res://src/systems/terminal/terminal.gd:399
 msgid "доступ запрещён"
 msgstr ""
 
@@ -370,14 +370,14 @@ msgstr ""
 msgid "ошибка: %s не подходит к защите этого порта"
 msgstr ""
 
-#: res://src/systems/network/node_access.gd:192
+#: res://src/systems/network/node_access.gd:199
 #: res://src/systems/notes/notes.gd:179
 #: res://src/systems/puzzles/password_puzzle.gd:174
 #: res://src/ui/desktop/password_panel.gd:202
 msgid "ё"
 msgstr ""
 
-#: res://src/systems/network/node_access.gd:192
+#: res://src/systems/network/node_access.gd:199
 #: res://src/systems/notes/notes.gd:179
 #: res://src/systems/puzzles/password_puzzle.gd:174
 #: res://src/ui/desktop/password_panel.gd:202
@@ -646,7 +646,7 @@ msgid "в сейве нет состояния игры"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:42
-#: res://src/systems/terminal/terminal.gd:651
+#: res://src/systems/terminal/terminal.gd:654
 #: res://src/ui/desktop/terminal_highlight.gd:22
 #: res://src/ui/inventory/system_block_menu.gd:27
 msgid "пусто"
@@ -665,6 +665,7 @@ msgid "  ИМЯ"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:48
+#: res://src/ui/desktop/file_table.gd:148
 #: res://src/ui/desktop/mail_app.gd:467
 msgid "%d КБ"
 msgstr ""
@@ -723,54 +724,54 @@ msgstr ""
 msgid "передано файлов: %d из %d"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:354
+#: res://src/systems/terminal/file_commands.gd:348
 #: res://src/systems/terminal/terminal_help.gd:16
 msgid "edit <файл>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:365
+#: res://src/systems/terminal/file_commands.gd:359
 msgid "неверный формат файла. Подробнее: help edit"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:376
+#: res://src/systems/terminal/file_commands.gd:370
 msgid "соединение прервано: изменения не сохранены"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:386
+#: res://src/systems/terminal/file_commands.gd:380
 msgid "сохранено: %s"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:389
+#: res://src/systems/terminal/file_commands.gd:383
 msgid "изменён файл %s"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:396
+#: res://src/systems/terminal/file_commands.gd:390
 msgid "mv <файл> <путь>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:410
-#: res://src/systems/terminal/file_commands.gd:439
+#: res://src/systems/terminal/file_commands.gd:404
+#: res://src/systems/terminal/file_commands.gd:433
 msgid "удалён файл %s"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:418
+#: res://src/systems/terminal/file_commands.gd:412
 msgid "rm <файл>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:432
+#: res://src/systems/terminal/file_commands.gd:426
 msgid "удалено: %d"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:440
+#: res://src/systems/terminal/file_commands.gd:434
 msgid "удалены файлы: %d"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:451
+#: res://src/systems/terminal/file_commands.gd:445
 #: res://src/systems/terminal/terminal_help.gd:18
 msgid "mkdir <путь>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:498
+#: res://src/systems/terminal/file_commands.gd:492
 msgid "заменено: %s"
 msgstr ""
 
@@ -1022,93 +1023,93 @@ msgid "терминал занят"
 msgstr ""
 
 #: res://src/systems/terminal/terminal.gd:190
-#: res://src/systems/terminal/terminal.gd:335
+#: res://src/systems/terminal/terminal.gd:338
 #: res://src/ui/desktop/terminal_highlight.gd:22
 msgid "отменено"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:271
+#: res://src/systems/terminal/terminal.gd:276
 msgid "пароль для %s@%s: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:272
+#: res://src/systems/terminal/terminal.gd:277
 msgid "имя пользователя: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:272
+#: res://src/systems/terminal/terminal.gd:277
 msgid "пароль: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:385
+#: res://src/systems/terminal/terminal.gd:388
 msgid "вход отменён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:423
+#: res://src/systems/terminal/terminal.gd:426
 msgid "вход не выполнен"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:429
-#: res://src/systems/terminal/terminal.gd:460
+#: res://src/systems/terminal/terminal.gd:432
+#: res://src/systems/terminal/terminal.gd:463
 #: res://src/systems/terminal/terminal_help.gd:68
 msgid "команда не найдена: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:512
+#: res://src/systems/terminal/terminal.gd:515
 #: res://src/ui/desktop/terminal_highlight.gd:13
 msgid "прервано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:560
+#: res://src/systems/terminal/terminal.gd:563
 msgid "трейс: осталась половина (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:562
+#: res://src/systems/terminal/terminal.gd:565
 msgid "трейс: осталась последняя четверть (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:564
+#: res://src/systems/terminal/terminal.gd:567
 msgid "соединение разорвано: узел не в сети"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:567
+#: res://src/systems/terminal/terminal.gd:570
 msgid "трейс завершён: соединение с узлом разорвано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:633
+#: res://src/systems/terminal/terminal.gd:636
 msgid "сейчас нет открытой головоломки"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:663
+#: res://src/systems/terminal/terminal.gd:666
 msgid "ошибка: decrypt на удалённом узле запрещён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:672
+#: res://src/systems/terminal/terminal.gd:675
 #: res://src/systems/terminal/terminal_help.gd:27
 msgid "decrypt <файл> [ключ]"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:675
+#: res://src/systems/terminal/terminal.gd:678
 msgid "выполняется расшифровка: %s, осталось %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:693
+#: res://src/systems/terminal/terminal.gd:696
 msgid "расшифровка запущена: оставшееся время %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:700
+#: res://src/systems/terminal/terminal.gd:703
 msgid "расшифровано: %s → %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:701
+#: res://src/systems/terminal/terminal.gd:704
 msgid "ключ: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:709
-#: res://src/systems/terminal/terminal.gd:716
+#: res://src/systems/terminal/terminal.gd:712
+#: res://src/systems/terminal/terminal.gd:719
 msgid "перезагрузка..."
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:720
+#: res://src/systems/terminal/terminal.gd:723
 msgid "прервано фоновых задач: %d"
 msgstr ""
 
@@ -1435,7 +1436,7 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:412
 #: res://src/ui/desktop/desktop.gd:447
-#: res://src/ui/desktop/remote_session.gd:229
+#: res://src/ui/desktop/remote_session.gd:233
 msgid "Блокнот - %s"
 msgstr ""
 
@@ -1452,7 +1453,7 @@ msgstr ""
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:636
+#: res://src/ui/desktop/desktop.gd:637
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
@@ -1461,7 +1462,7 @@ msgid "Удаление файла"
 msgstr ""
 
 #: res://src/ui/desktop/desktop_dialog.gd:39
-#: res://src/ui/desktop/file_browser.gd:85
+#: res://src/ui/desktop/file_browser.gd:115
 #: res://src/ui/desktop/mail_app.gd:193
 msgid "Удалить"
 msgstr ""
@@ -1538,49 +1539,45 @@ msgstr ""
 msgid "Хэш собран. Пароль: %s"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:78
+#: res://src/ui/desktop/file_browser.gd:108
 #: res://src/ui/desktop/mail_app.gd:471
 #: res://src/ui/desktop/mail_app.gd:483
 msgid "Открыть"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:84
-#: res://src/ui/desktop/file_browser.gd:163
+#: res://src/ui/desktop/file_browser.gd:114
+#: res://src/ui/desktop/file_browser.gd:256
 #: res://src/ui/inventory/inventory_overlay.gd:348
 msgid "Переименовать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:112
-msgid "  [закрыт]"
-msgstr ""
-
-#: res://src/ui/desktop/file_browser.gd:128
-#: res://src/ui/desktop/file_browser.gd:192
-#: res://src/ui/desktop/file_browser.gd:252
+#: res://src/ui/desktop/file_browser.gd:228
+#: res://src/ui/desktop/file_browser.gd:285
+#: res://src/ui/desktop/file_browser.gd:353
 msgid "недостаточно"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:156
+#: res://src/ui/desktop/file_browser.gd:249
 msgid "вырезано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:156
+#: res://src/ui/desktop/file_browser.gd:249
 msgid "скопировано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:163
+#: res://src/ui/desktop/file_browser.gd:256
 msgid "Переименование"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:174
+#: res://src/ui/desktop/file_browser.gd:267
 msgid "системный файл"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:174
+#: res://src/ui/desktop/file_browser.gd:267
 msgid "файл"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:175
+#: res://src/ui/desktop/file_browser.gd:268
 msgid "Вы действительно хотите удалить %s %s?"
 msgstr ""
 
@@ -1591,6 +1588,84 @@ msgstr ""
 msgid "Сохранить"
 msgstr ""
 
+#: res://src/ui/desktop/file_table.gd:99
+#: res://src/ui/desktop/folder_tree.gd:99
+msgid "Нет доступа"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:101
+#: res://src/ui/desktop/file_table.gd:116
+msgid "Папка"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:104
+msgid "Ярлык"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:106
+msgid "Системный файл"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:107
+msgid "Файл"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:107
+msgid "Файл %s"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:113
+msgid "Имя"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:116
+msgid "Тип"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:117
+msgid "Размер"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:126
+#: res://src/ui/desktop/notes_app.gd:210
+msgid "Ничего не найдено"
+msgstr ""
+
+#: res://src/ui/desktop/file_table.gd:126
+msgid "Папка пуста"
+msgstr ""
+
+#: res://src/ui/desktop/file_toolbar.gd:26
+msgid "Дерево папок"
+msgstr ""
+
+#: res://src/ui/desktop/file_toolbar.gd:28
+msgid "Назад"
+msgstr ""
+
+#: res://src/ui/desktop/file_toolbar.gd:29
+msgid "Вперёд"
+msgstr ""
+
+#: res://src/ui/desktop/file_toolbar.gd:30
+#: res://src/ui/desktop/home_file_picker.gd:26
+msgid "Вверх"
+msgstr ""
+
+#: res://src/ui/desktop/file_toolbar.gd:38
+#: res://src/ui/desktop/notes_app.gd:61
+msgid "Поиск"
+msgstr ""
+
+#: res://src/ui/desktop/file_toolbar.gd:39
+msgid "Поиск по имени в этой папке и во вложенных"
+msgstr ""
+
+#: res://src/ui/desktop/folder_tree.gd:89
+#: res://data/note_sections.json
+msgid "Компьютер"
+msgstr ""
+
 #: res://src/ui/desktop/hack_widgets.gd:65
 msgid "Защита узла - %s"
 msgstr ""
@@ -1598,10 +1673,6 @@ msgstr ""
 #: res://src/ui/desktop/heat_bar.gd:26
 #: res://src/ui/desktop/taskbar.gd:75
 msgid "Риск раскрытия"
-msgstr ""
-
-#: res://src/ui/desktop/home_file_picker.gd:26
-msgid "Вверх"
 msgstr ""
 
 #: res://src/ui/desktop/home_file_picker.gd:44
@@ -1815,14 +1886,6 @@ msgstr ""
 msgid "Открыть чат"
 msgstr ""
 
-#: res://src/ui/desktop/notes_app.gd:61
-msgid "Поиск"
-msgstr ""
-
-#: res://src/ui/desktop/notes_app.gd:210
-msgid "Ничего не найдено"
-msgstr ""
-
 #: res://src/ui/desktop/notes_app.gd:212
 msgid "Выберите статью слева"
 msgstr ""
@@ -1888,16 +1951,16 @@ msgstr ""
 msgid "Блокнот"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:231
+#: res://src/ui/desktop/remote_session.gd:235
 msgid "(двоичный файл)"
-msgstr ""
-
-#: res://src/ui/desktop/remote_windows.gd:42
-msgid "Удалённый сеанс - %s"
 msgstr ""
 
 #: res://src/ui/desktop/remote_windows.gd:59
 msgid "Неверный пароль"
+msgstr ""
+
+#: res://src/ui/desktop/remote_windows.gd:160
+msgid "Удалённый сеанс - %s"
 msgstr ""
 
 #: res://src/ui/desktop/shop_app.gd:25
@@ -4978,10 +5041,6 @@ msgstr ""
 
 #: res://data/nodes/node_training_pc.json
 msgid "Открыт файл /home/zametka.txt."
-msgstr ""
-
-#: res://data/note_sections.json
-msgid "Компьютер"
 msgstr ""
 
 #: res://data/note_sections.json

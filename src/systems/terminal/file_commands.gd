@@ -45,7 +45,7 @@ func ls(args: PackedStringArray, result: TermResult) -> void:
 	result.add_as(TermTable.row([Loc.t("ПРАВА"), Loc.t("РАЗМЕР").lpad(LS_SIZE), Loc.t("  ИМЯ")], LS_WIDTHS), "dim")
 	for entry: Dictionary in entries:
 		var name: String = str(entry["name"]) + ("/" if bool(entry["is_dir"]) else "")
-		var size: String = "-" if bool(entry["is_dir"]) else Loc.t("%d КБ") % _size_kb(files.file_data(str(entry["path"])))
+		var size: String = "-" if bool(entry["is_dir"]) else Loc.t("%d КБ") % Filesystem.size_kb(files.file_data(str(entry["path"])))
 		var rights: String = rights_of(entry, FsPath.requires_admin(str(entry["path"])))
 		var line: String = TermTable.row([rights, size.lpad(LS_SIZE), "  " + name], LS_WIDTHS)
 		if bool(entry["system"]):
@@ -253,7 +253,7 @@ func _sources(fs: Filesystem, cwd: String, arg: String) -> PackedStringArray:
 func _plan_minutes(fs: Filesystem, plan: Array) -> int:
 	var kb: int = 0
 	for step: Dictionary in plan:
-		kb += _size_kb(fs.file_data(str(step["from"])))
+		kb += Filesystem.size_kb(fs.file_data(str(step["from"])))
 	return _transfer_minutes({"size_kb": kb})
 
 
@@ -309,7 +309,7 @@ func _run_plan(
 		if not copied.is_ok():
 			result.add(copied.message())
 			continue
-		var kb: int = _size_kb(from_fs.file_data(str(step["from"])))
+		var kb: int = Filesystem.size_kb(from_fs.file_data(str(step["from"])))
 		var line: String = Loc.t("%s  %d КБ  100%%") % [FsPath.name_of(copied.path), kb]
 		result.add((Loc.t("заменено: ") + line) if copied.replaced else line)
 		done.append({"from": str(step["from"]), "to": copied.path})
@@ -339,12 +339,6 @@ func _without_flags(args: PackedStringArray) -> PackedStringArray:
 		if not arg.begins_with("-"):
 			kept.append(arg)
 	return kept
-
-
-func _size_kb(data: Dictionary) -> int:
-	if data.has("size_kb"):
-		return int(data["size_kb"])
-	return maxi(1, ceili(float(str(data.get("text", "")).length()) / 1024.0))
 
 
 ## `edit`: открыть текстовый файл в «Блокноте» для правки (решено 25.11.2026). Права — как у

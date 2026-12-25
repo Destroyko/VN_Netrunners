@@ -424,10 +424,10 @@ func test_remote_window_is_roomy_and_leaves_the_console_visible(
 	assert_lte(console.position.x + console.size.x, remote.position.x, "консоль не закрыта")
 	var explorer: DesktopWindow = session.window_of("files")
 	assert_gt(explorer.size.x * explorer.size.y, session.size.x * session.size.y * 0.6, "проводник занимает большую часть")
-	var list: ItemList = explorer.find_children("*", "ItemList", true, false)[0] as ItemList
+	var table: FileTable = (setup[1] as FileBrowser).table()
 	await wait_process_frames(2)
-	list.force_update_list_size()
-	assert_gte(list.size.y / list.get_item_rect(0).size.y, 10.0, "десять строк без прокрутки")
+	assert_gte(table.size.y / table.get_item_area_rect(table.get_root().get_child(0)).size.y, 11.0,
+		"заголовок и десять строк без прокрутки")
 
 
 ## Трансляцию растянули, развернули, ужали: окна внутри держат свою долю и не теряются.
@@ -463,6 +463,26 @@ func test_opened_file_text_does_not_leak_into_the_status_line() -> void:
 	assert_string_contains(browser.status_text(), "скопировано")
 	browser.act(_row(browser, "spisok_pokupok.txt"), FileBrowser.MENU_OPEN)
 	assert_eq(browser.status_text(), "")
+
+
+## Поиск на чужом ПК: гость не видит закрытого, а найденный файл — обычная строка, с ним работает то же меню.
+func test_search_respects_rights_and_its_rows_are_files() -> void:
+	var setup: Array = await _explorer_in_home()
+	var desktop: Desktop = setup[0] as Desktop
+	var browser: FileBrowser = setup[1] as FileBrowser
+	browser.open_folder("/")
+	browser.search("server")
+	assert_eq(browser.item_names().size(), 0, "x-server.sys лежит в закрытой папке")
+	assert_true(browser.folders().has_folder("/sys"), "сама папка видна, но закрыта")
+	assert_false(browser.folders().item_of("/sys").is_selectable(0))
+	desktop.terminal.session.grant_admin()
+	browser.refresh()
+	assert_eq(Array(browser.item_names()), ["x-server.sys"], "администратору видно")
+	browser.search("spisok")
+	browser.act(0, FileBrowser.MENU_DELETE)
+	((desktop.find_child("DesktopDialog", true, false) as DesktopDialog).find_child("Yes", true, false) as Button).pressed.emit()
+	assert_false(Filesystem.for_node("node_training_pc").has_file("/home/spisok_pokupok.txt"))
+	assert_eq(browser.item_names().size(), 0, "удалённый ушёл из найденного")
 
 
 ## Системный файл чужого ПК: вопрос внутри трансляции, в теме того ПК, и задаётся один раз.

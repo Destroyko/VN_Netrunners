@@ -483,8 +483,7 @@ func test_saved_line_leads_to_the_file() -> void:
 	link.pressed.emit()
 	var files: HomeFiles = desktop.window_of("files").body.get_child(0) as HomeFiles
 	assert_eq(files.browser.path, "/home/mail")
-	var list: ItemList = files.find_children("*", "ItemList", true, false)[0] as ItemList
-	assert_eq(list.get_item_text(list.get_selected_items()[0]), "readme.txt")
+	assert_eq(files.browser.item_names()[files.browser.table().selected_index()], "readme.txt")
 
 
 ## «Письмо закрыто»: другое письмо, список, закрытое или свёрнутое окно. Уйти от ПК — не закрыть.

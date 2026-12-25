@@ -11,7 +11,7 @@ const PUZZLE_APP: String = DesktopPuzzles.APP_ID
 const REMOTE_APP: String = RemoteWindows.APP_ID
 const ICON_SIZE: Vector2 = Vector2(96, 84)
 ## Приложения со списком слева: в теме с боковыми панелями (`chrome`) занимают окно до рамки.
-const SPLIT_APPS: PackedStringArray = ["mail", "messenger", "notes"]
+const SPLIT_APPS: PackedStringArray = ["mail", "messenger", "notes", "files"]
 
 ## Приложения: порядок = порядок иконок. `requires` — условие доступности на общем языке;
 ## пока оно не выполнено, значка нет (`is_available`).
@@ -22,7 +22,7 @@ const APPS: Array[Dictionary] = [
 	# `os` — программа из комплекта этой ОС (решение 25.11.2026): значок появляется вместе с ней.
 	{"id": "map", "title": "Карта сети", "color": Color(0.25, 0.4, 0.55), "size": Vector2(560, 380), "min": Vector2(320, 220),
 		"os": "hacker"},
-	{"id": "files", "title": "Файлы", "color": Color(0.3, 0.45, 0.7), "size": Vector2(520, 380), "min": Vector2(320, 220)},
+	{"id": "files", "title": "Файлы", "color": Color(0.3, 0.45, 0.7), "size": Vector2(720, 440), "min": Vector2(320, 220)},
 	{"id": "mail", "title": "Почта", "color": Color(0.6, 0.45, 0.25), "size": Vector2(780, 480), "min": Vector2(640, 460)},
 	{"id": "bank", "title": "Банк", "color": Color(0.5, 0.5, 0.25), "size": Vector2(520, 380), "min": Vector2(360, 300)},
 	# `gate` — значок скрыт, пока ворота закрыты (docs/tech/gates.md); `requires` — тоже скрыт.
@@ -604,6 +604,7 @@ func _make_content(app_id: String) -> Control:
 		files.setup(terminal, Terminal.DESKTOP_DIR)
 		files.browser.fetch = _remote.fetch_file
 		files.changed.connect(_fill_icons)
+		files.app_requested.connect(open_app)
 		files.edit_requested.connect(func(request: Dictionary) -> void: open_editor(request, null))
 		return files
 	if app_id == "bank":

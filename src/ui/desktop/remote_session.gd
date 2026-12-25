@@ -183,6 +183,7 @@ func open_app(app: String) -> DesktopWindow:
 		browser.file_opened.connect(open_file)
 		browser.setup(terminal, node_id)
 		window.body.add_child(browser)
+		window.set_flush(true)
 	_place(window, Vector2(ICON_SIZE.x + 16.0, 8.0))
 	return window
 

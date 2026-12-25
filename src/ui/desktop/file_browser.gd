@@ -2,7 +2,9 @@ class_name FileBrowser
 extends VBoxContainer
 ## Программа «Файлы»: одна и та же на своём ПК (`HomeFiles`) и на чужом, внутри удалённого сеанса
 ## (docs/tech/desktop-layout.md, «Файлы и рабочий стол»). Разница только в том, куда идут команды.
-## Папки — двойной клик, «..» — наверх. Правая кнопка — меню как в Windows: Открыть, Копировать,
+## Вверху — «Назад», «Вперёд», «Вверх», путь и поиск (`FileToolbar`), слева — дерево папок (`FolderTree`),
+## справа — содержимое папки (`FileTable`). В узком окне дерево скрыто, его открывает кнопка слева вверху.
+## Папка справа — двойной клик. Правая кнопка — меню: Открыть, Копировать,
 ## Вырезать, Вставить, Переименовать, Удалить. Файл можно утащить мышью на свой рабочий стол.
 ## Своего каталога у консоли он не меняет.
 ##
@@ -22,6 +24,12 @@ const MENU_CUT: int = 2
 const MENU_PASTE: int = 3
 const MENU_RENAME: int = 4
 const MENU_DELETE: int = 5
+## Уже этого (без масштаба окна) дерево само не показывается: списку не хватило бы места.
+const TREE_FITS: float = 480.0
+## Наименьшая ширина дерева в широком и в узком окне; шире его делают, потянув за границу.
+const TREE_WIDTH: float = 168.0
+const TREE_NARROW: float = 140.0
+const PAD: float = 6.0
 
 ## Буфер обмена «Файлов»: {"remote_file": путь, "node": узел, "cut": вырезан ли}. Общий на всю
 ## сессию игры, как буфер в RDP: скопировал в трансляции — вставил у себя на столе.
@@ -40,11 +48,19 @@ var run_sure: Callable
 ## Скачать файл чужого ПК в свою папку: `func(data: Dictionary, folder: String) -> String`. Есть у своих «Файлов».
 var fetch: Callable
 
-var _crumbs: FileCrumbs
-var _list: FileList
+var _toolbar: FileToolbar
+var _split: HSplitContainer
+var _folders: FolderTree
+var _table: FileTable
 var _status: Label
-## Значки строк по «папка ли это»; пусто — тема показывает список без значков.
-var _row_icons: Dictionary = {}
+var _margins: Array[MarginContainer] = []
+var _ui_scale: float = 1.0
+## Скрыл ли игрок дерево в широком окне и открыл ли в узком: ответы разные, помним оба.
+var _hidden_when_wide: bool = false
+var _shown_when_narrow: bool = false
+## Папки, где игрок был, — для «Назад» и «Вперёд»; `_step` — где он сейчас.
+var _history: PackedStringArray = []
+var _step: int = -1
 var _menu: PopupMenu
 var _menu_index: int = -1
 
@@ -53,26 +69,40 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 	terminal = shared_terminal
 	node_id = node
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_crumbs = FileCrumbs.new()
-	_crumbs.chosen.connect(func(target: String) -> void:
-		path = target
-		refresh())
-	add_child(_crumbs)
-	_list = FileList.new()
-	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list.add_theme_font_override("font", PasswordPanel._mono())
-	_list.allow_rmb_select = true
-	_list.item_activated.connect(open_item)
-	_list.item_clicked.connect(_on_item_clicked)
-	_list.empty_clicked.connect(_on_empty_clicked)
-	_list.drag_source = drag_data
-	_list.drop_accepts = can_receive
-	_list.drop_handler = receive
-	add_child(_list)
+	_toolbar = FileToolbar.new()
+	_toolbar.tree_toggled.connect(toggle_tree)
+	_toolbar.back_pressed.connect(go.bind(-1))
+	_toolbar.forward_pressed.connect(go.bind(1))
+	_toolbar.up_pressed.connect(func() -> void: open_folder(FsPath.parent(path)))
+	_toolbar.path_chosen.connect(open_folder)
+	_toolbar.search_changed.connect(func(_text: String) -> void: refresh())
+	add_child(_padded(_toolbar))
+	_split = HSplitContainer.new()
+	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_split.dragger_visibility = SplitContainer.DRAGGER_HIDDEN_COLLAPSED
+	add_child(_split)
+	_folders = FolderTree.new()
+	_folders.chosen.connect(open_folder)
+	_split.add_child(_folders)
+	_table = FileTable.new()
+	# Отложенно: пока `Tree` обрабатывает щелчок, строки в нём менять нельзя.
+	_table.item_activated.connect(func() -> void: open_item(_table.selected_index()), CONNECT_DEFERRED)
+	_table.item_mouse_selected.connect(func(at: Vector2, button: int) -> void:
+		_on_item_clicked(_table.selected_index(), at, button), CONNECT_DEFERRED)
+	_table.empty_clicked.connect(_on_empty_clicked, CONNECT_DEFERRED)
+	_table.drag_source = drag_data
+	_table.drop_accepts = can_receive
+	_table.drop_handler = receive
+	_split.add_child(_table)
 	_status = Label.new()
 	_status.theme_type_variation = "WarnLabel"
 	_status.clip_text = true
-	add_child(_status)
+	var bar := PanelContainer.new()
+	bar.theme_type_variation = "FileStatus"
+	bar.add_child(_padded(_status))
+	add_child(bar)
+	_apply_scale()
+	resized.connect(_update_tree)
 
 	_menu = PopupMenu.new()
 	_menu.add_item(Loc.t("Открыть"), MENU_OPEN)
@@ -90,30 +120,100 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 
 
 func _ready() -> void:
-	# Тема окна известна только в дереве: у файлов и папок появляются значки.
-	var theme_id: String = DesktopWindow.theme_of(self)
-	if theme_id.is_empty() or not GameTheme.has_role("chrome", theme_id):
+	# Тема и масштаб окна известны только в дереве: у файлов и папок появляются значки.
+	var window: DesktopWindow = DesktopWindow.host_of(self)
+	if window == null:
 		return
-	_row_icons = {true: GameTheme.glyph("files", theme_id), false: GameTheme.glyph("file", theme_id)}
-	_list.fixed_icon_size = Vector2i(Vector2(18, 18) * DesktopWindow.host_of(self).ui_scale)
+	_ui_scale = window.ui_scale
+	_apply_scale()
+	_toolbar.set_look(GameTheme.glyph("menu", window.theme_id), _ui_scale)
+	var icons: Dictionary = {}
+	if GameTheme.has_role("chrome", window.theme_id):
+		icons = {true: GameTheme.glyph("files", window.theme_id), false: GameTheme.glyph("file", window.theme_id)}
+	_folders.set_look(icons.get(true) as Texture2D, _ui_scale)
+	_table.set_look(icons, _ui_scale)
 	refresh()
+	_update_tree()
+
+
+func _padded(content: Control) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.add_child(content)
+	_margins.append(margin)
+	return margin
+
+
+func _apply_scale() -> void:
+	add_theme_constant_override("separation", 0)
+	for margin: MarginContainer in _margins:
+		for side: String in ["left", "right", "top", "bottom"]:
+			margin.add_theme_constant_override("margin_" + side, roundi(PAD * _ui_scale))
+	_split.add_theme_constant_override("minimum_grab_thickness", 8)
+
+
+## Показать или скрыть дерево кнопкой.
+func toggle_tree() -> void:
+	if _is_wide():
+		_hidden_when_wide = not _hidden_when_wide
+	else:
+		_shown_when_narrow = not _shown_when_narrow
+	_update_tree()
+
+
+func is_tree_shown() -> bool:
+	return _folders.visible
+
+
+func _is_wide() -> bool:
+	return size.x >= TREE_FITS * _ui_scale
+
+
+func _update_tree() -> void:
+	_folders.visible = not _hidden_when_wide if _is_wide() else _shown_when_narrow
+	_folders.custom_minimum_size.x = roundf((TREE_WIDTH if _is_wide() else TREE_NARROW) * _ui_scale)
+
+
+## Открыть папку: клик в дереве, часть пути, «Вверх», двойной клик. Поиск при этом заканчивается.
+func open_folder(target: String) -> void:
+	path = target
+	_toolbar.clear_search()
+	refresh()
+
+
+## «Назад» (-1) и «Вперёд» (1) по папкам, где игрок уже был.
+func go(delta: int) -> void:
+	if _step + delta < 0 or _step + delta >= _history.size():
+		return
+	_step += delta
+	open_folder(_history[_step])
+
+
+## Искать по имени в текущей папке и вложенных; пустая строка — снова содержимое папки.
+func search(text: String) -> void:
+	_toolbar.search.text = text
+	refresh()
+
+
+## Новая папка обрывает путь «Вперёд», как в браузере.
+func _remember_place() -> void:
+	if _step >= 0 and _history[_step] == path:
+		return
+	_history = _history.slice(0, _step + 1)
+	_history.append(path)
+	_step = _history.size() - 1
 
 
 ## Перечитать каталог: после команд в консоли файлы могли появиться или исчезнуть.
 func refresh() -> void:
-	_crumbs.show_path(path)
-	_list.clear()
-	if path != FsPath.ROOT:
-		_list.add_item("..")
-		_list.set_item_metadata(0, {"name": "..", "is_dir": true, "up": true})
-	for entry: Dictionary in Filesystem.for_node(node_id).list(path, terminal.admin()):
-		var name: String = str(entry["name"]) + ("/" if bool(entry["is_dir"]) else "")
-		if bool(entry.get("locked", false)):
-			name += Loc.t("  [закрыт]")
-		var index: int = _list.add_item(name)
-		_list.set_item_metadata(index, entry)
-		if not _row_icons.is_empty():
-			_list.set_item_icon(index, _row_icons[bool(entry["is_dir"])] as Texture2D)
+	_remember_place()
+	_toolbar.show_place(path, _step > 0, _step < _history.size() - 1)
+	var files: Filesystem = Filesystem.for_node(node_id)
+	_folders.show_folders(files, terminal.admin(), path)
+	var query: String = _toolbar.query()
+	if query.is_empty():
+		_table.show_rows(files.list(path, terminal.admin()), false)
+	else:
+		_table.show_rows(files.search(path, query, terminal.admin()), true)
 
 
 ## Открыть строку `index`: папку — войти в неё, файл — показать (и `cat` в консоли).
@@ -129,19 +229,12 @@ func open_item(index: int) -> void:
 				_status.text = ""
 		file_opened.emit(str(entry["path"]))
 		return
-	if bool(entry.get("up", false)):
-		path = FsPath.parent(path) if path != FsPath.ROOT else FsPath.ROOT
-	else:
-		path = str(entry["path"])
-	refresh()
+	open_folder(str(entry["path"]))
 	UiSound.window(true)
 
 
 func select_file(file: String) -> void:
-	for index: int in _list.item_count:
-		if str(_entry(index).get("path", "")) == file:
-			_list.select(index)
-			_list.ensure_current_is_visible()
+	_table.select_path(file)
 
 
 ## Пункт меню для строки `index` (-1 — пустое место списка).
@@ -206,7 +299,7 @@ func rename_file(file: String, new_name: String) -> void:
 	_run("mv %s %s" % [_quoted(file), _quoted(FsPath.parent(file).trim_suffix("/") + "/" + name)])
 
 
-## Файл в строке `index` (не папка, не «..»): его данные или пустой словарь.
+## Файл в строке `index` (не папка): его данные или пустой словарь.
 func file_at(index: int) -> Dictionary:
 	var entry: Dictionary = _entry(index)
 	return {} if entry.is_empty() or bool(entry.get("is_dir", false)) else entry
@@ -221,13 +314,23 @@ func drag_data(index: int) -> Variant:
 
 
 func crumbs() -> FileCrumbs:
-	return _crumbs
+	return _toolbar.crumbs
 
 
+func folders() -> FolderTree:
+	return _folders
+
+
+func table() -> FileTable:
+	return _table
+
+
+## Имена строк справа сверху вниз; у папок — со слешем на конце.
 func item_names() -> PackedStringArray:
 	var names: PackedStringArray = []
-	for index: int in _list.item_count:
-		names.append(_list.get_item_text(index))
+	for index: int in _table.row_count():
+		var entry: Dictionary = _entry(index)
+		names.append(str(entry["name"]) + ("/" if bool(entry["is_dir"]) else ""))
 	return names
 
 
@@ -236,9 +339,7 @@ func status_text() -> String:
 
 
 func _entry(index: int) -> Dictionary:
-	if index < 0 or index >= _list.item_count:
-		return {}
-	return _list.get_item_metadata(index) as Dictionary
+	return _table.entry(index)
 
 
 func _run(line: String) -> void:
@@ -266,7 +367,7 @@ func _on_item_clicked(index: int, at_position: Vector2, button: int) -> void:
 	if button != MOUSE_BUTTON_RIGHT or not run_command.is_valid():
 		return
 	var entry: Dictionary = _entry(index)
-	if entry.is_empty() or bool(entry.get("up", false)):
+	if entry.is_empty():
 		return
 	var is_file: bool = not bool(entry.get("is_dir", false))
 	_menu.set_item_disabled(_menu.get_item_index(MENU_COPY), not is_file)
@@ -320,5 +421,5 @@ func _is_remote_file_here(data: Dictionary) -> bool:
 
 func _popup_menu(index: int, at_position: Vector2) -> void:
 	_menu_index = index
-	_menu.position = Vector2i(_list.get_screen_position() + at_position)
+	_menu.position = Vector2i(_table.get_screen_position() + at_position)
 	_menu.popup()

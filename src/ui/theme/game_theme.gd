@@ -337,6 +337,8 @@ static func _make(id: String) -> Theme:
 	theme.set_color("caret_color", "LineEdit", accent)
 	theme.set_color("selection_color", "LineEdit", raised)
 	theme.set_color("font_placeholder_color", "LineEdit", dim)
+	theme.set_color("clear_button_color", "LineEdit", dim)
+	theme.set_color("clear_button_color_pressed", "LineEdit", accent)
 	var field: Color = background if dark else panel.lerp(Color.WHITE, 0.6)
 	theme.set_stylebox("normal", "LineEdit", _control_box(field, border, id, 8))
 	theme.set_stylebox("focus", "LineEdit", _control_box(field, accent, id, 8))
@@ -365,6 +367,7 @@ static func _make(id: String) -> Theme:
 	theme.set_constant("v_separation", "ItemList", 6)
 	theme.set_stylebox("normal", "TextEdit", inset)
 	theme.set_stylebox("panel", "Tree", inset)
+	_add_tree(theme, id)
 	# Карточка внутри окна (баланс в банке): тон поля, поля по сетке.
 	var card: StyleBoxFlat = _box(field, border.lerp(panel, 0.3), id)
 	card.set_content_margin_all(12)
@@ -409,6 +412,66 @@ static func _make(id: String) -> Theme:
 	theme.set_stylebox("panel", "TooltipPanel", tip)
 	theme.set_color("font_color", "TooltipLabel", text if dark else background)
 	return theme
+
+
+## Дерево папок и таблица файлов. По умолчанию у `Tree` серые плашки и белые стрелки движка.
+static func _add_tree(theme: Theme, id: String) -> void:
+	var text: Color = color("text", id)
+	var dim: Color = color("text_dim", id)
+	var raised: Color = color("panel_raised", id)
+	var picked: StyleBoxFlat = _control_box(raised, raised, id, 6)
+	for state: String in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
+		theme.set_stylebox(state, "Tree", picked)
+	theme.set_stylebox("hovered", "Tree", _control_box(Color(raised, 0.45), Color(raised, 0.0), id, 6))
+	for state: String in ["focus", "cursor", "cursor_unfocused"]:
+		theme.set_stylebox(state, "Tree", StyleBoxEmpty.new())
+	for role: String in ["font_selected_color", "font_hovered_color", "font_hovered_selected_color"]:
+		theme.set_color(role, "Tree", text)
+	theme.set_color("guide_color", "Tree", Color(0, 0, 0, 0))
+	theme.set_constant("draw_guides", "Tree", 0)
+	theme.set_constant("v_separation", "Tree", 6)
+	theme.set_constant("h_separation", "Tree", 6)
+	theme.set_constant("item_margin", "Tree", 16)
+	var stroke: String = '<path d="%s" fill="none" stroke="' + _hex(dim) + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+	theme.set_icon("arrow", "Tree", _svg_icon(stroke % "M3 4.5 L6 7.5 L9 4.5", 12))
+	theme.set_icon("arrow_collapsed", "Tree", _svg_icon(stroke % "M4.5 3 L7.5 6 L4.5 9", 12))
+	# Заголовки столбцов — строкой с линией снизу, без вида кнопок: нажимать на них незачем.
+	var title := StyleBoxFlat.new()
+	title.bg_color = color("panel", id)
+	title.border_color = color("border", id)
+	title.border_width_bottom = 1
+	title.content_margin_left = 6
+	title.content_margin_top = 4
+	title.content_margin_bottom = 4
+	for state: String in ["title_button_normal", "title_button_hover", "title_button_pressed"]:
+		theme.set_stylebox(state, "Tree", title)
+	theme.set_color("title_button_color", "Tree", dim)
+	theme.set_font("title_button_font", "Tree", font("body"))
+	# Половины окна «Файлов»: дерево — в тоне боковой панели, таблица — лист до самой рамки.
+	theme.set_type_variation("FolderTree", "Tree")
+	theme.set_type_variation("FileTable", "Tree")
+	theme.set_type_variation("FileStatus", "PanelContainer")
+	theme.set_stylebox("panel", "FileStatus", StyleBoxEmpty.new())
+	if not has_role("chrome", id):
+		return
+	var side := StyleBoxFlat.new()
+	side.bg_color = color("chrome", id)
+	side.border_color = color("border", id)
+	side.border_width_right = 1
+	side.border_width_top = 1
+	side.set_content_margin_all(6)
+	theme.set_stylebox("panel", "FolderTree", side)
+	var sheet := StyleBoxFlat.new()
+	sheet.bg_color = color("panel", id)
+	sheet.border_color = color("border", id)
+	sheet.border_width_top = 1
+	sheet.set_content_margin_all(1)
+	theme.set_stylebox("panel", "FileTable", sheet)
+	var status := StyleBoxFlat.new()
+	status.bg_color = color("chrome", id)
+	status.border_color = color("border", id)
+	status.border_width_top = 1
+	theme.set_stylebox("panel", "FileStatus", status)
 
 
 ## Части окна с боковой панелью: `SidePanel` — список, `ReaderPanel` — лист справа, `RowButton` — строка

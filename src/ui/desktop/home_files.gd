@@ -10,6 +10,8 @@ extends VBoxContainer
 signal changed
 ## Открыли текстовый файл: стол показывает «Блокнот» (тот же, что у `edit`).
 signal edit_requested(request: Dictionary)
+## Дважды щёлкнули по ярлыку: стол открывает приложение.
+signal app_requested(app_id: String)
 
 var browser: FileBrowser
 var _terminal: Terminal
@@ -31,12 +33,15 @@ func setup(terminal: Terminal, start_path: String = Terminal.HOME_DIR) -> void:
 
 ## Показать папку (например, клик по файлу на рабочем столе открывает стол).
 func open_path(path: String) -> void:
-	browser.path = path
-	browser.refresh()
+	browser.open_folder(path)
 
 
 ## Файл своего ПК открывается в «Блокноте» той же командой `edit`, что и в консоли.
 func _open_file(path: String) -> void:
+	var app: String = str(_terminal.home_fs().file_data(path).get("app", ""))
+	if not app.is_empty():
+		app_requested.emit(app)
+		return
 	var result: TermResult = _terminal.execute_local("edit \"%s\"" % path)
 	if str(result.request.get("type", "")) == "edit":
 		edit_requested.emit(result.request)
