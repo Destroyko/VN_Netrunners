@@ -18,6 +18,7 @@
     "inventory": {"title": "Инвентарь",    "tile": "brown_mid"},
     "menu":      {"title": "Меню игры",    "tile": "graphite"},
     "citymap":   {"title": "Карта города", "tile": "teal_mid"},
+    "save":      {"title": "Сохранение",   "tile": "graphite"},
     "leave":     {"title": "Отойти от ПК", "tile": "graphite"},
     "start":     {"title": "Пуск",         "tile": "graphite"},
     "power":     {"title": "Выключить",    "tile": "graphite"},

@@ -37,6 +37,8 @@ PhoneOverlay="*res://src/ui/phone/phone_overlay.gd"
 InventoryOverlay="*res://src/ui/inventory/inventory_overlay.gd"
 ; Подсказки «Получено» и «Потеряно» слева, поверх разговора: только показ.
 ItemNotices="*res://src/ui/hud/item_notices.gd"
+; Значок сохранения справа внизу: только показ, событие шлёт SaveSystem.
+SaveMark="*res://src/ui/hud/save_mark.gd"
 ; Экран своего ПК при выключении, загрузке и установке системы: только показ, правила — PcPower.
 BootOverlay="*res://src/ui/boot/boot_overlay.gd"
 ; Звуки места и компьютера: только слушают, что на экране и включён ли ПК.

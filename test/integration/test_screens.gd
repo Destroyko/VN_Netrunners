@@ -125,11 +125,13 @@ func test_load_screen_lists_days_and_own_save() -> void:
 		SaveSystem.save_day()
 	Clock.set_time(5, 21 * 60 + 5)
 	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	Clock.set_time(5, 22 * 60 + 10)
+	SaveSystem.save(SaveSystem.SLOT_EXIT)
 	var screen: Node = _open(Screens.LOAD)
 	var texts: Array = screen.get_node("Rows").get_children().filter(func(n: Node) -> bool:
 		return str(n.name).begins_with("Save_")).map(func(n: Node) -> String: return (n as Button).text)
-	assert_eq(texts.size(), 4, "три дня и ручное")
-	for text: String in ["День 3, 08:00", "День 4, 08:00", "День 5, 08:00", "Своё сохранение: День 5, 21:05"]:
+	assert_eq(texts.size(), 5, "три дня, ручное и при выходе")
+	for text: String in ["День 3, 08:00", "День 4, 08:00", "День 5, 08:00", "Своё сохранение: День 5, 21:05", "При выходе: День 5, 22:10"]:
 		assert_has(texts, text)
 	for save: Dictionary in SaveSystem.list():
 		SaveSystem.delete(str(save["slot"]))
@@ -493,13 +495,10 @@ func test_room_pause_menu_saves_and_stops_time() -> void:
 	var load_button: Button = menu.find_child("Load", true, false) as Button
 	assert_true(load_button.disabled, "загружать нечего")
 	(menu.find_child("Save", true, false) as Button).emit_signal("pressed")
-	assert_eq(menu.notice_text(), "Игра сохранена.")
+	assert_eq(menu.notice_text(), "", "удачу показывает значок")
+	assert_eq(SaveMark.caption(), "Сохранено")
 	assert_true(SaveSystem.exists(SaveSystem.SLOT_MANUAL))
 	assert_false(load_button.disabled, "есть что загрузить")
-	menu.back()
-	assert_true(menu.visible, "Esc закрыл сообщение, а не меню")
-	await wait_seconds(MenuNotice.FADE_SECONDS + 0.2)
-	assert_eq(menu.notice_text(), "")
 	(menu.find_child("Continue", true, false) as Button).emit_signal("pressed")
 	assert_false(menu.visible)
 	assert_false(Clock.is_paused())
@@ -523,6 +522,7 @@ func test_save_is_disabled_while_saving_is_blocked() -> void:
 	menu.open()
 	assert_true(button.disabled, "идёт полоска")
 	assert_eq(button.tooltip_text, "Сейчас сохранение недоступно")
+	assert_eq((menu.find_child("MainMenu", true, false) as Button).text, "Выйти без сохранения")
 	menu.close()
 	Clock.cancel_fast_forward()
 	GameState.set_var(GameEnding.VAR_ENDING, "dlg_x")
@@ -531,24 +531,6 @@ func test_save_is_disabled_while_saving_is_blocked() -> void:
 	menu.close()
 	Clock.stop()
 	GameState.reset()
-
-
-## Удачное сообщение уходит само, ошибка ждёт клика; клик достаётся сообщению, а не кнопке под ним.
-func test_menu_notice_closes_by_itself_or_by_click() -> void:
-	var screen := Control.new()
-	add_child_autofree(screen)
-	var done: MenuNotice = MenuNotice.show_over(screen, "да", false)
-	var error: MenuNotice = MenuNotice.show_over(screen, "нет", true)
-	assert_eq(error.mouse_filter, Control.MOUSE_FILTER_STOP)
-	await wait_seconds(MenuNotice.SECONDS + MenuNotice.FADE_SECONDS + 0.3)
-	assert_false(is_instance_valid(done))
-	assert_true(is_instance_valid(error))
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	error._gui_input(click)
-	await wait_seconds(MenuNotice.FADE_SECONDS + 0.2)
-	assert_false(is_instance_valid(error))
 
 
 func test_menu_panel_fades_over_the_city_only() -> void:

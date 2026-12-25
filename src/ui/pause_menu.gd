@@ -12,7 +12,7 @@ const LAYER: int = 47
 
 signal main_menu_requested
 
-## Сообщение поверх меню: сохранено или ошибка.
+## Окошко поверх меню: ошибка сохранения или вопрос перед выходом.
 var _notice: MenuNotice
 var _rows: VBoxContainer
 var _panel: MenuPanel
@@ -46,9 +46,7 @@ func _init() -> void:
 	_button(box, "Save", Loc.t("Сохранить игру"), save)
 	_button(box, "Load", Loc.t("Загрузить"), open_load)
 	_button(box, "Settings", Loc.t("Настройки"), open_settings)
-	_button(box, "MainMenu", Loc.t("В главное меню"), func() -> void:
-		close()
-		main_menu_requested.emit())
+	_button(box, "MainMenu", Loc.t("Сохранить и выйти"), leave)
 	_rows = box
 	_panel = MenuPanel.attach(self, box, false, true)
 
@@ -66,6 +64,7 @@ func _refresh() -> void:
 	var save_button: Button = _rows.get_node("Save") as Button
 	save_button.disabled = not SaveSystem.can_save()
 	save_button.tooltip_text = Loc.t(SaveSystem.BLOCKED_TEXT) if save_button.disabled else ""
+	(_rows.get_node("MainMenu") as Button).text = Loc.t("Выйти без сохранения") if save_button.disabled else Loc.t("Сохранить и выйти")
 
 
 func close() -> void:
@@ -127,12 +126,40 @@ func toggle() -> void:
 func save() -> void:
 	var error: String = SaveSystem.save(SaveSystem.SLOT_MANUAL)
 	_refresh()
+	# Удачу показывает значок справа внизу (`SaveMark`).
+	if not error.is_empty():
+		_show_notice(MenuNotice.tell(self, SaveSystem.result_text(error)), "Save")
+
+
+## В главное меню. Игра сохраняется в своё место; нельзя или не вышло — сначала спросить.
+func leave() -> void:
+	if not SaveSystem.can_save():
+		_ask_leave(Loc.t("Сейчас сохранение недоступно. Выйти без сохранения?"))
+		return
+	var error: String = SaveSystem.save(SaveSystem.SLOT_EXIT)
+	if error.is_empty():
+		_go()
+	else:
+		_ask_leave(SaveSystem.result_text(error) + "\n" + Loc.t("Выйти без сохранения?"))
+
+
+func _ask_leave(question: String) -> void:
+	_show_notice(MenuNotice.ask(self, question, Loc.t("Выйти"), Loc.t("Остаться"), _go), "MainMenu")
+
+
+func _go() -> void:
+	close()
+	main_menu_requested.emit()
+
+
+## `from` — пункт, на который вернётся выбор, когда окошко закроется.
+func _show_notice(notice: MenuNotice, from: String) -> void:
 	_drop_notice()
-	_notice = MenuNotice.show_over(self, SaveSystem.result_text(error), not error.is_empty())
+	_notice = notice
 	_notice.closed.connect(func() -> void:
 		_notice = null
 		if visible and _over == null:
-			(_rows.get_node("Save") as Button).grab_focus())
+			(_rows.get_node(from) as Button).grab_focus())
 
 
 func _drop_notice() -> void:

@@ -2,7 +2,7 @@ class_name SaveSystem
 extends RefCounted
 ## Сохранения (docs/tech/architecture.md, «Сохранения»): сейв = сериализованный `GameState` +
 ## снимок `Rng` + версия формата. Слоты — файлы в `user://saves/`: `day_N` (утро дня N, хранятся
-## три последних) и ручной.
+## три последних), ручной и сохранение при выходе.
 ##
 ## Чистые правила без сцен; кнопки меню и стола только зовут их, автосейв — `SaveManager`.
 ##
@@ -24,6 +24,8 @@ const DAYS_KEPT: int = 3
 const VAR_SAVED_DAY: String = "save.day"
 const MORNING: int = 5 * 60
 const SLOT_MANUAL: String = "manual"
+## Выход в главное меню (разработчик, 25.12.2026): своё место, ручное и утренние не затирает.
+const SLOT_EXIT: String = "exit"
 const DEFAULT_DIR: String = "user://saves"
 
 ## Каталог сейвов. Тесты подменяют его, чтобы не трогать настоящие сохранения.

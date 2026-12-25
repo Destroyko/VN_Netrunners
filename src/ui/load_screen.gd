@@ -1,6 +1,6 @@
 extends Control
 ## Экран «Загрузить»: сохранения списком, новые сверху. Из главного меню и поверх паузы, как настройки
-## (`in_game`, `closed`). Автосохранение — утро дня, их последних три (`SaveSystem`); ручное одно.
+## (`in_game`, `closed`). Автосохранение — утро дня, их последних три (`SaveSystem`); ручное одно, ещё одно — при выходе в меню.
 
 signal closed
 
@@ -31,6 +31,8 @@ static func caption(save: Dictionary) -> String:
 	var meta: Dictionary = save["meta"] as Dictionary
 	var minute: int = int(meta.get("minute", 0))
 	var when: String = Loc.t("День %d, %02d:%02d") % [int(meta.get("day", 1)), floori(minute / 60.0), minute % 60]
+	if str(save["slot"]) == SaveSystem.SLOT_EXIT:
+		return Loc.t("При выходе: %s") % when
 	return when if SaveSystem.is_auto(str(save["slot"])) else Loc.t("Своё сохранение: %s") % when
 
 
