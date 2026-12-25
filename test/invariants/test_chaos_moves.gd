@@ -102,7 +102,7 @@ func _repair() -> String:
 		if Inventory.count(StoryWalker.FLASH, Inventory.STORAGE) > 0:
 			Inventory.move(moves.flash_uid(), Inventory.HERO)
 		return ""
-	if home.has_file("/sys/x-server.sys") and home.has_file("/sys/net.sys"):
+	if not PcPower.is_broken() and home.has_file("/sys/x-server.sys") and home.has_file("/sys/net.sys"):
 		return ""
 	if not PcSwitch.is_running() and not bool(Triggers.check_attempt("attempt.pc_power_on")["ok"]):
 		return ""
@@ -113,6 +113,8 @@ func _repair() -> String:
 	PcPower.shut_down()
 	PcPower.power_on()
 	Room.eject()
+	if PcPower.is_broken():
+		return "установка с флешки не починила ПК"
 	return "" if Filesystem.for_node(Network.HOME_ID).has_file("/sys/net.sys") else "флешка не починила ПК"
 
 

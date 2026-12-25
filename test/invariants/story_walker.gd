@@ -95,6 +95,11 @@ func _until_morning() -> void:
 
 ## Дойти до пробежки: дверь открыта только днём.
 func _jog() -> void:
+	# На красной отметке герой не побежит: сначала выспаться, как он и советует.
+	if not Fatigue.refusal("jog").is_empty():
+		if _toward("loc_room"):
+			Rest.sleep_until(MORNING)
+		return
 	for id: String in ["path", "door_jog"]:
 		if not Locations.object(id).is_empty():
 			room.call("click", id)

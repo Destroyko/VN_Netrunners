@@ -193,6 +193,8 @@ func _usb_out_mid_boot() -> void:
 	pass_real(float(rnd(20)))
 	if PcPower.is_booting() and Room.eject().is_empty():
 		hit("флешка вынута посреди установки")
+	if PcPower.is_broken():
+		hit("система недописана")
 
 
 func _things() -> Array:
@@ -214,6 +216,9 @@ func _discard() -> void:
 	if uid == null:
 		return
 	var kind: String = str((Inventory.find(str(uid))["entry"] as Dictionary)["kind"])
+	# Без флешки ПК не починить, такая партия обрывается: выбрасываем её изредка.
+	if kind == StoryWalker.FLASH and rnd(9) > 0:
+		return
 	hit(("выброшено: " if Inventory.discard(str(uid)).is_empty() else "выбросить нельзя: ") + kind)
 
 
@@ -463,6 +468,8 @@ func _leave_pc() -> void:
 
 
 func _sit() -> void:
+	if PcPower.is_broken():
+		hit("сел за ПК с недописанной системой")
 	if not Fatigue.refusal(Fatigue.PC).is_empty():
 		hit("устал: за ПК не сел")
 	week._sit()

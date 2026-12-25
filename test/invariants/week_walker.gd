@@ -87,14 +87,15 @@ func step() -> void:
 
 ## Подойти к столу и включить ПК; true — герой сидит за ним.
 func _sit() -> bool:
-	if at_pc and Locations.current() == "loc_room_desk" and PcPower.is_on():
+	if at_pc and Locations.current() == "loc_room_desk" and PcPower.is_on() and not PcPower.is_broken():
 		return true
 	if not walker._toward("loc_room_desk"):
 		return false
 	if not PcPower.is_on():
 		PcSwitch.turn_on()
 		return false
-	at_pc = bool(StoryEngine.attempt("attempt.open_pc")["ok"])
+	# Установку прервали: на экране ошибка, за таким ПК ничего не сделать.
+	at_pc = not PcPower.is_broken() and bool(StoryEngine.attempt("attempt.open_pc")["ok"])
 	return at_pc
 
 

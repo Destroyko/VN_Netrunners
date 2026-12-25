@@ -56,6 +56,9 @@ func _run() -> void:
 	_rng.seed = seed_value
 	OS.add_logger(_errors)
 	Engine.time_scale = 6.0
+	# Без экрана затемнения выключены, а поломки прячутся как раз в них.
+	ScreenVeil.animate = true
+	PauseMenu.animate = true
 	var day: int = seed_value % 6
 	if day == 0:
 		GameStart.begin()
@@ -64,7 +67,10 @@ func _run() -> void:
 		LoadGame.from_day(get_tree(), day)
 	await _frames(20)
 	for i: int in _arg("steps", 600):
-		_step()
+		if (ScreenVeil.is_dark() or NeedsManager.is_pass_out_pending()) and _rng.randi_range(0, 11) == 0:
+			await _load_in_the_dark()
+		else:
+			_step()
 		await _frames(_rng.randi_range(1, 6))
 		_watch()
 		if not _errors.lines.is_empty() and _errors.lines.size() > 12:
@@ -83,6 +89,27 @@ func _frames(count: int) -> void:
 		var held: bool = Clock.is_paused() and not DialogueManager.is_active() and not Clock.is_paused_by("menu") \
 			and not NeedsManager.is_pass_out_pending()
 		_still = _still + 1 if held else 0
+
+
+## Загрузил день, пока экран гаснет или герой вырубается: прежнее действие в новую партию попасть не должно.
+func _load_in_the_dark() -> void:
+	var what: String = "затемнения" if ScreenVeil.is_dark() else "вырубания"
+	var day: int = _rng.randi_range(1, 5)
+	_did("загрузка дня %d посреди %s" % [day, what])
+	_hit("загрузка посреди " + what)
+	LoadGame.from_day(get_tree(), day)
+	var place: String = Locations.current()
+	var minute: int = Clock.total_minutes()
+	var energy: float = Needs.energy()
+	for i: int in 400:
+		await get_tree().process_frame
+		if not ScreenVeil.is_dark() and i > 30:
+			break
+	if ScreenVeil.is_dark():
+		_note("НАХОДКА после загрузки экран остался чёрным")
+	if Locations.current() != place or absi(Clock.total_minutes() - minute) > 60 or Needs.energy() > energy + 1.0:
+		_note("НАХОДКА прежнее действие попало в загруженную игру: %s -> %s, минут %d, силы %.0f -> %.0f" % [place, Locations.current(),
+			Clock.total_minutes() - minute, energy, Needs.energy()])
 
 
 func _watch() -> void:
