@@ -1,6 +1,6 @@
 extends GutTest
 ## Экран своего ПК при выключении, загрузке и установке системы с флешки (шаг 7.5): виден, пока
-## идут минуты под полоской; «Выключить питание» прерывает установку без последствий.
+## идут минуты под полоской; «Выключить» в меню системного блока прерывает установку без последствий.
 
 const FLASH: String = "item_flash_backup"
 
@@ -46,7 +46,7 @@ func test_install_screen_and_power_off() -> void:
 	PcPower.power_on()
 	assert_eq(BootOverlay.mode(), BootOverlay.INSTALL, "флешка в гнезде — установка")
 	assert_string_contains((BootOverlay.find_child("Text", true, false) as RichTextLabel).text, "USB")
-	(BootOverlay.find_child("PowerOff", true, false) as Button).emit_signal("pressed")
+	PcSwitch.turn_off()
 	BootOverlay._process(0.0)
 	assert_eq(BootOverlay.mode(), "", "выключил питание — экран погас")
 	assert_false(PcPower.is_on())
@@ -130,6 +130,33 @@ func test_click_on_monitor_while_booting_opens_it_large() -> void:
 	BootOverlay._hide()
 	BootOverlay.enter_pc = usual
 	_leave_desk(room)
+
+
+## Перезагрузка со стола: от экрана загрузки можно отойти (кнопку питания с него убрали, 25.12.2026).
+func test_leave_button_while_rebooting_at_the_desk() -> void:
+	_scene_before = get_tree().current_scene
+	var desktop: Desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+	get_tree().root.add_child(desktop)
+	get_tree().current_scene = desktop
+	PcPower.reboot()
+	var leave: Button = BootOverlay.find_child("StandUp", true, false) as Button
+	BootOverlay._process(0.0)
+	assert_false(leave.visible, "ещё выключается")
+	while Clock.is_fast_forwarding() and Clock.fast_progress() < 0.6:
+		Clock.tick(0.2)
+	BootOverlay._process(0.0)
+	assert_true(PcPower.is_booting())
+	assert_true(leave.visible)
+	leave.pressed.emit()
+	await wait_until(func() -> bool: return get_tree().current_scene != null and not get_tree().current_scene is Desktop, 3.0)
+	var room: Node = get_tree().current_scene
+	assert_true(room.has_method("monitor_screen_quad"), "в комнате")
+	assert_true(PcPower.is_booting(), "загрузка идёт дальше")
+	_wait_until_done()
+	assert_true(PcPower.is_on())
+	Desktop.discard_kept()
+	get_tree().current_scene = _scene_before
+	room.free()
 
 
 func test_stand_up_while_booting_returns_to_the_room() -> void:

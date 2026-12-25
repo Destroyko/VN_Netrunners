@@ -689,7 +689,12 @@ func _on_menu(action: String) -> void:
 
 ## Отойти от ПК: кнопка справа на панели задач или Esc. Стол прячется, всё идёт фоном.
 func leave_pc() -> void:
-	if at_pc():
+	if not at_pc():
+		return
+	# ПК перезагружается: окна закрыты, после загрузки стол всё равно собирается заново.
+	if PcPower.is_booting():
+		_leave_for_good()
+	else:
 		leave_to(Screens.ROOM)
 
 
@@ -741,6 +746,11 @@ func _on_power_off() -> void:
 func _leave_if_off() -> void:
 	if not is_inside_tree() or PcPower.is_on() or PcPower.is_booting():
 		return
+	_leave_for_good()
+
+
+## Уйти в комнату, не сохраняя стол.
+func _leave_for_good() -> void:
 	if _kept == self:
 		_kept = null
 	_left_pc = true

@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## Экран своего ПК, пока он выключается, загружается или ставит систему с флешки (шаг 7.5).
 ## Чёрный экран с текстом, как у настоящего железа, и полоской: минуты идут ускоренно
-## (`Clock.fast_forward`), как у программы. Во время загрузки и установки — «Выключить питание»:
-## установка прерывается без последствий (`PcPower.abort_boot`).
+## (`Clock.fast_forward`), как у программы. Прервать загрузку или установку — меню системного блока
+## (`PcSwitch`); с большого экрана герой может только отойти от ПК.
 ##
 ## Где его видно (баг разработчика 25.11.2026): в комнате — **на мониторе**, в перспективе экрана
 ## на фоне (углы — поле `screen` у объекта-монитора в данных локации, `ScreenQuad`); за ПК
@@ -90,7 +90,6 @@ var _footer: Label
 var _time: float = 0.0
 ## Доля общего отрезка, которую ещё занимает выключение (перезагрузка); 0 — сразу загрузка.
 var _boot_from: float = 0.0
-var _off: Button
 var _perspective: ShaderMaterial
 var _error: BootErrorScreen
 var _leave: PassageButton
@@ -155,15 +154,6 @@ func _on_boot_started(install: bool, minutes: int) -> void:
 	_show(INSTALL if install else BOOT)
 
 
-## Кнопка питания — интерфейс игры, а не экран ПК: вид как у остальных её кнопок.
-func _fit_off() -> void:
-	var unit: float = RoomHud.unit_for(_off.get_viewport_rect().size)
-	DialogueSkin.style_action(_off, "", unit)
-	_off.add_theme_font_override("font", GameTheme.font("heading"))
-	_off.add_theme_font_size_override("font_size", roundi(PassageButton.FONT_SIZE * unit))
-	_off.reset_size()
-
-
 static func _shutdown_minutes() -> int:
 	return int((DataLoader.balance().get("pc", {}) as Dictionary).get("shutdown_minutes", 1))
 
@@ -172,7 +162,6 @@ func _show(what: String) -> void:
 	_mode = what
 	_display.visible = true
 	_error.visible = what == FAILED
-	_off.visible = what != SHUTDOWN and what != FAILED
 	_place()
 	if what == FAILED:
 		_display.modulate.a = 1.0
@@ -182,7 +171,6 @@ func _show(what: String) -> void:
 
 func _hide() -> void:
 	_display.visible = false
-	_off.visible = false
 	_leave.visible = false
 	_seated = false
 	_entering = false
@@ -241,7 +229,6 @@ func _process(_delta: float) -> void:
 			_seated = false
 			_entering = true
 			_leave.visible = false
-			_off.visible = false
 			enter_pc.call()
 			return
 		_hide()
@@ -255,7 +242,7 @@ func _process(_delta: float) -> void:
 func _place() -> void:
 	var view: Vector2 = _display.get_viewport_rect().size
 	var quad: PackedVector2Array = _monitor_quad() if not _seated else PackedVector2Array()
-	_leave.visible = _seated
+	_leave.visible = _seated or _rebooting_at_desk()
 	_away = quad.is_empty() and not _seated and _in_location()
 	_display.self_modulate.a = 0.0 if _away else 1.0
 	if quad.size() == 4:
@@ -266,14 +253,24 @@ func _place() -> void:
 		_perspective.set_shader_parameter("view_size", view)
 		_display.material = _perspective
 		_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# Кнопка — под левым нижним углом монитора: в комнате игрок смотрит на ПК со стороны.
-		_off.position = quad[3] + Vector2(0, 12)
 	else:
 		layer = LAYER_FULL
 		_buffer.size = Vector2i(view)
 		_display.material = null
 		_display.mouse_filter = Control.MOUSE_FILTER_IGNORE if _away else Control.MOUSE_FILTER_STOP
-		_off.position = view - _off.get_combined_minimum_size() - Vector2(48, 48)
+
+
+## Перезагрузка со стола: герой и так за ПК, экран загрузки закрыл стол вместе с его кнопкой «Отойти».
+## Пока идёт выключение, стол ещё виден и отходят его кнопкой.
+func _rebooting_at_desk() -> bool:
+	return PcPower.is_booting() and get_tree().current_scene is Desktop and Clock.fast_progress() >= _boot_from
+
+
+func _leave_pressed() -> void:
+	if _seated:
+		stand_up()
+	elif get_tree().current_scene is Desktop:
+		(get_tree().current_scene as Desktop).leave_pc()
 
 
 func _in_location() -> bool:
@@ -300,10 +297,8 @@ func _redraw() -> void:
 		_console.visible = false
 		_splash.visible = false
 		_footer.visible = false
-		_off.visible = false
 		_display.modulate.a = clampf((progress - SHUTDOWN_FADE_FROM) / (1.0 - SHUTDOWN_FADE_FROM), 0.0, 1.0)
 		return
-	_off.visible = not _away
 	_display.modulate.a = 1.0
 	var install: bool = _mode == INSTALL
 	var splash: bool = not install and progress >= POST_SHARE
@@ -443,15 +438,7 @@ func _build() -> void:
 	_perspective = ShaderMaterial.new()
 	_perspective.shader = load("res://src/ui/boot/screen_quad.gdshader") as Shader
 
-	_off = Button.new()
-	_off.name = "PowerOff"
-	_off.text = Loc.t("Выключить питание")
-	_off.focus_mode = Control.FOCUS_NONE
-	_off.pressed.connect(func() -> void: PcPower.abort_boot())
-	add_child(_off)
-	_fit_off()
-	get_viewport().size_changed.connect(_fit_off)
-	_leave = PassageButton.leave_pc(stand_up)
+	_leave = PassageButton.leave_pc(_leave_pressed)
 	_leave.name = "StandUp"
 	_leave.visible = false
 	add_child(_leave)
