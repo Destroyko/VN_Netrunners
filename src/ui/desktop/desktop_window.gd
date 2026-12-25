@@ -457,10 +457,21 @@ func _area() -> Vector2:
 
 # --- Мышь ----------------------------------------------------------------------
 
-func _gui_input(event: InputEvent) -> void:
+## Клик левой или правой кнопкой в любом месте окна делает его активным. Поля, списки и кнопки забирают
+## клик себе, поэтому смотрим до них; сам клик идёт дальше и срабатывает там, куда нажали. Колёсико
+## только прокручивает (разработчик, 25.12.2026).
+func _input(event: InputEvent) -> void:
 	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button != null and button.pressed:
-		focus_requested.emit(self)
+	if button == null or not button.pressed or not [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT].has(button.button_index):
+		return
+	var under: Control = get_viewport().gui_get_hovered_control()
+	if under == null or not (under == self or is_ancestor_of(under)):
+		return
+	focus_requested.emit(self)
+	# Печатать дальше в окне, с которого ушли, нельзя: курсор ставит тот, на кого нажали.
+	var typing: Control = get_viewport().gui_get_focus_owner()
+	if typing != null and not _is_dialog and not is_ancestor_of(typing):
+		typing.release_focus()
 
 
 func _on_title_input(event: InputEvent) -> void:
@@ -468,8 +479,6 @@ func _on_title_input(event: InputEvent) -> void:
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = button.pressed and not is_maximized
 		_drag_offset = get_global_mouse_position() - global_position
-		if button.pressed:
-			focus_requested.emit(self)
 		if button.pressed and button.double_click and not _is_dialog:
 			toggle_maximize()
 		return

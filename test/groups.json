@@ -55,6 +55,7 @@
 				"integration/test_terminal_view",
 				"integration/test_desktop_dialogs",
 				"integration/test_files_app",
+				"integration/test_window_focus",
 				"integration/test_window_sizes",
 				"invariants/test_file_locks",
 				"invariants/test_mail_identity",

@@ -165,7 +165,7 @@ func unlock() -> void:
 func open_app(app: String) -> DesktopWindow:
 	for window: DesktopWindow in app_windows():
 		if window.app_id == app:
-			window.move_to_front()
+			_focus(window)
 			return window
 	var window := DesktopWindow.new()
 	window.app_id = app
@@ -174,7 +174,7 @@ func open_app(app: String) -> DesktopWindow:
 	window.ui_scale = UI_SCALE
 	window.icon_id = "files" if app == "files" else ""
 	window.set_minimum(Vector2(220, 160))
-	window.focus_requested.connect(func(w: DesktopWindow) -> void: w.move_to_front())
+	window.focus_requested.connect(_focus)
 	_windows.add_child(window)
 	if app == "files":
 		var browser := FileBrowser.new()
@@ -185,7 +185,14 @@ func open_app(app: String) -> DesktopWindow:
 		window.body.add_child(browser)
 		window.set_flush(true)
 	_place(window, Vector2(ICON_SIZE.x + 16.0, 8.0))
+	_focus(window)
 	return window
+
+
+func _focus(window: DesktopWindow) -> void:
+	for other: DesktopWindow in app_windows():
+		other.is_focused = other == window
+	window.move_to_front()
 
 
 ## Новое окно занимает стол цели от `at` почти до краёв; справа и снизу остаётся полоска обоев.
@@ -224,7 +231,7 @@ func open_file(file_path: String) -> DesktopWindow:
 		window.theme_id = TARGET_THEME
 		window.ui_scale = UI_SCALE
 		window.set_minimum(Vector2(220, 140))
-		window.focus_requested.connect(func(w: DesktopWindow) -> void: w.move_to_front())
+		window.focus_requested.connect(_focus)
 		window.closed.connect(func(_w: DesktopWindow) -> void: reader_closed.emit())
 		_windows.add_child(window)
 		var text := TextEdit.new()
@@ -238,7 +245,7 @@ func open_file(file_path: String) -> DesktopWindow:
 	window.title = Loc.t("Блокнот - %s") % FsPath.name_of(file_path)
 	var data: Dictionary = Filesystem.for_node(node_id).file_data(file_path)
 	(window.body.get_child(0) as TextEdit).text = str(data.get("text", Loc.t("(двоичный файл)")))
-	window.move_to_front()
+	_focus(window)
 	return window
 
 

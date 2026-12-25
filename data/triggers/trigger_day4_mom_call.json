@@ -1,10 +1,10 @@
 {
-  "_note": "Заявка 3 сдана, герой встал из-за ПК — звонит мама (docs/story/script/act1-day4-favour.md). Ночью и после ловушки заявки 6 не звонит.",
+  "_note": "Заявка 4 сдана, герой встал из-за ПК — звонит мама (docs/story/script/act1-day4-favour.md). Ночью и после ловушки заявки 6 не звонит.",
   "id": "trigger_day4_mom_call",
   "on": "pc_left",
   "requires": [
     {
-      "flag": "quest.side_job_3.done"
+      "flag": "quest.side_job_4.done"
     },
     {
       "not_flag": "story.first_job_done"

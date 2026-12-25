@@ -245,7 +245,7 @@ func test_whole_week_in_a_row() -> void:
 	assert_gt(GameState.money, 200, "на аренду хватает без оплаты заказа 4")
 
 
-func test_mom_calls_after_job_3_and_sends_school_address() -> void:
+func test_mom_calls_after_job_4_and_sends_school_address() -> void:
 	_start_job_chain()
 	_job_1()
 	Clock.advance(15)
@@ -256,6 +256,10 @@ func test_mom_calls_after_job_3_and_sends_school_address() -> void:
 	EventBus.pc_left.emit()
 	assert_false(DialogueManager.is_active(), "заявка 3 ещё не сдана")
 	_job_3()
+	EventBus.pc_left.emit()
+	assert_false(DialogueManager.is_active(), "впереди ещё заявка 4")
+	Clock.advance(20)
+	_job_4()
 	assert_false(DialogueManager.is_active(), "ещё за ПК")
 	Clock.set_time(2, 23 * 60 + 30)
 	EventBus.pc_left.emit()
