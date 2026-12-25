@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/chaos_ui.gd" id="1_chaos"]
+
+[node name="ChaosUi" type="Node"]
+script = ExtResource("1_chaos")

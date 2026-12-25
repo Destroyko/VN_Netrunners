@@ -185,6 +185,7 @@
 			"about": "Глава 1 насквозь ботом: долгие, при правке хода сюжета, сейвов и времени",
 			"files": [
 				"invariants/test_chaos_bot",
+				"invariants/test_chaos_moves",
 				"invariants/test_chapter_one",
 				"invariants/test_day_saves"
 			]
@@ -192,6 +193,7 @@
 	},
 	"seconds": {
 		"invariants/test_program_jobs": 3,
+		"invariants/test_chaos_moves": 150,
 		"unit/test_matrix_puzzle": 28,
 		"integration/test_screen_veil": 25,
 		"unit/test_balance_sim": 23,
