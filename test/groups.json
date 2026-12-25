@@ -16,6 +16,7 @@
 				"unit/test_gates",
 				"unit/test_json_writer",
 				"unit/test_loc",
+				"unit/test_play_time",
 				"unit/test_rng",
 				"unit/test_save",
 				"unit/test_validator",

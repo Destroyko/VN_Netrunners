@@ -43,6 +43,7 @@ func begin(dir: String) -> void:
 	write("info", "сессия начата, Godot %s" % Engine.get_version_info().get("string", ""))
 	_listen_to_event_bus()
 	_catch_engine_errors()
+	_count_play_time()
 	if _toast == null:
 		_build_toast()
 
@@ -156,6 +157,15 @@ func _catch_engine_errors() -> void:
 	_catcher = script.new()
 	_catcher.set("sink", write.bind("error"))
 	OS.call("add_logger", _catcher)
+
+
+func _count_play_time() -> void:
+	if has_node("PlayTime"):
+		return
+	var play := PlayTime.new()
+	play.name = "PlayTime"
+	play.sink = func(text: String) -> void: write("play", text)
+	add_child(play)
 
 
 func _build_toast() -> void:
