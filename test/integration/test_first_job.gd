@@ -144,7 +144,7 @@ func test_offer_reply_and_first_order() -> void:
 	assert_eq(_inbox_ids()[0], "mail_job_hired")
 	assert_true(GameState.has_flag("gate.notes"), "справочник — вместе с письмом Макса")
 	assert_eq(Notes.known().size(), 4)
-	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Первая заявка придёт скоро")
+	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Дождаться первой заявки")
 	Clock.advance(ORDER_MINUTES - 1)
 	assert_false(Quests.is_active("side_job_1"), "не мгновенно")
 	Clock.advance(1)
@@ -531,7 +531,7 @@ func test_stranger_address_stays_in_own_log_until_the_player_can_hack() -> void:
 	assert_true(_log_with_stranger(Network.HOME_ID).is_empty())
 	_delete_transcripts()
 	run("dc")
-	assert_eq(QuestTracker.goals("side_first_job"), PackedStringArray(["Выключить компьютер"]))
+	assert_eq(QuestTracker.goals("side_first_job"), PackedStringArray(["Выключить ПК"]))
 	PcPower.shut_down()
 	assert_true(GameState.has_flag("story.first_job_done"))
 	# Новая ОС — переменная `pc.os`: журнал на диске она не трогает.

@@ -264,7 +264,8 @@ static func goals(id: String) -> PackedStringArray:
 	return lines
 
 
-## Строка по ширине текста, но не шире `MAX_WIDTH` (длинное — с многоточием).
+## Строка по ширине текста, но не шире `MAX_WIDTH`: длинная цель переносится (в конце — адрес, без него она бесполезна),
+## длинное название — с многоточием.
 func _fit_width() -> void:
 	var font: Font = get_theme_default_font()
 	var wanted: float = 0.0
@@ -274,7 +275,15 @@ func _fit_width() -> void:
 			wanted = maxf(wanted, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, _goal.get_theme_font_size("font_size")).x)
 	custom_minimum_size.x = clampf(wanted + 28.0, 160.0 * _unit, MAX_WIDTH * _unit)
 	_title.clip_text = true
-	_goal.clip_text = true
+	var wraps: bool = wanted + 28.0 > MAX_WIDTH * _unit
+	# Высота переноса считается от ширины подписи: ставим её до переноса, иначе текст разобьётся по прежней, узкой.
+	_goal.custom_minimum_size.x = MAX_WIDTH * _unit - _style.content_margin_left - _style.content_margin_right if wraps else 0.0
+	if wraps:
+		_goal.size.x = _goal.custom_minimum_size.x
+	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD if wraps else TextServer.AUTOWRAP_OFF
+	# С обрезкой подпись не просит места под вторую строку.
+	_goal.clip_text = not wraps
+	_goal.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if wraps else TextServer.OVERRUN_TRIM_ELLIPSIS
 	reset_size()
 	# Сменилась ширина — правый край остаётся на месте, строка растёт влево.
 	if _side >= 0.0:

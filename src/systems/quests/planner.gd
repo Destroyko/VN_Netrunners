@@ -107,9 +107,11 @@ static func objective_text(objective: Dictionary) -> String:
 		"read_mail":
 			return Loc.t("Проверить почту")
 		"deliver":
-			return Loc.t("Написать на %s") % str(objective.get("to", ""))
+			var sent: String = _file_name(str(objective.get("what", "")))
+			var to: String = str(objective.get("to", ""))
+			return Loc.t("Написать на %s") % to if sent.is_empty() else Loc.t("Отправить %s на %s") % [sent, to]
 		"file_at":
-			return Loc.t("Положить %s на %s") % [file, at]
+			return Loc.t("Скопировать %s на %s") % [file, at]
 		"delete_file":
 			return Loc.t("Удалить %s на %s") % [file, at]
 		"download_file":
@@ -119,7 +121,7 @@ static func objective_text(objective: Dictionary) -> String:
 		"hack_node":
 			return Loc.t("Подключиться к %s") % at
 		"pc_off":
-			return Loc.t("Выключить компьютер")
+			return Loc.t("Выключить ПК")
 		"disconnect":
 			return Loc.t("Отключиться от %s") % at if objective.has("node") else Loc.t("Отключиться")
 		"wipe_logs":
@@ -134,6 +136,19 @@ static func objective_text(objective: Dictionary) -> String:
 		"wait_until":
 			return Loc.t("Дождаться")
 	return str(objective.get("type", ""))
+
+
+## Имя файла по его `file_id` ("" — такого нет ни на одном узле): в цели «отправить» записан только id.
+static func _file_name(file_id: String) -> String:
+	if file_id.is_empty():
+		return ""
+	for node: Dictionary in DataLoader.nodes().values():
+		var files: Dictionary = node.get("files", {}) as Dictionary
+		for path: String in files:
+			var file: Dictionary = files[path] as Dictionary if files[path] is Dictionary else {}
+			if str(file.get("file_id", "")) == file_id:
+				return path.get_file()
+	return ""
 
 
 static func _address(node_id: String) -> String:

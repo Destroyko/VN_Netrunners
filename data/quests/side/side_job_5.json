@@ -17,8 +17,7 @@
       "objectives": [
         {
           "type": "read_mail",
-          "mail": "mail_job_5",
-          "title": "Проверить почту"
+          "mail": "mail_job_5"
         }
       ]
     },

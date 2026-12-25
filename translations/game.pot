@@ -398,78 +398,74 @@ msgid "Другие задачи"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:108
-#: res://data/quests/side/side_first_job.json
-#: res://data/quests/side/side_job_1.json
-#: res://data/quests/side/side_job_2.json
-#: res://data/quests/side/side_job_3.json
-#: res://data/quests/side/side_job_4.json
-#: res://data/quests/side/side_job_5.json
-#: res://data/quests/side/side_job_6.json
 msgid "Проверить почту"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:110
+#: res://src/systems/quests/planner.gd:112
 msgid "Написать на %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:112
-msgid "Положить %s на %s"
+msgid "Отправить %s на %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:114
-msgid "Удалить %s на %s"
+msgid "Скопировать %s на %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:116
-msgid "Скачать %s с %s"
+msgid "Удалить %s на %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:118
-msgid "Прочитать %s на %s"
+msgid "Скачать %s с %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:120
-msgid "Подключиться к %s"
+msgid "Прочитать %s на %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:122
-#: res://data/quests/side/side_job_6.json
-msgid "Выключить компьютер"
+msgid "Подключиться к %s"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:124
-msgid "Отключиться от %s"
-msgstr ""
-
-#: res://src/systems/quests/planner.gd:124
-msgid "Отключиться"
+msgid "Выключить ПК"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:126
-msgid "Почистить логи на %s"
+msgid "Отключиться от %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:126
+msgid "Отключиться"
 msgstr ""
 
 #: res://src/systems/quests/planner.gd:128
+msgid "Почистить логи на %s"
+msgstr ""
+
+#: res://src/systems/quests/planner.gd:130
 msgid "Поговорить"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:131
+#: res://src/systems/quests/planner.gd:133
 msgid "Прийти: %s"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:135
+#: res://src/systems/quests/planner.gd:137
 msgid "Дождаться"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:164
+#: res://src/systems/quests/planner.gd:179
 msgid "Срок: "
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:173
+#: res://src/systems/quests/planner.gd:188
 msgid " (просрочен)"
 msgstr ""
 
-#: res://src/systems/quests/planner.gd:174
+#: res://src/systems/quests/planner.gd:189
 msgid "%s: %s, до %s%s"
 msgstr ""
 
@@ -1753,7 +1749,6 @@ msgstr ""
 #: res://src/ui/desktop/notes_app.gd:210
 #: res://src/ui/inventory/usb_panel.gd:51
 #: res://src/ui/phone/messages_app.gd:181
-#: res://src/ui/quests/planner_app.gd:44
 msgid "Пусто"
 msgstr ""
 
@@ -2482,12 +2477,16 @@ msgstr ""
 msgid "Домой. На главном экране: убрать телефон (Q)"
 msgstr ""
 
+#: res://src/ui/quests/planner_app.gd:44
+msgid "Задач пока нет"
+msgstr ""
+
 #: res://src/ui/quests/planner_app.gd:57
 msgid "Неделя"
 msgstr ""
 
 #: res://src/ui/quests/planner_app.gd:89
-msgid "В трекере"
+msgid "Отслеживается"
 msgstr ""
 
 #: res://src/ui/quests/planner_app.gd:89
@@ -8016,9 +8015,10 @@ msgid "Ответить на письмо"
 msgstr ""
 
 #: res://data/quests/side/side_first_job.json
-msgid "Первая заявка придёт скоро"
+msgid "Дождаться первой заявки"
 msgstr ""
 
+#: res://data/quests/side/side_first_job.json
 #: res://data/quests/side/side_first_job.json
 msgid "Дождаться следующей заявки"
 msgstr ""
@@ -8033,24 +8033,7 @@ msgid "Дождаться новых писем"
 msgstr ""
 
 #: res://data/quests/side/side_first_job.json
-#: res://data/quests/side/side_first_job.json
 msgid "Дождаться вечера"
-msgstr ""
-
-#: res://data/quests/side/side_job_1.json
-msgid "Скопировать программу на ПК Даны"
-msgstr ""
-
-#: res://data/quests/side/side_job_1.json
-msgid "Скопировать readme.txt на ПК Даны"
-msgstr ""
-
-#: res://data/quests/side/side_job_1.json
-msgid "Скопировать программу на ПК Оуэна"
-msgstr ""
-
-#: res://data/quests/side/side_job_1.json
-msgid "Скопировать readme.txt на ПК Оуэна"
 msgstr ""
 
 #: res://data/quests/side/side_job_1.json
@@ -8083,10 +8066,6 @@ msgstr ""
 #: res://data/quests/side/side_job_4.json
 #: res://data/quests/side/side_job_6.json
 msgid "выполнен вход с узла 198.51.100.77"
-msgstr ""
-
-#: res://data/quests/side/side_job_4.json
-msgid "Отправить отчёт начальнику"
 msgstr ""
 
 #: res://data/quests/side/side_job_5.json

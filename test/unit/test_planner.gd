@@ -70,6 +70,11 @@ func test_objective_names() -> void:
 	assert_eq(Planner.objective_text({"type": "x", "title": "Своё"}), "Своё")
 	assert_eq(Planner.objective_text({"type": "delete_file", "node": "node_job2_pc", "path": "/home/a/b.txt"}),
 		"Удалить b.txt на %s" % str(DataLoader.nodes()["node_job2_pc"]["address"]))
+	assert_eq(Planner.objective_text({"type": "file_at", "node": "node_job1_pc_a", "path": "/home/work/readme.txt"}),
+		"Скопировать readme.txt на 203.0.113.11")
+	assert_eq(Planner.objective_text({"type": "deliver", "what": "file_job4_report", "to": "manager@pinegate.com"}),
+		"Отправить weekly_report.doc на manager@pinegate.com")
+	assert_eq(Planner.objective_text({"type": "deliver", "to": "a@b.com"}), "Написать на a@b.com")
 	assert_eq(Planner.objective_text({"type": "visit_location", "location": "loc_kitchen"}), "Прийти: Кухня")
 
 

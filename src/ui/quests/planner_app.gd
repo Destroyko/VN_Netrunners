@@ -41,7 +41,7 @@ func refresh() -> void:
 			_text(line)
 	var tasks: Array = Planner.tasks()
 	if tasks.is_empty() and bills.is_empty():
-		_text(Loc.t("Пусто"))
+		_text(Loc.t("Задач пока нет"))
 	var group: String = ""
 	for id: String in tasks:
 		if Planner.group_of(id) != group:
@@ -86,7 +86,7 @@ func _task(id: String) -> void:
 	var track := Button.new()
 	track.name = "Track"
 	var tracked: bool = Planner.tracked() == id
-	track.text = Loc.t("В трекере") if tracked else Loc.t("Следить")
+	track.text = Loc.t("Отслеживается") if tracked else Loc.t("Следить")
 	track.disabled = tracked
 	track.pressed.connect(Planner.track.bind(id))
 	head.add_child(track)

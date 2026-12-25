@@ -51,3 +51,24 @@ func test_hidden_under_pass_out_curtain() -> void:
 	add_child_autofree(curtain)
 	await wait_process_frames(2)
 	assert_false(line.visible, "затемнение — строки нет")
+
+
+## Файл и адрес в одну строку не помещаются: плашка растёт вниз, а не обрезает адрес.
+func test_long_goal_wraps() -> void:
+	Effects.apply({"unlock_quest": "side_first_job"})
+	line.place_top_right()
+	var one_line: float = line.size.y
+	var goal: Label = line.find_child("Goal", true, false) as Label
+	Quests._enter_stage("side_first_job", "job_1")
+	Quests.start("side_job_1")
+	Quests._enter_stage("side_job_1", "do")
+	line.refresh()
+	assert_string_ends_with(line.goal_text(), "203.0.113.11")
+	assert_eq(goal.get_line_count(), 2)
+	assert_lte(line.size.x, QuestTracker.MAX_WIDTH)
+	await wait_process_frames(2)
+	assert_eq(goal.get_visible_line_count(), 2)
+	assert_almost_eq(line.size.y, one_line + goal.get_line_height(), 4.0, "выше ровно на строку, без пустого места")
+	Quests._enter_stage("side_job_1", "report")
+	line.refresh()
+	assert_eq(line.size.y, one_line, "короткая цель — снова одна строка")

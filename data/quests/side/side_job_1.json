@@ -17,8 +17,7 @@
       "objectives": [
         {
           "type": "read_mail",
-          "mail": "mail_job_1",
-          "title": "Проверить почту"
+          "mail": "mail_job_1"
         }
       ]
     },
@@ -52,26 +51,22 @@
         {
           "type": "file_at",
           "node": "node_job1_pc_a",
-          "path": "/home/work/reportStinger_2_1.exe",
-          "title": "Скопировать программу на ПК Даны"
+          "path": "/home/work/reportStinger_2_1.exe"
         },
         {
           "type": "file_at",
           "node": "node_job1_pc_a",
-          "path": "/home/work/readme.txt",
-          "title": "Скопировать readme.txt на ПК Даны"
+          "path": "/home/work/readme.txt"
         },
         {
           "type": "file_at",
           "node": "node_job1_pc_b",
-          "path": "/home/work/reportStinger_2_1.exe",
-          "title": "Скопировать программу на ПК Оуэна"
+          "path": "/home/work/reportStinger_2_1.exe"
         },
         {
           "type": "file_at",
           "node": "node_job1_pc_b",
-          "path": "/home/work/readme.txt",
-          "title": "Скопировать readme.txt на ПК Оуэна"
+          "path": "/home/work/readme.txt"
         }
       ]
     },

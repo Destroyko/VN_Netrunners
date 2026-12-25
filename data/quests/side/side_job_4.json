@@ -24,8 +24,7 @@
       "objectives": [
         {
           "type": "read_mail",
-          "mail": "mail_job_4",
-          "title": "Проверить почту"
+          "mail": "mail_job_4"
         }
       ]
     },
@@ -47,8 +46,7 @@
         {
           "type": "deliver",
           "what": "file_job4_report",
-          "to": "manager@pinegate.com",
-          "title": "Отправить отчёт начальнику"
+          "to": "manager@pinegate.com"
         }
       ]
     }

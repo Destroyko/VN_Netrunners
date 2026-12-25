@@ -17,8 +17,7 @@
       "objectives": [
         {
           "type": "read_mail",
-          "mail": "mail_job_6",
-          "title": "Проверить почту"
+          "mail": "mail_job_6"
         }
       ]
     },
@@ -105,8 +104,7 @@
       ],
       "objectives": [
         {
-          "type": "pc_off",
-          "title": "Выключить компьютер"
+          "type": "pc_off"
         }
       ]
     }
