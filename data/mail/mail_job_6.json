@@ -1,6 +1,7 @@
 {
   "_note": "Первая подработка (docs/story/side-quests/first-job.md). Текст — дословно из docs/story/script/act1-work-rewrite.md, правки сначала там.",
   "id": "mail_job_6",
+  "wakes": "always",
   "from": "maxmiller@pinegate.com",
   "from_name": "Max Miller",
   "subject": "Возврат корпоративного ноутбука",

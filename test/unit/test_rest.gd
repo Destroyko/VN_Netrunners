@@ -68,6 +68,57 @@ func test_wake_request_outside_sleep_is_ignored() -> void:
 	assert_eq(str(Rest.sleep_until(23 * 60)["interrupted"]), "")
 
 
+## Письмо `id` приходит через десять минут после начала. Возвращает, сколько минут прошло и что разбудило.
+func _rest_with_mail(id: String, hour: int, mode: String) -> Array:
+	_at(hour)
+	var start: int = Clock.total_minutes()
+	var post := func(_now: int, _passed: int) -> void:
+		if Clock.total_minutes() == start + 10:
+			Mailbox.deliver(id)
+	EventBus.time_advanced.connect(post)
+	var report: Dictionary = Rest.pass_time(60, mode)
+	EventBus.time_advanced.disconnect(post)
+	return [int(report["minutes"]), str(report["interrupted"])]
+
+
+func test_only_important_mail_interrupts() -> void:
+	for mode: String in [Rest.MODE_SLEEP, Rest.MODE_WAIT]:
+		assert_eq(_rest_with_mail("mail_job_1", 14, mode), [10, "mail_job_1"], mode)
+		assert_eq(_rest_with_mail("mail_job_1_done", 14, mode), [60, ""], "письмо об оплате: " + mode)
+		assert_eq(_rest_with_mail("mail_reply_flyers", 14, mode), [60, ""], "отказ: " + mode)
+
+
+func test_at_night_only_always_wakes_the_sleeper() -> void:
+	assert_eq(_rest_with_mail("mail_job_5", 3, Rest.MODE_SLEEP), [60, ""])
+	assert_eq(_rest_with_mail("mail_job_5", 3, Rest.MODE_WAIT), [10, "mail_job_5"], "не спит - видит сразу")
+	assert_eq(_rest_with_mail("mail_job_6", 22, Rest.MODE_SLEEP), [10, "mail_job_6"])
+
+
+func test_important_message_interrupts_sleep() -> void:
+	_at(23)
+	var ring := func(_now: int, _passed: int) -> void:
+		if GameState.minute == 23 * 60 + 10:
+			Messenger.deliver("msg_test_urgent")
+	EventBus.time_advanced.connect(ring)
+	var report: Dictionary = Rest.sleep_until(8 * 60)
+	EventBus.time_advanced.disconnect(ring)
+	assert_eq(int(report["minutes"]), 10)
+
+
+## Сил нет совсем: письмо подняло бы героя только затем, чтобы он упал снова.
+func test_mail_does_not_wake_after_passing_out() -> void:
+	_at(14)
+	Needs.set_energy(0.0)
+	var post := func(now: int, _passed: int) -> void:
+		if now == 14 * 60 + 10:
+			Mailbox.deliver("mail_job_6")
+	EventBus.time_advanced.connect(post)
+	var report: Dictionary = Rest.sleep_until_rested()
+	EventBus.time_advanced.disconnect(post)
+	assert_gt(int(report["minutes"]), 10)
+	assert_eq(str(report["interrupted"]), "")
+
+
 func test_sleep_moves_trace_like_any_time() -> void:
 	# Сон — обычное течение времени: всё, что слушает часы, видит каждую минуту.
 	var count: Dictionary = {"n": 0}

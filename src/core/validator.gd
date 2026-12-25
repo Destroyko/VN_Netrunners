@@ -392,6 +392,7 @@ func _validate_text_message(id: String, message: Dictionary, characters: Diction
 	_require_fields(where, message, ["id", "from", "text"])
 	if not id.begins_with("msg_"):
 		errors.append("%s: id должен начинаться с 'msg_'" % where)
+	_check_wakes(where, message)
 	if not characters.is_empty() and not characters.has(str(message.get("from", ""))):
 		errors.append("%s: неизвестный отправитель '%s' (нет в characters.json)" % [where, message.get("from", "")])
 	var seen: Dictionary = {}
@@ -441,11 +442,18 @@ func _check_notes(where: String, value: Variant) -> void:
 			errors.append("%s: команды '%s' нет в статье «%s»" % [where, id, Notes.COMMANDS])
 
 
+## Опечатка в `wakes` молча оставила бы героя спать.
+func _check_wakes(where: String, definition: Dictionary) -> void:
+	if definition.has("wakes") and not Rest.WAKES.has(str(definition["wakes"])):
+		errors.append("%s: wakes - одно из %s, получено '%s'" % [where, ", ".join(Rest.WAKES), definition["wakes"]])
+
+
 func _validate_mail(id: String, letter: Dictionary, quests: Dictionary) -> void:
 	var where: String = "письмо " + id
 	_require_fields(where, letter, ["id", "from", "subject", "body"])
 	if not id.begins_with("mail_"):
 		errors.append("%s: id должен начинаться с 'mail_'" % where)
+	_check_wakes(where, letter)
 	for file_variant: Variant in letter.get("attachments", []) as Array:
 		var file: Dictionary = file_variant as Dictionary
 		if file == null or str(file.get("name", "")).is_empty():

@@ -10,6 +10,11 @@ extends RefCounted
 const MODE_SLEEP: String = "sleep"
 const MODE_WAIT: String = "wait"
 
+## Важное письмо или сообщение (поле `wakes` в данных): будит только днём или и среди ночи.
+const WAKES_DAY: String = "day"
+const WAKES_ALWAYS: String = "always"
+const WAKES: PackedStringArray = [WAKES_DAY, WAKES_ALWAYS]
+
 ## Герой спит прямо сейчас: потребности (шаг 3 M2) по нему решают, тратить энергию или копить.
 const VAR_ASLEEP: String = "rest.asleep"
 
@@ -27,10 +32,25 @@ static func default_alarm() -> int:
 ## (разработчик, 25.12.2026). Вечером, ночью и без сил ложатся до утра.
 static func suggested_alarm(mode: String) -> int:
 	var now: int = GameState.minute
-	var night: bool = now >= int(_cfg().get("night_from", 1260)) or now < int(_cfg().get("night_to", 360))
-	if mode == MODE_SLEEP and (night or Needs.is_energy_red()):
+	if mode == MODE_SLEEP and (is_night() or Needs.is_energy_red()):
 		return default_alarm()
 	return posmod(ceili((now + 60) / float(ALARM_STEP)) * ALARM_STEP, Clock.minutes_per_day)
+
+
+static func is_night() -> bool:
+	var now: int = GameState.minute
+	return now >= int(_cfg().get("night_from", 1260)) or now < int(_cfg().get("night_to", 360))
+
+
+## Прерывает ли сон или ожидание пришедшее прямо сейчас письмо или сообщение. Без `wakes` — никогда: реклама и
+## письмо об оплате подождут. Кто не спит, ночное письмо видит сразу.
+static func is_woken_by(definition: Dictionary, mode: String) -> bool:
+	match str(definition.get("wakes", "")):
+		WAKES_ALWAYS:
+			return true
+		WAKES_DAY:
+			return mode != MODE_SLEEP or not is_night()
+	return false
 
 
 ## Сколько минут до ближайшего `alarm` (минуты от начала суток). Будильник на текущую минуту —
@@ -47,7 +67,7 @@ static func sleep_until(alarm: int) -> Dictionary:
 
 
 ## Ждать до будильника; `sitting` — на скамейке. Дошёл до красной отметки — ожидание кончается: иначе оно само
-## довело бы героя до вырубания (разработчик, 25.12.2026). Письмо, сообщение и разговор его прерывают.
+## довело бы героя до вырубания (разработчик, 25.12.2026). Важное письмо или сообщение и разговор его прерывают.
 static func wait_until(alarm: int, sitting: bool = false) -> Dictionary:
 	return _run(waiting(alarm, sitting))
 

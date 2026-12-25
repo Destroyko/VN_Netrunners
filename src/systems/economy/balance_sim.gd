@@ -51,7 +51,9 @@ static func run(days: int, seed_value: int = 1) -> Dictionary:
 		row["satiety"] = snappedf(Needs.satiety(), 0.1)
 		row["energy"] = snappedf(Needs.energy(), 0.1)
 		row["debt"] = _debt()
-		Rest.sleep_until(WAKE_AT)
+		# Разбудило письмо — ложится снова: заказами бот занимается утром.
+		while not str(Rest.sleep_until(WAKE_AT)["interrupted"]).is_empty():
+			pass
 		row["money_end"] = GameState.money
 		rows.append(row)
 

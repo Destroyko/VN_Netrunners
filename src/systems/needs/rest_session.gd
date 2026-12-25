@@ -11,7 +11,7 @@ var mode: String
 var minutes: int
 ## Ждёт сидя, на скамейке: силы тают медленно.
 var sitting: bool = false
-## Ожидание игрока: кончается на красной отметке энергии, от письма, сообщения и разговора.
+## Ожидание игрока: кончается на красной отметке энергии и от разговора.
 var careful: bool = false
 ## Вырубился: спит, пока энергия не станет полной, `minutes` — только предел.
 var until_rested: bool = false
@@ -31,9 +31,11 @@ func begin() -> void:
 		return
 	current = self
 	EventBus.wake_requested.connect(_on_wake)
+	# Вырубился — уведомления не слышит: поднятый без сил, он тут же упал бы снова.
+	if not until_rested:
+		EventBus.mail_received.connect(_on_mail)
+		EventBus.message_received.connect(_on_message)
 	if careful:
-		EventBus.mail_received.connect(_on_news)
-		EventBus.message_received.connect(_on_news)
 		EventBus.dialogue_started.connect(_on_talk)
 	if mode == Rest.MODE_SLEEP:
 		GameState.set_var(Rest.VAR_ASLEEP, true)
@@ -62,9 +64,10 @@ func can_go_on() -> bool:
 ## Проснулся или дождался. Возвращает {minutes, interrupted}: сколько прошло и что разбудило ("" — будильник).
 func finish() -> Dictionary:
 	EventBus.wake_requested.disconnect(_on_wake)
+	if not until_rested:
+		EventBus.mail_received.disconnect(_on_mail)
+		EventBus.message_received.disconnect(_on_message)
 	if careful:
-		EventBus.mail_received.disconnect(_on_news)
-		EventBus.message_received.disconnect(_on_news)
 		EventBus.dialogue_started.disconnect(_on_talk)
 	GameState.set_var(Rest.VAR_ASLEEP, false)
 	current = null
@@ -77,8 +80,14 @@ func _on_wake(reason: String) -> void:
 		_woke = reason if not reason.is_empty() else "?"
 
 
-func _on_news(_uid: String, _id: String) -> void:
-	_called = true
+func _on_mail(_uid: String, id: String) -> void:
+	if Rest.is_woken_by(Mailbox.definition(id), mode):
+		_on_wake(id)
+
+
+func _on_message(_uid: String, id: String) -> void:
+	if Rest.is_woken_by(Messenger.definition(id), mode):
+		_on_wake(id)
 
 
 func _on_talk(_id: String) -> void:

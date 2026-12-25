@@ -191,15 +191,38 @@ func test_answer_survives_save_and_load() -> void:
 	assert_eq(_inbox_ids().slice(0, 2), ["mail_job_1", "mail_job_hired"], "каждое письмо по одному разу")
 
 
-## «Подождать» кончается на письме; за время сна приходят оба, сон из-за почты не прерывается.
-func test_waiting_stops_at_the_answer_and_sleep_brings_it() -> void:
+## И «Подождать», и дневной сон кончаются на письме, которого герой ждёт.
+func test_waiting_and_daytime_sleep_stop_at_the_letter() -> void:
 	_accept()
 	var now: int = Clock.total_minutes()
 	Rest.wait_until(posmod(GameState.minute + 120, 1440))
 	assert_eq(Clock.total_minutes() - now, HIRED_MINUTES)
 	assert_eq(_inbox_ids()[0], "mail_job_hired")
+	now = Clock.total_minutes()
 	Rest.sleep_until(posmod(GameState.minute + 60, 1440))
 	assert_eq(_inbox_ids()[0], "mail_job_1")
+	assert_eq(Clock.total_minutes() - now, ORDER_MINUTES)
+
+
+## Заказ 5 приходит в 03:12 и спящего не будит; заказ 6 поднимает вечером, сколько бы ни стояло на будильнике.
+func test_night_order_lets_him_sleep_and_the_last_one_wakes() -> void:
+	_start_job_chain()
+	_job_1()
+	Clock.advance(15)
+	_job_2()
+	Clock.set_time(2, 9 * 60 - 1)
+	Clock.advance(1)
+	_job_3()
+	Clock.advance(20)
+	_job_4()
+	Clock.set_time(2, 23 * 60)
+	assert_eq(str(Rest.sleep_until(8 * 60)["interrupted"]), "")
+	assert_eq([GameState.day, GameState.minute], [3, 8 * 60])
+	assert_eq(_inbox_ids()[0], "mail_job_5")
+	_job_5()
+	Needs.set_energy(80.0)
+	assert_eq(str(Rest.sleep_until(7 * 60)["interrupted"]), "mail_job_6")
+	assert_eq([GameState.day, GameState.minute], [3, 22 * 60 + 10])
 
 
 # --- Шесть заказов подряд -----------------------------------------------------------

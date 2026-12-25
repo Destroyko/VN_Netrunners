@@ -1,6 +1,7 @@
 {
   "_note": "Пробное срочное сообщение для side_test_urgent. Текст — заглушка.",
   "id": "msg_test_urgent",
+  "wakes": "always",
   "from": "roommate",
   "text": "быстро отключайся"
 }

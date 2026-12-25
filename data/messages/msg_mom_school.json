@@ -1,6 +1,7 @@
 {
   "_note": "Эталон текста — docs/story/script/act1-day4-favour.md, правка сначала там (сверка — tools/check_script.py). Адрес школы, сразу после звонка.",
   "id": "msg_mom_school",
+  "wakes": "always",
   "sources": [
     "act1-day4-favour.md"
   ],

@@ -118,7 +118,7 @@ func test_news_and_talks_interrupt_waiting() -> void:
 	var ring := func(kind: String) -> void:
 		match kind:
 			"mail": Mailbox.deliver("mail_job_offer")
-			"message": EventBus.message_received.emit("", "")
+			"message": EventBus.message_received.emit("", "msg_test_urgent")
 			"talk": DialogueManager.request("dlg_day2_jog_idea")
 	for kind: String in ["mail", "message", "talk"]:
 		Clock.set_time(2, 12 * 60)
