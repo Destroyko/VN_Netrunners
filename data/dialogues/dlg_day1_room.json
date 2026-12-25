@@ -37,7 +37,7 @@
       "image": "",
       "effects": [
         {
-          "set_energy": 8
+          "set_energy": 20
         }
       ],
       "next": "l05"

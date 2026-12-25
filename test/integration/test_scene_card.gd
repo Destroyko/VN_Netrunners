@@ -52,6 +52,20 @@ func test_card_shows_energy() -> void:
 	assert_almost_eq(card.vitals.energy_value(), 33.0, 0.6, "настоящая бодрость")
 
 
+## Красная отметка — двадцать процентов (разработчик, 25.12.2026); выспался — снова зелёная.
+func test_energy_bar_turns_red_at_the_mark() -> void:
+	var card: SceneCard = _card()
+	var taskbar := Taskbar.new()
+	add_child_autofree(taskbar)
+	for pair: Array in [[21.0, "ok"], [20.0, "danger"], [5.0, "danger"], [60.0, "ok"]]:
+		Needs.set_energy(float(pair[0]))
+		EventBus.needs_changed.emit()
+		for owner_ui: Node in [card, taskbar]:
+			var bar: ProgressBar = owner_ui.find_child("Energy", true, false) as ProgressBar
+			var want: Color = DialogueSkin.color(pair[1]) if owner_ui == card else GameTheme.color(pair[1], taskbar.theme_id)
+			assert_eq((bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color, want, "%s: %s" % [owner_ui.name, pair])
+
+
 ## Полоски — во всю ширину карточки, на любом размере экрана (разработчик, 22.12.2026).
 func test_bars_take_the_whole_card_width() -> void:
 	for unit: float in [1.0, 2.0]:

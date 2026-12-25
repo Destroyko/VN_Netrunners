@@ -220,6 +220,7 @@ func refresh() -> void:
 	_money.text = Money.text(GameState.money)
 	_energy.max_value = Needs.energy_max()
 	_energy.value = Needs.energy()
+	(_energy.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = GameTheme.color("danger" if Needs.is_energy_red() else "ok", theme_id)
 	_energy.tooltip_text = Loc.t("Энергия: %d / %d") % [int(Needs.energy()), int(Needs.energy_max())]
 	_heat_box.visible = Gates.is_open(Programs.GATE_PRESSURE)
 	_satiety.visible = Gates.is_open(Gates.HUNGER)

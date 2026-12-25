@@ -46,6 +46,11 @@ static func energy_max() -> float:
 	return float(GameState.get_var_or(VAR_ENERGY_MAX, _num("energy_max", 100.0)))
 
 
+## Энергия на красной отметке или ниже (gameplay/needs.md, «Красная отметка»).
+static func is_energy_red() -> bool:
+	return energy() <= energy_max() * _num("energy_red_percent", 20.0) / 100.0
+
+
 static func satiety_max() -> float:
 	return _num("satiety_max", 100.0)
 

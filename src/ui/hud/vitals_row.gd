@@ -34,6 +34,7 @@ func _ready() -> void:
 func refresh() -> void:
 	_energy.max_value = Needs.energy_max()
 	_energy.value = Needs.energy()
+	(_energy.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = DialogueSkin.color("danger" if Needs.is_energy_red() else "ok")
 	_tip(_energy, Loc.t("Бодрость: %d / %d") % [int(Needs.energy()), int(Needs.energy_max())])
 	(_hunger.get_parent() as Control).visible = hunger_shown()
 	_hunger.max_value = Needs.satiety_max()

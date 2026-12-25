@@ -415,7 +415,8 @@ func _unpacked() -> void:
 ## Вещи разобраны — сил почти нет, но на весь вечер хватает с запасом (разработчик, 23.12.2026).
 func test_tired_after_unpacking_but_the_evening_fits() -> void:
 	_unpacked()
-	assert_almost_eq(Needs.energy(), 8.0, 0.01)
+	assert_almost_eq(Needs.energy(), 20.0, 0.01)
+	assert_true(Needs.is_energy_red(), "полоска красная")
 	var from: int = Clock.total_minutes()
 	while _stage() != "sleep":
 		_evening_step()
@@ -434,7 +435,7 @@ func test_passing_out_that_evening_is_not_a_dead_end(at: String = use_parameters
 		_evening_step()
 	# Занавес вырубания идёт в реальном времени — прокручиваем быстрее.
 	Engine.time_scale = 20.0
-	Clock.advance(5 * 60)
+	Clock.advance(ceili(Needs.hours_left() * 60.0) + 10)
 	await wait_process_frames(3)
 	if NeedsManager.is_pass_out_pending():
 		await wait_for_signal(EventBus.woke_after_pass_out, 15.0)
