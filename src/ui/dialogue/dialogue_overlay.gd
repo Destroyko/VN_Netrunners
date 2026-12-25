@@ -19,8 +19,8 @@ extends CanvasLayer
 const BOX_RIGHT: float = 0.58
 ## Две строки реплики и строка кнопок; размер один для всех реплик, чтобы окно не прыгало.
 const BOX_HEIGHT: float = 114.0
-## На столько окно поднято над нижним краем экрана (разработчик, 25.12.2026). Плашка под ним доходит до края:
-## щель открывала бы полоску комнаты.
+## На столько окно поднято над нижним краем экрана (разработчик, 25.12.2026). Плашка доходит до края,
+## и на этом месте — строка кнопок, отделённая от реплики линией.
 const BOX_RISE: float = 31.0
 const BOX_MARGIN: float = 12.0
 ## Варианты ответа — столбиком прямо над панелью у её правого края, снизу вверх (разработчик,
@@ -69,6 +69,8 @@ var _presence: float = 1.0
 var _swap: DialogueSpriteSwap
 var _sprite: TextureRect
 var _frame: DialogueFrame
+## Черта между репликой и строкой кнопок.
+var _rule: ColorRect
 var _name_tab: DialogueNameTab
 ## Прозрачная подложка на весь экран: клик где угодно — дальше; сцена под диалогом не кликается.
 var _blocker: Control
@@ -467,9 +469,8 @@ func _fit() -> void:
 	_frame.offset_bottom = -BOX_RISE * _unit
 	_name_tab.offset_bottom = -height
 	_choices_area.offset_bottom = -height - CHOICES_GAP * _unit
-	var panel: StyleBoxFlat = DialogueSkin.panel_box(_unit)
-	panel.content_margin_bottom += BOX_RISE * _unit
-	box.add_theme_stylebox_override("panel", panel)
+	box.add_theme_stylebox_override("panel", DialogueSkin.panel_box(_unit))
+	_rule.custom_minimum_size.y = maxf(1.0, roundf(_unit))
 	_name_tab.fit(_unit)
 	_frame.unit = _unit
 	# История и подсказка термина — тем же масштабом: шрифт по умолчанию темы окна.
@@ -851,6 +852,11 @@ func _build() -> void:
 	_text.meta_hover_started.connect(_on_meta_hover)
 	_text.meta_hover_ended.connect(func(_meta: Variant) -> void: _tooltip.visible = false)
 	column.add_child(_text)
+	_rule = ColorRect.new()
+	_rule.name = "Rule"
+	_rule.color = DialogueSkin.color("border").lerp(DialogueSkin.color("panel"), 0.35)
+	_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_rule)
 	# Строка кнопок окна, как в Ren'Py: журнал реплик и меню игры — интерфейс комнаты в разговоре спрятан.
 	var quick := HBoxContainer.new()
 	quick.name = "QuickMenu"
