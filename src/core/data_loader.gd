@@ -159,15 +159,21 @@ static func locations() -> Dictionary:
 	return _cache["@locations"] as Dictionary
 
 
+## Квесты и узлы кэшируются целиком: строка цели с отсчётом спрашивает квесты каждый кадр, а обход папок на
+## диске стоил 2 мс за вызов (кадр растягивался с 4 до 36 мс, 25.12.2026).
 static func quests() -> Dictionary:
-	var all: Dictionary = {}
-	for sub: String in ["main", "side", "radiant"]:
-		all.merge(load_dir(DATA_ROOT.path_join("quests").path_join(sub)))
-	return all
+	if not _cache.has("@quests"):
+		var all: Dictionary = {}
+		for sub: String in ["main", "side", "radiant"]:
+			all.merge(load_dir(DATA_ROOT.path_join("quests").path_join(sub)))
+		_cache["@quests"] = all
+	return _cache["@quests"] as Dictionary
 
 
 static func nodes() -> Dictionary:
-	return load_dir(DATA_ROOT.path_join("nodes"))
+	if not _cache.has("@nodes"):
+		_cache["@nodes"] = load_dir(DATA_ROOT.path_join("nodes"))
+	return _cache["@nodes"] as Dictionary
 
 
 static func news() -> Dictionary:
@@ -182,6 +188,10 @@ static func triggers() -> Dictionary:
 ## Забыть один прочитанный файл: его переписали (режиссёр диалогов), следующее чтение — с диска.
 static func forget(path: String) -> void:
 	_cache.erase(path)
+	# Папки, собранные целиком, могли держать этот файл.
+	for key: String in _cache.keys():
+		if key.begins_with("@"):
+			_cache.erase(key)
 
 
 static func clear_cache() -> void:

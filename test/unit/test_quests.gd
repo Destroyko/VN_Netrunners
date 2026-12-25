@@ -248,3 +248,12 @@ func test_attempt_effects_apply_once() -> void:
 	assert_true(GameState.has_flag("world.test_talked"), "эффекты перехвата применены")
 	assert_true(bool(Triggers.check_attempt("attempt.open_pc", list)["ok"]), "одноразовый — второй раз стол открывается")
 	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "правила из данных закрывают стол только на своём этапе")
+
+
+## Строка цели с отсчётом спрашивает квесты каждый кадр: папки на диске второй раз не обходим.
+func test_quest_data_is_read_from_disk_once() -> void:
+	assert_same(DataLoader.quests(), DataLoader.quests())
+	assert_same(DataLoader.nodes(), DataLoader.nodes())
+	var before: Dictionary = DataLoader.quests()
+	DataLoader.forget("res://data/quests/side/side_job_1.json")
+	assert_not_same(DataLoader.quests(), before, "файл переписали — собираем заново")
