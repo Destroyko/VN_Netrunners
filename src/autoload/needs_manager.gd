@@ -21,6 +21,7 @@ var _claimer: Node = null
 
 func _ready() -> void:
 	EventBus.time_advanced.connect(_on_time_advanced)
+	EventBus.game_loaded.connect(_on_game_loaded)
 
 
 func _on_time_advanced(_minute: int, minutes_passed: int) -> void:
@@ -31,6 +32,12 @@ func _on_time_advanced(_minute: int, minutes_passed: int) -> void:
 			_schedule_pass_out()
 		else:
 			EventBus.need_warned.emit(event)
+
+
+## Загрузили игру под занавесом: сон остался в прежнем мире.
+func _on_game_loaded(_slot: String) -> void:
+	_forget_claimer()
+	_pass_out_pending = false
 
 
 func _schedule_pass_out() -> void:

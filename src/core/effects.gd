@@ -197,16 +197,21 @@ static func _apply_one(type: String, value: Variant, quest: String = "") -> bool
 			return Schedule.add(value as Dictionary if value is Dictionary else {})
 		"add_file":
 			# Формат: {"add_file": {"path": "/home/x.txt", "text": "...", "file_id": "file_x"}};
-			# "node" — на какой узел (по умолчанию ПК героя). Остальные поля — поля файла.
+			# "node" — на какой узел (по умолчанию ПК героя); "if_missing" — только если по этому пути пусто.
+			# Остальные поля — поля файла.
 			var spec: Dictionary = (value as Dictionary).duplicate(true) if value is Dictionary else {}
 			var node_id: String = str(spec.get("node", Network.HOME_ID))
 			var path: String = str(spec.get("path", ""))
 			if path.is_empty():
 				push_error("Effects: add_file без path: %s" % [value])
 				return false
+			var if_missing: bool = bool(spec.get("if_missing", false))
 			spec.erase("node")
 			spec.erase("path")
+			spec.erase("if_missing")
 			var fs: Filesystem = Filesystem.for_node(node_id)
+			if if_missing and fs.has_file(path):
+				return true
 			fs.put_file(path, spec)
 			GameState.set_filesystem_state(node_id, fs.to_dict())
 			return true

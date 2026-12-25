@@ -18,6 +18,8 @@ var _terminal: Terminal
 ## Консоль, к которой привязана трансляция: в неё уходят действия мышью.
 var _view: TerminalView
 var _dialog: DesktopDialog
+## Скрытая консоль на случай, когда своё окно игрок закрыл, а трансляция осталась.
+var _spare: TerminalView
 
 
 func _init(desktop: Desktop, terminal: Terminal) -> void:
@@ -45,10 +47,10 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	window.closed.connect(func(_w: DesktopWindow) -> void:
 		# Закрыть трансляцию — отключиться от узла, как в Radmin (вердикт гейта M1, 16.11.2026).
 		# Если окно закрылось само из-за dc или обрыва, цели уже нет — второй раз не отключаемся.
-		if _terminal.session.target_id() == node and is_instance_valid(view):
+		if _terminal.session.target_id() == node:
 			# Программа на этом узле обрывается вместе с соединением: итога нет.
-			view.interrupt()
-			view.submit("dc"))
+			_console().interrupt()
+			_console().submit("dc"))
 	var session := RemoteSession.new()
 	# Трансляция — чужой экран во всё окно, без полей вокруг.
 	window.set_flush(true)
@@ -56,10 +58,30 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	session.reader_closed.connect(_desktop.finish_file)
 	_view = view
 	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(password: String) -> String:
-		view.submit(password)
+		_console().submit(password)
 		return "" if not _terminal.login_pending() else Loc.t("Неверный пароль"), run_command, run_sure)
 	_desktop.attach_window(window, (_desktop.windows_area() * SHARE).max(LEAST).round())
 	return true
+
+
+## Консоль для действий мышью: своя, а если её окно закрыли — открытая сейчас или скрытая.
+func _console() -> TerminalView:
+	if is_instance_valid(_view) and _view != _spare and not _view.is_queued_for_deletion():
+		return _view
+	var window: DesktopWindow = _desktop.window_of("terminal")
+	if window != null:
+		_view = window.body.get_child(0) as TerminalView
+		if is_instance_valid(_spare):
+			_spare.queue_free()
+		return _view
+	if not is_instance_valid(_spare):
+		_spare = TerminalView.new()
+		_spare.setup(_terminal)
+		_spare.hide()
+		_desktop.add_child(_spare)
+		_desktop._connect_view(_spare)
+	_view = _spare
+	return _view
 
 
 ## Выполнить действие мышью как команду консоли. Возвращает последнюю строку ответа — её
@@ -74,19 +96,15 @@ func run_command(line: String) -> String:
 
 ## То же, но «Файлы» уже спросили игрока сами: вопрос консоли («y/n») второй раз не задаём.
 func run_sure(line: String) -> String:
-	if _view == null or not is_instance_valid(_view):
-		return ""
-	var result: TermResult = _view.submit(line)
+	var result: TermResult = _console().submit(line)
 	if _terminal.has_question():
-		result = _view.submit("y")
+		result = _console().submit("y")
 	return result.lines[result.lines.size() - 1] if not result.lines.is_empty() else ""
 
 
 func _run(line: String, near: Node) -> String:
-	if _view == null or not is_instance_valid(_view):
-		return ""
 	var was_busy: bool = _terminal.has_job()
-	var result: TermResult = _view.submit(line)
+	var result: TermResult = _console().submit(line)
 	if not was_busy:
 		_show_copying(line)
 	if _terminal.has_question():
@@ -111,10 +129,7 @@ func _show_copying(line: String) -> void:
 		"%s, %s" % [here if sends else there, FsPath.parent(words[1])],
 		"%s, %s" % [there if sends else here, FsPath.normalize(words[2])],
 		func() -> void:
-			if is_instance_valid(_view):
-				_view.interrupt()
-			else:
-				_terminal.cancel_job())
+			_console().interrupt())
 	_desktop.show_copying(window, _copy_source(sends))
 
 
@@ -126,8 +141,8 @@ func _copy_source(sends: bool) -> DesktopWindow:
 
 
 func _answer(answer: String) -> void:
-	if is_instance_valid(_view) and _terminal.has_question():
-		_view.submit(answer)
+	if _terminal.has_question():
+		_console().submit(answer)
 
 
 ## Правая кнопка по своему столу: «Вставить» скачивает файл из буфера трансляции (как в RDP:

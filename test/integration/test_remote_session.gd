@@ -323,6 +323,27 @@ func test_closing_the_remote_window_disconnects() -> void:
 	assert_true(desktop.terminal.session.target_id().is_empty(), "и у двери тоже не стоим")
 
 
+## Консоль закрыли, трансляция осталась: действия мышью и отключение работают без неё.
+func test_remote_window_works_without_the_console() -> void:
+	var setup: Array = await _explorer_in_home()
+	var desktop: Desktop = setup[0] as Desktop
+	var browser: FileBrowser = setup[1] as FileBrowser
+	desktop.terminal.session.grant_admin()
+	desktop.window_of("terminal").close()
+	await wait_frames(2)
+	browser.rename(_row(browser, "spisok_pokupok.txt"), "novoe.txt")
+	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/novoe.txt"), "переименован без консоли")
+	# Новая консоль открыта: команды мыши видны в ней.
+	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
+	browser.rename(_row(browser, "novoe.txt"), "tretie.txt")
+	assert_string_contains(view.output_text(), "tretie.txt")
+	desktop.window_of("terminal").close()
+	await wait_frames(2)
+	desktop.window_of("remote").close()
+	await wait_frames(2)
+	assert_false(desktop.terminal.session.has_connection(), "закрыть трансляцию = отключиться")
+
+
 func test_closing_the_remote_window_mid_program_disconnects() -> void:
 	# Терминал занят программой (ISS-006), но закрыть трансляцию — всё равно отключиться:
 	# программа обрывается вместе с соединением.

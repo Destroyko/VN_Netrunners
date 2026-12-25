@@ -274,3 +274,35 @@ func test_v3_locked_archive_becomes_an_encrypted_file() -> void:
 	assert_eq(str((data["decrypted"] as Dictionary)["name"]), "arhiv.txt")
 	assert_eq(str((data["decrypted"] as Dictionary)["file_id"]), "file_x")
 
+
+# --- Вырубание (бот-хаос, 25.12.2026) -------------------------------------------------
+
+func _pass_out() -> void:
+	var claim := func() -> void: NeedsManager.claim_pass_out()
+	EventBus.passed_out.connect(claim)
+	NeedsManager.always_on = true
+	Needs.set_energy(0.1)
+	Clock.advance(10)
+	await get_tree().process_frame
+	NeedsManager.always_on = false
+	EventBus.passed_out.disconnect(claim)
+
+
+## Сейв, записанный под занавесом вырубания, хранил ноль сил без сна: герой больше не вырубался никогда.
+func test_no_saving_while_passing_out() -> void:
+	await _pass_out()
+	assert_true(NeedsManager.is_pass_out_pending())
+	assert_eq(SaveSystem.save(SaveSystem.SLOT_MANUAL), SaveSystem.BUSY_ERROR)
+	NeedsManager.sleep_after_pass_out()
+	assert_eq(SaveSystem.save(SaveSystem.SLOT_MANUAL), "", "проснулся - можно")
+
+
+## Загрузил игру под занавесом: сон прежнего мира в новый не переходит.
+func test_loading_drops_the_pass_out() -> void:
+	Needs.set_energy(55.0)
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	await _pass_out()
+	SaveSystem.load_slot(SaveSystem.SLOT_MANUAL)
+	assert_false(NeedsManager.is_pass_out_pending())
+	NeedsManager.sleep_after_pass_out()
+	assert_eq(Needs.energy(), 55.0)

@@ -387,6 +387,24 @@ func _job_5() -> void:
 	assert_eq(_inbox_ids()[0], "mail_job_5_done")
 
 
+## Отчёт Норы переименовали и стёрли под новым именем: он всё равно возвращается, иначе заявку не сдать.
+func test_report_comes_back_after_rename_and_removal() -> void:
+	_start_job_chain()
+	_unlock("side_job_5")
+	_login("203.0.113.51", "walnut42")
+	var path: String = "/home/work/equipment_march.txt"
+	run("mv %s /home/work/old.txt" % path)
+	run("rm /home/work/old.txt")
+	Clock.advance(3)
+	assert_true(Filesystem.for_node("node_job5_pc").has_file(path))
+	# Вернул файл сам и поправил, пока прежний был в пути: правку не затирает.
+	run("mv %s /home/work/old.txt" % path)
+	run("mv /home/work/old.txt " + path)
+	t.save_edit("node_job5_pc", path, "Мониторы на складе: 11")
+	Clock.advance(3)
+	assert_eq(str(Filesystem.for_node("node_job5_pc").file_data(path)["text"]), "Мониторы на складе: 11")
+
+
 func test_rename_is_not_removal() -> void:
 	_start_job_chain()
 	_unlock("side_job_3")
