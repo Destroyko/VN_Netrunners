@@ -1,0 +1,19 @@
+{
+  "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). Момент выбрал разработчик, 25.12.2026.",
+  "id": "trigger_job_kyle_login",
+  "on": "node_connected",
+  "match": {
+    "node": "node_job4_pc"
+  },
+  "requires": [
+    {
+      "not_flag": "quest.side_job_4.done"
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "hero_thought": "Я ему, оказывается, уже и компьютер чиню…"
+    }
+  ]
+}

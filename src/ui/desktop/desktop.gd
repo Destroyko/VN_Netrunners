@@ -666,6 +666,10 @@ func _make_content(app_id: String) -> Control:
 
 
 func focus(window: DesktopWindow) -> void:
+	# Перешёл в другое окно — письмо дочитал: мысль о нём сейчас, а не посреди следующего дела.
+	var mail: DesktopWindow = window_of("mail")
+	if mail != null and mail != window and mail.is_focused:
+		(mail.find_child("MailApp", true, false) as MailApp).put_away()
 	for other: DesktopWindow in open_windows():
 		other.is_focused = other == window
 	window.move_to_front()

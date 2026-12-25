@@ -338,7 +338,9 @@ func _job_4() -> void:
 	_read_all_mail()
 	EventBus.mail_closed.emit(str(Mailbox.latest("mail_job_4")["uid"]), "mail_job_4")
 	assert_true(_thought("Ладно, выручу"))
+	assert_false(_thought("уже и компьютер чиню"), "письмо ещё не повод")
 	_login("203.0.113.41", "penguin19")
+	assert_true(_thought("уже и компьютер чиню"))
 	run("get /home/work/weekly_report.doc")
 	run("dc")
 	var report: String = Terminal.DUMP_DIR + "/weekly_report.doc"

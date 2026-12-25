@@ -538,6 +538,33 @@ func test_thought_waits_until_the_letter_is_read() -> void:
 	assert_string_contains(_thought(), "Вчера сидел")
 
 
+## Опоздавшая мысль не показывается: игрок уже занят другим. Голод и усталость не опаздывают.
+func test_late_thought_is_dropped() -> void:
+	DialogueManager.clear()
+	var thoughts: HeroThoughts = desktop.find_child("HeroThoughts", true, false) as HeroThoughts
+	thoughts.is_busy = func() -> bool: return true
+	thoughts.set_physics_process(false)
+	EventBus.hero_thought.emit("раз")
+	EventBus.need_warned.emit(Needs.EVENT_HUNGRY)
+	thoughts._process(HeroThoughts.STALE_SECONDS + 1.0)
+	assert_eq(thoughts.waiting(), PackedStringArray([HeroThoughts.thought(Needs.EVENT_HUNGRY)]))
+	EventBus.hero_thought.emit("два")
+	thoughts._process(1.0)
+	EventBus.hero_thought.emit("три")
+	EventBus.node_disconnected.emit("node_training_pc")
+	assert_false(thoughts.waiting().has("два"), "сменил компьютер")
+	assert_true(thoughts.waiting().has("три"), "сказана этим же событием")
+
+
+## Ушёл из почты в другое окно — письмо дочитал.
+func test_switching_to_another_window_finishes_the_letter() -> void:
+	watch_signals(EventBus)
+	Mailbox.deliver("mail_job_4")
+	(desktop.open_app("mail").find_child("MailApp", true, false) as MailApp).open(str(Mailbox.inbox()[0]["uid"]))
+	desktop.open_app("terminal")
+	assert_signal_emit_count(EventBus, "mail_closed", 1)
+
+
 func test_thought_survives_a_letter_closed_at_once() -> void:
 	for way: String in ["window", "delete", "leave"]:
 		GameState.reset()
