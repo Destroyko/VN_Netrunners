@@ -86,7 +86,7 @@ func _build() -> void:
 		var path: String = str(folder["path"])
 		var is_root: bool = path == FsPath.ROOT
 		var item: TreeItem = create_item(null if is_root else _items[FsPath.parent(path)] as TreeItem)
-		item.set_text(0, Loc.t("Компьютер") if is_root else FsPath.name_of(path))
+		item.set_text(0, FsPath.name_of(path))
 		item.set_tooltip_text(0, path)
 		item.set_metadata(0, path)
 		if _icon != null:

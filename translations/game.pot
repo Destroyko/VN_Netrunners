@@ -1661,7 +1661,6 @@ msgstr ""
 msgid "Поиск по имени в этой папке и во вложенных"
 msgstr ""
 
-#: res://src/ui/desktop/folder_tree.gd:89
 #: res://data/note_sections.json
 msgid "Компьютер"
 msgstr ""

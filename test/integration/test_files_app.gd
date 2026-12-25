@@ -41,6 +41,7 @@ func _disabled(button: String) -> bool:
 func test_tree_opens_a_folder() -> void:
 	var folders: FolderTree = browser.folders()
 	assert_true(folders.has_folder("/home/photos"))
+	assert_eq(folders.get_root().get_text(0), "/", "корень назван так же, как в пути и в консоли")
 	assert_eq(str(folders.get_selected().get_metadata(0)), "/home", "открытая папка выделена")
 	folders.item_of("/home/photos").select(0)
 	await wait_process_frames(2)
