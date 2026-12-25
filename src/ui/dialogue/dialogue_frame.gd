@@ -10,7 +10,8 @@ const ARM: float = 22.0
 const WIDTH: float = 2.0
 ## Ромб: полуразмер и отступ от углов панели, px; период пульса, с.
 const MARK: float = 6.0
-const MARK_INSET: Vector2 = Vector2(28, 22)
+## Правый угол ромба — на поле панели (30 в `DialogueSkin.panel_box`), там же кончаются реплика и черта.
+const MARK_INSET: Vector2 = Vector2(30 + MARK, 22)
 const PULSE_SECONDS: float = 1.2
 
 var color: Color = Color.WHITE:
