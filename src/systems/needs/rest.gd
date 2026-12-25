@@ -34,8 +34,11 @@ static func sleep_until(alarm: int) -> Dictionary:
 	return pass_time(minutes_until(alarm), MODE_SLEEP)
 
 
+## Ждать до будильника. Дошёл до красной отметки — ожидание кончается: иначе оно само довело бы героя до
+## вырубания (разработчик, 25.12.2026).
 static func wait_until(alarm: int) -> Dictionary:
-	return pass_time(minutes_until(alarm), MODE_WAIT)
+	var minutes: int = minutes_until(alarm)
+	return _run(MODE_WAIT, func(passed: int) -> bool: return passed < minutes and Fatigue.refusal(Fatigue.WAIT).is_empty())
 
 
 ## Вырубился: сон без будильника, пока энергия не станет полной (не дольше `rest.pass_out_max_minutes`

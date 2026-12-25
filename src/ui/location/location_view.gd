@@ -69,7 +69,7 @@ func _ready() -> void:
 	over.add_child(_pause)
 	DebugConsole.attach(self)
 	PhoneOverlay.attach(self)
-	# Сон и ожидание идут из будильника в телефоне; итог — строкой внизу.
+	# Сон и ожидание идут из будильника в телефоне; который теперь час, видно на карточке слева вверху.
 	EventBus.rested.connect(_on_rested)
 	EventBus.location_entered.connect(func(_id: String) -> void: _on_location_entered())
 	# Условия объектов могли измениться (флаг, этап квеста, конец диалога) — перепроверить видимость.
@@ -404,11 +404,10 @@ func _on_sit() -> void:
 	Desktop.enter_pc(get_tree())
 
 
-func _on_rested(_mode: String, _minutes: int, interrupted: String) -> void:
+func _on_rested(_mode: String, _minutes: int, _interrupted: String) -> void:
 	# Проснулся или дождался: за это время все разошлись по расписанию.
 	CharacterSchedule.look()
 	_refresh_scene()
-	_output.text = Clock.format_now() if interrupted.is_empty() else "%s - %s" % [Clock.format_now(), interrupted]
 
 
 func _exit_tree() -> void:
@@ -515,7 +514,7 @@ func _on_menu() -> void:
 
 
 ## Комментарий героя — мыслью в окне диалога (разработчик, 23.12.2026). Строка внизу — для сообщений
-## игры (время после сна, флешка); прежнее сообщение к этому моменту устарело.
+## игры; прежнее сообщение к этому моменту устарело.
 func _think(text: String) -> void:
 	_output.text = ""
 	DialogueManager.think(text)

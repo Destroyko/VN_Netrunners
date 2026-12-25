@@ -81,5 +81,10 @@ func _rest(mode: String) -> void:
 	if mode == Rest.MODE_SLEEP:
 		SleepClock.fall_asleep(get_tree(), alarm, func() -> void: rested.emit(mode))
 	else:
-		Rest.pass_time(Rest.minutes_until(alarm), mode)
+		if Fatigue.refusal(Fatigue.WAIT).is_empty():
+			Rest.wait_until(alarm)
 		rested.emit(mode)
+		# Устал ещё до ожидания или посреди него — герой говорит, почему дальше не ждёт.
+		var tired: String = Fatigue.refusal(Fatigue.WAIT)
+		if not tired.is_empty() and not NeedsManager.is_pass_out_pending():
+			EventBus.hero_thought.emit(tired)

@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Сесть за свой ПК.
 const PC: String = "pc"
+## Ждать до будильника.
+const WAIT: String = "wait"
 
 
 ## Мысль героя вместо действия; пусто — сил хватает.

@@ -65,3 +65,37 @@ func test_open_connection_lets_back_to_the_pc() -> void:
 	assert_ne(Fatigue.refusal("jog"), "", "пробежке сеанс не помогает")
 	session["connected"] = false
 	assert_ne(Fatigue.refusal(Fatigue.PC), "")
+
+
+func _wait_at_bed(hour: int) -> void:
+	PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP, Rest.MODE_WAIT]))
+	var alarm: AlarmApp = PhoneOverlay.app_node() as AlarmApp
+	alarm.set_alarm(hour, 0)
+	(alarm.get_node("Wait") as Button).pressed.emit()
+
+
+## Багрепорт 25.12.2026: «Подождать» до утра доводило героя до вырубания.
+func test_waiting_stops_at_the_red_mark() -> void:
+	NeedsManager.always_on = true
+	Clock.set_time(2, 12 * 60)
+	Needs.set_energy(24.0)
+	_wait_at_bed(8)
+	NeedsManager.always_on = false
+	assert_almost_eq(Needs.energy(), 20.0, 0.1)
+	assert_eq(GameState.day, 2)
+	assert_false(PhoneOverlay.is_open())
+	assert_eq(_shown(), Fatigue.text_of(Fatigue.WAIT))
+	DialogueManager.clear()
+	var now: int = Clock.total_minutes()
+	_wait_at_bed(8)
+	assert_eq(Clock.total_minutes(), now, "на отметке ждать не начинает")
+	assert_eq(_shown(), Fatigue.text_of(Fatigue.WAIT))
+
+
+func test_waiting_goes_on_while_the_bed_is_closed() -> void:
+	Clock.set_time(2, 12 * 60)
+	Needs.set_energy(15.0)
+	GameState.set_flag("quest.main_settling.no_sleep", true)
+	_wait_at_bed(14)
+	assert_eq(GameState.minute, 14 * 60)
+	assert_eq(_shown(), "")

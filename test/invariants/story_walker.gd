@@ -82,6 +82,14 @@ func step() -> void:
 				Rest.sleep_until(MORNING)
 
 
+## Дождаться утра; устал — лечь, как посоветует герой.
+func _until_morning() -> void:
+	if Fatigue.refusal(Fatigue.WAIT).is_empty():
+		Rest.wait_until(MORNING)
+	elif _toward("loc_room"):
+		Rest.sleep_until(MORNING)
+
+
 ## Дойти до пробежки: дверь открыта только днём.
 func _jog() -> void:
 	for id: String in ["path", "door_jog"]:
@@ -91,7 +99,7 @@ func _jog() -> void:
 	if Locations.current() != "loc_corridor":
 		_toward("loc_corridor")
 	else:
-		Rest.wait_until(MORNING)
+		_until_morning()
 
 
 ## Подойти к соседке и заговорить; её нет — подождать утра.
@@ -99,7 +107,7 @@ func _meet(where: String, topic: String = "") -> void:
 	if not _toward(where):
 		return
 	if Locations.object("chr_roommate").is_empty():
-		Rest.wait_until(MORNING)
+		_until_morning()
 		return
 	room.call("click", "chr_roommate")
 	if topic.is_empty() or not DialogueManager.is_active():

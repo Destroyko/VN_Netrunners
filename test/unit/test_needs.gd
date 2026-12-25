@@ -164,6 +164,8 @@ func test_pass_out_interrupts_waiting() -> void:
 	Needs.set_satiety(50.0)
 	Needs.set_energy(1.0)
 	Clock.set_time(1, 10 * HOUR)
+	# Кровать закрыта сюжетом: усталость ожидание не останавливает, вырубание — да.
+	GameState.set_flag("quest.main_settling.no_sleep", true)
 	var report: Dictionary = Rest.wait_until(22 * HOUR)
 	assert_eq(str(report["interrupted"]), "вырубился")
 	assert_lt(int(report["minutes"]), 60)
