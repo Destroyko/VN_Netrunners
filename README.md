@@ -121,6 +121,7 @@ assets/                 — графика, шрифты, звук
 test/                   — unit, integration, invariants (бот-хаос)
 translations/           — переводы (.po)
 tools/validate_data.gd  — валидатор данных
+tools/run_tests.py      — тесты по группам (группы — test/groups.json)
 addons/gut/             — GUT 9.7.1 (тесты)
 ```
 
@@ -131,7 +132,9 @@ Godot 4.7.2 (установлен через winget, команда `godot` до
 Тесты:
 
 ```bash
-godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+python tools/run_tests.py            # список групп
+python tools/run_tests.py pc         # группа: во время работы
+python tools/run_tests.py all        # всё: перед пушем и слиянием
 ```
 
 Проверка данных:

@@ -111,9 +111,11 @@ func test_opened_article_is_scrolled_into_view() -> void:
 	Notes.add("remote")
 	var app: NotesApp = _open()
 	app.size = Vector2(700, 200)
-	await wait_physics_frames(3)
+	# Окно дорастает до конца: пока масштаб 0,9999, прокрутка округляется на пиксель меньше.
+	await wait_seconds(DesktopWindow.OPEN_TIME + 0.1)
 	app.open("remote")
-	await wait_physics_frames(4)
+	# Прокрутка приходит на обычном кадре, физических до него может пройти сколько угодно.
+	await wait_process_frames(3)
 	var scroll := app.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
 	assert_true(scroll.get_global_rect().encloses(_row(app, "remote").get_global_rect()))
 

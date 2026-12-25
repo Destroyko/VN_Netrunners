@@ -1,0 +1,233 @@
+{
+	"about": "Группы тестов для tools/run_tests.py (docs/tech/testing.md, «Группы»). Новый тест впиши в группу; на стыке — в две.",
+	"groups": {
+		"core": {
+			"about": "Состояние, условия и эффекты, данные, сейвы, часы, настройки, переводы, консоль F1",
+			"files": [
+				"unit/test_app_settings",
+				"unit/test_bug_report",
+				"unit/test_clock",
+				"unit/test_conditions",
+				"unit/test_dash_check",
+				"unit/test_debug_commands",
+				"unit/test_effects",
+				"unit/test_game_start",
+				"unit/test_game_state",
+				"unit/test_gates",
+				"unit/test_json_writer",
+				"unit/test_loc",
+				"unit/test_rng",
+				"unit/test_save",
+				"unit/test_validator",
+				"unit/test_words",
+				"invariants/test_day_saves"
+			]
+		},
+		"pc": {
+			"about": "Свой ПК и телефон: рабочий стол, окна, терминал, файлы, почта, мессенджер, программы, справочник",
+			"files": [
+				"unit/test_background_tasks",
+				"unit/test_client_login",
+				"unit/test_command_line",
+				"unit/test_filesystem",
+				"unit/test_fs_path",
+				"unit/test_mailbox",
+				"unit/test_messenger",
+				"unit/test_news",
+				"unit/test_notes",
+				"unit/test_pc_power",
+				"unit/test_programs",
+				"unit/test_system_files",
+				"unit/test_terminal_files",
+				"unit/test_terminal_highlight",
+				"integration/test_boot_overlay",
+				"integration/test_desktop",
+				"integration/test_network_map",
+				"integration/test_notes_app",
+				"integration/test_pc_monitor",
+				"integration/test_pc_sound",
+				"integration/test_pc_view",
+				"integration/test_phone",
+				"integration/test_puzzle_dialog",
+				"integration/test_remote_session",
+				"integration/test_terminal_view",
+				"invariants/test_file_locks",
+				"invariants/test_mail_identity",
+				"invariants/test_program_jobs",
+				"invariants/test_shared_terminal"
+			]
+		},
+		"hack": {
+			"about": "Взлом: сеть, головоломки, трейс, следы, заметность, команды терминала на чужих узлах",
+			"files": [
+				"unit/test_client_login",
+				"unit/test_dump_puzzle",
+				"unit/test_hack_session",
+				"unit/test_heat",
+				"unit/test_logbook",
+				"unit/test_matrix_puzzle",
+				"unit/test_matrix_solver",
+				"unit/test_network",
+				"unit/test_node_validator",
+				"unit/test_password_puzzle",
+				"unit/test_programs",
+				"unit/test_puzzle_misc",
+				"unit/test_terminal_hacking",
+				"unit/test_terminal_network",
+				"unit/test_terminal_puzzles",
+				"unit/test_terminal_rights",
+				"unit/test_trace_alarm",
+				"unit/test_words",
+				"integration/test_network_data",
+				"integration/test_network_map",
+				"integration/test_puzzle_dialog",
+				"integration/test_remote_session",
+				"invariants/test_probe_layers",
+				"invariants/test_puzzle_session",
+				"invariants/test_shared_terminal"
+			]
+		},
+		"quests": {
+			"about": "Квесты и сюжет по дням: триггеры, цели, заказы, планировщик",
+			"files": [
+				"unit/test_client_login",
+				"unit/test_mailbox",
+				"unit/test_planner",
+				"unit/test_quest_templates",
+				"unit/test_quest_timer",
+				"unit/test_quests",
+				"integration/test_day1_scenario",
+				"integration/test_day2_scenario",
+				"integration/test_first_job",
+				"integration/test_goal_line",
+				"integration/test_night_talk",
+				"integration/test_quest_scenario",
+				"invariants/test_mail_identity",
+				"invariants/test_quest_reentry"
+			]
+		},
+		"dialogue": {
+			"about": "Диалоги: ход, окно, спрайты, режиссёр, персонажи и темы разговора",
+			"files": [
+				"unit/test_character_names",
+				"unit/test_character_schedule",
+				"unit/test_character_topics",
+				"unit/test_dialogue",
+				"unit/test_dialogue_director",
+				"unit/test_dialogue_typing_sound",
+				"integration/test_character_in_scene",
+				"integration/test_dialogue_exit",
+				"integration/test_dialogue_overlay",
+				"integration/test_dialogue_save",
+				"integration/test_dialogue_skin",
+				"integration/test_dialogue_sprite_swap",
+				"integration/test_dialogue_through_black",
+				"integration/test_dialogue_typing_sound",
+				"integration/test_director_panel",
+				"integration/test_night_talk",
+				"integration/test_pc_view"
+			]
+		},
+		"life": {
+			"about": "Жизнь героя: потребности, сон, деньги, магазин, инвентарь, книги, локации",
+			"files": [
+				"unit/test_balance_sim",
+				"unit/test_books",
+				"unit/test_character_schedule",
+				"unit/test_economy",
+				"unit/test_inventory",
+				"unit/test_locations",
+				"unit/test_money",
+				"unit/test_needs",
+				"unit/test_rest",
+				"unit/test_room",
+				"unit/test_shop",
+				"integration/test_inventory_overlay",
+				"integration/test_item_notices",
+				"integration/test_reading",
+				"integration/test_room_hud"
+			]
+		},
+		"visual": {
+			"about": "Графика, экраны и звук: меню, интерфейс комнаты, город, затемнения, темы",
+			"files": [
+				"unit/test_city_backdrop",
+				"unit/test_credits",
+				"unit/test_game_theme",
+				"unit/test_mask_button",
+				"unit/test_screen_quad",
+				"unit/test_window_aspect",
+				"integration/test_boot_overlay",
+				"integration/test_character_in_scene",
+				"integration/test_dialogue_skin",
+				"integration/test_dialogue_sprite_swap",
+				"integration/test_dialogue_through_black",
+				"integration/test_game_sound",
+				"integration/test_item_notices",
+				"integration/test_pc_monitor",
+				"integration/test_pc_sound",
+				"integration/test_room_hud",
+				"integration/test_scene_card",
+				"integration/test_screen_veil",
+				"integration/test_screens",
+				"integration/test_ui_sound"
+			]
+		},
+		"chapter": {
+			"about": "Глава 1 насквозь ботом: долгие, при правке хода сюжета, сейвов и времени",
+			"files": [
+				"invariants/test_chaos_bot",
+				"invariants/test_chapter_one",
+				"invariants/test_day_saves"
+			]
+		}
+	},
+	"seconds": {
+		"invariants/test_program_jobs": 3,
+		"unit/test_matrix_puzzle": 28,
+		"integration/test_screen_veil": 25,
+		"unit/test_balance_sim": 23,
+		"integration/test_day2_scenario": 20,
+		"unit/test_needs": 12,
+		"integration/test_desktop": 9,
+		"integration/test_screens": 8,
+		"integration/test_game_sound": 8,
+		"integration/test_pc_sound": 7,
+		"integration/test_dialogue_overlay": 6,
+		"integration/test_character_in_scene": 5,
+		"integration/test_night_talk": 5,
+		"integration/test_dialogue_exit": 4,
+		"integration/test_first_job": 4,
+		"unit/test_debug_commands": 4,
+		"unit/test_password_puzzle": 4,
+		"integration/test_pc_monitor": 3,
+		"unit/test_terminal_rights": 3,
+		"integration/test_puzzle_dialog": 3,
+		"integration/test_dialogue_sprite_swap": 3,
+		"integration/test_remote_session": 3,
+		"unit/test_rest": 3,
+		"integration/test_day1_scenario": 85
+	},
+	"split": {
+		"integration/test_dialogue_through_black": {},
+		"invariants/test_chaos_bot": {
+			"test_a_day_away_at_every_stage": 160,
+			"test_random_play_never_breaks_the_story": 110,
+			"test_no_money_for_two_weeks": 80,
+			"test_never_goes_to_bed": 25
+		},
+		"invariants/test_chapter_one": {
+			"test_a_day_away_at_every_stage": 220,
+			"test_random_play_never_breaks_the_week": 100,
+			"test_whole_chapter_from_new_game": 55,
+			"test_caught_in_the_chain": 40,
+			"test_reboot_instead_of_power_off": 40,
+			"test_night_owl_does_not_lose_a_day": 38,
+			"test_deleted_report_comes_back": 35
+		},
+		"invariants/test_day_saves": {
+			"test_ready_day_plays_to_the_end": 130,
+			"test_every_morning_is_saved_and_three_last_stay": 47
+		}
+	}
+}

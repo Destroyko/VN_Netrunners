@@ -49,7 +49,7 @@
 ## Как работать
 
 ```bash
-godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit   # тесты
+python tools/run_tests.py pc                                         # тесты группы; без имени — список, перед пушем — all
 godot --headless -s tools/validate_data.gd                           # валидатор данных
 godot --headless -s tools/build_pot.gd                               # шаблон перевода game.pot
 godot                                                                # игра
