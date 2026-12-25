@@ -141,6 +141,16 @@ func test_nobody_jumps_while_hero_watches() -> void:
 	assert_null(room.call("object_button", "chr_roommate"), "вышел и вернулся — её уже нет")
 
 
+## В ту же минуту сработал сюжет: флаг обновляет кадр раньше, чем до комнаты дошёл ход часов.
+func test_light_flows_when_a_flag_comes_first() -> void:
+	Clock.set_time(1, 21 * 60 + 59)
+	var room: Node = _room("loc_room")
+	var leaving: TextureRect = room.find_child("LeavingArt", true, false) as TextureRect
+	GameState.minute = 22 * 60
+	EventBus.flag_changed.emit("world.test", true)
+	assert_not_null(leaving.texture, "вечер тает, а не щёлкает")
+
+
 func test_light_flows_at_the_border_of_day() -> void:
 	Clock.set_time(1, 21 * 60 + 59)
 	var room: Node = _room("loc_room")

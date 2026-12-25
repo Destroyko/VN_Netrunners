@@ -108,9 +108,26 @@ func test_satiety_stops_at_zero() -> void:
 
 # --- Реплики --------------------------------------------------------------------
 
-func test_warns_once_when_two_hours_left() -> void:
+func test_red_mark_is_too_late_to_warn() -> void:
+	Needs.set_energy(20.0)
+	Clock.advance(60)
+	assert_eq(_warned, [] as Array[String])
+
+
+func test_warns_once_a_day_even_after_a_nap() -> void:
+	Clock.set_time(1, 10 * HOUR)
+	Needs.set_energy(30.0)
+	Clock.advance(1)
+	Needs.set_energy(40.0)
+	Clock.advance(1)
+	Needs.set_energy(30.0)
+	Clock.advance(1)
+	assert_eq(_warned.count(Needs.EVENT_ENERGY_LOW), 1)
+
+
+func test_warns_once_at_thirty_percent() -> void:
 	Needs.set_satiety(50.0)
-	Needs.set_energy(4.2)  # 2.1 часа
+	Needs.set_energy(30.2)
 	Clock.advance(5)
 	assert_eq(_warned, [] as Array[String])
 	Clock.advance(10)
@@ -121,11 +138,11 @@ func test_warns_once_when_two_hours_left() -> void:
 
 func test_warning_repeats_after_rest() -> void:
 	Needs.set_satiety(50.0)
-	Needs.set_energy(3.0)
+	Needs.set_energy(29.0)
 	Clock.advance(1)
 	Clock.set_time(1, 22 * HOUR)
 	Rest.sleep_until(6 * HOUR)
-	Needs.set_energy(3.0)
+	Needs.set_energy(29.0)
 	Clock.advance(1)
 	assert_eq(_warned.count(Needs.EVENT_ENERGY_LOW), 2)
 

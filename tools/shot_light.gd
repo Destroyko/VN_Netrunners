@@ -1,7 +1,6 @@
 extends Node
 ## Перетекание света на границе времени суток в настоящем окне: комната в 21:59, часы идут на минуту вперёд,
-## снимки каждые две секунды — tools/out/light/. Запуск: godot --path . res://tools/shot_light.tscn
-## Свои сейвы не трогать — запускать с другой папкой APPDATA.
+## снимки каждые 0,2 секунды — tools/out/light/. Запуск: python tools/shot.py res://tools/shot_light.tscn
 
 const OUT: String = "res://tools/out/light/"
 
@@ -24,7 +23,7 @@ func _run() -> void:
 	await get_tree().create_timer(1.0).timeout
 	DialogueManager.drop()
 	Clock.advance(1)
-	for i: int in 6:
+	for i: int in 8:
 		get_viewport().get_texture().get_image().save_png("%slight_%d.png" % [OUT, i])
-		await get_tree().create_timer(2.0).timeout
+		await get_tree().create_timer(0.2).timeout
 	get_tree().quit()

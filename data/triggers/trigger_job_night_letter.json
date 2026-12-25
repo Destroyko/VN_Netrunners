@@ -8,6 +8,15 @@
   "requires": [
     {
       "not_flag": "quest.side_job_5.done"
+    },
+    {
+      "not_flag": "quest.side_job_5.night_letter_read"
+    },
+    {
+      "time_between": [
+        "06:00",
+        "00:00"
+      ]
     }
   ],
   "once": true,

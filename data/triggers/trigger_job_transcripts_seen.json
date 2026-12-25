@@ -1,9 +1,13 @@
 {
   "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
-  "id": "trigger_job_laptop_login",
-  "on": "node_connected",
+  "id": "trigger_job_transcripts_seen",
+  "on": "folder_opened",
   "match": {
-    "node": "node_job6_laptop"
+    "node": "node_job6_laptop",
+    "path": [
+      "/home/work",
+      "/home/personal"
+    ]
   },
   "once": true,
   "effects": [

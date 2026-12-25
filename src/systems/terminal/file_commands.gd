@@ -38,6 +38,7 @@ func ls(args: PackedStringArray, result: TermResult) -> void:
 		return
 
 	var entries: Array[Dictionary] = files.list(path, _t.admin())
+	EventBus.folder_opened.emit(_t.node_id(), path)
 	if entries.is_empty():
 		result.add(Loc.t("пусто"))
 		return

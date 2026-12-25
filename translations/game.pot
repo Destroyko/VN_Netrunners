@@ -188,7 +188,7 @@ msgstr ""
 #: res://src/systems/background/background_tasks.gd:63
 #: res://src/systems/background/background_tasks.gd:113
 #: res://src/systems/filesystem/fs_result.gd:80
-#: res://src/systems/terminal/file_commands.gd:355
+#: res://src/systems/terminal/file_commands.gd:356
 msgid "файл не найден: %s"
 msgstr ""
 
@@ -257,7 +257,7 @@ msgid "является каталогом: %s"
 msgstr ""
 
 #: res://src/systems/filesystem/fs_result.gd:86
-#: res://src/systems/terminal/file_commands.gd:463
+#: res://src/systems/terminal/file_commands.gd:464
 #: res://src/systems/terminal/program_commands.gd:222
 #: res://src/systems/terminal/terminal.gd:399
 msgid "доступ запрещён"
@@ -350,8 +350,8 @@ msgid "нет активного соединения"
 msgstr ""
 
 #: res://src/systems/network/net_result.gd:89
-#: res://src/systems/terminal/file_commands.gd:133
-#: res://src/systems/terminal/file_commands.gd:171
+#: res://src/systems/terminal/file_commands.gd:134
+#: res://src/systems/terminal/file_commands.gd:172
 #: res://src/systems/terminal/program_commands.gd:69
 #: res://src/systems/terminal/program_commands.gd:175
 #: res://src/systems/terminal/program_commands.gd:199
@@ -646,134 +646,134 @@ msgstr ""
 msgid "в сейве нет состояния игры"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:42
+#: res://src/systems/terminal/file_commands.gd:43
 #: res://src/systems/terminal/terminal.gd:654
 #: res://src/ui/desktop/terminal_highlight.gd:22
 #: res://src/ui/inventory/system_block_menu.gd:27
 msgid "пусто"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:45
+#: res://src/systems/terminal/file_commands.gd:46
 msgid "ПРАВА"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:45
+#: res://src/systems/terminal/file_commands.gd:46
 msgid "РАЗМЕР"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:45
+#: res://src/systems/terminal/file_commands.gd:46
 msgid "  ИМЯ"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:48
+#: res://src/systems/terminal/file_commands.gd:49
 #: res://src/ui/desktop/attach_zone.gd:84
 #: res://src/ui/desktop/file_table.gd:148
 #: res://src/ui/desktop/mail_app.gd:479
 msgid "%d КБ"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:85
+#: res://src/systems/terminal/file_commands.gd:86
 #: res://src/systems/terminal/terminal_help.gd:11
 msgid "cat <файл>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:112
+#: res://src/systems/terminal/file_commands.gd:113
 #: res://src/systems/terminal/terminal_help.gd:12
 msgid "cp <файл> <куда>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:125
-#: res://src/systems/terminal/file_commands.gd:199
+#: res://src/systems/terminal/file_commands.gd:126
+#: res://src/systems/terminal/file_commands.gd:200
 msgid "создан файл %s"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:136
+#: res://src/systems/terminal/file_commands.gd:137
 #: res://src/systems/terminal/terminal_help.gd:13
 msgid "get <файл> [куда]"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:140
+#: res://src/systems/terminal/file_commands.gd:141
 msgid "передача заблокирована фаерволом узла"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:159
-#: res://src/systems/terminal/file_commands.gd:192
+#: res://src/systems/terminal/file_commands.gd:160
+#: res://src/systems/terminal/file_commands.gd:193
 msgid "ошибка передачи: соединение прервано"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:174
+#: res://src/systems/terminal/file_commands.gd:175
 msgid "put <файл> <путь>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:274
-#: res://src/systems/terminal/file_commands.gd:304
+#: res://src/systems/terminal/file_commands.gd:275
+#: res://src/systems/terminal/file_commands.gd:305
 msgid "файлов с такими именами уже есть: %d. заменить? (y/n)"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:283
+#: res://src/systems/terminal/file_commands.gd:284
 msgid "файлы не найдены"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:313
+#: res://src/systems/terminal/file_commands.gd:314
 msgid "%s  %d КБ  100%%"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:314
+#: res://src/systems/terminal/file_commands.gd:315
 msgid "заменено: "
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:317
+#: res://src/systems/terminal/file_commands.gd:318
 msgid "передано файлов: %d из %d"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:348
+#: res://src/systems/terminal/file_commands.gd:349
 #: res://src/systems/terminal/terminal_help.gd:16
 msgid "edit <файл>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:359
+#: res://src/systems/terminal/file_commands.gd:360
 msgid "неверный формат файла. Подробнее: help edit"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:370
+#: res://src/systems/terminal/file_commands.gd:371
 msgid "соединение прервано: изменения не сохранены"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:380
+#: res://src/systems/terminal/file_commands.gd:381
 msgid "сохранено: %s"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:383
+#: res://src/systems/terminal/file_commands.gd:384
 msgid "изменён файл %s"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:390
+#: res://src/systems/terminal/file_commands.gd:391
 msgid "mv <файл> <путь>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:404
-#: res://src/systems/terminal/file_commands.gd:433
+#: res://src/systems/terminal/file_commands.gd:405
+#: res://src/systems/terminal/file_commands.gd:434
 msgid "удалён файл %s"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:412
+#: res://src/systems/terminal/file_commands.gd:413
 msgid "rm <файл>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:426
+#: res://src/systems/terminal/file_commands.gd:427
 msgid "удалено: %d"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:434
+#: res://src/systems/terminal/file_commands.gd:435
 msgid "удалены файлы: %d"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:445
+#: res://src/systems/terminal/file_commands.gd:446
 #: res://src/systems/terminal/terminal_help.gd:18
 msgid "mkdir <путь>"
 msgstr ""
 
-#: res://src/systems/terminal/file_commands.gd:492
+#: res://src/systems/terminal/file_commands.gd:493
 msgid "заменено: %s"
 msgstr ""
 
@@ -1583,38 +1583,38 @@ msgid "Открыть"
 msgstr ""
 
 #: res://src/ui/desktop/file_browser.gd:114
-#: res://src/ui/desktop/file_browser.gd:256
+#: res://src/ui/desktop/file_browser.gd:257
 #: res://src/ui/inventory/inventory_overlay.gd:348
 msgid "Переименовать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:228
-#: res://src/ui/desktop/file_browser.gd:285
-#: res://src/ui/desktop/file_browser.gd:353
+#: res://src/ui/desktop/file_browser.gd:229
+#: res://src/ui/desktop/file_browser.gd:286
+#: res://src/ui/desktop/file_browser.gd:354
 msgid "недостаточно"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:249
+#: res://src/ui/desktop/file_browser.gd:250
 msgid "вырезано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:249
+#: res://src/ui/desktop/file_browser.gd:250
 msgid "скопировано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:256
+#: res://src/ui/desktop/file_browser.gd:257
 msgid "Переименование"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:267
+#: res://src/ui/desktop/file_browser.gd:268
 msgid "системный файл"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:267
+#: res://src/ui/desktop/file_browser.gd:268
 msgid "файл"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:268
+#: res://src/ui/desktop/file_browser.gd:269
 msgid "Вы действительно хотите удалить %s %s?"
 msgstr ""
 
@@ -2319,7 +2319,7 @@ msgstr ""
 msgid "Своё сохранение: %s"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:350
+#: res://src/ui/location/location_view.gd:356
 msgid "Компьютер выключен."
 msgstr ""
 
@@ -8190,18 +8190,6 @@ msgstr ""
 msgid "Интересно, отчего такая срочность. И как он вообще умудрился украсть ноутбук?"
 msgstr ""
 
-#: res://data/triggers/trigger_job_laptop_login.json
-msgid "Стенограммы… Если я правильно помню, это записи разговоров на всяких важных встречах."
-msgstr ""
-
-#: res://data/triggers/trigger_job_laptop_login.json
-msgid "Интересно, что там. Всё равно удалять, можно глянуть одним глазком."
-msgstr ""
-
-#: res://data/triggers/trigger_job_laptop_login.json
-msgid "Или лучше не лезть. Меньше знаешь - крепче спишь."
-msgstr ""
-
 #: res://data/triggers/trigger_job_night_letter.json
 msgid "Отправлено в три часа ночи. Он вообще спит?"
 msgstr ""
@@ -8216,6 +8204,18 @@ msgstr ""
 
 #: res://data/triggers/trigger_job_todo_read.json
 msgid "Надеюсь, записку про стул он всё-таки оставил."
+msgstr ""
+
+#: res://data/triggers/trigger_job_transcripts_seen.json
+msgid "Стенограммы… Если я правильно помню, это записи разговоров на всяких важных встречах."
+msgstr ""
+
+#: res://data/triggers/trigger_job_transcripts_seen.json
+msgid "Интересно, что там. Всё равно удалять, можно глянуть одним глазком."
+msgstr ""
+
+#: res://data/triggers/trigger_job_transcripts_seen.json
+msgid "Или лучше не лезть. Меньше знаешь - крепче спишь."
 msgstr ""
 
 #: res://data/triggers/trigger_night_no_pc.json

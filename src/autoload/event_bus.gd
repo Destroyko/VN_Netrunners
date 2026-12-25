@@ -152,6 +152,8 @@ signal trace_finished(node_id: String)
 # --- Файлы (M1) --------------------------------------------------------------
 
 signal file_read(node_id: String, path: String)
+## Игрок увидел содержимое папки: открыл её в «Файлах» или вывел `ls`.
+signal folder_opened(node_id: String, path: String)
 ## Игрок дочитал файл на экране (`FileReading`): закрыл его или прошло время чтения.
 signal file_closed(node_id: String, path: String)
 signal file_copied(node_id: String, path: String)

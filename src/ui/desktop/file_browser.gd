@@ -178,6 +178,7 @@ func open_folder(target: String) -> void:
 	path = target
 	_toolbar.clear_search()
 	refresh()
+	EventBus.folder_opened.emit(node_id, path)
 
 
 ## «Назад» (-1) и «Вперёд» (1) по папкам, где игрок уже был.

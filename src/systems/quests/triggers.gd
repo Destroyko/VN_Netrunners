@@ -58,10 +58,12 @@ static func fire(event: Variant, list: Dictionary = {}) -> PackedStringArray:
 	return fired
 
 
-## Аргументы события совпадают с `match` правила — триггера или прерывания этапа (все указанные поля равны).
+## Аргументы события совпадают с `match` правила — триггера или прерывания этапа: все указанные поля равны.
+## Список значений — подходит любое из них.
 static func args_match(wanted: Dictionary, args: Dictionary) -> bool:
 	for key: String in wanted.keys():
-		if str(args.get(key, "")) != str(wanted[key]):
+		var fits: Array = wanted[key] as Array if wanted[key] is Array else [wanted[key]]
+		if not fits.any(func(value: Variant) -> bool: return str(value) == str(args.get(key, ""))):
 			return false
 	return true
 

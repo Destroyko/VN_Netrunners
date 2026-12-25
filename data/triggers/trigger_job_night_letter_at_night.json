@@ -1,0 +1,22 @@
+{
+  "_note": "Игрок прочитал письмо сам ночью: мысль «в три часа ночи» уже не к месту и пропускается совсем (разработчик, 25.12.2026).",
+  "id": "trigger_job_night_letter_at_night",
+  "on": "mail_closed",
+  "match": {
+    "mail_id": "mail_job_5"
+  },
+  "requires": [
+    {
+      "time_between": [
+        "00:00",
+        "06:00"
+      ]
+    }
+  ],
+  "once": true,
+  "effects": [
+    {
+      "set_flag": "quest.side_job_5.night_letter_read"
+    }
+  ]
+}

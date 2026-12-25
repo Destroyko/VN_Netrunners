@@ -373,6 +373,19 @@ func test_rename_is_not_removal() -> void:
 	assert_eq(GameState.get_quest_stage("side_job_3"), "do", "файлы всё ещё на сервере")
 
 
+## Письмо отправлено в 03:12. Прочитал его сам ночью — удивляться нечему, и утром мысль не вспоминается.
+func test_three_in_the_morning_thought_only_by_day() -> void:
+	Clock.set_time(5, 3 * 60 + 20)
+	EventBus.mail_closed.emit("u1", "mail_job_5")
+	Clock.set_time(5, 9 * 60)
+	EventBus.mail_closed.emit("u1", "mail_job_5")
+	assert_false(_thought("три часа ночи"))
+	GameState.reset()
+	Clock.set_time(5, 9 * 60)
+	EventBus.mail_closed.emit("u1", "mail_job_5")
+	assert_true(_thought("три часа ночи"))
+
+
 # --- Заказ 6: ловушка (24.12.2026) --------------------------------------------------
 
 func _enter_job6() -> void:
@@ -394,6 +407,10 @@ func _delete_transcripts() -> void:
 ## Читать, скачивать и удалять базу можно спокойно: предупреждение — после последней стенограммы.
 func test_job6_only_the_last_transcript_springs_the_trap() -> void:
 	_enter_job6()
+	assert_false(_thought("Меньше знаешь"), "файлов ещё не видел")
+	run("ls /home")
+	assert_false(_thought("Меньше знаешь"))
+	run("ls /home/personal")
 	assert_true(_thought("Меньше знаешь"))
 	for path: String in TRANSCRIPTS:
 		run("cat " + path)

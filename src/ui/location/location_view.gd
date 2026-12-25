@@ -37,6 +37,8 @@ var _pause: PauseMenu
 var _shown_ids: PackedStringArray = []
 ## Какой фон показан: меняем, только когда сменилось время суток или локация.
 var _shown_background: String = ""
+## Минута игры, когда кадр сверяли с часами в последний раз.
+var _shown_at: int = 0
 ## С кем шёл разговор, когда фон показали.
 var _shown_talking: String = ""
 ## Какое время суток на показанном фоне.
@@ -48,8 +50,8 @@ var _moving: bool = false
 
 ## За сколько персонаж пропадает из кадра, пока выезжает его спрайт, с.
 const TALK_FADE_SECONDS: float = 0.3
-## За сколько меняется свет на границе времени суток, с: две игровые минуты, глаз успевает привыкнуть.
-const LIGHT_FADE_SECONDS: float = 8.0
+## За сколько меняется свет на границе времени суток, с.
+const LIGHT_FADE_SECONDS: float = 1.0
 ## Прошло больше минут разом (сон, ожидание) — это не «на глазах»: свет меняется сразу, персонажи расходятся.
 const ON_WATCH_MAX_STEP: int = 10
 const EVICT_THOUGHT: String = "room_closed"
@@ -88,7 +90,7 @@ func _ready() -> void:
 			return
 		if passed > ON_WATCH_MAX_STEP:
 			CharacterSchedule.look()
-		_refresh_background(passed <= ON_WATCH_MAX_STEP)
+		_refresh_background()
 		_refresh_objects())
 	EventBus.need_warned.connect(func(kind: String) -> void: _think(HeroThoughts.thought(kind)))
 	# Герой дома — курьера слышит в любой комнате квартиры, а не только за ПК.
@@ -146,11 +148,15 @@ func _show_location() -> void:
 	_refresh_objects()
 
 
-## Фон по времени суток. Картинки нет — остаётся цвет из данных. `on_watch` — часы идут на глазах
-## у игрока: на границе времени суток свет перетекает, а не щёлкает.
-func _refresh_background(on_watch: bool = false) -> void:
+## Фон по времени суток. Картинки нет — остаётся цвет из данных. Часы идут на глазах у игрока —
+## на границе времени суток свет перетекает, а не щёлкает. Сколько прошло, считаем сами: в ту же минуту
+## кадр мог обновить не ход часов, а флаг или разговор, и он успевает первым.
+func _refresh_background() -> void:
 	if _moving:
 		return
+	var now: int = Clock.total_minutes()
+	var on_watch: bool = absi(now - _shown_at) <= ON_WATCH_MAX_STEP
+	_shown_at = now
 	var image: String = Locations.background_image(Locations.current(), GameState.minute, PcPower.is_on(), _talking())
 	if image == _shown_background:
 		return

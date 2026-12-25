@@ -15,6 +15,8 @@ const VAR_SATIETY: String = "needs.satiety"
 const VAR_ENERGY_MAX: String = "needs.energy_max"
 ## Реплика «скоро пора отдыхать» уже прозвучала: повторяется только после отдыха.
 const VAR_WARNED_ENERGY: String = "needs.warned_energy"
+## День последней реплики об усталости: чаще раза в день она не звучит.
+const VAR_WARNED_ENERGY_DAY: String = "needs.warned_energy_day"
 ## День, когда герой уже сказал, что голоден: одна реплика на сутки (time.md).
 const VAR_WARNED_HUNGER_DAY: String = "needs.warned_hunger_day"
 ## Проснулся после вырубания, а мысль героя ещё не показана: комната покажет её при открытии.
@@ -115,7 +117,7 @@ static func drink_energy(amount: float, crash: float, crash_after: int) -> void:
 ## Прошло `minutes` игровых минут. Считаем по минуте: сытость за это время может перейти порог,
 ## а энергия — дойти до нуля посередине. Возвращает события по порядку: `energy_low`, `hungry`,
 ## `passed_out`.
-static func pass_minutes(minutes: int, asleep: bool, sitting: bool = false) -> Array[String]:
+static func pass_minutes(minutes: int, asleep: bool, sitting: bool = false, waiting: bool = false) -> Array[String]:
 	var events: Array[String] = []
 	var start: int = Clock.total_minutes() - minutes
 	# Сидит и ждёт: силы почти не тратит.
@@ -132,20 +134,22 @@ static func pass_minutes(minutes: int, asleep: bool, sitting: bool = false) -> A
 		# Вырубился — только в ту минуту, когда энергия дошла до нуля (от усталости или отката).
 		if not asleep and before > 0.0 and energy() <= 0.0:
 			events.append(EVENT_PASSED_OUT)
-		_check_warnings(asleep, events)
+		_check_warnings(asleep, waiting, events)
 	return events
 
 
-## Реплика об усталости — когда энергии осталось на `warn_hours` бодрствования; снова — только
-## после отдыха. О голоде — на пороге голода, раз в сутки.
-static func _check_warnings(asleep: bool, events: Array[String]) -> void:
-	var warn_hours: float = _num("warn_hours", 2.0)
+## Реплика об усталости — заранее, на `energy_warn_percent` шкалы; снова — только после отдыха и не
+## раньше другого дня. На красной отметке молчит: там герой уже отказывается от дел. Ожидание
+## не прерывает: скажет, когда встанет. О голоде — на пороге голода, раз в сутки.
+static func _check_warnings(asleep: bool, waiting: bool, events: Array[String]) -> void:
 	var warned: bool = bool(GameState.get_var_or(VAR_WARNED_ENERGY, false))
-	if hours_left() > warn_hours:
+	if energy() > energy_max() * _num("energy_warn_percent", 30.0) / 100.0:
 		if warned:
 			GameState.set_var(VAR_WARNED_ENERGY, false)
-	elif not asleep and not warned and energy() > 0.0:
+	elif not asleep and not waiting and not warned and not is_energy_red() \
+			and int(GameState.get_var_or(VAR_WARNED_ENERGY_DAY, 0)) != GameState.day:
 		GameState.set_var(VAR_WARNED_ENERGY, true)
+		GameState.set_var(VAR_WARNED_ENERGY_DAY, GameState.day)
 		events.append(EVENT_ENERGY_LOW)
 	if band() == BAND_HUNGRY and not asleep \
 			and int(GameState.get_var_or(VAR_WARNED_HUNGER_DAY, 0)) != GameState.day:
