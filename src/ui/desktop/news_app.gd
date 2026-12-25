@@ -31,8 +31,13 @@ func _init() -> void:
 	_body = Label.new()
 	_body.name = "Body"
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(_body)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Длинная новость прокручивается, а не раздвигает окно вниз.
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(scroll)
+	scroll.add_child(_body)
 
 
 func _ready() -> void:

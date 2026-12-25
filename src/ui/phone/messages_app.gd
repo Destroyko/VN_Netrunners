@@ -240,6 +240,7 @@ func _fill_thread() -> void:
 			write.pressed.connect(func() -> void:
 				Messenger.write(_contact, str(topic.get("id", "")))
 				_refresh())
+			write.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_replies.add_child(write)
 	if not uid.is_empty():
 		var replies: Array = Messenger.available_replies(uid)
@@ -251,6 +252,8 @@ func _fill_thread() -> void:
 			button.pressed.connect(func() -> void:
 				Messenger.reply(uid, str(reply.get("id", "")))
 				_refresh())
+			# Длинный ответ переносится, а не раздвигает чат за край.
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_replies.add_child(button)
 	# Новые сообщения — внизу: прокрутить к концу, когда список пересоберётся.
 	_scroll_to_end.call_deferred()

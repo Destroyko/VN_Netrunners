@@ -108,7 +108,7 @@ func test_unread_badge_and_messages_app() -> void:
 
 
 func test_apps_from_pc_open_in_phone() -> void:
-	for app: String in ["mail", "bank", "news", "shop"]:
+	for app: String in ["bank", "news", "shop"]:
 		PhoneOverlay.open(app)
 		assert_eq(PhoneOverlay.current_app(), app)
 		assert_not_null(PhoneOverlay.app_node(), app)
@@ -186,7 +186,7 @@ func test_phone_screen_is_rounded_and_padded() -> void:
 
 
 func test_home_button_on_bezel() -> void:
-	PhoneOverlay.open("mail")
+	PhoneOverlay.open("bank")
 	assert_null(PhoneOverlay.frame.find_child("Nav", true, false), "экранной панели нет: кнопка на корпусе")
 	var home: PhoneHomeButton = PhoneOverlay.frame.find_child("HomeButton", true, false) as PhoneHomeButton
 	assert_not_null(home, "кнопка «домой» на рамке")
@@ -213,7 +213,18 @@ func test_banner_opens_chat() -> void:
 	PhoneOverlay.close()
 
 
-func test_mail_banner_opens_mail() -> void:
+## Почту читают за ПК: ни значка, ни числа на телефоне, ни пути к ней через уведомление.
+func test_phone_has_no_mail() -> void:
+	PhoneOverlay.open()
+	assert_null(PhoneOverlay.app_node().find_child("App_mail", true, false))
+	Mailbox.deliver("mail_job_1")
+	assert_eq(PhoneOverlay.status().unread_text(), "", "непрочитанное письмо телефон не считает")
+	PhoneOverlay.open("mail")
+	assert_eq(PhoneOverlay.current_app(), PhoneOverlay.APP_HOME)
+	PhoneOverlay.close()
+
+
+func test_mail_banner_only_tells() -> void:
 	Mailbox.deliver("mail_job_1")
 	var banner: PhoneBanner = PhoneOverlay.banner()
 	assert_eq(banner.body_text(), "+", "конверт с плюсом, без слов")
@@ -222,8 +233,7 @@ func test_mail_banner_opens_mail() -> void:
 	assert_false((banner.find_child("Envelope", true, false) as Control).visible, "у сообщения конверта нет")
 	Mailbox.deliver("mail_job_1")
 	banner.mail_requested.emit()
-	assert_eq(PhoneOverlay.current_app(), "mail")
-	assert_false(banner.visible, "телефон открыт — облачка нет")
+	assert_false(PhoneOverlay.is_open(), "письмо ждёт за ПК, телефон не выезжает")
 	PhoneOverlay.close()
 
 

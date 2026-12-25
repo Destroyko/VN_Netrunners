@@ -36,7 +36,7 @@ var _from: Label
 var _subject: Label
 var _body: Label
 var _attachments: VBoxContainer
-var _replies: HFlowContainer
+var _replies: VBoxContainer
 var _answer: Button
 var _delete: Button
 var _status: Label
@@ -218,10 +218,9 @@ func _build_reader() -> void:
 	_attachments = VBoxContainer.new()
 	_attachments.name = "Attachments"
 	column.add_child(_attachments)
-	_replies = HFlowContainer.new()
+	_replies = VBoxContainer.new()
 	_replies.name = "Replies"
-	_replies.add_theme_constant_override("h_separation", 6)
-	_replies.add_theme_constant_override("v_separation", 6)
+	_replies.add_theme_constant_override("separation", 6)
 	column.add_child(_replies)
 	_status = Label.new()
 	_status.name = "Status"
@@ -403,6 +402,8 @@ func open(uid: String) -> void:
 		var reply := Button.new()
 		reply.name = "Reply_" + str(r["id"])
 		reply.text = str(r["text"])
+		# Длинный ответ переносится: иначе кнопка раздвигала письмо за край окна.
+		reply.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		reply.pressed.connect(func() -> void:
 			Mailbox.reply(uid, str(r["id"]))
 			open(uid))
@@ -468,6 +469,8 @@ func open_sent(index: int) -> void:
 	for file: Variant in s.get("files", []) as Array:
 		var label := Label.new()
 		label.text = Loc.t("Вложение: ") + str(file).get_file()
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		label.theme_type_variation = "DimLabel"
 		_attachments.add_child(label)
 	_clear(_replies)

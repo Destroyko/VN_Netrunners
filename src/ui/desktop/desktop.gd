@@ -15,6 +15,7 @@ const SPLIT_APPS: PackedStringArray = ["mail", "messenger", "notes"]
 
 ## Приложения: порядок = порядок иконок. `requires` — условие доступности на общем языке;
 ## пока оно не выполнено, значка нет (`is_available`).
+## `min` — до скольких игрок может ужать окно; содержимое обязано в нём помещаться (`test_window_sizes`).
 ## `size` — размер окна при первом открытии. Содержимое M1: терминал настоящий, остальное — заглушки.
 const APPS: Array[Dictionary] = [
 	{"id": "terminal", "title": "Терминал", "color": Color(0.2, 0.55, 0.35), "size": Vector2(860, 520), "min": Vector2(520, 320)},
@@ -22,16 +23,16 @@ const APPS: Array[Dictionary] = [
 	{"id": "map", "title": "Карта сети", "color": Color(0.25, 0.4, 0.55), "size": Vector2(560, 380), "min": Vector2(320, 220),
 		"os": "hacker"},
 	{"id": "files", "title": "Файлы", "color": Color(0.3, 0.45, 0.7), "size": Vector2(520, 380), "min": Vector2(320, 220)},
-	{"id": "mail", "title": "Почта", "color": Color(0.6, 0.45, 0.25), "size": Vector2(780, 480), "min": Vector2(320, 220)},
-	{"id": "bank", "title": "Банк", "color": Color(0.5, 0.5, 0.25), "size": Vector2(520, 380), "min": Vector2(320, 220)},
+	{"id": "mail", "title": "Почта", "color": Color(0.6, 0.45, 0.25), "size": Vector2(780, 480), "min": Vector2(640, 460)},
+	{"id": "bank", "title": "Банк", "color": Color(0.5, 0.5, 0.25), "size": Vector2(520, 380), "min": Vector2(360, 300)},
 	# `gate` — значок скрыт, пока ворота закрыты (docs/tech/gates.md); `requires` — тоже скрыт.
-	{"id": "news", "title": "Новости", "color": Color(0.55, 0.3, 0.3), "size": Vector2(520, 380), "min": Vector2(320, 220),
+	{"id": "news", "title": "Новости", "color": Color(0.55, 0.3, 0.3), "size": Vector2(520, 380), "min": Vector2(480, 300),
 		"gate": Gates.NEWS},
-	{"id": "shop", "title": "Магазин", "color": Color(0.45, 0.3, 0.55), "size": Vector2(520, 380), "min": Vector2(320, 220),
+	{"id": "shop", "title": "Магазин", "color": Color(0.45, 0.3, 0.55), "size": Vector2(520, 380), "min": Vector2(340, 300),
 		"gate": Gates.SHOP},
 	{"id": "tasks", "title": "Задачи", "color": Color(0.35, 0.5, 0.35), "size": Vector2(440, 480), "min": Vector2(320, 260)},
 	{"id": "messenger", "title": "Сообщения", "color": Color(0.25, 0.5, 0.55), "size": Vector2(640, 460), "min": Vector2(460, 300)},
-	{"id": "notes", "title": "Справочник", "color": Color(0.5, 0.4, 0.3), "size": Vector2(860, 540), "min": Vector2(320, 260),
+	{"id": "notes", "title": "Справочник", "color": Color(0.5, 0.4, 0.3), "size": Vector2(860, 540), "min": Vector2(320, 280),
 		"gate": Gates.NOTES},
 	# «Работа» (поиск работы и подработки, devices.md) — шаг 8 M3: пока серая.
 	{"id": "work", "title": "Работа", "color": Color(0.4, 0.4, 0.4), "size": Vector2(520, 380), "min": Vector2(320, 220), "stub": true},

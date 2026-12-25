@@ -52,6 +52,7 @@
 				"integration/test_puzzle_dialog",
 				"integration/test_remote_session",
 				"integration/test_terminal_view",
+				"integration/test_window_sizes",
 				"invariants/test_file_locks",
 				"invariants/test_mail_identity",
 				"invariants/test_program_jobs",

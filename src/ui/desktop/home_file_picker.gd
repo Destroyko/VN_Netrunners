@@ -27,12 +27,15 @@ func _init() -> void:
 	up.pressed.connect(func() -> void: open_dir(_dir.get_base_dir() if _dir != START_DIR else _dir))
 	head.add_child(up)
 	_path = Label.new()
+	_path.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_path.clip_text = true
+	_path.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.add_child(_path)
 	_list = FileList.new()
 	_list.name = "Files"
 	_list.select_mode = ItemList.SELECT_MULTI
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list.custom_minimum_size = Vector2(0, 120)
+	_list.custom_minimum_size = Vector2(0, 80)
 	_list.item_activated.connect(_on_activated)
 	_list.drag_source = _drag_data
 	add_child(_list)

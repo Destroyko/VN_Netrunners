@@ -36,8 +36,9 @@ func refresh() -> void:
 	_unread.text = "● %d" % unread if unread > 0 else ""
 
 
+## Только то, что можно прочесть в телефоне: число на значке, за которым ничего нет, выглядит ошибкой.
 static func unread_total() -> int:
-	return Mailbox.unread_count() + Messenger.unread_count()
+	return Messenger.unread_count() + (Mailbox.unread_count() if PhoneOverlay.HAS_MAIL else 0)
 
 
 func _label(node_name: String) -> Label:

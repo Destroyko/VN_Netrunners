@@ -22,6 +22,10 @@ func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_to = OptionButton.new()
 	_to.name = "To"
+	# Длинный адрес обрезается: по самому длинному список раздвигал бы письмо за край окна.
+	_to.fit_to_longest_item = false
+	_to.clip_text = true
+	_to.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(_row(Loc.t("Кому:"), _to))
 	_subject = LineEdit.new()
 	_subject.name = "Subject"
@@ -32,7 +36,7 @@ func _init() -> void:
 	var attach := Button.new()
 	attach.name = "Attach"
 	attach.text = Loc.t("Прикрепить файлы")
-	attach.pressed.connect(func() -> void: _picker.visible = not _picker.visible)
+	attach.pressed.connect(func() -> void: _show_picker(not _picker.visible))
 	attach_row.add_child(attach)
 	var remove := Button.new()
 	remove.name = "Detach"
@@ -52,7 +56,7 @@ func _init() -> void:
 	_picker.files_chosen.connect(func(paths: PackedStringArray) -> void:
 		for path: String in paths:
 			attach_file(path)
-		_picker.visible = false)
+		_show_picker(false))
 	add_child(_picker)
 	_body = TextEdit.new()
 	_body.name = "Body"
@@ -73,6 +77,8 @@ func _init() -> void:
 	buttons.add_child(cancel)
 	_status = Label.new()
 	_status.name = "Status"
+	_status.clip_text = true
+	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(_status)
 
 
@@ -83,10 +89,16 @@ func reset() -> void:
 		_to.add_item(address)
 	_files.clear()
 	_attached.clear()
-	_picker.visible = false
+	_show_picker(false)
 	_subject.text = ""
 	_body.text = ""
 	_status.text = "" if _to.item_count > 0 else Loc.t("Адресов пока нет")
+
+
+## Проводник встаёт на место текста письма: вместе им в небольшом окне тесно.
+func _show_picker(on: bool) -> void:
+	_picker.visible = on
+	_body.visible = not on
 
 
 ## Ответ на письмо: адресат и тема уже заполнены. Отправитель письма снова в адресной книге,

@@ -95,6 +95,7 @@ func _task(id: String) -> void:
 		var sub := Label.new()
 		sub.text = part
 		sub.theme_type_variation = "DimLabel"
+		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(sub)
 	for step: Dictionary in Planner.current_steps(id):
 		var line := Label.new()

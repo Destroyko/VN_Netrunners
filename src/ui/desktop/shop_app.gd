@@ -4,6 +4,7 @@ extends VBoxContainer
 ## пути. Привезённое — в инвентаре героя (`I`), там его и едят; места нет — «инвентарь заполнен».
 ## Правил здесь нет: всё делает `Shop`.
 
+var _column: VBoxContainer
 var _items: VBoxContainer
 var _orders: VBoxContainer
 var _status: Label
@@ -12,13 +13,22 @@ var _status: Label
 func _init() -> void:
 	name = "ShopApp"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(_caption(Loc.t("Доставка")))
+	# Всё в прокрутке: каталог и заказы не раздвигают окно вниз.
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	_column = VBoxContainer.new()
+	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_column)
+	_column.add_child(_caption(Loc.t("Доставка")))
 	_items = _box("Items")
-	add_child(_caption(Loc.t("В пути")))
+	_column.add_child(_caption(Loc.t("В пути")))
 	_orders = _box("Orders")
 	_status = _text("")
 	_status.name = "Status"
-	add_child(_status)
+	_column.add_child(_status)
 
 
 func _ready() -> void:
@@ -72,7 +82,7 @@ func _row(row_name: String, caption: String, action: String, disabled: bool, on_
 func _box(box_name: String) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.name = box_name
-	add_child(box)
+	_column.add_child(box)
 	return box
 
 

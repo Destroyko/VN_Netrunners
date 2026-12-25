@@ -20,6 +20,10 @@ func setup(request: Dictionary) -> void:
 	where.name = "Path"
 	where.text = str(request.get("path", ""))
 	where.theme_type_variation = "DimLabel"
+	where.clip_text = true
+	where.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	where.tooltip_text = where.text
+	where.mouse_filter = Control.MOUSE_FILTER_STOP
 	where.add_theme_font_override("font", GameTheme.font("mono"))
 	add_child(where)
 	_text = TextEdit.new()

@@ -46,6 +46,7 @@ var body: VBoxContainer
 
 var _panel: Panel
 var _frame: StyleBoxFlat
+var _rows: VBoxContainer
 var _title_label: Label
 var _title_bar: HBoxContainer
 var _title_panel: PanelContainer
@@ -93,6 +94,9 @@ func _build() -> void:
 
 	# Рамка в 1 px: содержимое отступает на неё, чтобы не перекрывать скругление.
 	var rows := VBoxContainer.new()
+	_rows = rows
+	# Содержимое не рисуется поверх обоев, даже если ему тесно.
+	rows.clip_contents = true
 	rows.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rows.offset_left = 1
 	rows.offset_top = 1
@@ -304,6 +308,16 @@ func set_minimum(size: Vector2) -> void:
 	custom_minimum_size = size
 
 
+## Сколько места нужно содержимому вместе с шапкой и рамкой.
+func content_minimum() -> Vector2:
+	return _rows.get_combined_minimum_size() + Vector2(2, 2)
+
+
+## Меньше этого окно не ужать: содержимое в нём уже не помещалось бы и вылезало за рамку.
+func smallest_size() -> Vector2:
+	return minimum_window_size.max(content_minimum())
+
+
 func close() -> void:
 	closed.emit(self)
 	queue_free()
@@ -432,7 +446,7 @@ func _on_handle_input(event: InputEvent) -> void:
 		return
 	if _resizing and event is InputEventMouseMotion:
 		var wanted: Vector2 = get_global_mouse_position() - global_position
-		size = WindowRules.clamp_size(wanted, minimum_window_size, position, _area())
+		size = WindowRules.clamp_size(wanted, smallest_size(), position, _area())
 
 
 func _parent_origin() -> Vector2:

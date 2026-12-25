@@ -11,11 +11,20 @@ var _history: ItemList
 func _init() -> void:
 	name = "BankApp"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 8)
+	# Всё в прокрутке: несколько счетов не раздвигают окно вниз.
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var column = VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 8)
+	scroll.add_child(column)
 	# Баланс — карточка вверху: подпись мелко, сумма крупно, как в банковских приложениях.
 	var card := PanelContainer.new()
 	card.theme_type_variation = "CardPanel"
-	add_child(card)
+	column.add_child(card)
 	var card_rows := VBoxContainer.new()
 	card_rows.add_theme_constant_override("separation", 0)
 	card.add_child(card_rows)
@@ -24,15 +33,16 @@ func _init() -> void:
 	_balance.name = "Balance"
 	_balance.add_theme_font_size_override("font_size", 26)
 	card_rows.add_child(_balance)
-	add_child(_caption(Loc.t("Счета")))
+	column.add_child(_caption(Loc.t("Счета")))
 	_bills = VBoxContainer.new()
 	_bills.name = "Bills"
-	add_child(_bills)
-	add_child(_caption(Loc.t("История")))
+	column.add_child(_bills)
+	column.add_child(_caption(Loc.t("История")))
 	_history = ItemList.new()
 	_history.name = "History"
 	_history.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(_history)
+	_history.auto_height = true
+	column.add_child(_history)
 
 
 func _ready() -> void:

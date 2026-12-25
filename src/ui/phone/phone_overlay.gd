@@ -33,6 +33,9 @@ const MAX_STEP: float = 1.0 / 30.0
 static var animate: bool = DisplayServer.get_name() != "headless"
 
 const APP_HOME: String = "home"
+## Почту читают за ПК (разработчик, 25.12.2026): в письмах вложения и ответы, а папок и файлов в телефоне нет.
+## Вернуть её в телефон — поставить true: значок, счётчик и открытие по уведомлению включатся вместе.
+const HAS_MAIL: bool = false
 ## Значки домашнего экрана по порядку. `stub` — приложение следующих шагов: значок серый.
 const APPS: Array[Dictionary] = [
 	{"id": "messages", "title": "Сообщения"},
@@ -222,7 +225,13 @@ func open_alarm(modes: PackedStringArray, sitting: bool = false) -> void:
 		alarm.set_modes(modes, sitting)
 
 
+static func has_app(app: String) -> bool:
+	return app != "mail" or HAS_MAIL
+
+
 func show_app(app: String) -> void:
+	if not has_app(app):
+		app = APP_HOME
 	var mail: MailApp = app_node() as MailApp
 	if mail != null:
 		mail.put_away()
@@ -263,6 +272,8 @@ func _home() -> Control:
 	grid.add_theme_constant_override("h_separation", 5)
 	grid.add_theme_constant_override("v_separation", 5)
 	for app: Dictionary in APPS:
+		if not has_app(str(app["id"])):
+			continue
 		var button := Button.new()
 		button.name = "App_" + str(app["id"])
 		button.custom_minimum_size = Vector2(0, 72)
@@ -474,7 +485,10 @@ func _build() -> void:
 	frame.size = _image_size
 	_banner = PhoneBanner.new()
 	_banner.chat_requested.connect(open_chat)
-	_banner.mail_requested.connect(func() -> void: open("mail"))
+	# Почты в телефоне нет — щелчок только убирает уведомление.
+	_banner.mail_requested.connect(func() -> void:
+		if HAS_MAIL:
+			open("mail"))
 	add_child(_banner)
 	get_viewport().size_changed.connect(_apply)
 
