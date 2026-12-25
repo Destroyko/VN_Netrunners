@@ -784,6 +784,25 @@ func test_toast_when_messenger_is_closed() -> void:
 	assert_eq(Messenger.unread_count(), 0, "чат прочитан")
 
 
+## Два сообщения подряд: видно одно, второе — когда первое прочитано.
+func test_messages_pop_up_one_by_one() -> void:
+	var toasts: MessageToasts = desktop.toasts()
+	Messenger.deliver("msg_job6_warn")
+	Messenger.deliver("msg_job6_warn_who")
+	var shown := func() -> String: return (toasts.get_child(0).find_child("Text", true, false) as Label).text
+	assert_eq(toasts.count(), 1)
+	assert_string_contains(str(shown.call()), "срочно")
+	toasts._process(MessageToasts.NEXT_SECONDS - 0.1)
+	assert_string_contains(str(shown.call()), "срочно", "ещё читает")
+	toasts._process(0.2)
+	assert_eq(toasts.count(), 1)
+	assert_string_contains(str(shown.call()), "это")
+	toasts._process(MessageToasts.NEXT_SECONDS + 0.1)
+	assert_eq(toasts.count(), 1, "последнее держится дольше")
+	toasts._process(MessageToasts.SECONDS)
+	assert_eq(toasts.count(), 0)
+
+
 func test_finished_decryption_shows_a_toast_and_console_lines() -> void:
 	# Фоновая расшифровка закончилась (решено 01.12.2026): уведомление и строки итога в консоли.
 	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)

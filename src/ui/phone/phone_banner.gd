@@ -13,9 +13,6 @@ const SECONDS: float = 6.0
 const FADE_SECONDS: float = 0.2
 const TITLE_FONT_SIZE: int = 17
 const TEXT_FONT_SIZE: int = 15
-const RADIUS: float = 14.0
-## Хвостик: насколько выступает вправо за облачко и какой высоты.
-const TAIL: Vector2 = Vector2(13, 24)
 const MIN_WIDTH: float = 170.0
 const GLYPH_SIZE: float = 30.0
 const PLUS_FONT_SIZE: int = 26
@@ -97,14 +94,14 @@ func show_mail() -> void:
 ## `margin` — отступ от правого и нижнего края, `bottom` — сколько занято внизу.
 func fit(unit: float, margin: float, bottom: float) -> void:
 	_unit = unit
-	add_theme_stylebox_override("panel", _mail_box() if _is_mail else _bubble_box())
+	add_theme_stylebox_override("panel", _mail_box() if _is_mail else BubbleShape.box(unit))
 	_row.add_theme_constant_override("separation", roundi(6 * unit))
 	_glyph.custom_minimum_size = Vector2(GLYPH_SIZE, GLYPH_SIZE) * unit
 	custom_minimum_size.x = 0.0 if _is_mail else roundf(MIN_WIDTH * unit)
 	_title.add_theme_font_size_override("font_size", roundi(TITLE_FONT_SIZE * unit))
 	_text.add_theme_font_size_override("font_size", roundi((PLUS_FONT_SIZE if _is_mail else TEXT_FONT_SIZE) * unit))
 	# Хвостик есть только у облачка: прямоугольник стоит вровень с краем.
-	_side = margin + (0.0 if _is_mail else TAIL.x * unit)
+	_side = margin + (0.0 if _is_mail else BubbleShape.TAIL.x * unit)
 	_bottom = bottom + margin
 	_place(_shift)
 	queue_redraw()
@@ -122,21 +119,6 @@ func _mail_box() -> StyleBoxFlat:
 	var box: StyleBoxFlat = DialogueSkin.floating_box(4.0 * _unit)
 	box.content_margin_left = 14 * _unit
 	box.content_margin_right = 14 * _unit
-	return box
-
-
-func _bubble_box() -> StyleBoxFlat:
-	var unit: float = _unit
-	var box := StyleBoxFlat.new()
-	box.bg_color = _color()
-	box.set_corner_radius_all(roundi(RADIUS * unit))
-	box.corner_detail = 12
-	box.content_margin_left = 16 * unit
-	box.content_margin_right = 18 * unit
-	box.content_margin_top = 8 * unit
-	box.content_margin_bottom = 10 * unit
-	box.shadow_color = Color(0, 0, 0, 0.35)
-	box.shadow_size = roundi(5 * unit)
 	return box
 
 
@@ -187,28 +169,9 @@ func _on_click() -> void:
 		chat_requested.emit(contact_id)
 
 
-static func _color() -> Color:
-	return DialogueSkin.color("text")
-
-
-## Хвостик в правом нижнем углу: бок облачка плавно уходит вправо вниз и возвращается под него.
 func _draw() -> void:
-	if _is_mail:
-		return
-	var tail: Vector2 = TAIL * _unit
-	# На пиксель выше низа: у облачка он сглажен, вровень хвостик выглядел ступенькой.
-	var bottom: float = size.y - 1.0
-	var tip := Vector2(size.x + tail.x, bottom)
-	var side := Vector2(size.x, size.y - tail.y)
-	var under := Vector2(size.x - RADIUS * _unit * 1.6, bottom)
-	var line: PackedVector2Array = []
-	for i: int in 13:
-		line.append(side.bezier_interpolate(side + Vector2(0, tail.y * 0.6), tip - Vector2(tail.x * 0.7, tail.y * 0.12), tip, i / 12.0))
-	line.append(under)
-	line.append(Vector2(under.x, side.y))
-	draw_colored_polygon(line, _color())
-	# Край без ступенек: у заливки многоугольника сглаживания нет.
-	draw_polyline(line.slice(0, 12), _color(), 1.0, true)
+	if not _is_mail:
+		BubbleShape.draw_tail(self, _unit)
 
 
 # --- Для тестов --------------------------------------------------------------------------

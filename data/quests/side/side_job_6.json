@@ -94,6 +94,9 @@
       "id": "pc_off",
       "effects": [
         {
+          "set_flag": "quest.side_job_6.pc_off"
+        },
+        {
           "send_text": "msg_job6_pc_off"
         },
         {
@@ -111,6 +114,9 @@
   "outcomes": {
     "done": {
       "effects": [
+        {
+          "clear_flag": "quest.side_job_6.pc_off"
+        },
         {
           "set_flag": "story.first_job_done"
         },

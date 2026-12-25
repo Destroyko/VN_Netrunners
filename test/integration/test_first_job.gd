@@ -538,7 +538,13 @@ func test_job6_in_time_then_turn_the_pc_off() -> void:
 	run("dc")
 	assert_eq(GameState.get_quest_stage("side_job_6"), "pc_off")
 	assert_eq(_texts().back(), "и приходи на кухню")
+	assert_eq(str(StoryEngine.attempt("attempt.open_pc")["text"]), "Джейн просила выключить его.")
+	SaveSystem.save(SaveSystem.SLOT_MANUAL)
+	SaveSystem.load_slot(SaveSystem.SLOT_MANUAL)
+	assert_false(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "и после загрузки")
 	PcPower.shut_down()
+	assert_true(bool(StoryEngine.attempt("attempt.open_pc")["ok"]), "запрет снят вместе с целью")
+	assert_eq(str(StoryEngine.attempt("attempt.pc_power_on")["text"]), "Джейн просила пока его не трогать.")
 	assert_true(GameState.has_flag("story.first_job_done"))
 	assert_false(GameEnding.is_running())
 

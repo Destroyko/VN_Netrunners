@@ -238,6 +238,9 @@ func _build() -> void:
 	_toasts = MessageToasts.new()
 	_toasts.theme_id = theme_id
 	_toasts.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	# Хвостик облачка выступает вправо за его край.
+	_toasts.offset_left -= BubbleShape.TAIL.x
+	_toasts.offset_right -= BubbleShape.TAIL.x
 	_toasts.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_toasts.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toasts.is_reading = is_reading_messages

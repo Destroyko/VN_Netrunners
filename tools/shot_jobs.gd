@@ -175,6 +175,7 @@ func _job_6() -> void:
 	await _shoot("6_search")
 	await _delete(there, "transcript_2026-02-17.txt")
 	await _shoot("6_trap", 1.5)
+	await _shoot("6_trap_next", 3.0)
 	await _run("dc")
 	await _shoot("6_disconnected")
 

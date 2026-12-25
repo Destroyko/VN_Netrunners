@@ -6,4 +6,10 @@ extends RefCounted
 
 static func seconds_for(text: String) -> float:
 	var cfg: Dictionary = DataLoader.balance().get("reading", {}) as Dictionary
-	return maxf(float(cfg.get("least_seconds", 5.0)), text.length() / maxf(1.0, float(cfg.get("chars_per_second", 16.0))))
+	return maxf(float(cfg.get("least_seconds", 5.0)), by_length(text))
+
+
+## Только по длине, без нижней границы: для коротких надписей.
+static func by_length(text: String) -> float:
+	var cfg: Dictionary = DataLoader.balance().get("reading", {}) as Dictionary
+	return text.length() / maxf(1.0, float(cfg.get("chars_per_second", 16.0)))

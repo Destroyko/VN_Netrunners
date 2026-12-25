@@ -1,0 +1,14 @@
+{
+  "_note": "Висит цель «Выключить компьютер»: за ПК уже не сесть, выключают его системным блоком (разработчик, 25.12.2026).",
+  "id": "trigger_night_pc_off",
+  "sources": [
+    "act1-day5-night-talk.md"
+  ],
+  "on": "attempt.open_pc",
+  "requires": [
+    {
+      "flag": "quest.side_job_6.pc_off"
+    }
+  ],
+  "block": "Джейн просила выключить его."
+}

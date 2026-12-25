@@ -1434,7 +1434,7 @@ msgid "Файлы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:26
-#: res://src/ui/desktop/desktop.gd:528
+#: res://src/ui/desktop/desktop.gd:531
 #: res://src/ui/phone/phone_overlay.gd:42
 msgid "Почта"
 msgstr ""
@@ -1445,7 +1445,7 @@ msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:29
-#: res://src/ui/desktop/desktop.gd:519
+#: res://src/ui/desktop/desktop.gd:522
 #: res://src/ui/phone/phone_overlay.gd:44
 msgid "Новости"
 msgstr ""
@@ -1477,32 +1477,32 @@ msgstr ""
 msgid "Сайт группы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:290
+#: res://src/ui/desktop/desktop.gd:293
 #: res://src/ui/inventory/item_cell.gd:58
 #: res://src/ui/inventory/system_block_menu.gd:34
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:436
-#: res://src/ui/desktop/desktop.gd:471
+#: res://src/ui/desktop/desktop.gd:439
+#: res://src/ui/desktop/desktop.gd:474
 #: res://src/ui/desktop/remote_session.gd:245
 msgid "Блокнот - %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:473
+#: res://src/ui/desktop/desktop.gd:476
 #: res://src/ui/desktop/mail_app.gd:528
 msgid "Вложение: "
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:519
+#: res://src/ui/desktop/desktop.gd:522
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:528
+#: res://src/ui/desktop/desktop.gd:531
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:681
+#: res://src/ui/desktop/desktop.gd:684
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
@@ -1906,11 +1906,11 @@ msgstr ""
 msgid "Слой %d из %d · попыток: %d из %d"
 msgstr ""
 
-#: res://src/ui/desktop/message_toasts.gd:34
+#: res://src/ui/desktop/message_toasts.gd:45
 msgid "Расшифровка завершена"
 msgstr ""
 
-#: res://src/ui/desktop/message_toasts.gd:87
+#: res://src/ui/desktop/message_toasts.gd:124
 msgid "Открыть чат"
 msgstr ""
 
@@ -2462,7 +2462,7 @@ msgstr ""
 msgid "Вы: "
 msgstr ""
 
-#: res://src/ui/phone/phone_banner.gd:88
+#: res://src/ui/phone/phone_banner.gd:85
 msgid "Новое сообщение"
 msgstr ""
 
@@ -8224,6 +8224,10 @@ msgstr ""
 
 #: res://data/triggers/trigger_night_no_sleep.json
 msgid "Джейн просила прийти на кухню."
+msgstr ""
+
+#: res://data/triggers/trigger_night_pc_off.json
+msgid "Джейн просила выключить его."
 msgstr ""
 
 #: res://data/triggers/trigger_reply_flyers.json
