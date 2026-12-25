@@ -421,6 +421,70 @@ func test_choice_reply_goes_to_sent_in_full() -> void:
 	(mail.find_child("Reply_accept", true, false) as Button).pressed.emit()
 	assert_string_contains(str(Mailbox.sent()[-1]["body"]), "Могу начать прямо сегодня")
 	assert_true(free_answer.visible)
+	# Под письмом — ссылка на этот ответ.
+	var link: LinkButton = mail.find_child("Answered", true, false) as LinkButton
+	assert_true(link.visible)
+	assert_eq(link.text, "Ответ отправлен")
+	Mailbox.sent()[-1].erase("answers")
+	link.pressed.emit()
+	assert_string_contains((mail.find_child("Body", true, false) as Label).text, "Могу начать прямо сегодня", "и в сейве до этой правки")
+	assert_true((mail.find_child("Folder_sent", true, false) as Button).button_pressed)
+	assert_false(link.visible, "под самим ответом ссылки нет")
+	# Удалил ответ — ссылаться не на что.
+	mail.delete_open()
+	mail.open(str(Mailbox.inbox()[0]["uid"]))
+	assert_false(link.visible)
+	# Ответил своим письмом — ссылка тоже есть.
+	mail.answer(str(Mailbox.inbox()[0]["uid"]))
+	(mail.find_child("Send", true, false) as Button).pressed.emit()
+	assert_true(link.visible)
+
+
+## Ответ без текста в «Отправленные» не ложится — под письмом ничего не пишем.
+func test_reply_without_text_leaves_no_link() -> void:
+	Mailbox.deliver("mail_test_order")
+	var mail: MailApp = desktop.open_app("mail").find_child("MailApp", true, false) as MailApp
+	mail.open(str(Mailbox.inbox()[0]["uid"]))
+	(mail.find_child("Reply_accept", true, false) as Button).pressed.emit()
+	assert_false((mail.find_child("Answered", true, false) as Control).visible)
+	assert_eq((mail.find_child("Status", true, false) as Label).text, "")
+
+
+## «Открыть» показывает текст вложения, на диск ничего не кладёт; окно одно на все вложения.
+func test_attachment_opens_without_saving() -> void:
+	Mailbox.deliver("mail_job_2")
+	Mailbox.deliver("mail_job_1")
+	var mail: MailApp = desktop.open_app("mail").find_child("MailApp", true, false) as MailApp
+	mail.open(Mailbox.latest("mail_job_1")["uid"])
+	assert_null(mail.find_child("Open_0", true, false), "программу в блокноте не открыть")
+	(mail.find_child("Open_2", true, false) as Button).pressed.emit()
+	var reader: DesktopWindow = desktop.window_of("reader")
+	assert_eq(reader.title, "Блокнот - access.txt")
+	assert_string_contains((reader.find_child("Text", true, false) as TextEdit).text, "harbor27")
+	assert_false((reader.find_child("Text", true, false) as TextEdit).editable)
+	assert_eq((reader.find_child("Path", true, false) as Label).text, "Вложение: Программа для отчётов")
+	assert_false(Filesystem.for_node(Network.HOME_ID).has_file("/home/mail/access.txt"))
+	mail.open(Mailbox.latest("mail_job_2")["uid"])
+	(mail.find_child("Open_0", true, false) as Button).pressed.emit()
+	assert_same(desktop.window_of("reader"), reader)
+	assert_false((reader.find_child("Text", true, false) as TextEdit).text.contains("harbor27"))
+
+
+## «сохранено: …» — ссылка на файл в его папке.
+func test_saved_line_leads_to_the_file() -> void:
+	Mailbox.deliver("mail_job_1")
+	var mail: MailApp = desktop.open_app("mail").find_child("MailApp", true, false) as MailApp
+	mail.open(str(Mailbox.inbox()[0]["uid"]))
+	var link: LinkButton = mail.find_child("Saved", true, false) as LinkButton
+	assert_false(link.visible)
+	(mail.find_child("Save_1", true, false) as Button).pressed.emit()
+	assert_true(link.visible)
+	assert_eq(link.text, "сохранено: /home/mail/readme.txt")
+	link.pressed.emit()
+	var files: HomeFiles = desktop.window_of("files").body.get_child(0) as HomeFiles
+	assert_eq(files.browser.path, "/home/mail")
+	var list: ItemList = files.find_children("*", "ItemList", true, false)[0] as ItemList
+	assert_eq(list.get_item_text(list.get_selected_items()[0]), "readme.txt")
 
 
 ## «Письмо закрыто»: другое письмо, список, закрытое или свёрнутое окно. Уйти от ПК — не закрыть.
@@ -654,11 +718,11 @@ func test_files_window_asks_before_deleting() -> void:
 	GameState.set_filesystem_state(Network.HOME_ID, fs.to_dict())
 	var files: HomeFiles = desktop.open_app("files").body.get_child(0) as HomeFiles
 	files.browser.act(files.browser.item_names().find("lishnee.txt"), FileBrowser.MENU_DELETE)
-	var dialog: ConfirmationDialog = files.find_child("HomeConfirm", true, false) as ConfirmationDialog
+	var dialog: DesktopDialog = desktop.find_child("DesktopDialog", true, false) as DesktopDialog
 	assert_not_null(dialog, "окно спрашивает само")
-	assert_eq(dialog.dialog_text, "Вы действительно хотите удалить файл lishnee.txt?")
+	assert_eq(dialog.text(), "Вы действительно хотите удалить файл lishnee.txt?")
 	assert_true(desktop.terminal.home_fs().has_file(Terminal.DESKTOP_DIR + "/lishnee.txt"), "до ответа не удалён")
-	dialog.confirmed.emit()
+	(dialog.find_child("Yes", true, false) as Button).pressed.emit()
 	assert_false(desktop.terminal.home_fs().has_file(Terminal.DESKTOP_DIR + "/lishnee.txt"))
 
 
@@ -666,9 +730,9 @@ func test_files_window_names_a_system_file_and_deletes_it_on_one_yes() -> void:
 	var files: HomeFiles = desktop.open_app("files").body.get_child(0) as HomeFiles
 	files.open_path("/sys")
 	files.browser.act(files.browser.item_names().find("net.sys"), FileBrowser.MENU_DELETE)
-	var dialog: ConfirmationDialog = files.find_child("HomeConfirm", true, false) as ConfirmationDialog
-	assert_eq(dialog.dialog_text, "Вы действительно хотите удалить системный файл net.sys?")
-	dialog.confirmed.emit()
+	var dialog: DesktopDialog = desktop.find_child("DesktopDialog", true, false) as DesktopDialog
+	assert_eq(dialog.text(), "Вы действительно хотите удалить системный файл net.sys?")
+	(dialog.find_child("Yes", true, false) as Button).pressed.emit()
 	assert_false(desktop.terminal.home_fs().has_file("/sys/net.sys"), "второго вопроса нет")
 	assert_false(desktop.terminal.has_question(), "консоль ни о чём не спрашивает")
 
@@ -737,6 +801,7 @@ func test_widgets_stand_in_a_column_beside_the_console() -> void:
 
 
 func test_probe_opens_defense_blocks_layer_by_layer() -> void:
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_HACKER)
 	Effects.apply({"reveal_node": {"node": "node_office_server"}})
 	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
 	view.submit("probe 77.61.204.12")

@@ -19,7 +19,8 @@ func _hired() -> void:
 	var offer: Dictionary = Mailbox.latest("mail_job_offer")
 	Mailbox.mark_read(str(offer["uid"]))
 	Mailbox.reply(str(offer["uid"]), "accept")
-	Clock.advance(5)
+	Clock.advance(10)
+	Clock.advance(23)
 
 
 func test_parent_waits_then_runs_its_part() -> void:

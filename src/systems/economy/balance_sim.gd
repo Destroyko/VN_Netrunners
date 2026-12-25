@@ -15,7 +15,7 @@ const HUNGRY_BELOW: float = 60.0
 const WAKE_AT: int = 7 * 60
 const ORDER_AT: int = 9 * 60 + 30
 ## Сколько ждать первого заказа после согласия.
-const ANSWER_MINUTES: int = 10
+const ANSWER_MINUTES: int = 40
 const EVENING_AT: int = 19 * 60
 
 
@@ -84,7 +84,9 @@ static func _answer_mail() -> void:
 		for option: Dictionary in Mailbox.available_replies(uid).slice(0, 1):
 			answered = Mailbox.reply(uid, str(option["id"])) or answered
 	if answered:
-		Clock.advance(ANSWER_MINUTES)
+		# По минуте, как в игре: ответ, а за ним и заявка ставятся в очередь один после другого.
+		for i: int in ANSWER_MINUTES:
+			Clock.advance(1)
 
 
 ## Проголодался — заказать обед, дождаться курьера, съесть.

@@ -88,7 +88,8 @@ func test_first_paid_order_keeps_the_rent_off() -> void:
 	for e: Dictionary in Mailbox.inbox():
 		Mailbox.mark_read(str(e["uid"]))
 		Mailbox.reply(str(e["uid"]), "accept")
-	Clock.advance(5)
+	Clock.advance(10)
+	Clock.advance(23)
 	assert_true(Quests.is_active("side_job_1"), "первый заказ пришёл")
 	assert_false(Gates.is_open(Gates.RENT), "приняли, но денег ещё не было")
 	Quests.finish("side_job_1", Quests.OUTCOME_DONE)

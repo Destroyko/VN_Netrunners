@@ -2,6 +2,12 @@ extends "res://test/integration/desktop_fixture.gd"
 ## Окна головоломок: панели «пароля» и «матрицы» и модальное окно на столе.
 ## Правила партии проверяют тесты puzzles; здесь — что окно ведёт партию и отдаёт итог.
 
+func before_each() -> void:
+	super.before_each()
+	# Взлом идёт только с хакерской ОС.
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_HACKER)
+
+
 func _password_panel(level: int = 2, puzzle_seed: int = 1) -> PasswordPanel:
 	var panel := PasswordPanel.new()
 	panel.setup(PasswordPuzzle.generate(level, puzzle_seed, 0))

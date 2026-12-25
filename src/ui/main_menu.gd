@@ -37,25 +37,14 @@ func _ready() -> void:
 ## больше окно не появляется — дальше язык меняется в настройках. Пока перевод один (только
 ## русский), спрашивать не о чем — окна нет.
 func _ask_language(settings: AppSettings) -> void:
-	var dialog := AcceptDialog.new()
-	dialog.name = "LanguageDialog"
-	dialog.title = Loc.t("Язык / Language")
-	dialog.dialog_close_on_escape = false
-	var choice := OptionButton.new()
-	choice.name = "Language"
-	for lang: String in Loc.available():
-		choice.add_item(Loc.language_name(lang))
-		choice.set_item_metadata(choice.item_count - 1, lang)
-		if lang == Loc.system_default():
-			choice.select(choice.item_count - 1)
-	dialog.add_child(choice)
-	dialog.confirmed.connect(func() -> void:
-		settings.language = str(choice.get_item_metadata(choice.selected))
+	var languages: PackedStringArray = Loc.available()
+	var names: PackedStringArray = []
+	for lang: String in languages:
+		names.append(Loc.language_name(lang))
+	MenuNotice.choose(self, Loc.t("Язык / Language"), names, maxi(languages.find(Loc.system_default()), 0), func(index: int) -> void:
+		settings.language = languages[index]
 		settings.save_to()
-		settings.apply(get_window())
-		dialog.queue_free())
-	add_child(dialog)
-	dialog.popup_centered(Vector2i(320, 120))
+		settings.apply(get_window()))
 
 
 ## Глобальных уровней сложности пока нет (docs/gameplay/difficulty.md): новая игра начинается сразу.

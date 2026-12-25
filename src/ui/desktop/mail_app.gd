@@ -7,6 +7,13 @@ extends HBoxContainer
 
 ## Игрок открыл памятку: показать статью справочника (стол открывает приложение).
 signal note_requested(id: String)
+## «Открыть» у текстового вложения: показать текст в «Блокноте», ничего не сохраняя.
+signal text_requested(file_name: String, source: String, text: String)
+## Щелчок по «сохранено: …»: показать файл в его папке.
+signal file_requested(path: String)
+
+## Письмо чуть мельче остального интерфейса: длинное читается без лишней прокрутки (25.12.2026).
+const TEXT_SCALE: float = 0.9
 
 const FOLDER_INBOX: String = "inbox"
 const FOLDER_SENT: String = "sent"
@@ -39,6 +46,8 @@ var _attachments: VBoxContainer
 var _replies: VBoxContainer
 var _answer: Button
 var _delete: Button
+var _answered: LinkButton
+var _saved: LinkButton
 var _status: Label
 var _compose: MailCompose
 
@@ -222,6 +231,23 @@ func _build_reader() -> void:
 	_replies.name = "Replies"
 	_replies.add_theme_constant_override("separation", 6)
 	column.add_child(_replies)
+	_answered = LinkButton.new()
+	_answered.name = "Answered"
+	_answered.text = Loc.t("Ответ отправлен")
+	_answered.underline = LinkButton.UNDERLINE_MODE_ALWAYS
+	_answered.focus_mode = Control.FOCUS_NONE
+	_answered.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_answered.visible = false
+	_answered.pressed.connect(func() -> void: open_answer(_open_uid))
+	column.add_child(_answered)
+	_saved = LinkButton.new()
+	_saved.name = "Saved"
+	_saved.underline = LinkButton.UNDERLINE_MODE_ALWAYS
+	_saved.focus_mode = Control.FOCUS_NONE
+	_saved.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_saved.visible = false
+	_saved.pressed.connect(func() -> void: file_requested.emit(str(_saved.get_meta("path"))))
+	column.add_child(_saved)
 	_status = Label.new()
 	_status.name = "Status"
 	_status.theme_type_variation = "DimLabel"
@@ -241,8 +267,15 @@ func _ready() -> void:
 		(_folder_buttons[folder] as Button).icon = GameTheme.glyph("inbox" if folder == FOLDER_INBOX else "mail_sent", _theme_id)
 	_delete.icon = GameTheme.glyph("trash", _theme_id)
 	_delete.add_theme_constant_override("icon_max_width", 16)
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		for link: LinkButton in [_answered, _saved] as Array[LinkButton]:
+			link.add_theme_color_override(state, GameTheme.color("accent", _theme_id))
+	_body.add_theme_font_size_override("font_size", GameTheme.scaled_font(TEXT_SCALE))
+	_subject.add_theme_font_size_override("font_size", roundi(_subject.get_theme_font_size("font_size") * TEXT_SCALE))
 	EventBus.mail_received.connect(func(_uid: String, _id: String) -> void: refresh())
-	EventBus.mail_sent.connect(func(_to: String, _files: PackedStringArray) -> void: refresh())
+	EventBus.mail_sent.connect(func(_to: String, _files: PackedStringArray) -> void:
+		refresh()
+		_refresh_actions())
 	# Задача закончилась — письмо её задания можно удалить: кнопка оживает.
 	EventBus.quest_completed.connect(func(_id: String, _outcome: String) -> void: _refresh_actions())
 	var window: DesktopWindow = DesktopWindow.host_of(self)
@@ -391,13 +424,12 @@ func open(uid: String) -> void:
 	_subject.text = str(def.get("subject", ""))
 	_body.text = str(def.get("body", ""))
 	_status.text = ""
+	_saved.visible = false
 	_clear(_attachments)
 	var files: Array = def.get("attachments", []) as Array
 	for i: int in files.size():
 		_attachments.add_child(_attachment_card(uid, i, files[i] as Dictionary))
 	_clear(_replies)
-	if not str(e["reply"]).is_empty():
-		_status.text = Loc.t("Отвечено")
 	for r: Dictionary in Mailbox.available_replies(uid):
 		var reply := Button.new()
 		reply.name = "Reply_" + str(r["id"])
@@ -440,10 +472,19 @@ func _attachment_card(uid: String, index: int, file: Dictionary) -> PanelContain
 		read.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		read.pressed.connect(func() -> void:
 			var note: String = Mailbox.open_memo(uid, index)
+			_saved.visible = false
 			_status.text = Loc.t("Добавлено в справочник")
 			note_requested.emit(note))
 		line.add_child(read)
 		return card
+	if Mailbox.is_readable(file):
+		var look := Button.new()
+		look.name = "Open_%d" % index
+		look.text = Loc.t("Открыть")
+		look.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		look.pressed.connect(func() -> void:
+			text_requested.emit(str(file.get("name", "")), _subject.text, str(file["text"])))
+		line.add_child(look)
 	var save := Button.new()
 	save.name = "Save_%d" % index
 	save.text = Loc.t("Сохранить")
@@ -451,7 +492,10 @@ func _attachment_card(uid: String, index: int, file: Dictionary) -> PanelContain
 	save.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	save.pressed.connect(func() -> void:
 		var path: String = Mailbox.save_attachment(uid, index)
-		_status.text = Loc.t("сохранено: ") + path if not path.is_empty() else "")
+		_status.text = ""
+		_saved.visible = not path.is_empty()
+		_saved.text = Loc.t("сохранено: ") + path
+		_saved.set_meta("path", path))
 	line.add_child(save)
 	return card
 
@@ -465,6 +509,7 @@ func open_sent(index: int) -> void:
 	_subject.text = str(s["subject"])
 	_body.text = str(s["body"])
 	_status.text = ""
+	_saved.visible = false
 	_clear(_attachments)
 	for file: Variant in s.get("files", []) as Array:
 		var label := Label.new()
@@ -478,6 +523,16 @@ func open_sent(index: int) -> void:
 	_refresh_actions()
 
 
+## Показать отправленный ответ на письмо — в папке «Отправленные».
+func open_answer(uid: String) -> void:
+	var index: int = Mailbox.answer_index(uid)
+	if index < 0:
+		return
+	_folder = FOLDER_SENT
+	_mark_folder()
+	open_sent(index)
+
+
 ## «Ответить» и «Удалить» по открытому письму; нельзя удалить — кнопка неактивна, причина в подсказке.
 func _refresh_actions() -> void:
 	if _open_uid.is_empty():
@@ -486,6 +541,7 @@ func _refresh_actions() -> void:
 	# Пока ждёт выбора, отвечают кнопкой выбора: своё письмо сюжет не двинуло бы.
 	_answer.visible = not sent and not Mailbox.reply_draft(_open_uid).is_empty() \
 		and Mailbox.available_replies(_open_uid).is_empty()
+	_answered.visible = not sent and Mailbox.answer_index(_open_uid) >= 0
 	var block: String = "" if sent else Mailbox.delete_block(_open_uid)
 	_delete.disabled = not block.is_empty()
 	_delete.tooltip_text = Loc.t("Удалить письмо") if block.is_empty() else Loc.t("Нельзя удалить: ") + block
@@ -538,7 +594,7 @@ func answer(uid: String) -> MailCompose:
 	if draft.is_empty():
 		return null
 	var compose: MailCompose = show_compose()
-	compose.prefill(str(draft["to"]), str(draft["subject"]))
+	compose.prefill(str(draft["to"]), str(draft["subject"]), uid)
 	return compose
 
 

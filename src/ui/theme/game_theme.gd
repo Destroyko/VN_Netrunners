@@ -141,6 +141,39 @@ static func build(theme_id: String = "") -> Theme:
 	return theme
 
 
+## Та же тема мельче или крупнее: шрифты, поля и отступы — настоящими размерами, а не сжатием картинки,
+## поэтому буквы остаются чёткими. Так выглядит стол чужого ПК внутри трансляции.
+static func scaled(theme_id: String, factor: float) -> Theme:
+	if is_equal_approx(factor, 1.0):
+		return build(theme_id)
+	var key: String = "%s@%.2f" % [theme_id, factor]
+	if _built.has(key):
+		return _built[key] as Theme
+	var theme: Theme = build(theme_id).duplicate() as Theme
+	theme.default_font_size = scaled_font(factor)
+	for type: String in theme.get_font_size_type_list():
+		for name: String in theme.get_font_size_list(type):
+			theme.set_font_size(name, type, roundi(theme.get_font_size(name, type) * factor))
+	for type: String in theme.get_constant_type_list():
+		for name: String in theme.get_constant_list(type):
+			theme.set_constant(name, type, roundi(theme.get_constant(name, type) * factor))
+	for type: String in theme.get_stylebox_type_list():
+		for name: String in theme.get_stylebox_list(type):
+			var box: StyleBox = theme.get_stylebox(name, type).duplicate() as StyleBox
+			for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				# Отрицательное поле — «как у рамки»: его не трогаем.
+				if box.get_content_margin(side) > 0.0 and box.get("content_margin_" + ["left", "top", "right", "bottom"][side]) >= 0.0:
+					box.set_content_margin(side, roundf(box.get_content_margin(side) * factor))
+			theme.set_stylebox(name, type, box)
+	_built[key] = theme
+	return theme
+
+
+## Обычный размер текста, умноженный на `factor`.
+static func scaled_font(factor: float) -> int:
+	return roundi(ThemeDB.fallback_font_size * factor)
+
+
 static func _make(id: String) -> Theme:
 	var theme := Theme.new()
 	theme.default_font = font("body")

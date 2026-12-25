@@ -4,105 +4,106 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Source-Language: ru\n"
 
-#: res://src/autoload/clock.gd:258
+#: res://src/autoload/clock.gd:273
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "вс"
 msgstr ""
 
-#: res://src/autoload/clock.gd:258
+#: res://src/autoload/clock.gd:273
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "пн"
 msgstr ""
 
-#: res://src/autoload/clock.gd:258
+#: res://src/autoload/clock.gd:273
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "вт"
 msgstr ""
 
-#: res://src/autoload/clock.gd:258
+#: res://src/autoload/clock.gd:273
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "ср"
 msgstr ""
 
-#: res://src/autoload/clock.gd:258
+#: res://src/autoload/clock.gd:273
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "чт"
 msgstr ""
 
-#: res://src/autoload/clock.gd:258
+#: res://src/autoload/clock.gd:273
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "пт"
 msgstr ""
 
-#: res://src/autoload/clock.gd:258
+#: res://src/autoload/clock.gd:273
 #: res://data/characters.json
 #: res://data/characters.json
 #: res://data/characters.json
 msgid "сб"
 msgstr ""
 
-#: res://src/autoload/clock.gd:260
+#: res://src/autoload/clock.gd:275
 msgid "января"
 msgstr ""
 
-#: res://src/autoload/clock.gd:260
+#: res://src/autoload/clock.gd:275
 msgid "февраля"
 msgstr ""
 
-#: res://src/autoload/clock.gd:260
+#: res://src/autoload/clock.gd:275
 msgid "марта"
 msgstr ""
 
-#: res://src/autoload/clock.gd:260
+#: res://src/autoload/clock.gd:275
 msgid "апреля"
 msgstr ""
 
-#: res://src/autoload/clock.gd:260
+#: res://src/autoload/clock.gd:275
 msgid "мая"
 msgstr ""
 
-#: res://src/autoload/clock.gd:260
+#: res://src/autoload/clock.gd:275
 msgid "июня"
 msgstr ""
 
-#: res://src/autoload/clock.gd:261
+#: res://src/autoload/clock.gd:276
 msgid "июля"
 msgstr ""
 
-#: res://src/autoload/clock.gd:261
+#: res://src/autoload/clock.gd:276
 msgid "августа"
 msgstr ""
 
-#: res://src/autoload/clock.gd:261
+#: res://src/autoload/clock.gd:276
 msgid "сентября"
 msgstr ""
 
-#: res://src/autoload/clock.gd:261
+#: res://src/autoload/clock.gd:276
 msgid "октября"
 msgstr ""
 
-#: res://src/autoload/clock.gd:261
+#: res://src/autoload/clock.gd:276
 msgid "ноября"
 msgstr ""
 
-#: res://src/autoload/clock.gd:261
+#: res://src/autoload/clock.gd:276
 msgid "декабря"
 msgstr ""
 
-#: res://src/autoload/clock.gd:287
+#: res://src/autoload/clock.gd:302
 #: res://src/systems/filesystem/logbook.gd:237
+#: res://src/ui/load_screen.gd:33
 msgid "День %d, %02d:%02d"
 msgstr ""
 
@@ -118,23 +119,56 @@ msgstr ""
 msgid "вырубился"
 msgstr ""
 
-#: res://src/core/app_settings.gd:49
+#: res://src/autoload/text_menus.gd:9
+#: res://src/ui/desktop/file_browser.gd:79
+msgid "Вырезать"
+msgstr ""
+
+#: res://src/autoload/text_menus.gd:9
+#: res://src/ui/desktop/file_browser.gd:78
+msgid "Копировать"
+msgstr ""
+
+#: res://src/autoload/text_menus.gd:9
+#: res://src/ui/desktop/file_browser.gd:80
+#: res://src/ui/desktop/remote_windows.gd:95
+#: res://src/ui/inventory/inventory_overlay.gd:340
+msgid "Вставить"
+msgstr ""
+
+#: res://src/autoload/text_menus.gd:10
+msgid "Очистить"
+msgstr ""
+
+#: res://src/autoload/text_menus.gd:10
+msgid "Выделить всё"
+msgstr ""
+
+#: res://src/autoload/text_menus.gd:11
+msgid "Отменить"
+msgstr ""
+
+#: res://src/autoload/text_menus.gd:11
+msgid "Повторить"
+msgstr ""
+
+#: res://src/core/app_settings.gd:56
 msgid "Медленно"
 msgstr ""
 
-#: res://src/core/app_settings.gd:50
+#: res://src/core/app_settings.gd:57
 msgid "Обычно"
 msgstr ""
 
-#: res://src/core/app_settings.gd:51
+#: res://src/core/app_settings.gd:58
 msgid "Быстро"
 msgstr ""
 
-#: res://src/core/app_settings.gd:52
+#: res://src/core/app_settings.gd:59
 msgid "Сразу"
 msgstr ""
 
-#: res://src/core/effects.gd:123
+#: res://src/core/effects.gd:124
 msgid "Перевод"
 msgstr ""
 
@@ -224,7 +258,7 @@ msgstr ""
 #: res://src/systems/filesystem/fs_result.gd:86
 #: res://src/systems/terminal/file_commands.gd:469
 #: res://src/systems/terminal/program_commands.gd:222
-#: res://src/systems/terminal/terminal.gd:395
+#: res://src/systems/terminal/terminal.gd:396
 msgid "доступ запрещён"
 msgstr ""
 
@@ -269,15 +303,15 @@ msgstr ""
 msgid "рабочий стол не загружен. терминал доступен"
 msgstr ""
 
-#: res://src/systems/mail/mailbox.gd:241
+#: res://src/systems/mail/mailbox.gd:262
 msgid "нет такого письма"
 msgstr ""
 
-#: res://src/systems/mail/mailbox.gd:244
+#: res://src/systems/mail/mailbox.gd:265
 msgid "письмо нужно для задачи «%s»"
 msgstr ""
 
-#: res://src/systems/mail/mailbox.gd:246
+#: res://src/systems/mail/mailbox.gd:267
 msgid "на письмо ещё не ответили"
 msgstr ""
 
@@ -567,56 +601,52 @@ msgstr ""
 msgid "нет миграции с версии %d"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:36
+#: res://src/systems/save/save_system.gd:73
 msgid "идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:39
+#: res://src/systems/save/save_system.gd:76
 msgid "идёт отсчёт"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:45
-msgid "игра сохранена"
+#: res://src/systems/save/save_system.gd:78
+msgid "Сейчас сохранение недоступно"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:47
-msgid "сохранить нельзя: идёт программа"
+#: res://src/systems/save/save_system.gd:84
+msgid "Игра сохранена."
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:49
-msgid "сохранить нельзя: время на исходе"
+#: res://src/systems/save/save_system.gd:87
+msgid "Ошибка сохранения: "
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:50
-msgid "ошибка сохранения: "
-msgstr ""
-
-#: res://src/systems/save/save_system.gd:70
+#: res://src/systems/save/save_system.gd:107
 msgid "не удалось создать каталог сейвов (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:86
+#: res://src/systems/save/save_system.gd:123
 msgid "не удалось записать сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:93
+#: res://src/systems/save/save_system.gd:130
 msgid "не удалось сохранить сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:101
+#: res://src/systems/save/save_system.gd:142
 msgid "сейва нет"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:105
+#: res://src/systems/save/save_system.gd:146
 msgid "сейв повреждён"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:108
+#: res://src/systems/save/save_system.gd:149
 msgid "в сейве нет состояния игры"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:42
-#: res://src/systems/terminal/terminal.gd:648
+#: res://src/systems/terminal/terminal.gd:651
 #: res://src/ui/desktop/terminal_highlight.gd:22
 #: res://src/ui/inventory/system_block_menu.gd:27
 msgid "пусто"
@@ -635,7 +665,7 @@ msgid "  ИМЯ"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:48
-#: res://src/ui/desktop/mail_app.gd:436
+#: res://src/ui/desktop/mail_app.gd:467
 msgid "%d КБ"
 msgstr ""
 
@@ -874,7 +904,7 @@ msgid "ПРОГРАММА"
 msgstr ""
 
 #: res://src/systems/terminal/program_commands.gd:33
-#: res://src/systems/terminal/terminal_help.gd:40
+#: res://src/systems/terminal/terminal_help.gd:52
 msgid "ОПИСАНИЕ"
 msgstr ""
 
@@ -975,6 +1005,7 @@ msgid "%d ч %d м"
 msgstr ""
 
 #: res://src/systems/terminal/terminal.gd:36
+#: res://src/ui/phone/alarm_app.gd:88
 msgid "%d ч"
 msgstr ""
 
@@ -990,94 +1021,94 @@ msgstr ""
 msgid "терминал занят"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:189
-#: res://src/systems/terminal/terminal.gd:334
+#: res://src/systems/terminal/terminal.gd:190
+#: res://src/systems/terminal/terminal.gd:335
 #: res://src/ui/desktop/terminal_highlight.gd:22
 msgid "отменено"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:270
+#: res://src/systems/terminal/terminal.gd:271
 msgid "пароль для %s@%s: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:271
+#: res://src/systems/terminal/terminal.gd:272
 msgid "имя пользователя: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:271
+#: res://src/systems/terminal/terminal.gd:272
 msgid "пароль: "
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:384
+#: res://src/systems/terminal/terminal.gd:385
 msgid "вход отменён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:422
+#: res://src/systems/terminal/terminal.gd:423
 msgid "вход не выполнен"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:452
-#: res://src/systems/terminal/terminal.gd:457
-#: res://src/systems/terminal/terminal_help.gd:56
+#: res://src/systems/terminal/terminal.gd:429
+#: res://src/systems/terminal/terminal.gd:460
+#: res://src/systems/terminal/terminal_help.gd:68
 msgid "команда не найдена: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:509
+#: res://src/systems/terminal/terminal.gd:512
 #: res://src/ui/desktop/terminal_highlight.gd:13
 msgid "прервано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:557
+#: res://src/systems/terminal/terminal.gd:560
 msgid "трейс: осталась половина (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:559
+#: res://src/systems/terminal/terminal.gd:562
 msgid "трейс: осталась последняя четверть (%d мин)"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:561
+#: res://src/systems/terminal/terminal.gd:564
 msgid "соединение разорвано: узел не в сети"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:564
+#: res://src/systems/terminal/terminal.gd:567
 msgid "трейс завершён: соединение с узлом разорвано"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:630
+#: res://src/systems/terminal/terminal.gd:633
 msgid "сейчас нет открытой головоломки"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:660
+#: res://src/systems/terminal/terminal.gd:663
 msgid "ошибка: decrypt на удалённом узле запрещён"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:669
+#: res://src/systems/terminal/terminal.gd:672
 #: res://src/systems/terminal/terminal_help.gd:27
 msgid "decrypt <файл> [ключ]"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:672
+#: res://src/systems/terminal/terminal.gd:675
 msgid "выполняется расшифровка: %s, осталось %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:690
+#: res://src/systems/terminal/terminal.gd:693
 msgid "расшифровка запущена: оставшееся время %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:697
+#: res://src/systems/terminal/terminal.gd:700
 msgid "расшифровано: %s → %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:698
+#: res://src/systems/terminal/terminal.gd:701
 msgid "ключ: %s"
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:706
-#: res://src/systems/terminal/terminal.gd:713
+#: res://src/systems/terminal/terminal.gd:709
+#: res://src/systems/terminal/terminal.gd:716
 msgid "перезагрузка..."
 msgstr ""
 
-#: res://src/systems/terminal/terminal.gd:717
+#: res://src/systems/terminal/terminal.gd:720
 msgid "прервано фоновых задач: %d"
 msgstr ""
 
@@ -1205,11 +1236,11 @@ msgstr ""
 msgid "список команд или подробности по одной"
 msgstr ""
 
-#: res://src/systems/terminal/terminal_help.gd:40
+#: res://src/systems/terminal/terminal_help.gd:52
 msgid "КОМАНДА"
 msgstr ""
 
-#: res://src/systems/terminal/terminal_help.gd:53
+#: res://src/systems/terminal/terminal_help.gd:65
 msgid "%s [порт]"
 msgstr ""
 
@@ -1257,55 +1288,45 @@ msgstr ""
 msgid "настройка загрузчика .........."
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:322
+#: res://src/ui/boot/boot_overlay.gd:325
 msgid "носитель: %s"
 msgstr ""
 
-#: res://src/ui/boot/boot_overlay.gd:326
+#: res://src/ui/boot/boot_overlay.gd:329
 msgid "загружена тема: %s"
-msgstr ""
-
-#: res://src/ui/boot/boot_overlay.gd:440
-msgid "Выключить питание"
-msgstr ""
-
-#: res://src/ui/boot/boot_overlay.gd:446
-#: res://src/ui/desktop/desktop.gd:1020
-#: res://src/ui/desktop/desktop.gd:1044
-msgid "Отойти от компьютера"
 msgstr ""
 
 #: res://src/ui/boot/boot_screen.gd:80
 msgid "Загрузка…"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:22
+#: res://src/ui/desktop/bank_app.gd:31
 msgid "Баланс"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:27
+#: res://src/ui/desktop/bank_app.gd:36
 msgid "Счета"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:31
-#: res://src/ui/dialogue/dialogue_overlay.gd:806
-#: res://src/ui/dialogue/dialogue_overlay.gd:870
+#: res://src/ui/desktop/bank_app.gd:40
+#: res://src/ui/dialogue/dialogue_overlay.gd:897
+#: res://src/ui/dialogue/dialogue_overlay.gd:961
 msgid "История"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:68
+#: res://src/ui/desktop/bank_app.gd:78
 msgid "Неоплаченных счетов нет"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:93
+#: res://src/ui/desktop/bank_app.gd:103
 msgid "%s: %s, до %s"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:95
+#: res://src/ui/desktop/bank_app.gd:105
 msgid ", просрочено, пеня %s"
 msgstr ""
 
-#: res://src/ui/desktop/bank_app.gd:101
+#: res://src/ui/desktop/bank_app.gd:111
 msgid "Оплатить"
 msgstr ""
 
@@ -1362,34 +1383,34 @@ msgid "Файлы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:26
-#: res://src/ui/desktop/desktop.gd:453
-#: res://src/ui/phone/phone_overlay.gd:39
+#: res://src/ui/desktop/desktop.gd:485
+#: res://src/ui/phone/phone_overlay.gd:42
 msgid "Почта"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:27
-#: res://src/ui/phone/phone_overlay.gd:40
+#: res://src/ui/phone/phone_overlay.gd:43
 msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:29
-#: res://src/ui/desktop/desktop.gd:444
-#: res://src/ui/phone/phone_overlay.gd:41
+#: res://src/ui/desktop/desktop.gd:476
+#: res://src/ui/phone/phone_overlay.gd:44
 msgid "Новости"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:31
-#: res://src/ui/phone/phone_overlay.gd:42
+#: res://src/ui/phone/phone_overlay.gd:45
 msgid "Магазин"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:33
-#: res://src/ui/phone/phone_overlay.gd:44
+#: res://src/ui/phone/phone_overlay.gd:47
 msgid "Задачи"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:34
-#: res://src/ui/phone/phone_overlay.gd:38
+#: res://src/ui/phone/phone_overlay.gd:41
 msgid "Сообщения"
 msgstr ""
 
@@ -1405,27 +1426,59 @@ msgstr ""
 msgid "Сайт группы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:264
+#: res://src/ui/desktop/desktop.gd:266
 #: res://src/ui/inventory/item_cell.gd:58
 #: res://src/ui/inventory/system_block_menu.gd:34
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:410
-#: res://src/ui/desktop/remote_session.gd:197
+#: res://src/ui/desktop/desktop.gd:412
+#: res://src/ui/desktop/desktop.gd:447
+#: res://src/ui/desktop/remote_session.gd:225
 msgid "Блокнот - %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:444
+#: res://src/ui/desktop/desktop.gd:449
+#: res://src/ui/desktop/mail_app.gd:516
+msgid "Вложение: "
+msgstr ""
+
+#: res://src/ui/desktop/desktop.gd:476
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:453
+#: res://src/ui/desktop/desktop.gd:485
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:607
+#: res://src/ui/desktop/desktop.gd:635
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
+msgstr ""
+
+#: res://src/ui/desktop/desktop_dialog.gd:39
+msgid "Удаление файла"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_dialog.gd:39
+#: res://src/ui/desktop/file_browser.gd:83
+#: res://src/ui/desktop/mail_app.gd:193
+msgid "Удалить"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_dialog.gd:40
+msgid "Замена файла"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_dialog.gd:40
+msgid "Заменить"
+msgstr ""
+
+#: res://src/ui/desktop/desktop_dialog.gd:78
+#: res://src/ui/desktop/file_editor.gd:45
+#: res://src/ui/desktop/mail_compose.gd:77
+#: res://src/ui/inventory/item_menu.gd:61
+#: res://src/ui/reading/reading_overlay.gd:106
+msgid "Отмена"
 msgstr ""
 
 #: res://src/ui/desktop/desktop_puzzles.gd:46
@@ -1440,20 +1493,20 @@ msgstr ""
 msgid "Взлом"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:131
+#: res://src/ui/desktop/desktop_window.gd:149
 msgid "Свернуть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:132
-#: res://src/ui/desktop/desktop_window.gd:377
+#: res://src/ui/desktop/desktop_window.gd:150
+#: res://src/ui/desktop/desktop_window.gd:433
 msgid "Развернуть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:134
+#: res://src/ui/desktop/desktop_window.gd:152
 msgid "Закрыть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:377
+#: res://src/ui/desktop/desktop_window.gd:433
 msgid "Восстановить"
 msgstr ""
 
@@ -1484,61 +1537,42 @@ msgstr ""
 msgid "Хэш собран. Пароль: %s"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:78
-#: res://src/ui/desktop/mail_app.gd:440
+#: res://src/ui/desktop/file_browser.gd:76
+#: res://src/ui/desktop/mail_app.gd:471
+#: res://src/ui/desktop/mail_app.gd:483
 msgid "Открыть"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:80
-msgid "Копировать"
-msgstr ""
-
-#: res://src/ui/desktop/file_browser.gd:81
-msgid "Вырезать"
-msgstr ""
-
 #: res://src/ui/desktop/file_browser.gd:82
-#: res://src/ui/desktop/remote_windows.gd:91
-#: res://src/ui/inventory/inventory_overlay.gd:340
-msgid "Вставить"
-msgstr ""
-
-#: res://src/ui/desktop/file_browser.gd:84
-#: res://src/ui/desktop/file_browser.gd:90
+#: res://src/ui/desktop/file_browser.gd:161
 #: res://src/ui/inventory/inventory_overlay.gd:348
 msgid "Переименовать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:85
-#: res://src/ui/desktop/mail_app.gd:184
-msgid "Удалить"
-msgstr ""
-
-#: res://src/ui/desktop/file_browser.gd:118
+#: res://src/ui/desktop/file_browser.gd:110
 msgid "  [закрыт]"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:151
-msgid "вырезано: "
-msgstr ""
-
-#: res://src/ui/desktop/file_browser.gd:151
-msgid "скопировано: "
-msgstr ""
-
-#: res://src/ui/desktop/file_browser.gd:178
+#: res://src/ui/desktop/file_browser.gd:126
+#: res://src/ui/desktop/file_browser.gd:182
+#: res://src/ui/desktop/file_browser.gd:239
 msgid "недостаточно"
 msgstr ""
 
-#: res://src/ui/desktop/file_editor.gd:37
-#: res://src/ui/desktop/mail_compose.gd:71
-#: res://src/ui/inventory/item_menu.gd:61
-#: res://src/ui/reading/reading_overlay.gd:106
-msgid "Отмена"
+#: res://src/ui/desktop/file_browser.gd:154
+msgid "вырезано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_editor.gd:42
-#: res://src/ui/desktop/mail_app.gd:450
+#: res://src/ui/desktop/file_browser.gd:154
+msgid "скопировано: "
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:161
+msgid "Переименование"
+msgstr ""
+
+#: res://src/ui/desktop/file_editor.gd:50
+#: res://src/ui/desktop/mail_app.gd:490
 #: res://src/ui/desktop/pc_login.gd:59
 #: res://src/ui/inventory/item_menu.gd:60
 msgid "Сохранить"
@@ -1557,7 +1591,7 @@ msgstr ""
 msgid "Вверх"
 msgstr ""
 
-#: res://src/ui/desktop/home_file_picker.gd:41
+#: res://src/ui/desktop/home_file_picker.gd:44
 msgid "Прикрепить выбранные"
 msgstr ""
 
@@ -1573,23 +1607,6 @@ msgstr ""
 msgid "Вы действительно хотите удалить %s %s?"
 msgstr ""
 
-#: res://src/ui/desktop/home_files.gd:78
-#: res://src/ui/desktop/remote_windows.gd:70
-#: res://src/ui/inventory/item_menu.gd:45
-#: res://data/dialogues/dlg_day1_meet.json
-#: res://data/dialogues/dlg_day1_meet.json
-#: res://data/dialogues/dlg_park_jog.json
-msgid "Да"
-msgstr ""
-
-#: res://src/ui/desktop/home_files.gd:79
-#: res://src/ui/desktop/remote_windows.gd:71
-#: res://src/ui/inventory/item_menu.gd:45
-#: res://data/dialogues/dlg_day1_meet.json
-#: res://data/dialogues/dlg_day1_meet.json
-msgid "Нет"
-msgstr ""
-
 #: res://src/ui/desktop/login_form.gd:75
 msgid "Пароль"
 msgstr ""
@@ -1598,106 +1615,111 @@ msgstr ""
 msgid "Войти"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:91
+#: res://src/ui/desktop/mail_app.gd:100
 msgid "Написать"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:166
+#: res://src/ui/desktop/mail_app.gd:175
 #: res://src/ui/desktop/notes_app.gd:100
 msgid "← Назад"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:177
+#: res://src/ui/desktop/mail_app.gd:186
 msgid "Ответить"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:279
+#: res://src/ui/desktop/mail_app.gd:236
+msgid "Ответ отправлен"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:311
 msgid "Входящие"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:280
+#: res://src/ui/desktop/mail_app.gd:312
 msgid "Отправленные"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:294
+#: res://src/ui/desktop/mail_app.gd:326
 msgid "Кому: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:300
+#: res://src/ui/desktop/mail_app.gd:329
+#: res://src/ui/desktop/news_app.gd:57
+#: res://src/ui/desktop/notes_app.gd:210
+#: res://src/ui/inventory/usb_panel.gd:51
+#: res://src/ui/phone/messages_app.gd:181
+#: res://src/ui/quests/planner_app.gd:44
+msgid "Пусто"
+msgstr ""
+
+#: res://src/ui/desktop/mail_app.gd:330
 msgid "Выберите письмо слева"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:403
-msgid "Отвечено"
-msgstr ""
-
-#: res://src/ui/desktop/mail_app.gd:444
+#: res://src/ui/desktop/mail_app.gd:476
 msgid "Добавлено в справочник"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:451
+#: res://src/ui/desktop/mail_app.gd:491
 msgid "Сохранить к себе: %s"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:455
+#: res://src/ui/desktop/mail_app.gd:497
 msgid "сохранено: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:465
+#: res://src/ui/desktop/mail_app.gd:508
 msgid "Кому: %s  ·  %s"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:472
-msgid "Вложение: "
-msgstr ""
-
-#: res://src/ui/desktop/mail_app.gd:490
+#: res://src/ui/desktop/mail_app.gd:547
 msgid "Удалить письмо"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:490
+#: res://src/ui/desktop/mail_app.gd:547
 msgid "Нельзя удалить: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:25
+#: res://src/ui/desktop/mail_compose.gd:31
 msgid "Кому:"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:29
+#: res://src/ui/desktop/mail_compose.gd:35
 msgid "Тема:"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:34
+#: res://src/ui/desktop/mail_compose.gd:40
 msgid "Прикрепить файлы"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:39
+#: res://src/ui/desktop/mail_compose.gd:45
 msgid "Убрать"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:46
+#: res://src/ui/desktop/mail_compose.gd:52
 msgid "Перетащите сюда файлы"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:65
+#: res://src/ui/desktop/mail_compose.gd:71
 #: res://data/mail/mail_test_courier_decide.json
 #: res://data/quests/side/side_test_courier.json
 msgid "Отправить"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:89
+#: res://src/ui/desktop/mail_compose.gd:98
 msgid "Адресов пока нет"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:144
+#: res://src/ui/desktop/mail_compose.gd:160
 msgid "Выберите адресата"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:147
+#: res://src/ui/desktop/mail_compose.gd:163
 msgid "Отправлено"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:150
+#: res://src/ui/desktop/mail_compose.gd:166
 msgid "Не отправлено"
 msgstr ""
 
@@ -1788,20 +1810,12 @@ msgstr ""
 msgid "Расшифровка завершена"
 msgstr ""
 
-#: res://src/ui/desktop/message_toasts.gd:80
+#: res://src/ui/desktop/message_toasts.gd:87
 msgid "Открыть чат"
-msgstr ""
-
-#: res://src/ui/desktop/news_app.gd:52
-msgid "Пока новостей нет"
 msgstr ""
 
 #: res://src/ui/desktop/notes_app.gd:61
 msgid "Поиск"
-msgstr ""
-
-#: res://src/ui/desktop/notes_app.gd:210
-msgid "Статей пока нет"
 msgstr ""
 
 #: res://src/ui/desktop/notes_app.gd:210
@@ -1857,6 +1871,7 @@ msgid "повторите"
 msgstr ""
 
 #: res://src/ui/desktop/puzzle_dialog.gd:49
+#: res://src/ui/pause_menu.gd:209
 msgid "Выйти"
 msgstr ""
 
@@ -1868,54 +1883,54 @@ msgstr ""
 msgid "итог: слоёв %d"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:13
+#: res://src/ui/desktop/remote_session.gd:17
 msgid "Проводник"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:13
+#: res://src/ui/desktop/remote_session.gd:17
 msgid "Блокнот"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:199
+#: res://src/ui/desktop/remote_session.gd:227
 msgid "(двоичный файл)"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:38
+#: res://src/ui/desktop/remote_windows.gd:42
 msgid "Удалённый сеанс - %s"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:55
+#: res://src/ui/desktop/remote_windows.gd:59
 msgid "Неверный пароль"
 msgstr ""
 
-#: res://src/ui/desktop/shop_app.gd:15
+#: res://src/ui/desktop/shop_app.gd:25
 msgid "Доставка"
 msgstr ""
 
-#: res://src/ui/desktop/shop_app.gd:17
+#: res://src/ui/desktop/shop_app.gd:27
 msgid "В пути"
 msgstr ""
 
-#: res://src/ui/desktop/shop_app.gd:41
+#: res://src/ui/desktop/shop_app.gd:51
 msgid "Заказать"
 msgstr ""
 
-#: res://src/ui/desktop/shop_app.gd:48
+#: res://src/ui/desktop/shop_app.gd:58
 msgid "%s: через %d мин"
 msgstr ""
 
-#: res://src/ui/desktop/shop_app.gd:50
+#: res://src/ui/desktop/shop_app.gd:60
 #: res://data/dialogues/dlg_talk_roommate.json
 #: res://data/dialogues/dlg_talk_roommate.json
 #: res://data/dialogues/dlg_talk_roommate.json
 msgid "Ничего"
 msgstr ""
 
-#: res://src/ui/desktop/shop_app.gd:52
+#: res://src/ui/desktop/shop_app.gd:62
 msgid "Инвентарь заполнен"
 msgstr ""
 
-#: res://src/ui/desktop/shop_app.gd:52
+#: res://src/ui/desktop/shop_app.gd:62
 msgid "Свободно в инвентаре: %d"
 msgstr ""
 
@@ -1946,16 +1961,16 @@ msgstr ""
 msgid "Отойти от ПК (Esc)"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:133
+#: res://src/ui/desktop/taskbar.gd:134
 msgid "Отойти"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:223
+#: res://src/ui/desktop/taskbar.gd:225
 msgid "Энергия: %d / %d"
 msgstr ""
 
-#: res://src/ui/desktop/taskbar.gd:230
-#: res://src/ui/hud/vitals_row.gd:41
+#: res://src/ui/desktop/taskbar.gd:232
+#: res://src/ui/hud/vitals_row.gd:42
 msgid "Сытость: %d / %d"
 msgstr ""
 
@@ -2099,19 +2114,19 @@ msgstr ""
 msgid " ТРЕЙС "
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:535
+#: res://src/ui/dialogue/dialogue_overlay.gd:621
 msgid "Пока пусто."
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:582
+#: res://src/ui/dialogue/dialogue_overlay.gd:668
 msgid "Готово"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:807
+#: res://src/ui/dialogue/dialogue_overlay.gd:898
 msgid "Меню"
 msgstr ""
 
-#: res://src/ui/dialogue/dialogue_overlay.gd:877
+#: res://src/ui/dialogue/dialogue_overlay.gd:968
 msgid "Закрыть (H)"
 msgstr ""
 
@@ -2143,7 +2158,11 @@ msgstr ""
 msgid "Потеряно: %s"
 msgstr ""
 
-#: res://src/ui/hud/vitals_row.gd:37
+#: res://src/ui/hud/save_mark.gd:61
+msgid "Сохранено"
+msgstr ""
+
+#: res://src/ui/hud/vitals_row.gd:38
 msgid "Бодрость: %d / %d"
 msgstr ""
 
@@ -2179,6 +2198,19 @@ msgstr ""
 msgid "Квестовый предмет."
 msgstr ""
 
+#: res://src/ui/inventory/item_menu.gd:45
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_park_jog.json
+msgid "Да"
+msgstr ""
+
+#: res://src/ui/inventory/item_menu.gd:45
+#: res://data/dialogues/dlg_day1_meet.json
+#: res://data/dialogues/dlg_day1_meet.json
+msgid "Нет"
+msgstr ""
+
 #: res://src/ui/inventory/system_block_menu.gd:20
 msgid "Включить"
 msgstr ""
@@ -2187,12 +2219,21 @@ msgstr ""
 msgid "Детали"
 msgstr ""
 
-#: res://src/ui/inventory/usb_panel.gd:51
-msgid "Пусто"
+#: res://src/ui/load_screen.gd:35
+msgid "При выходе: %s"
 msgstr ""
 
-#: res://src/ui/location/location_view.gd:335
-msgid "Экран чёрный: компьютер выключен."
+#: res://src/ui/load_screen.gd:36
+msgid "Своё сохранение: %s"
+msgstr ""
+
+#: res://src/ui/location/location_view.gd:350
+msgid "Компьютер выключен."
+msgstr ""
+
+#: res://src/ui/location/passage_button.gd:43
+#: res://data/locations/loc_room_desk.json
+msgid "Отойти от ПК"
 msgstr ""
 
 #: res://src/ui/location/scene_card.gd:15
@@ -2215,7 +2256,7 @@ msgstr ""
 msgid "Сохранений пока нет"
 msgstr ""
 
-#: res://src/ui/main_menu.gd:39
+#: res://src/ui/main_menu.gd:44
 msgid "Язык / Language"
 msgstr ""
 
@@ -2251,48 +2292,66 @@ msgstr ""
 msgid "Каждый шаг надо продумывать заранее. Арест - конец игры."
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:38
+#: res://src/ui/pause_menu.gd:62
 msgid "Пауза"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:40
+#: res://src/ui/pause_menu.gd:64
 msgid "Продолжить"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:41
+#: res://src/ui/pause_menu.gd:65
 msgid "Сохранить игру"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:42
+#: res://src/ui/pause_menu.gd:66
 msgid "Загрузить"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:43
+#: res://src/ui/pause_menu.gd:67
 msgid "Настройки"
 msgstr ""
 
-#: res://src/ui/pause_menu.gd:44
-msgid "В главное меню"
+#: res://src/ui/pause_menu.gd:68
+#: res://src/ui/pause_menu.gd:90
+msgid "Сохранить и выйти"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:90
+msgid "Выйти без сохранения"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:199
+msgid "Сейчас сохранение недоступно. Выйти без сохранения?"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:205
+msgid "Выйти без сохранения?"
+msgstr ""
+
+#: res://src/ui/pause_menu.gd:209
+msgid "Остаться"
 msgstr ""
 
 #: res://src/ui/phone/alarm_app.gd:28
 msgid "Будильник:"
 msgstr ""
 
-#: res://src/ui/phone/alarm_app.gd:41
-msgid "Спать"
-msgstr ""
-
-#: res://src/ui/phone/alarm_app.gd:46
-msgid "Подождать"
-msgstr ""
-
-#: res://src/ui/phone/alarm_app.gd:51
+#: res://src/ui/phone/alarm_app.gd:49
 msgid "Почитать книгу"
 msgstr ""
 
-#: res://src/ui/phone/alarm_app.gd:58
-msgid "Будильник включается перед сном."
+#: res://src/ui/phone/alarm_app.gd:90
+#: res://src/ui/trace/trace_overlay.gd:43
+msgid "%d мин"
+msgstr ""
+
+#: res://src/ui/phone/alarm_app.gd:92
+msgid "Спать %s, до %d:%02d"
+msgstr ""
+
+#: res://src/ui/phone/alarm_app.gd:93
+msgid "Подождать %s, до %d:%02d"
 msgstr ""
 
 #: res://src/ui/phone/messages_app.gd:64
@@ -2303,15 +2362,11 @@ msgstr ""
 msgid "‹ Чаты"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:181
-msgid "Сообщений нет."
-msgstr ""
-
 #: res://src/ui/phone/messages_app.gd:227
 msgid "печатает…"
 msgstr ""
 
-#: res://src/ui/phone/messages_app.gd:286
+#: res://src/ui/phone/messages_app.gd:289
 msgid "Вы: "
 msgstr ""
 
@@ -2319,24 +2374,20 @@ msgstr ""
 msgid "Новое сообщение"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:43
+#: res://src/ui/phone/phone_overlay.gd:46
 msgid "Будильник"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:45
+#: res://src/ui/phone/phone_overlay.gd:48
 msgid "Карта"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:445
+#: res://src/ui/phone/phone_overlay.gd:456
 msgid "Телефон (Q)"
 msgstr ""
 
-#: res://src/ui/phone/phone_overlay.gd:466
+#: res://src/ui/phone/phone_overlay.gd:478
 msgid "Домой. На главном экране: убрать телефон (Q)"
-msgstr ""
-
-#: res://src/ui/quests/planner_app.gd:44
-msgid "Задач нет."
 msgstr ""
 
 #: res://src/ui/quests/planner_app.gd:57
@@ -2351,7 +2402,7 @@ msgstr ""
 msgid "Следить"
 msgstr ""
 
-#: res://src/ui/quests/planner_app.gd:103
+#: res://src/ui/quests/planner_app.gd:104
 msgid " (необязательно)"
 msgstr ""
 
@@ -2391,47 +2442,55 @@ msgstr ""
 msgid "Сначала предыдущий том."
 msgstr ""
 
-#: res://src/ui/reading/reading_overlay.gd:239
+#: res://src/ui/reading/reading_overlay.gd:240
 msgid "Прочитано %d %%"
 msgstr ""
 
-#: res://src/ui/reading/reading_overlay.gd:255
+#: res://src/ui/reading/reading_overlay.gd:256
 msgid "Дочитал «%s»."
 msgstr ""
 
-#: res://src/ui/reading/reading_overlay.gd:257
+#: res://src/ui/reading/reading_overlay.gd:258
 msgid "Пока хватит. «%s», прочитано %d %%."
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:72
+#: res://src/ui/settings_screen.gd:16
+msgid "Громкость музыки"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:17
+msgid "Громкость звуков"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:18
+msgid "Громкость интерфейса"
+msgstr ""
+
+#: res://src/ui/settings_screen.gd:130
 msgid "Скорость текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:94
+#: res://src/ui/settings_screen.gd:152
 msgid "Звук набора текста"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:107
+#: res://src/ui/settings_screen.gd:165
 msgid "Анимация фона в меню"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:124
+#: res://src/ui/settings_screen.gd:182
 msgid "Язык"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:147
+#: res://src/ui/settings_screen.gd:205
 msgid "По размеру окна"
 msgstr ""
 
-#: res://src/ui/settings_screen.gd:175
+#: res://src/ui/settings_screen.gd:233
 msgid "Авто"
 msgstr ""
 
-#: res://src/ui/trace/trace_overlay.gd:43
-msgid "%d мин"
-msgstr ""
-
-#: res://src/ui/trace/trace_overlay.gd:97
+#: res://src/ui/trace/trace_overlay.gd:101
 msgid "ТРЕЙС"
 msgstr ""
 
@@ -2671,7 +2730,8 @@ msgid "Вроде места хватает. Теперь бы ещё вещи �
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_room.json
-msgid "спустя несколько часов"
+#: res://data/dialogues/dlg_day2_jog_idea.json
+msgid "Спустя несколько часов"
 msgstr ""
 
 #: res://data/dialogues/dlg_day1_room.json
@@ -2935,11 +2995,15 @@ msgid "Оставшихся денег от родителей хватит ма
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "Так, вакансии… «Требуется сотрудник с опытом в торговле от трёх лет»."
+msgid "Так, вакансии…"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "«Молодой дружный коллектив ищет перспективных и целеустремлённых новичков, опыт от пяти лет»."
+msgid "«…требуется сотрудник с опытом в торговле от трёх лет…»"
+msgstr ""
+
+#: res://data/dialogues/dlg_day2_job_search.json
+msgid "«…молодой дружный коллектив ищет перспективных и целеустремлённых новичков, опыт от пяти лет…»"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
@@ -2963,7 +3027,7 @@ msgid "О, а вот тут можно из дома. Отвечать людя�
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "«Стрессоустойчивый»."
+msgid "«…стрессоустойчивый…»"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
@@ -2979,7 +3043,7 @@ msgid "«Опыт работы». И сразу десять пустых стр
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
-msgid "«Если в работе был перерыв, расскажите, чем вы занимались»."
+msgid "«…если в работе был перерыв, расскажите, чем вы занимались…»"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
@@ -3029,10 +3093,6 @@ msgstr ""
 
 #: res://data/dialogues/dlg_day2_job_search.json
 msgid "Думаю, стоит подождать до завтра."
-msgstr ""
-
-#: res://data/dialogues/dlg_day2_jog_idea.json
-msgid "Спустя несколько часов"
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_jog_idea.json
@@ -3212,7 +3272,7 @@ msgid "Что-нибудь да найдётся."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
-msgid "Надеюсь. Ладно, воспользуюсь твоим предложением и пойду искать. И спасибо за кофе."
+msgid "Надеюсь. Ладно, не буду тебя отвлекать. И спасибо за кофе."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_kitchen.json
@@ -3340,7 +3400,7 @@ msgid "Хоть по несколько часов в день."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Только вот думаю, что мне в резюме писать… Я же не могу отправить им пустое резюме."
+msgid "Только вот думаю, что мне в резюме писать… Не отправлять же им пустой лист."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -3372,7 +3432,7 @@ msgid "Туда и ходят люди разных возрастов, чтоб
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
-msgid "Вечером бы учился, а днём мог бы работать."
+msgid "Днём работаешь, а вечером можно на занятия сходить."
 msgstr ""
 
 #: res://data/dialogues/dlg_day2_mom_call.json
@@ -4080,7 +4140,7 @@ msgid "Флешка-резерв"
 msgstr ""
 
 #: res://data/items.json
-msgid "Образ обычной ОС и системных файлов. Ставит ОС, если её нет, и возвращает недостающее в /sys. Пользовательские файлы не трогает."
+msgid "Образ обычной ОС и системных файлов. Ставит ОС, если её нет, и возвращает недостающее в /sys."
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
@@ -4094,12 +4154,16 @@ msgid "Твоя комната"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
-msgid "Соседняя дверь"
+#: res://data/locations/loc_roommate_room.json
+msgid "Комната {name_roommate}"
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
-#: res://data/locations/loc_hall.json
-msgid "Прихожая"
+msgid "Входная дверь"
+msgstr ""
+
+#: res://data/locations/loc_corridor.json
+msgid "Выходить пока незачем."
 msgstr ""
 
 #: res://data/locations/loc_corridor.json
@@ -4110,22 +4174,6 @@ msgstr ""
 #: res://data/locations/loc_kitchen.json
 #: res://data/locations/loc_living.json
 msgid "Кухня"
-msgstr ""
-
-#: res://data/locations/loc_hall.json
-msgid "Входная дверь"
-msgstr ""
-
-#: res://data/locations/loc_hall.json
-msgid "Выходить пока незачем."
-msgstr ""
-
-#: res://data/locations/loc_hall.json
-#: res://data/locations/loc_kitchen.json
-#: res://data/locations/loc_living.json
-#: res://data/locations/loc_room.json
-#: res://data/locations/loc_roommate_room.json
-msgid "В коридор"
 msgstr ""
 
 #: res://data/locations/loc_kitchen.json
@@ -4147,6 +4195,13 @@ msgstr ""
 #: res://data/locations/loc_kitchen.json
 #: res://data/locations/loc_living.json
 msgid "Гостиная"
+msgstr ""
+
+#: res://data/locations/loc_kitchen.json
+#: res://data/locations/loc_living.json
+#: res://data/locations/loc_room.json
+#: res://data/locations/loc_roommate_room.json
+msgid "В коридор"
 msgstr ""
 
 #: res://data/locations/loc_park.json
@@ -4182,21 +4237,13 @@ msgstr ""
 msgid "Монитор"
 msgstr ""
 
-#: res://data/locations/loc_room_desk.json
-msgid "Отойти от ПК"
-msgstr ""
-
-#: res://data/locations/loc_roommate_room.json
-msgid "Комната соседки"
-msgstr ""
-
 #: res://data/mail/mail_job_1.json
 #: res://data/quests/side/side_job_1.json
 msgid "Программа для отчётов"
 msgstr ""
 
 #: res://data/mail/mail_job_1.json
-msgid "Здравствуйте, {name_hero}!\n\nСотрудникам отдела заказов, Дане и Оуэну, нужна новая программа для отчётов. Сами они скопировать её не могут: у них нет прав на рабочую папку.\n\nЧто нужно сделать:\n\n1. Сохраните вложения reportStinger_2_1.exe и readme.txt.\n\n2. Скопируйте оба файла в папку /home/work на компьютере Даны.\n\n3. Сделайте то же самое на компьютере Оуэна.\n\nЗапускать программу не нужно. Перед отключением проверьте, что оба файла на месте.\n\nАдреса компьютеров и пароли во вложении. Как копировать файлы, описано в памятке.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
+msgid "Здравствуйте, {name_hero}!\n\nСотрудникам отдела заказов, Дане и Оуэну, нужна новая программа для отчётов. Сами они скопировать её не могут: у них нет прав на рабочую папку.\n\nЧто нужно сделать:\n1. Сохраните вложения reportStinger_2_1.exe и readme.txt.\n2. Скопируйте оба файла в папку /home/work на компьютере Даны.\n3. Сделайте то же самое на компьютере Оуэна.\n\nЗапускать программу не нужно. Перед отключением проверьте, что оба файла на месте.\n\nАдреса компьютеров и пароли во вложении. Как копировать файлы, описано в памятке.\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_1.json
@@ -4217,7 +4264,7 @@ msgid "Re: Программа для отчётов"
 msgstr ""
 
 #: res://data/mail/mail_job_1_done.json
-msgid "Здравствуйте!\n\nСпасибо, всё на месте, заявку я закрыл. Оплату отправил. Проверьте, пожалуйста, в банке, что она дошла.\n\nВторую заявку пришлю чуть позже, пока уточняю детали.\n\nС уважением,\nМакс"
+msgid "Здравствуйте!\n\nСпасибо, всё на месте, заявку я закрыл. Оплату отправил. Проверьте, пожалуйста, в банке, что она дошла.\nВторую заявку пришлю чуть позже, пока уточняю детали.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_2.json
@@ -4226,7 +4273,7 @@ msgid "Рабочее место для нового сотрудника"
 msgstr ""
 
 #: res://data/mail/mail_job_2.json
-msgid "Здравствуйте, {name_hero}!\n\nВ отдел выходит новый сотрудник, и мы готовим для него компьютер. Вам нужно очистить ПК от рабочих и персональных файлов прежнего владельца.\n\nЧто нужно очистить:\n\n1. Содержимое папки /home/personal.\n\n2. В папке /home/work: старые отчёты (если есть) и временные файлы.\n\nОстальное, пожалуйста, не трогайте.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
+msgid "Здравствуйте, {name_hero}!\n\nВ отдел выходит новый сотрудник, и мы готовим для него компьютер. Вам нужно очистить ПК от рабочих и персональных файлов прежнего владельца.\n\nЧто нужно очистить:\n1. Содержимое папки /home/personal.\n2. В папке /home/work: старые отчёты (если есть) и временные файлы.\n\nОстальное, пожалуйста, не трогайте.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_2.json
@@ -4243,7 +4290,7 @@ msgid "Re: Рабочее место для нового сотрудника"
 msgstr ""
 
 #: res://data/mail/mail_job_2_done.json
-msgid "Здравствуйте!\n\nСпасибо, компьютер готов, новый сотрудник уже приступил к работе. Оплату отправил.\n\nНа сегодня заявок больше нет. Следующую пришлю завтра утром.\n\nС уважением,\nМакс"
+msgid "Здравствуйте!\n\nСпасибо, компьютер готов, новый сотрудник уже приступил к работе. Оплату отправил.\nНа сегодня заявок больше нет. Следующую пришлю завтра утром.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_3.json
@@ -4252,7 +4299,7 @@ msgid "Старые копии на сервере"
 msgstr ""
 
 #: res://data/mail/mail_job_3.json
-msgid "Здравствуйте, {name_hero}!\n\nНа сервере заканчивается место для новых резервных копий. Вам нужно удалить устаревшие бэкапы.\n\nЧто нужно сделать:\n\n1. В папке /home/backup удалите копии за 2025 год и старше.\n\n2. Копии за 2026 год не трогайте.\n\nТак как это сервер, привычного интерфейса там не будет. Придётся работать исключительно в консоли.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
+msgid "Здравствуйте, {name_hero}!\n\nНа сервере заканчивается место для новых резервных копий. Вам нужно удалить устаревшие бэкапы.\n\nЧто нужно сделать:\n1. В папке /home/backup удалите копии за 2025 год и старше.\n2. Копии за 2026 год не трогайте.\n\nТак как это сервер, привычного интерфейса там не будет. Придётся работать исключительно в консоли.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_3.json
@@ -4269,7 +4316,7 @@ msgid "Re: Старые копии на сервере"
 msgstr ""
 
 #: res://data/mail/mail_job_3_done.json
-msgid "Здравствуйте!\n\nСпасибо, места теперь достаточно. Оплату отправил.\n\nНа сегодня это всё. До завтра.\n\nС уважением,\nМакс"
+msgid "Здравствуйте!\n\nСпасибо, места теперь достаточно. Оплату отправил.\nНа сегодня это всё. До завтра.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_4.json
@@ -4281,7 +4328,7 @@ msgid "ты ещё у компьютера?"
 msgstr ""
 
 #: res://data/mail/mail_job_4.json
-msgid "Привет! Ты же новый помощник из техотдела?\n\nЯ вчера забыл отправить начальнику отчёт за неделю. Он сегодня звонит, спрашивает, где отчёт, а я зачем-то ляпнул, что мне как раз чинят комп. А он такой: «Ну вот пусть тот, кто чинит, и пришлёт».\n\nВ общем, очень выручишь, если побудешь минуту тем, кто чинит (￣▽￣;)\n\nЯ уже уехал, но комп оставил включённым. Адрес 203.0.113.41, пароль penguin19. В /home/work лежит weekly_report.doc. Скачай его к себе и отправь начальнику со своей почты, его адрес приложил.\n\nС меня пиво!\n\nКайл"
+msgid "Привет! Ты же новый помощник из техотдела?\n\nЯ вчера забыл отправить начальнику отчёт за неделю. Он сегодня звонит, спрашивает, где отчёт, а я зачем-то ляпнул, что мне как раз чинят комп. А он такой: «Ну вот пусть тот, кто чинит, и пришлёт».\n\nВ общем, очень выручишь, если побудешь минуту тем, кто чинит (￣▽￣;)\n\nЯ уже уехал, но комп оставил включённым. Адрес 203.0.113.41, пароль penguin19. В /home/work лежит weekly_report.doc. Скачай его к себе и отправь начальнику со своей почты, его адрес приложил.\n\nС меня пиво!\nКайл"
 msgstr ""
 
 #: res://data/mail/mail_job_4.json
@@ -4294,7 +4341,7 @@ msgid "Исправление в отчёте"
 msgstr ""
 
 #: res://data/mail/mail_job_5.json
-msgid "Здравствуйте, {name_hero}!\n\nВ мартовском отчёте по оборудованию обнаружилась ошибка: завышено количество мониторов на складе. Часть из них увезли в ремонт, и на складе осталось 11.\n\nЧто нужно сделать:\n\n1. Найдите на компьютере отчёт за март. Скорее всего, он в рабочей папке.\n\n2. Исправьте в нём количество мониторов на складе.\n\nОстальные цифры, пожалуйста, не трогайте.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\n\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
+msgid "Здравствуйте, {name_hero}!\n\nВ мартовском отчёте по оборудованию обнаружилась ошибка: завышено количество мониторов на складе. Часть из них увезли в ремонт, и на складе осталось 11.\n\nЧто нужно сделать:\n1. Найдите на компьютере отчёт за март. Скорее всего, он в рабочей папке.\n2. Исправьте в нём количество мониторов на складе.\n\nОстальные цифры, пожалуйста, не трогайте.\n\nДоступы во вложении. Также, как обычно, прикрепляю памятку.\nКогда закончите, ответьте на это письмо.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_5.json
@@ -4311,7 +4358,7 @@ msgid "Re: Исправление в отчёте"
 msgstr ""
 
 #: res://data/mail/mail_job_5_done.json
-msgid "Здравствуйте!\n\nСпасибо. Оплату отправил.\n\nСегодня, скорее всего, будет ещё одна заявка, но чуть позже. Постарайтесь быть за ПК вечером. До этого времени вы свободны.\n\nС уважением,\nМакс"
+msgid "Здравствуйте!\n\nСпасибо. Оплату отправил.\nСегодня, скорее всего, будет ещё одна заявка, но чуть позже. Постарайтесь быть за ПК вечером. До этого времени вы свободны.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_6.json
@@ -4320,7 +4367,7 @@ msgid "Возврат корпоративного ноутбука"
 msgstr ""
 
 #: res://data/mail/mail_job_6.json
-msgid "Здравствуйте, {name_hero}!\n\nОдин из сотрудников уволился и не вернул корпоративный ноутбук. Сам ноутбук - всего лишь инвентарь, но вместе с ним сотрудник унёс очень важные для нас данные. Их нужно в срочном порядке удалить.\n\nЧто нужно сделать:\n\n1. Найдите на ноутбуке все существующие стенограммы и базы клиентов.\n\n2. Удалите их.\n\nНоутбук сейчас в сети, но его могут выключить в любой момент, поэтому лучше не откладывать. За выполнение этой срочной задачи, думаю, вы сможете рассчитывать на небольшой бонус к оплате.\n\nДоступы во вложении.\n\nС уважением,\nМакс"
+msgid "Здравствуйте, {name_hero}!\n\nОдин из сотрудников уволился и не вернул корпоративный ноутбук. Сам ноутбук - всего лишь инвентарь, но вместе с ним сотрудник унёс очень важные для нас данные. Их нужно в срочном порядке удалить.\n\nЧто нужно сделать:\n1. Найдите на ноутбуке все существующие стенограммы и базы клиентов.\n2. Удалите их.\n\nНоутбук сейчас в сети, но его могут выключить в любой момент, поэтому лучше не откладывать. За выполнение этой срочной задачи, думаю, вы сможете рассчитывать на небольшой бонус к оплате.\n\nДоступы во вложении.\n\nС уважением,\nМакс"
 msgstr ""
 
 #: res://data/mail/mail_job_6.json
@@ -4396,7 +4443,7 @@ msgid "Раздача листовок"
 msgstr ""
 
 #: res://data/mail/mail_reply_flyers.json
-msgid "Добрый день, {name_hero}!\n\nВы нам подходите. График у нас гибкий.\n\nНачать можно в любой день, место пока держим за вами. Если надумаете, подходите к стойке у главного входа в торговый центр и скажите, что вы за листовками. Отвечать на это письмо не нужно."
+msgid "Добрый день, {name_hero}!\n\nВы нам подходите. График у нас гибкий.\nНачать можно в любой день. Подходите к стойке у главного входа в торговый центр и скажите, что вы за листовками. Отвечать на это письмо не нужно."
 msgstr ""
 
 #: res://data/mail/mail_reply_helpline.json
@@ -4521,6 +4568,66 @@ msgstr ""
 msgid "быстро отключайся"
 msgstr ""
 
+#: res://data/name_colors.json
+msgid "Макс"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Макса"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Максу"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Максом"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Максе"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Макс Миллер"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Макса Миллера"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Максу Миллеру"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Максом Миллером"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Максе Миллере"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Кайл"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Кайла"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Кайлу"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Кайлом"
+msgstr ""
+
+#: res://data/name_colors.json
+msgid "Кайле"
+msgstr ""
+
 #: res://data/names.json
 msgid "Герой"
 msgstr ""
@@ -4571,6 +4678,15 @@ msgstr ""
 
 #: res://data/needs.json
 msgid "Уже поздно. Пора к себе."
+msgstr ""
+
+#: res://data/needs.json
+#: res://data/needs.json
+msgid "Я слишком устал, мне лучше отдохнуть."
+msgstr ""
+
+#: res://data/needs.json
+msgid "Слишком устал."
 msgstr ""
 
 #: res://data/news/news_coma_years.json
@@ -4751,6 +4867,7 @@ msgid "Оборудование на конец февраля\n\nМонитор
 msgstr ""
 
 #: res://data/nodes/node_job5_pc.json
+#: res://data/triggers/trigger_job5_report_back.json
 msgid "Оборудование на конец марта\n\nМониторы на рабочих местах: 62\nМониторы на складе: 18\nМониторы в ремонте: 0\nВсего: 80"
 msgstr ""
 
@@ -7709,6 +7826,7 @@ msgid "Поискать подработку"
 msgstr ""
 
 #: res://data/quests/main/main_second_day.json
+#: res://data/quests/side/side_first_job.json
 msgid "Дождаться ответа"
 msgstr ""
 

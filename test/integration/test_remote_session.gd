@@ -6,6 +6,7 @@ extends "res://test/integration/desktop_fixture.gd"
 
 func test_login_window_opens_and_lets_in_with_the_password() -> void:
 	Clock.set_time(1, 12 * 60)
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_HACKER)
 	GameState.set_flag(Programs.flag_for("passhound"))
 	var scene: PackedScene = load(Screens.DESKTOP) as PackedScene
 	var desktop: Desktop = scene.instantiate() as Desktop
@@ -52,6 +53,7 @@ func test_login_window_opens_and_lets_in_with_the_password() -> void:
 func _desktop_at_the_training_password() -> Array:
 	# Стол, учебный ПК взломан, сервер спрашивает пароль. Возвращает [стол, консоль, слово].
 	Clock.set_time(1, 12 * 60)
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_HACKER)
 	GameState.set_flag(Programs.flag_for("passhound"))
 	var scene: PackedScene = load(Screens.DESKTOP) as PackedScene
 	var desktop: Desktop = scene.instantiate() as Desktop
@@ -105,6 +107,7 @@ func test_explorer_opens_inside_the_session_and_closes_with_it() -> void:
 
 
 func test_router_has_no_graphical_session() -> void:
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_HACKER)
 	var scene: PackedScene = load(Screens.DESKTOP) as PackedScene
 	var desktop: Desktop = scene.instantiate() as Desktop
 	add_child_autofree(desktop)
@@ -182,13 +185,20 @@ func test_remote_clocks_show_the_local_time_of_the_node() -> void:
 
 # --- Проводник в трансляции: меню как в Windows ------------------------------------
 
-func _explorer_in_home() -> Array:
+## `screen` — размер экрана; без него экран прогона, а он крошечный.
+func _explorer_in_home(screen: Vector2i = Vector2i.ZERO) -> Array:
 	# Учебный ПК по логину от заказчика, трансляция, проводник в /home. [стол, проводник].
 	Effects.apply({"reveal_node": {"node": "node_training_pc", "open": ["svc_login"]}})
 	FileBrowser.clipboard = {}
 	var scene: PackedScene = load(Screens.DESKTOP) as PackedScene
 	var desktop: Desktop = scene.instantiate() as Desktop
-	add_child_autofree(desktop)
+	if screen == Vector2i.ZERO:
+		add_child_autofree(desktop)
+	else:
+		var view_port := SubViewport.new()
+		view_port.size = screen
+		add_child_autofree(view_port)
+		view_port.add_child(desktop)
 	await wait_frames(2)
 	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
 	view.submit("connect 10.0.0.7")
@@ -293,6 +303,7 @@ func test_closing_the_remote_window_mid_program_disconnects() -> void:
 	# программа обрывается вместе с соединением.
 	var setup: Array = await _explorer_in_home()
 	var desktop: Desktop = setup[0] as Desktop
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_HACKER)
 	for id: String in Programs.ids():
 		GameState.set_flag(Programs.flag_for(id))
 	Clock.configure({"real_seconds_per_minute": 4, "program_speedup": 3, "program_min_minutes": 2})
@@ -365,3 +376,89 @@ func test_copy_and_paste_inside_the_node_makes_a_copy() -> void:
 	browser.paste()
 	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/arhiv/spisok_pokupok.txt"), "копия на узле (cp)")
 	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/spisok_pokupok.txt"), "исходный на месте")
+
+
+# --- Размер окна и вопросы внутри трансляции (багрепорты 25.12.2026) ------------------
+
+## Окно трансляции — больше половины стола, у правого края, консоль видна; проводник показывает 10 строк.
+func test_remote_window_is_roomy_and_leaves_the_console_visible(
+	screen: Vector2i = use_parameters([Vector2i(1920, 1080), Vector2i(2048, 1152)])
+) -> void:
+	DesktopWindow.animate = false
+	var setup: Array = await _explorer_in_home(screen)
+	DesktopWindow.animate = true
+	var desktop: Desktop = setup[0] as Desktop
+	var session: RemoteSession = setup[2] as RemoteSession
+	var area: Vector2 = desktop.windows_area()
+	var remote: DesktopWindow = desktop.window_of("remote")
+	assert_almost_eq(remote.size.x, area.x * 0.55, 1.0)
+	assert_almost_eq(remote.size.y, area.y * 0.75, 1.0)
+	assert_almost_eq(remote.position.x + remote.size.x, area.x - HackWidgets.GAP, 1.0)
+	assert_lte(remote.position.y + remote.size.y, area.y)
+	var console: DesktopWindow = desktop.window_of("terminal")
+	assert_lte(console.position.x + console.size.x, remote.position.x, "консоль не закрыта")
+	var explorer: DesktopWindow = session.window_of("files")
+	assert_gt(explorer.size.x * explorer.size.y, session.size.x * session.size.y * 0.6, "проводник занимает большую часть")
+	var list: ItemList = explorer.find_children("*", "ItemList", true, false)[0] as ItemList
+	await wait_process_frames(2)
+	list.force_update_list_size()
+	assert_gte(list.size.y / list.get_item_rect(0).size.y, 10.0, "десять строк без прокрутки")
+
+
+## Трансляцию растянули, развернули, ужали: окна внутри держат свою долю и не теряются.
+func test_windows_inside_follow_the_session_size() -> void:
+	DesktopWindow.animate = false
+	var setup: Array = await _explorer_in_home(Vector2i(1920, 1080))
+	var remote: DesktopWindow = (setup[0] as Desktop).window_of("remote")
+	var session: RemoteSession = setup[2] as RemoteSession
+	var explorer: DesktopWindow = session.window_of("files")
+	var layer: Control = explorer.get_parent() as Control
+	var share: Vector2 = explorer.size / layer.size
+	remote.toggle_maximize()
+	await wait_process_frames(2)
+	assert_almost_eq((explorer.size / layer.size).x, share.x, 0.01)
+	assert_almost_eq((explorer.size / layer.size).y, share.y, 0.01)
+	remote.toggle_maximize()
+	remote.size = remote.minimum_window_size
+	await wait_process_frames(2)
+	assert_true(Rect2(Vector2.ZERO, layer.size).intersects(Rect2(explorer.position, explorer.size)))
+	assert_lt(explorer.position.x, layer.size.x - WindowRules.GRAB_MARGIN + 1.0, "за шапку можно взяться")
+	explorer.toggle_maximize()
+	remote.size = Vector2(700, 500)
+	await wait_process_frames(2)
+	assert_eq(explorer.size, layer.size, "развёрнутый остаётся развёрнутым")
+	DesktopWindow.animate = true
+
+
+## Текст открытого файла — в «Блокноте»; внизу проводника только его собственные сообщения.
+func test_opened_file_text_does_not_leak_into_the_status_line() -> void:
+	var setup: Array = await _explorer_in_home()
+	var browser: FileBrowser = setup[1] as FileBrowser
+	browser.act(_row(browser, "spisok_pokupok.txt"), FileBrowser.MENU_COPY)
+	assert_string_contains(browser.status_text(), "скопировано")
+	browser.act(_row(browser, "spisok_pokupok.txt"), FileBrowser.MENU_OPEN)
+	assert_eq(browser.status_text(), "")
+
+
+## Системный файл чужого ПК: вопрос внутри трансляции, в теме того ПК; ответили в консоли — он закрыт.
+func test_question_of_the_remote_pc_is_inside_the_session() -> void:
+	var setup: Array = await _admin_explorer()
+	var desktop: Desktop = setup[0] as Desktop
+	var browser: FileBrowser = setup[1] as FileBrowser
+	var session: RemoteSession = setup[2] as RemoteSession
+	browser.path = "/sys"
+	browser.refresh()
+	var row: int = range(browser.item_names().size()).filter(func(i: int) -> bool: return not browser.file_at(i).is_empty())[0]
+	var file: String = str(browser.file_at(row)["path"])
+	browser.act(row, FileBrowser.MENU_DELETE)
+	var dialog: DesktopDialog = session.find_children("*", "DesktopDialog", true, false)[0] as DesktopDialog
+	assert_eq(dialog.text(), "Вы действительно хотите удалить системный файл %s?" % FsPath.name_of(file))
+	assert_eq(dialog.window.theme_id, RemoteSession.TARGET_THEME)
+	(desktop.find_children("*", "TerminalView", true, false)[0] as TerminalView).submit("n")
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(dialog))
+	assert_true(Filesystem.for_node("node_training_pc").has_file(file))
+	browser.act(row, FileBrowser.MENU_DELETE)
+	dialog = session.find_children("*", "DesktopDialog", true, false)[0] as DesktopDialog
+	(dialog.find_child("Yes", true, false) as Button).pressed.emit()
+	assert_false(Filesystem.for_node("node_training_pc").has_file(file))

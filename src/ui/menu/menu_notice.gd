@@ -38,6 +38,17 @@ static func ask(screen: Control, text: String, yes: String, no: String, on_yes: 
 	return notice
 
 
+## Выбор из нескольких: кнопка на каждый, `on_pick(index)`. Закрыли, не выбрав, — ничего не вызвано.
+static func choose(screen: Control, text: String, options: PackedStringArray, chosen: int, on_pick: Callable) -> MenuNotice:
+	var notice := MenuNotice.new()
+	notice._label.text = text
+	for index: int in options.size():
+		notice._add_button("Option_%d" % index, options[index], on_pick.bind(index))
+	screen.add_child(notice)
+	(notice._buttons.get_child(chosen) as Button).grab_focus()
+	return notice
+
+
 func _init() -> void:
 	name = "Notice"
 	set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -9,11 +9,15 @@ extends RefCounted
 ## Вынесено из `Desktop` (технический разбор 16.11.2026).
 
 const APP_ID: String = "remote"
+## Новое окно трансляции — доля стола: внутри него чужой рабочий стол, в маленьком проводнику тесно.
+const SHARE: Vector2 = Vector2(0.55, 0.75)
+const LEAST: Vector2 = Vector2(420, 300)
 
 var _desktop: Desktop
 var _terminal: Terminal
 ## Консоль, к которой привязана трансляция: в неё уходят действия мышью.
 var _view: TerminalView
+var _dialog: DesktopDialog
 
 
 func _init(desktop: Desktop, terminal: Terminal) -> void:
@@ -37,7 +41,7 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	window.app_id = APP_ID
 	window.title = Loc.t("Удалённый сеанс - %s") % address
 	window.set_meta("node", node)
-	window.set_minimum(Vector2(420, 300))
+	window.set_minimum(LEAST)
 	window.closed.connect(func(_w: DesktopWindow) -> void:
 		# Закрыть трансляцию — отключиться от узла, как в Radmin (вердикт гейта M1, 16.11.2026).
 		# Если окно закрылось само из-за dc или обрыва, цели уже нет — второй раз не отключаемся.
@@ -53,34 +57,34 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(password: String) -> String:
 		view.submit(password)
 		return "" if not _terminal.login_pending() else Loc.t("Неверный пароль"), run_command)
-	_desktop.attach_window(window, Vector2(560, 400))
+	_desktop.attach_window(window, (_desktop.windows_area() * SHARE).max(LEAST).round())
 	return true
 
 
 ## Выполнить действие мышью как команду консоли. Возвращает последнюю строку ответа — её
 ## показывает проводник (например, «недостаточно прав»).
 func run_command(line: String) -> String:
+	var remote: DesktopWindow = _desktop.window_of(APP_ID)
+	var session: RemoteSession = remote.body.get_child(0) as RemoteSession if remote != null else null
+	# Спрашивает чужой ПК — вопрос внутри трансляции, над его проводником.
+	var explorer: DesktopWindow = session.window_of("files") if session != null else null
+	return _run(line, explorer if explorer != null else remote)
+
+
+func _run(line: String, near: Node) -> String:
 	if _view == null or not is_instance_valid(_view):
 		return ""
 	var result: TermResult = _view.submit(line)
 	if _terminal.has_question():
-		var dialog := ConfirmationDialog.new()
-		dialog.name = "RemoteConfirm"
-		dialog.dialog_text = _terminal.last_question()
-		dialog.ok_button_text = Loc.t("Да")
-		dialog.cancel_button_text = Loc.t("Нет")
-		dialog.confirmed.connect(func() -> void: _answer(dialog, "y"))
-		dialog.canceled.connect(func() -> void: _answer(dialog, "n"))
-		_desktop.add_child(dialog)
-		dialog.popup_centered()
+		_dialog = DesktopDialog.ask_command(near if near != null else _desktop, line, _terminal.last_question(),
+			func(yes: bool) -> void: _answer("y" if yes else "n"))
 		return ""
 	return result.lines[result.lines.size() - 1] if not result.lines.is_empty() else ""
 
 
-func _answer(dialog: ConfirmationDialog, answer: String) -> void:
+func _answer(answer: String) -> void:
 	if is_instance_valid(_view) and _terminal.has_question():
 		_view.submit(answer)
-	dialog.queue_free()
 
 
 ## Правая кнопка по своему столу: «Вставить» скачивает файл из буфера трансляции (как в RDP:
@@ -108,12 +112,15 @@ func drop_file(data: Dictionary) -> void:
 	if _terminal.session.target_id() != str(data.get("node", "")):
 		return
 	# Брошенный на стол файл ложится на стол — в папку рабочего стола, а не в «Загрузки».
-	run_command("get \"%s\" %s/" % [str(data["remote_file"]), Terminal.DESKTOP_DIR])
+	_run("get \"%s\" %s/" % [str(data["remote_file"]), Terminal.DESKTOP_DIR], _desktop.window_of(APP_ID))
 
 
 ## После каждой команды окно сверяется с консолью: вошли — стол цели, отменили вход или
 ## отключились — окно закрыто, файлы поменялись — список перечитан.
 func sync() -> void:
+	# На вопрос ответили в консоли — окошко уже ни о чём не спрашивает.
+	if is_instance_valid(_dialog) and not _terminal.has_question():
+		_dialog.answer(false)
 	var window: DesktopWindow = _desktop.window_of(APP_ID)
 	if window == null or _terminal.login_pending():
 		return

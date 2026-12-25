@@ -46,7 +46,7 @@ docs/            — дизайн-документы (.gdignore — Godot их �
 ideas/           — входящие идеи (.gdignore)
 src/
   autoload/      — синглтоны: GameState, EventBus, Clock, Rng, HeatManager, HackManager, StoryEngine (квесты и триггеры, docs/tech/story-engine.md), NewsManager, SaveManager
-                   плюс инфраструктурные (не игровые системы): WindowGuard — пропорции окна, UiSound — щелчок на все кнопки
+                   плюс инфраструктурные (не игровые системы): WindowGuard — пропорции окна, UiSound — щелчок на все кнопки, TextMenus — меню правой кнопки у полей ввода
   core/          — общая логика: Conditions, Effects, DataLoader, Validator
   systems/       — игровые системы (чистая логика): terminal, filesystem, network, puzzles, economy, needs, heat
   ui/            — сцены и скрипты интерфейса: desktop, windows, apps
@@ -77,6 +77,9 @@ tools/           — скрипты: валидатор данных, отчёт
 - **Во время работы и перед коммитом — только группы того, что менял** (субагентам — тоже, назови им группу в задании).
   **Весь набор — `python tools/run_tests.py all` — один раз перед пушем или слиянием.** Правил общее для всех (`GameState`,
   `EventBus`, `Clock`, `Conditions`, `Effects`) — тоже `all`.
+- **Проверочный запуск с окном — только `python tools/shot.py res://tools/<сцена>.tscn -- <аргументы>`**, своего `godot --path …`
+  не писать: разработчик в это время играет. Скрипт запускает игру без звука, на невидимом столе и со своей папкой данных
+  (25.12.2026 звук моей копии он принял за баг). Тесты идут с `--headless`, там звука и окна нет.
 - Новый файл теста сразу впиши в `test/groups.json`, иначе прогон красный. На стыке механик — в две группы.
 - Любая новая логика в `systems/` или `core/` — с unit-тестами.
 - Исправляешь баг — сначала тест, который его воспроизводит. Разработчик сообщает о баге снимком по F9: бери **последнюю** папку в `bugreports/` (`session.log`, `state.json`, `screenshot.png`, `note.txt`).

@@ -49,6 +49,7 @@ const BUSY_TEXT: String = "терминал занят"
 const VAR_OS: String = "pc.os"
 const OS_OLD: String = "old"
 const OS_NORMAL: String = "normal"
+const OS_HACKER: String = "hacker"
 
 ## Время прошло само (часы идут в реальном времени), и с сеансом что-то случилось: трейс
 ## перевалил за половину, дошёл до конца, узел ушёл из сети. Окно печатает строки и
@@ -422,6 +423,12 @@ func _dispatch(text: String, confirmed: bool, result: TermResult) -> TermResult:
 		result.add(Loc.t("вход не выполнен"))
 		return result
 
+	# Команды и программы, которых в этой системе нет, — как любое неизвестное слово.
+	var known: bool = TerminalHelp.COMMANDS.has(command) or Programs.is_program(command)
+	if known and not TerminalHelp.is_available(command) and not (Programs.runs_here() and Programs.is_program(command)):
+		result.add(Loc.t("команда не найдена: %s") % words[0])
+		return result
+
 	match command:
 		"pwd": _files.pwd(result)
 		"ls": _files.ls(args, result)
@@ -445,11 +452,7 @@ func _dispatch(text: String, confirmed: bool, result: TermResult) -> TermResult:
 		"clear": result.clear_screen = true
 		"history": _show_history(result)
 		"reboot": _reboot(result)
-		"decrypt":
-			if Gates.is_open(Gates.AUTOCRACK):
-				_decrypt(args, result)
-			else:
-				result.add(Loc.t("команда не найдена: %s") % words[0])
+		"decrypt": _decrypt(args, result)
 		_:
 			if Programs.is_program(command):
 				_programs.launch(command, args, result)

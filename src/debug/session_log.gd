@@ -26,7 +26,8 @@ var _catcher: RefCounted
 
 
 func _ready() -> void:
-	if OS.is_debug_build() and DisplayServer.get_name() != "headless":
+	# Проверочный запуск (tools/shot.py) идёт рядом с игрой разработчика: его журнал среди настоящих сессий сбивал бы.
+	if OS.is_debug_build() and DisplayServer.get_name() != "headless" and not OS.has_environment("VN_QUIET_RUN"):
 		begin(_pick_base_dir())
 
 

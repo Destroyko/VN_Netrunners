@@ -68,10 +68,17 @@ func open_defense(node: String) -> DesktopWindow:
 	return window
 
 
-## Обычная ОС: карты нет, новое окно трансляции встаёт рядом с консолью, а не поверх неё.
+## Новое окно трансляции — у правого края. На обычной ОС карты нет: консоль отъезжает влево и сужается,
+## чтобы окна друг друга не закрывали. На хакерской трансляция ложится поверх карты.
 func place_remote() -> void:
+	var remote: DesktopWindow = _desktop.window_of(RemoteWindows.APP_ID)
+	var want: Vector2 = remote.size
 	if not _has_map():
-		arrange()
+		arrange(want.x)
+	var area: Vector2 = _desktop.windows_area()
+	# `arrange` мог урезать высоту под место ниже верха консоли: трансляции важнее высота.
+	remote.size.y = minf(want.y, area.y - GAP * 2.0)
+	remote.position = Vector2(maxf(remote.position.x, area.x - remote.size.x - GAP), clampf(remote.position.y, GAP, maxf(area.y - remote.size.y - GAP, GAP)))
 
 
 func _has_map() -> bool:
@@ -79,7 +86,8 @@ func _has_map() -> bool:
 
 
 ## Консоль слева, справа от неё колонка: карта (на обычной ОС — трансляция) сверху, «Защита узла» под ней.
-func arrange() -> void:
+## `least` — ширина, которую трансляции уступает консоль; 0 — не уже минимума окна.
+func arrange(least: float = 0.0) -> void:
 	var console: DesktopWindow = _desktop.window_of("terminal")
 	var top: DesktopWindow = _desktop.window_of("map" if _has_map() else RemoteWindows.APP_ID)
 	var defense: DesktopWindow = _desktop.window_of(DEFENSE_APP)
@@ -97,7 +105,8 @@ func arrange() -> void:
 			column.append(window)
 			sizes.append(Rect2(Vector2.ZERO, window.size).merge(Rect2(Vector2.ZERO, window.get_combined_minimum_size())))
 	# Трансляция уже своего минимума не бывает — под неё консоль при нехватке места сужается.
-	var least: float = top.get_combined_minimum_size().x if top != null and not _has_map() else 0.0
+	if top != null and not _has_map():
+		least = maxf(least, top.get_combined_minimum_size().x)
 	var plan: Dictionary = layout(area, Rect2(console.position, console.size), sizes, least, console.get_combined_minimum_size().x)
 	console.position.x = float(plan["console_x"])
 	console.size.x = float(plan["console_width"])
@@ -126,10 +135,15 @@ static func layout(
 		console_width = minf(console_width, maxf(area.x - console_x - least - GAP * 2.0, console_least))
 	var x: float = console_x + console_width + GAP
 	var width: float = maxf(minf(want, area.x - x - GAP), 1.0)
-	var y: float = console.position.y
-	var column: Array[Rect2] = []
+	# Не помещается ниже верха консоли — колонка начинается выше, а если мала вся высота, уступает верхнее окно.
+	var total: float = GAP * float(maxi(sizes.size() - 1, 0))
 	for size: Rect2 in sizes:
-		var height: float = clampf(size.size.y, 1.0, maxf(1.0, area.y - y - GAP))
+		total += size.size.y
+	var spare: float = area.y - GAP * 2.0 - total
+	var y: float = maxf(GAP, minf(console.position.y, GAP + spare))
+	var column: Array[Rect2] = []
+	for i: int in sizes.size():
+		var height: float = maxf(1.0, sizes[i].size.y + (minf(spare, 0.0) if i == 0 else 0.0))
 		column.append(Rect2(Vector2(x, y), Vector2(width, height)))
 		y += height + GAP
 	return {"console_x": console_x, "console_width": console_width, "column": column}

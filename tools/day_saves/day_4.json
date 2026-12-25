@@ -4,14 +4,14 @@
 		"day": 4.0,
 		"minute": 480.0,
 		"money": 280.0,
-		"saved_at": 1798147361.0,
+		"saved_at": 1798202381.0,
 		"slot": "day_4"
 	},
 	"rng": {
 		"seed": 20260404.0,
 		"state": "2489168245598509431",
 		"streams": {
-			"typing_sound": "-7943143862123658458"
+			"typing_sound": "-2168462430223871498"
 		}
 	},
 	"state": {
@@ -23,13 +23,13 @@
 					"amount": 60.0,
 					"day": 3.0,
 					"label": "Перевод",
-					"minute": 594.0
+					"minute": 624.0
 				},
 				{
 					"amount": 70.0,
 					"day": 3.0,
 					"label": "Перевод",
-					"minute": 630.0
+					"minute": 660.0
 				}
 			],
 			"orders": []
@@ -155,6 +155,7 @@
 			"quest.main_second_day.slept": true,
 			"quest.main_settling.slept": true,
 			"quest.side_first_job.accepted": true,
+			"quest.side_first_job.hired": true,
 			"quest.side_first_job.offered": true,
 			"quest.side_first_job.replies_in": true,
 			"quest.side_job_1.done": true,
@@ -224,7 +225,7 @@
 				{
 					"day": 3.0,
 					"id": "mail_job_hired",
-					"minute": 540.0,
+					"minute": 550.0,
 					"read": false,
 					"reply": "",
 					"uid": "mail_job_hired#6@d3"
@@ -232,7 +233,7 @@
 				{
 					"day": 3.0,
 					"id": "mail_job_1",
-					"minute": 545.0,
+					"minute": 573.0,
 					"read": true,
 					"reply": "",
 					"uid": "mail_job_1#7@d3"
@@ -240,7 +241,7 @@
 				{
 					"day": 3.0,
 					"id": "mail_job_1_done",
-					"minute": 594.0,
+					"minute": 624.0,
 					"read": false,
 					"reply": "",
 					"uid": "mail_job_1_done#8@d3"
@@ -248,7 +249,7 @@
 				{
 					"day": 3.0,
 					"id": "mail_job_2",
-					"minute": 609.0,
+					"minute": 639.0,
 					"read": true,
 					"reply": "",
 					"uid": "mail_job_2#9@d3"
@@ -256,7 +257,7 @@
 				{
 					"day": 3.0,
 					"id": "mail_job_2_done",
-					"minute": 630.0,
+					"minute": 660.0,
 					"read": false,
 					"reply": "",
 					"uid": "mail_job_2_done#10@d3"
@@ -265,6 +266,7 @@
 			"next_uid": 11.0,
 			"sent": [
 				{
+					"answers": "mail_job_offer#5@d3",
 					"body": "Здравствуйте! Спасибо, мне подходит. Могу начать прямо сегодня.",
 					"day": 3.0,
 					"file_ids": [],
@@ -274,20 +276,22 @@
 					"to": "hr@pinegate.com"
 				},
 				{
+					"answers": "",
 					"body": "",
 					"day": 3.0,
 					"file_ids": [],
 					"files": [],
-					"minute": 594.0,
+					"minute": 624.0,
 					"subject": "Готово",
 					"to": "maxmiller@pinegate.com"
 				},
 				{
+					"answers": "",
 					"body": "",
 					"day": 3.0,
 					"file_ids": [],
 					"files": [],
-					"minute": 630.0,
+					"minute": 660.0,
 					"subject": "Готово",
 					"to": "maxmiller@pinegate.com"
 				}
@@ -1537,7 +1541,7 @@
 					"minute": 480.0,
 					"name": "Макс",
 					"speaker": "hero",
-					"text": "Только вот думаю, что мне в резюме писать… Я же не могу отправить им пустое резюме."
+					"text": "Только вот думаю, что мне в резюме писать… Не отправлять же им пустой лист."
 				},
 				{
 					"choice": false,
@@ -1602,7 +1606,7 @@
 					"minute": 480.0,
 					"name": "Мама",
 					"speaker": "mother",
-					"text": "Вечером бы учился, а днём мог бы работать."
+					"text": "Днём работаешь, а вечером можно на занятия сходить."
 				},
 				{
 					"choice": false,
@@ -1947,7 +1951,7 @@
 					"minute": 480.0,
 					"name": "Макс",
 					"speaker": "hero",
-					"text": "Надеюсь. Ладно, воспользуюсь твоим предложением и пойду искать. И спасибо за кофе."
+					"text": "Надеюсь. Ладно, не буду тебя отвлекать. И спасибо за кофе."
 				},
 				{
 					"choice": false,
@@ -2020,7 +2024,7 @@
 					"minute": 480.0,
 					"name": "Макс",
 					"speaker": "hero",
-					"text": "Так, вакансии… «Требуется сотрудник с опытом в торговле от трёх лет»."
+					"text": "Так, вакансии…"
 				},
 				{
 					"choice": false,
@@ -2028,7 +2032,15 @@
 					"minute": 480.0,
 					"name": "Макс",
 					"speaker": "hero",
-					"text": "«Молодой дружный коллектив ищет перспективных и целеустремлённых новичков, опыт от пяти лет»."
+					"text": "«…требуется сотрудник с опытом в торговле от трёх лет…»"
+				},
+				{
+					"choice": false,
+					"day": 2.0,
+					"minute": 480.0,
+					"name": "Макс",
+					"speaker": "hero",
+					"text": "«…молодой дружный коллектив ищет перспективных и целеустремлённых новичков, опыт от пяти лет…»"
 				},
 				{
 					"choice": false,
@@ -2076,7 +2088,7 @@
 					"minute": 480.0,
 					"name": "Макс",
 					"speaker": "hero",
-					"text": "«Стрессоустойчивый»."
+					"text": "«…стрессоустойчивый…»"
 				},
 				{
 					"choice": false,
@@ -2108,7 +2120,7 @@
 					"minute": 480.0,
 					"name": "Макс",
 					"speaker": "hero",
-					"text": "«Если в работе был перерыв, расскажите, чем вы занимались»."
+					"text": "«…если в работе был перерыв, расскажите, чем вы занимались…»"
 				},
 				{
 					"choice": false,
@@ -2304,7 +2316,7 @@
 				{
 					"choice": false,
 					"day": 3.0,
-					"minute": 571.0,
+					"minute": 601.0,
 					"name": "Макс",
 					"speaker": "hero",
 					"text": "Ого, настоящий чужой рабочий стол. Как-то непривычно."
@@ -2312,7 +2324,7 @@
 				{
 					"choice": false,
 					"day": 3.0,
-					"minute": 594.0,
+					"minute": 624.0,
 					"name": "Макс",
 					"speaker": "hero",
 					"text": "Вроде всё, файлы у обоих на месте. Теперь надо ответить Максу."
@@ -2320,7 +2332,7 @@
 				{
 					"choice": false,
 					"day": 3.0,
-					"minute": 630.0,
+					"minute": 660.0,
 					"name": "Макс",
 					"speaker": "hero",
 					"text": "Вчера сидел, думал, что мне в резюме писать. А сегодня уже зарплату получил."

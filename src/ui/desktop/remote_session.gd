@@ -8,8 +8,12 @@ extends Control
 ## Правил здесь нет: пароль уходит в терминал (`submit`), файлы читает `FileBrowser`, а что разрешено
 ## (фаервол, права, трейс) решают системы — одинаково для мыши и для консоли.
 
-const TASKBAR_HEIGHT: float = 26.0
-const ICON_SIZE: Vector2 = Vector2(84, 68)
+## Чужой стол чуть мельче своего: видно, что это экран другого ПК, и места больше (25.12.2026).
+const UI_SCALE: float = 0.85
+## Текст файла в «Блокноте» читают — он почти обычного размера.
+const READING_SCALE: float = 0.93
+const TASKBAR_HEIGHT: float = 26.0 * UI_SCALE
+const ICON_SIZE: Vector2 = Vector2(84, 68) * UI_SCALE
 const APP_TITLES: Dictionary = {"files": "Проводник", "viewer": "Блокнот"}
 ## У цели обычная ОС: окна и панель трансляции — в стандартной теме (docs/art/themes.md).
 const TARGET_THEME: String = "standard"
@@ -27,6 +31,8 @@ var _lock: LoginForm
 var _desktop: Control
 var _windows: Control
 var _clock: Label
+## Размер слоя окон до последней перемены: окна внутри держат свою долю экрана.
+var _windows_size: Vector2 = Vector2.ZERO
 
 
 ## `submit(password) -> String` — войти: пусто — вошли, иначе текст ошибки.
@@ -105,14 +111,14 @@ func unlock() -> void:
 		icon.text = Loc.t(str(APP_TITLES.get(str(app), app)))
 		icon.custom_minimum_size = ICON_SIZE
 		icon.focus_mode = Control.FOCUS_NONE
-		icon.theme = GameTheme.build(TARGET_THEME)
+		icon.theme = GameTheme.scaled(TARGET_THEME, UI_SCALE)
 		icon.theme_type_variation = "FlatButton"
 		icon.icon = GameTheme.desk_icon("files" if str(app) == "files" else "file", TARGET_THEME)
 		icon.expand_icon = true
 		icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		icon.add_theme_constant_override("icon_max_width", 34)
-		icon.add_theme_font_size_override("font_size", 13)
+		icon.add_theme_constant_override("icon_max_width", roundi(34 * UI_SCALE))
+		icon.add_theme_font_size_override("font_size", roundi(13 * UI_SCALE))
 		for role: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 			icon.add_theme_color_override(role, GameTheme.color("desk_text", TARGET_THEME))
 		icon.pressed.connect(open_app.bind(str(app)))
@@ -123,6 +129,7 @@ func unlock() -> void:
 	_windows.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_windows.offset_bottom = -TASKBAR_HEIGHT
 	_windows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_windows.resized.connect(_on_windows_resized)
 	_desktop.add_child(_windows)
 
 	var bar := PanelContainer.new()
@@ -135,7 +142,7 @@ func unlock() -> void:
 	bar_style.content_margin_left = 4
 	bar_style.content_margin_right = 4
 	bar.add_theme_stylebox_override("panel", bar_style)
-	bar.theme = GameTheme.build(TARGET_THEME)
+	bar.theme = GameTheme.scaled(TARGET_THEME, UI_SCALE)
 	_desktop.add_child(bar)
 	var row := HBoxContainer.new()
 	bar.add_child(row)
@@ -158,6 +165,7 @@ func open_app(app: String) -> DesktopWindow:
 	window.app_id = app
 	window.title = Loc.t(str(APP_TITLES.get(app, app)))
 	window.theme_id = TARGET_THEME
+	window.ui_scale = UI_SCALE
 	window.icon_id = "files" if app == "files" else ""
 	window.set_minimum(Vector2(220, 160))
 	window.focus_requested.connect(func(w: DesktopWindow) -> void: w.move_to_front())
@@ -168,10 +176,28 @@ func open_app(app: String) -> DesktopWindow:
 		browser.file_opened.connect(open_file)
 		browser.setup(terminal, node_id)
 		window.body.add_child(browser)
-	var area: Vector2 = _windows.size if _windows.size != Vector2.ZERO else Vector2(480, 300)
-	window.size = Vector2(minf(320.0, area.x - 16.0), minf(230.0, area.y - 16.0))
-	window.position = Vector2(ICON_SIZE.x + 16.0, 8.0)
+	_place(window, Vector2(ICON_SIZE.x + 16.0, 8.0))
 	return window
+
+
+## Новое окно занимает стол цели от `at` почти до краёв; справа и снизу остаётся полоска обоев.
+func _place(window: DesktopWindow, at: Vector2) -> void:
+	var area: Vector2 = _windows.size if _windows.size != Vector2.ZERO else Vector2(480, 300)
+	window.position = at
+	window.size = (area - at - Vector2(16, 16)).max(window.smallest_size())
+
+
+func _on_windows_resized() -> void:
+	for window: DesktopWindow in app_windows():
+		window.follow_area(_windows_size, _windows.size)
+	_windows_size = _windows.size
+
+
+func window_of(app: String) -> DesktopWindow:
+	for window: DesktopWindow in app_windows():
+		if window.app_id == app:
+			return window
+	return null
 
 
 ## Показать файл узла в «Блокноте» внутри трансляции. Двоичный файл — без текста, как в жизни.
@@ -184,16 +210,18 @@ func open_file(file_path: String) -> DesktopWindow:
 		window = DesktopWindow.new()
 		window.app_id = "viewer"
 		window.theme_id = TARGET_THEME
+		window.ui_scale = UI_SCALE
 		window.set_minimum(Vector2(220, 140))
 		window.focus_requested.connect(func(w: DesktopWindow) -> void: w.move_to_front())
 		_windows.add_child(window)
 		var text := TextEdit.new()
 		text.editable = false
+		text.add_theme_font_size_override("font_size", GameTheme.scaled_font(READING_SCALE))
 		text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		window.body.add_child(text)
-		window.size = Vector2(300, 200)
-		window.position = Vector2(ICON_SIZE.x + 40.0, 40.0)
+		# Ниже шапки проводника и его пути: видно, откуда открыт файл.
+		_place(window, Vector2(ICON_SIZE.x + 64.0, 96.0))
 	window.title = Loc.t("Блокнот - %s") % FsPath.name_of(file_path)
 	var data: Dictionary = Filesystem.for_node(node_id).file_data(file_path)
 	(window.body.get_child(0) as TextEdit).text = str(data.get("text", Loc.t("(двоичный файл)")))

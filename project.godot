@@ -50,6 +50,8 @@ AmbientSound="*res://src/autoload/ambient_sound.gd"
 TraceOverlay="*res://src/ui/trace/trace_overlay.gd"
 ; Инфраструктура, а не игровая система: держит пропорции окна при ручном ресайзе.
 WindowGuard="*res://src/autoload/window_guard.gd"
+; Меню правой кнопки у полей ввода — на языке игры.
+TextMenus="*res://src/autoload/text_menus.gd"
 ; Инструмент разработки: журнал сессии и снимок «здесь баг» по F9 (docs/tech/testing.md).
 SessionLog="*res://src/debug/session_log.gd"
 

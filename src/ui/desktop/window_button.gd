@@ -9,6 +9,10 @@ enum Kind { MINIMIZE, MAXIMIZE, RESTORE, CLOSE }
 const GLYPH: float = 10.0
 const LINE: float = 1.5
 
+var glyph: float = GLYPH:
+	set(value):
+		glyph = value
+		queue_redraw()
 var kind: Kind = Kind.CLOSE:
 	set(value):
 		kind = value
@@ -27,15 +31,15 @@ func _init() -> void:
 func _draw() -> void:
 	var color: Color = glyph_hover_color if is_hovered() or button_pressed else glyph_color
 	var c: Vector2 = (size / 2.0).round()
-	var h: float = GLYPH / 2.0
+	var h: float = glyph / 2.0
 	match kind:
 		Kind.MINIMIZE:
 			draw_line(c + Vector2(-h, 0.5), c + Vector2(h, 0.5), color, LINE, true)
 		Kind.MAXIMIZE:
-			draw_rect(Rect2(c - Vector2(h, h), Vector2(GLYPH, GLYPH)), color, false, LINE, true)
+			draw_rect(Rect2(c - Vector2(h, h), Vector2(glyph, glyph)), color, false, LINE, true)
 		Kind.RESTORE:
 			# Два окна друг за другом: заднее — только видимые края.
-			var small: float = GLYPH - 3.0
+			var small: float = glyph - 3.0
 			var front := Rect2(c + Vector2(-h, -h + 3.0), Vector2(small, small))
 			draw_rect(front, color, false, LINE, true)
 			var top_left: Vector2 = c + Vector2(-h + 3.0, -h)

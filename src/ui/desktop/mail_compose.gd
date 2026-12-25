@@ -12,6 +12,8 @@ var _subject: LineEdit
 var _attached: ItemList
 var _picker: HomeFilePicker
 var _files: PackedStringArray = []
+## uid письма, на которое отвечаем; "" — новое письмо.
+var _answers: String = ""
 var _body: TextEdit
 var _status: Label
 
@@ -88,6 +90,7 @@ func reset() -> void:
 	for address: String in Mailbox.contacts():
 		_to.add_item(address)
 	_files.clear()
+	_answers = ""
 	_attached.clear()
 	_show_picker(false)
 	_subject.text = ""
@@ -103,9 +106,10 @@ func _show_picker(on: bool) -> void:
 
 ## Ответ на письмо: адресат и тема уже заполнены. Отправитель письма снова в адресной книге,
 ## даже если его оттуда убрали, — отвечаешь же на его письмо.
-func prefill(to: String, subject: String) -> void:
+func prefill(to: String, subject: String, answers: String = "") -> void:
 	Mailbox.learn_contact(to)
 	reset()
+	_answers = answers
 	pick(to)
 	_subject.text = subject
 
@@ -155,7 +159,7 @@ func _on_send() -> void:
 	if _to.selected < 0:
 		_status.text = Loc.t("Выберите адресата")
 		return
-	if Mailbox.send(_to.get_item_text(_to.selected), _subject.text, _body.text, _files):
+	if Mailbox.send(_to.get_item_text(_to.selected), _subject.text, _body.text, _files, _answers):
 		_status.text = Loc.t("Отправлено")
 		closed.emit()
 	else:

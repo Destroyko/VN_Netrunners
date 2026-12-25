@@ -86,8 +86,13 @@ static func requirements_met(id: String) -> bool:
 	return not required.is_empty() and Conditions.check_all(required)
 
 
+## Программы взлома и команды разведки есть только на хакерской ОС.
+static func runs_here() -> bool:
+	return str(GameState.get_var_or(Terminal.VAR_OS, Terminal.OS_NORMAL)) == Terminal.OS_HACKER
+
+
 static func is_installed(id: String) -> bool:
-	return is_program(id) and (is_granted(id) or requirements_met(id))
+	return runs_here() and is_program(id) and (is_granted(id) or requirements_met(id))
 
 
 static func installed() -> PackedStringArray:

@@ -430,6 +430,36 @@ func open_editor(request: Dictionary, view: TerminalView) -> DesktopWindow:
 	return window
 
 
+## Прочитать текст, которого нет на диске (вложение письма): «Блокнот» без правки и сохранения.
+## `source` — откуда он: файлы с одним именем приходят в разных письмах.
+func open_text(file_name: String, source: String, text: String) -> DesktopWindow:
+	var window: DesktopWindow = window_of("reader")
+	if window == null:
+		window = DesktopWindow.new()
+		window.app_id = "reader"
+		window.set_minimum(Vector2(360, 260))
+		attach_window(window, Vector2(520, 380))
+	else:
+		window.body.get_child(0).free()
+		if window.is_minimized:
+			window.restore()
+		focus(window)
+	window.title = Loc.t("Блокнот - %s") % file_name
+	var reader := FileEditor.new()
+	reader.setup({"path": Loc.t("Вложение: ") + source, "text": text, "read_only": true})
+	window.body.add_child(reader)
+	_sync_taskbar()
+	return window
+
+
+## Показать файл в «Файлах»: его папка, строка выделена.
+func show_file(path: String) -> void:
+	open_files(FsPath.parent(path))
+	var window: DesktopWindow = window_of("files")
+	if window != null:
+		(window.body.get_child(0) as HomeFiles).browser.select_file(path)
+
+
 ## Открыть «Файлы» на папке `path`.
 func open_files(path: String) -> void:
 	var window: DesktopWindow = open_app("files")
@@ -554,7 +584,7 @@ func attach_window(window: DesktopWindow, size: Vector2) -> void:
 	window.state_changed.connect(func(_w: DesktopWindow) -> void: _sync_taskbar())
 	_windows.add_child(window)
 	window.size = size
-	window.position = WindowRules.cascade(_opened_count, window.size, _windows.size)
+	window.position = WindowRules.cascade(_opened_count, window.size, windows_area())
 	_open[window.app_id] = window
 	_opened_count += 1
 	focus(window)
@@ -582,6 +612,8 @@ func _make_content(app_id: String) -> Control:
 	if app_id == "mail":
 		var mail := MailApp.new()
 		mail.note_requested.connect(open_note)
+		mail.text_requested.connect(open_text)
+		mail.file_requested.connect(show_file)
 		return mail
 	if app_id == "notes":
 		return NotesApp.new()
@@ -617,6 +649,14 @@ func focus(window: DesktopWindow) -> void:
 		if view != null:
 			view.focus_entry.call_deferred()
 	_sync_taskbar()
+
+
+## Место под окна; пока стол не разложен, это весь экран без панели задач.
+func windows_area() -> Vector2:
+	var area: Vector2 = _windows.size
+	if area.x < WindowRules.SMALLEST_AREA.x or area.y < WindowRules.SMALLEST_AREA.y:
+		area = get_viewport_rect().size - Vector2(0, _taskbar.custom_minimum_size.y)
+	return area
 
 
 func open_windows() -> Array[DesktopWindow]:

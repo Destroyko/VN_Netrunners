@@ -9,6 +9,8 @@ var last: TermResult
 
 func before_each() -> void:
 	GameState.reset()
+	# Терминал целиком: разведка и программы есть только на хакерской ОС.
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_HACKER)
 	# Полдень первого дня: офис (8–18) в сети, вечерний ПК мужа (18–23:30) — нет.
 	Clock.set_time(1, 12 * 60)
 	t = Terminal.new()

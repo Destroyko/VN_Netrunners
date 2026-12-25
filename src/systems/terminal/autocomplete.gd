@@ -53,6 +53,8 @@ static func _candidates(
 		return _paths(partial, terminal, command == "put" and index == 1)
 	if ADDRESS_COMMANDS.has(command):
 		return _addresses(terminal)
+	if not TerminalHelp.is_available(command) and not Programs.runs_here():
+		return PackedStringArray()
 	if command == "run" and index == 1:
 		return Programs.installed()
 	if command == "run" or Programs.is_program(command):
@@ -63,7 +65,8 @@ static func _candidates(
 static func _command_names(terminal: Terminal) -> PackedStringArray:
 	var names: PackedStringArray = []
 	for name: String in TerminalHelp.COMMANDS.keys():
-		names.append(name)
+		if TerminalHelp.is_available(name):
+			names.append(name)
 	names.append_array(Programs.installed())
 	return names
 

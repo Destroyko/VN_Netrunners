@@ -32,7 +32,11 @@ func setup(request: Dictionary) -> void:
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_text.add_theme_font_override("font", GameTheme.font("mono"))
+	_text.editable = not bool(request.get("read_only", false))
 	add_child(_text)
+	# Вложение письма только читают: сохранять нечего, закрывают крестиком.
+	if not _text.editable:
+		return
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	add_child(row)

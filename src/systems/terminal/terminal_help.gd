@@ -30,8 +30,20 @@ const COMMANDS: Dictionary = {
 	"help": ["help [команда]", "список команд или подробности по одной"],
 }
 
+## Что есть на обычной ОС. Список разрешающий: новая команда по умолчанию — только на хакерской.
+## Программ взлома (`Programs`) на обычной нет никаких.
+const NORMAL_COMMANDS: PackedStringArray = ["pwd", "ls", "cd", "cat", "cp", "get", "put", "mv", "edit", "rm", "mkdir",
+	"connect", "dc", "reboot", "decrypt", "history", "clear", "help"]
+
 ## Ширина столбца команд в таблице `help` (вычитка 01.12.2026: таблицей, как `progs`).
 const WIDTHS: Array[int] = [10]
+
+
+## Есть ли команда в этой системе. Нет — терминал отвечает «команда не найдена», в `help` и по Tab её не видно.
+static func is_available(name: String) -> bool:
+	if name == "decrypt" and not Gates.is_open(Gates.AUTOCRACK):
+		return false
+	return COMMANDS.has(name) and (NORMAL_COMMANDS.has(name) or Programs.runs_here())
 
 
 static func show(args: PackedStringArray, result: TermResult) -> void:
@@ -39,17 +51,17 @@ static func show(args: PackedStringArray, result: TermResult) -> void:
 		# Программы в общий список не входят: их показывает `progs`, а `help <программа>` работает.
 		result.add_as(TermTable.row([Loc.t("КОМАНДА"), Loc.t("ОПИСАНИЕ")], WIDTHS), "dim")
 		for name: String in COMMANDS.keys():
-			if name == "decrypt" and not Gates.is_open(Gates.AUTOCRACK):
+			if not is_available(name):
 				continue
 			result.add(TermTable.row([name, Loc.t(str((COMMANDS[name] as Array)[1]))], WIDTHS))
 		return
 
 	var name: String = args[0].to_lower()
-	if COMMANDS.has(name) and not (name == "decrypt" and not Gates.is_open(Gates.AUTOCRACK)):
+	if is_available(name):
 		var entry: Array = COMMANDS[name] as Array
 		result.add(Loc.t(str(entry[0])))
 		result.add(Loc.t(str(entry[1])))
-	elif Programs.is_program(name):
+	elif Programs.runs_here() and Programs.is_program(name):
 		result.add(Loc.t("%s [порт]") % name)
 		result.add(Programs.about(name))
 	else:

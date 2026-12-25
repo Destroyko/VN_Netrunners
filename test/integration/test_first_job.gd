@@ -2,6 +2,9 @@ extends "res://test/unit/terminal_fixture.gd"
 ## Первая подработка: письмо о работе, шесть заказов подряд через настоящий терминал и почту
 ## (docs/story/side-quests/first-job.md).
 
+## Паузы приёма на работу: сколько Макс молчит после согласия и сколько потом до первой заявки.
+const HIRED_MINUTES: int = 10
+const ORDER_MINUTES: int = 23
 const MAX: String = "maxmiller@pinegate.com"
 const LAPTOP: String = "203.0.113.61"
 const STRANGER: String = "198.51.100.77"
@@ -48,7 +51,8 @@ func _start_job_chain() -> void:
 	_start_week()
 	_read_all_mail()
 	Mailbox.reply(str(Mailbox.latest("mail_job_offer")["uid"]), "accept")
-	Clock.advance(5)
+	Clock.advance(HIRED_MINUTES)
+	Clock.advance(ORDER_MINUTES)
 	_read_all_mail()
 
 
@@ -132,13 +136,69 @@ func test_offer_reply_and_first_order() -> void:
 	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Ответить на письмо")
 	assert_false(GameState.has_flag("gate.notes"))
 	Mailbox.reply(str(Mailbox.latest("mail_job_offer")["uid"]), "accept")
+	assert_eq(_inbox_ids()[0], "mail_job_offer", "живой человек отвечает не мгновенно")
+	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Дождаться ответа")
+	assert_false(GameState.has_flag("gate.notes"))
+	Clock.advance(HIRED_MINUTES)
 	assert_eq(_inbox_ids()[0], "mail_job_hired")
 	assert_true(GameState.has_flag("gate.notes"), "справочник — вместе с письмом Макса")
 	assert_eq(Notes.known().size(), 4)
+	assert_eq(str(Planner.current_steps("side_first_job")[0]["text"]), "Первая заявка придёт скоро")
+	Clock.advance(ORDER_MINUTES - 1)
 	assert_false(Quests.is_active("side_job_1"), "не мгновенно")
-	Clock.advance(5)
+	Clock.advance(1)
 	assert_eq(GameState.get_quest_stage("side_job_1"), "mail", "сначала — проверить почту")
 	assert_false(Mailbox.contacts().has("hr@pinegate.com"))
+
+
+func _accept() -> void:
+	_start_week()
+	_read_all_mail()
+	Mailbox.reply(str(Mailbox.latest("mail_job_offer")["uid"]), "accept")
+
+
+## Отсчёт — в настоящих секундах игры: 40 до ответа, 90 до заявки; в меню паузы он стоит.
+func test_pauses_run_in_real_seconds_and_stop_in_the_menu() -> void:
+	_accept()
+	Clock.start()
+	Clock.pause("pause_menu")
+	Clock.tick(300.0)
+	assert_eq(_inbox_ids()[0], "mail_job_offer", "в меню отсчёт стоит")
+	Clock.resume("pause_menu")
+	Clock.tick(36.0)
+	assert_eq(_inbox_ids()[0], "mail_job_offer")
+	Clock.tick(4.0)
+	assert_eq(_inbox_ids()[0], "mail_job_hired")
+	Clock.tick(88.0)
+	assert_false(Quests.is_active("side_job_1"))
+	Clock.tick(4.0)
+	assert_eq(_inbox_ids()[0], "mail_job_1")
+	Clock.stop()
+
+
+func test_answer_survives_save_and_load() -> void:
+	_accept()
+	Clock.advance(4)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_dict()))
+	GameState.reset()
+	GameState.from_dict(data)
+	Clock.advance(HIRED_MINUTES - 5)
+	assert_eq(_inbox_ids()[0], "mail_job_offer")
+	Clock.advance(1)
+	assert_eq(_inbox_ids()[0], "mail_job_hired")
+	Clock.advance(ORDER_MINUTES)
+	assert_eq(_inbox_ids().slice(0, 2), ["mail_job_1", "mail_job_hired"], "каждое письмо по одному разу")
+
+
+## «Подождать» кончается на письме; за время сна приходят оба, сон из-за почты не прерывается.
+func test_waiting_stops_at_the_answer_and_sleep_brings_it() -> void:
+	_accept()
+	var now: int = Clock.total_minutes()
+	Rest.wait_until(posmod(GameState.minute + 120, 1440))
+	assert_eq(Clock.total_minutes() - now, HIRED_MINUTES)
+	assert_eq(_inbox_ids()[0], "mail_job_hired")
+	Rest.sleep_until(posmod(GameState.minute + 60, 1440))
+	assert_eq(_inbox_ids()[0], "mail_job_1")
 
 
 # --- Шесть заказов подряд -----------------------------------------------------------

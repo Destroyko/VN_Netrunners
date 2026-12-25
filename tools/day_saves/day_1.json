@@ -4,7 +4,7 @@
 		"day": 1.0,
 		"minute": 960.0,
 		"money": 150.0,
-		"saved_at": 1798147344.0,
+		"saved_at": 1798202358.0,
 		"slot": "day_1"
 	},
 	"rng": {
@@ -30,9 +30,7 @@
 				"pc_usb": []
 			}
 		},
-		"mail": {
-			"inbox": []
-		},
+		"mail": {},
 		"minute": 960.0,
 		"money": 150.0,
 		"network": {

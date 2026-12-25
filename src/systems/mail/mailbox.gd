@@ -123,7 +123,7 @@ static func reply_draft(uid: String) -> Dictionary:
 
 ## Отправить письмо со своего ПК. `files` — пути вложений на своём ПК (можно несколько или ни
 ## одного). Неизвестный адрес или хоть одного файла нет — false, ничего не ушло.
-static func send(to: String, subject: String, body: String, files: PackedStringArray = []) -> bool:
+static func send(to: String, subject: String, body: String, files: PackedStringArray = [], answers: String = "") -> bool:
 	if not contacts().has(to):
 		return false
 	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
@@ -136,7 +136,7 @@ static func send(to: String, subject: String, body: String, files: PackedStringA
 			file_ids.append(file_id)
 	_state_list("sent").append({
 		"to": to, "subject": subject, "body": body, "files": Array(files), "file_ids": Array(file_ids),
-		"day": GameState.day, "minute": GameState.minute,
+		"day": GameState.day, "minute": GameState.minute, "answers": answers,
 	})
 	EventBus.mail_sent.emit(to, file_ids)
 	return true
@@ -197,7 +197,7 @@ static func reply(uid: String, reply_id: String) -> bool:
 			var e: Dictionary = entry(uid)
 			e["reply"] = reply_id
 			e["read"] = true
-			_keep_reply(definition(str(e["id"])), r)
+			_keep_reply(uid, definition(str(e["id"])), r)
 			Effects.apply_all(r.get("effects", []) as Array)
 			EventBus.mail_replied.emit(uid, str(e["id"]), reply_id)
 			return true
@@ -206,13 +206,34 @@ static func reply(uid: String, reply_id: String) -> bool:
 
 ## Полный текст ответа (`body`) остаётся в «Отправленных»: на кнопке — только его суть. Это та же
 ## кнопка выбора, а не письмо игрока, поэтому `mail_sent` не шлём.
-static func _keep_reply(def: Dictionary, reply_data: Dictionary) -> void:
+static func _keep_reply(uid: String, def: Dictionary, reply_data: Dictionary) -> void:
 	if not reply_data.has("body"):
 		return
 	_state_list("sent").append({
 		"to": str(def.get("from", "")), "subject": "Re: " + str(def.get("subject", "")), "body": str(reply_data["body"]),
 		"files": [], "file_ids": [], "day": GameState.day, "minute": GameState.minute,
+		"answers": uid,
 	})
+
+
+## Номер последнего отправленного ответа на письмо `uid` в `sent()`; -1 — не отвечал, ответ удалён или был без текста.
+static func answer_index(uid: String) -> int:
+	var e: Dictionary = entry(uid)
+	if e.is_empty():
+		return -1
+	var list: Array = _state_list("sent")
+	for i: int in range(list.size() - 1, -1, -1):
+		if str((list[i] as Dictionary).get("answers", "")) == uid:
+			return i
+	if str(e["reply"]).is_empty():
+		return -1
+	# Ответы из сейвов до 25.12.2026 без `answers`: узнаём по адресу и теме.
+	var def: Dictionary = definition(str(e["id"]))
+	for i: int in range(list.size() - 1, -1, -1):
+		var s: Dictionary = list[i]
+		if not s.has("answers") and str(s["to"]) == str(def.get("from", "")) and str(s["subject"]) == "Re: " + str(def.get("subject", "")):
+			return i
+	return -1
 
 
 # --- Удаление ------------------------------------------------------------------------
@@ -294,16 +315,18 @@ static func _mentions(data: Variant, mail_id: String) -> bool:
 
 ## Сохранить вложение `index` к себе в `/home/mail`. Возвращает путь ("" — нет вложения). Файл
 ## несёт свой `file_id`: условия квестов находят его, куда бы игрок его ни переложил.
+##
+## Это вложение уже сохраняли — второй копии нет, возвращается путь первой, даже если игрок её
+## переложил или исправил (метка `attachment` в данных файла).
 static func save_attachment(uid: String, index: int) -> String:
-	var e: Dictionary = entry(uid)
-	if e.is_empty():
+	var file: Dictionary = attachment(uid, index)
+	if file.is_empty() or is_memo(file):
 		return ""
-	var files: Array = definition(str(e["id"])).get("attachments", []) as Array
-	if index < 0 or index >= files.size():
-		return ""
-	var file: Dictionary = (files[index] as Dictionary).duplicate(true)
-	if is_memo(file):
-		return ""
+	var mark: String = "%s/%d" % [uid, index]
+	var saved: String = _saved_path(mark, file)
+	if not saved.is_empty():
+		return saved
+	file["attachment"] = mark
 	var name: String = str(file.get("name", "attachment.txt"))
 	file.erase("name")
 	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
@@ -312,6 +335,34 @@ static func save_attachment(uid: String, index: int) -> String:
 	GameState.set_filesystem_state(Network.HOME_ID, home.to_dict())
 	EventBus.attachment_saved.emit(uid, path)
 	return path
+
+
+## Вложение письма, как в данных; нет такого — пусто.
+static func attachment(uid: String, index: int) -> Dictionary:
+	var e: Dictionary = entry(uid)
+	if e.is_empty():
+		return {}
+	var files: Array = definition(str(e["id"])).get("attachments", []) as Array
+	return (files[index] as Dictionary).duplicate(true) if index >= 0 and index < files.size() else {}
+
+
+## Текстовое вложение можно прочесть прямо из письма, не сохраняя.
+static func is_readable(file: Dictionary) -> bool:
+	return file.has("text") and not is_memo(file)
+
+
+static func _saved_path(mark: String, file: Dictionary) -> String:
+	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
+	for path: String in home.paths():
+		if str(home.file_data(path).get("attachment", "")) == mark:
+			return path
+	# Файлы из сейвов до 25.12.2026 без метки: то же имя и то же содержимое.
+	var path: String = ATTACHMENTS_DIR.path_join(str(file.get("name", "")))
+	if home.has_file(path):
+		var data: Dictionary = home.file_data(path)
+		if not data.has("attachment") and data.get("text") == file.get("text") and data.get("file_id") == file.get("file_id"):
+			return path
+	return ""
 
 
 ## Памятка — вложение с полем `notes`: статьи справочника вместо файла (docs/gameplay/notebook.md).

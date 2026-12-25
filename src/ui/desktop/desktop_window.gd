@@ -62,6 +62,8 @@ var _flush: bool = false
 var _square_bottom: bool = false
 var _saved_rect: Rect2 = Rect2()
 var _tween: Tween
+## Окошко-вопрос: только «Закрыть», размер по содержимому (DesktopDialog).
+var _is_dialog: bool = false
 var _dragging: bool = false
 var _resizing: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO
@@ -72,6 +74,18 @@ var theme_id: String = GameTheme.pc_theme_id():
 		theme_id = value
 		if _frame != null:
 			_apply_theme()
+## Мельче обычного — окна чужого ПК внутри трансляции. Меняет настоящие размеры шрифтов, кнопок и полей.
+var ui_scale: float = 1.0:
+	set(value):
+		ui_scale = value
+		_title_panel.custom_minimum_size.y = roundf(WindowRules.TITLE_HEIGHT * value)
+		_icon_rect.custom_minimum_size = (Vector2(ICON_SIZE, ICON_SIZE) * value).round()
+		for button: WindowButton in _buttons:
+			button.custom_minimum_size = (BUTTON_SIZE * value).round()
+			button.glyph = roundf(WindowButton.GLYPH * value)
+		body.add_theme_constant_override("separation", roundi(GAP * value))
+		_apply_margins()
+		_apply_theme()
 ## Значок приложения в шапке (имя из `assets/ui/icons/<тема>/glyph/`), "" — без значка.
 var icon_id: String = "":
 	set(value):
@@ -186,7 +200,7 @@ func _add_title_button(kind: WindowButton.Kind, tip: String, action: Callable) -
 func _apply_margins() -> void:
 	var sides: Dictionary = {"margin_left": PAD, "margin_right": PAD, "margin_top": GAP + 4, "margin_bottom": PAD}
 	for side: String in sides.keys():
-		_margin.add_theme_constant_override(side, 0 if _flush else int(sides[side]))
+		_margin.add_theme_constant_override(side, 0 if _flush else roundi(int(sides[side]) * ui_scale))
 
 
 ## Содержимое во всё окно без полей: у терминала свой край и свой фон.
@@ -210,7 +224,7 @@ func _apply_theme() -> void:
 	var radius: int = int((GameTheme.load_theme(theme_id).get("shape", {}) as Dictionary).get("radius", 4))
 	var dark: bool = panel.get_luminance() < 0.4
 
-	theme = GameTheme.build(theme_id)
+	theme = GameTheme.scaled(theme_id, ui_scale)
 	# Развёрнутое окно прилегает к краям: без скруглений и тени.
 	var corner: int = 0 if is_maximized else GameTheme.window_radius(theme_id)
 	var framed: bool = GameTheme.has_role("chrome", theme_id)
@@ -248,8 +262,8 @@ func _apply_theme() -> void:
 	_title_style.corner_radius_top_right = maxi(corner - 1, 0)
 	_title_style.border_color = border
 	_title_style.border_width_bottom = 1
-	_title_style.content_margin_left = PAD
-	_title_style.content_margin_right = GAP
+	_title_style.content_margin_left = roundf(PAD * ui_scale)
+	_title_style.content_margin_right = roundf(GAP * ui_scale)
 	_title_style.content_margin_top = 0
 	_title_style.content_margin_bottom = 0
 	_title_panel.add_theme_stylebox_override("panel", _title_style)
@@ -306,6 +320,34 @@ func _refresh_icon() -> void:
 func set_minimum(size: Vector2) -> void:
 	minimum_window_size = size
 	custom_minimum_size = size
+
+
+func set_dialog() -> void:
+	_is_dialog = true
+	_handle.hide()
+	for button: WindowButton in _buttons:
+		button.visible = button.kind == WindowButton.Kind.CLOSE
+
+
+## Экран, на котором лежит окно, сменил размер (трансляцию растянули): окно занимает на нём ту же долю.
+func follow_area(old: Vector2, now: Vector2) -> void:
+	if old.x <= 0.0 or old.y <= 0.0:
+		return
+	if is_maximized:
+		_reset_motion()
+		_saved_rect = _scaled(_saved_rect, old, now)
+		position = Vector2.ZERO
+		size = now
+		return
+	var rect: Rect2 = _scaled(Rect2(position, size), old, now)
+	position = rect.position
+	size = rect.size
+
+
+func _scaled(rect: Rect2, old: Vector2, now: Vector2) -> Rect2:
+	var part: Vector2 = now / old
+	var fitted: Vector2 = (rect.size * part).max(smallest_size())
+	return Rect2(WindowRules.clamp_position(rect.position * part, fitted, now), fitted)
 
 
 ## Сколько места нужно содержимому вместе с шапкой и рамкой.
@@ -431,7 +473,7 @@ func _on_title_input(event: InputEvent) -> void:
 		_drag_offset = get_global_mouse_position() - global_position
 		if button.pressed:
 			focus_requested.emit(self)
-		if button.pressed and button.double_click:
+		if button.pressed and button.double_click and not _is_dialog:
 			toggle_maximize()
 		return
 	if _dragging and event is InputEventMouseMotion:

@@ -45,8 +45,6 @@ var _status: Label
 var _row_icons: Dictionary = {}
 var _menu: PopupMenu
 var _menu_index: int = -1
-var _rename: ConfirmationDialog
-var _rename_field: LineEdit
 
 
 func setup(shared_terminal: Terminal, node: String) -> void:
@@ -86,12 +84,6 @@ func setup(shared_terminal: Terminal, node: String) -> void:
 	_menu.id_pressed.connect(func(id: int) -> void: act(_menu_index, id))
 	add_child(_menu)
 
-	_rename = ConfirmationDialog.new()
-	_rename.title = Loc.t("Переименовать")
-	_rename_field = LineEdit.new()
-	_rename.add_child(_rename_field)
-	_rename.confirmed.connect(func() -> void: rename(_menu_index, _rename_field.text))
-	add_child(_rename)
 	refresh()
 
 
@@ -101,7 +93,7 @@ func _ready() -> void:
 	if theme_id.is_empty() or not GameTheme.has_role("chrome", theme_id):
 		return
 	_row_icons = {true: GameTheme.glyph("files", theme_id), false: GameTheme.glyph("file", theme_id)}
-	_list.fixed_icon_size = Vector2i(18, 18)
+	_list.fixed_icon_size = Vector2i(Vector2(18, 18) * DesktopWindow.host_of(self).ui_scale)
 	refresh()
 
 
@@ -130,6 +122,9 @@ func open_item(index: int) -> void:
 	if not bool(entry.get("is_dir", false)):
 		if cat_on_open:
 			_run("cat " + _quoted(str(entry["path"])))
+			# Ответ `cat` — сам текст файла: он виден в «Блокноте», внизу нужен только отказ.
+			if not _status.text.begins_with(Loc.t("недостаточно")):
+				_status.text = ""
 		file_opened.emit(str(entry["path"]))
 		return
 	if bool(entry.get("up", false)):
@@ -138,6 +133,13 @@ func open_item(index: int) -> void:
 		path = str(entry["path"])
 	refresh()
 	UiSound.window(true)
+
+
+func select_file(file: String) -> void:
+	for index: int in _list.item_count:
+		if str(_entry(index).get("path", "")) == file:
+			_list.select(index)
+			_list.ensure_current_is_visible()
 
 
 ## Пункт меню для строки `index` (-1 — пустое место списка).
@@ -154,9 +156,10 @@ func act(index: int, action: int) -> void:
 			paste()
 		MENU_RENAME:
 			if not entry.is_empty():
-				_menu_index = index
-				_rename_field.text = FsPath.name_of(str(entry["path"]))
-				_rename.popup_centered(Vector2i(280, 80))
+				# Файл — по пути: пока вводят имя, список могла перечитать команда из консоли.
+				var file: String = str(entry["path"])
+				DesktopDialog.prompt(self, Loc.t("Переименование"), FsPath.name_of(file), Loc.t("Переименовать"),
+					func(value: String) -> void: rename_file(file, value))
 		MENU_DELETE:
 			if not entry.is_empty():
 				if confirm_delete.is_valid():
@@ -182,11 +185,15 @@ func paste() -> void:
 
 func rename(index: int, new_name: String) -> void:
 	var entry: Dictionary = file_at(index)
+	if not entry.is_empty():
+		rename_file(str(entry["path"]), new_name)
+
+
+func rename_file(file: String, new_name: String) -> void:
 	var name: String = new_name.strip_edges()
-	if entry.is_empty() or name.is_empty() or name.contains("/"):
+	if name.is_empty() or name.contains("/") or name == FsPath.name_of(file):
 		return
-	var target: String = FsPath.parent(str(entry["path"])).trim_suffix("/") + "/" + name
-	_run("mv %s %s" % [_quoted(str(entry["path"])), _quoted(target)])
+	_run("mv %s %s" % [_quoted(file), _quoted(FsPath.parent(file).trim_suffix("/") + "/" + name)])
 
 
 ## Файл в строке `index` (не папка, не «..»): его данные или пустой словарь.

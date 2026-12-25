@@ -6,7 +6,7 @@ const END: String = "dlg_chapter1_end"
 const CAUGHT: String = "dlg_day5_caught"
 ## Этапы, на которых игрок может застрять; отсчёт ловушки не в счёт — там время работает против него.
 const STAGES: Array = [
-	"start", "offer", "accept", "job_1", "side_job_1:mail", "side_job_1:do", "side_job_1:report",
+	"start", "offer", "accept", "hired_wait", "job_1", "side_job_1:mail", "side_job_1:do", "side_job_1:report",
 	"job_2", "side_job_2:do", "wait_1", "side_job_3:mail", "side_job_3:do", "job_4", "side_job_4:mail", "side_job_4:do",
 	"job_5", "side_job_5:mail", "side_job_5:do", "side_job_5:report", "wait_evening", "side_job_6:mail",
 	"side_job_6:do", "side_job_6:pc_off", "night:kitchen", "night:sleep",
@@ -22,7 +22,7 @@ func before_each() -> void:
 
 
 static func _stage_parts() -> Array:
-	var parts: Array = [STAGES.slice(0, 7), STAGES.slice(7, 13), STAGES.slice(13, 19), STAGES.slice(19)]
+	var parts: Array = [STAGES.slice(0, 8), STAGES.slice(8, 14), STAGES.slice(14, 20), STAGES.slice(20)]
 	var only: String = OS.get_environment("CHAOS_PART")
 	return parts if only.is_empty() else [parts[int(only)]]
 
@@ -108,6 +108,9 @@ func test_caught_in_the_chain() -> void:
 func test_a_day_away_at_every_stage(at_first: Array = use_parameters(_stage_parts())) -> void:
 	_skip_to_week()
 	for at: String in at_first:
+		# За сутки на «Дождаться ответа» проходит и ожидание первой заявки: отдельно на нём не уйти.
+		if at == "job_1":
+			continue
 		if not await _play_to(at):
 			return
 		week._stand_up()

@@ -6,6 +6,8 @@ extends RefCounted
 ## Сколько заголовка окна должно остаться на экране, чтобы окно было можно ухватить обратно.
 const GRAB_MARGIN: float = 60.0
 const TITLE_HEIGHT: float = 36.0
+## Меньше этого слой окон бывает только до первой раскладки.
+const SMALLEST_AREA: Vector2 = Vector2(640, 480)
 
 
 ## Окно не уходит за границы целиком: за заголовок всегда можно взяться.
@@ -25,4 +27,9 @@ static func clamp_size(size: Vector2, minimum: Vector2, position: Vector2, area:
 static func cascade(index: int, size: Vector2, area: Vector2) -> Vector2:
 	var step: float = 28.0
 	var offset: float = step * float(index % 6)
-	return clamp_position(Vector2(120.0 + offset, 40.0 + offset), size, area)
+	return inside(Vector2(120.0 + offset, 40.0 + offset), size, area)
+
+
+## Место, где окно целиком видно над панелью задач; не помещается — от левого верхнего угла.
+static func inside(position: Vector2, size: Vector2, area: Vector2) -> Vector2:
+	return position.min(area - size).max(Vector2.ZERO)

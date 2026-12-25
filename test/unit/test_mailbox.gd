@@ -67,9 +67,10 @@ func test_attachment_is_saved_home_with_file_id() -> void:
 	assert_true(home.has_file_id("file_test_instruction"), "условия квестов найдут файл по file_id")
 
 
-func test_second_save_does_not_overwrite() -> void:
+func test_same_name_from_another_letter_does_not_overwrite() -> void:
 	Mailbox.deliver(TEST_MAIL)
 	Mailbox.save_attachment(_uid(), 0)
+	Mailbox.deliver(TEST_MAIL)
 	assert_eq(Mailbox.save_attachment(_uid(), 0), "/home/mail/instrukciya_2.txt")
 
 
@@ -207,3 +208,35 @@ func test_sent_letter_can_be_deleted() -> void:
 	assert_true(Mailbox.send("boss@corp.local", "Отчёт", "Готово"))
 	assert_true(Mailbox.delete_sent(0))
 	assert_eq(Mailbox.sent().size(), 0)
+
+
+## Повторное «Сохранить» того же вложения копии не создаёт, а чужое с тем же именем — создаёт.
+func test_saving_twice_keeps_one_copy() -> void:
+	Mailbox.deliver("mail_job_1")
+	var first: String = str(Mailbox.inbox()[0]["uid"])
+	assert_eq(Mailbox.save_attachment(first, 2), "/home/mail/access.txt")
+	assert_eq(Mailbox.save_attachment(first, 2), "/home/mail/access.txt")
+	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
+	assert_false(home.has_file("/home/mail/access_2.txt"))
+	Mailbox.deliver("mail_job_2")
+	assert_eq(Mailbox.save_attachment(str(Mailbox.inbox()[0]["uid"]), 0), "/home/mail/access_2.txt")
+	# Переложил — показываем, где файл теперь; удалил — сохраняется заново.
+	home = Filesystem.for_node(Network.HOME_ID)
+	home.move("/", "/home/mail/access.txt", "/home/desktop/dana.txt", true, false)
+	GameState.set_filesystem_state(Network.HOME_ID, home.to_dict())
+	assert_eq(Mailbox.save_attachment(first, 2), "/home/desktop/dana.txt")
+	home.erase_file("/home/desktop/dana.txt")
+	GameState.set_filesystem_state(Network.HOME_ID, home.to_dict())
+	assert_eq(Mailbox.save_attachment(first, 2), "/home/mail/access.txt")
+
+
+## Сохранённый до этой правки файл метки не несёт.
+func test_old_copy_without_a_mark_is_found() -> void:
+	Mailbox.deliver("mail_job_1")
+	var uid: String = str(Mailbox.inbox()[0]["uid"])
+	var file: Dictionary = Mailbox.attachment(uid, 1)
+	file.erase("name")
+	var home: Filesystem = Filesystem.for_node(Network.HOME_ID)
+	home.put_file("/home/mail/readme.txt", file)
+	GameState.set_filesystem_state(Network.HOME_ID, home.to_dict())
+	assert_eq(Mailbox.save_attachment(uid, 1), "/home/mail/readme.txt")

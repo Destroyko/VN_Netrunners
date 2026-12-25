@@ -51,17 +51,18 @@ func refresh() -> void:
 func run_local(line: String) -> String:
 	var result: TermResult = _terminal.execute_local(line)
 	if not _terminal.local_question().is_empty():
-		_ask(_terminal.local_question(), func(yes: bool) -> void: _finish(_terminal.answer_local(yes)))
+		DesktopDialog.ask_command(self, line, _terminal.local_question(), func(yes: bool) -> void: _finish(_terminal.answer_local(yes)))
 		return ""
 	changed.emit()
 	return _last_line(result)
 
 
 ## «Удалить» в меню: окно спрашивает само (ISS-007): «Вы действительно хотите удалить файл …?»,
-## для системного — «…системный файл …?». «Да» удаляет без второго вопроса.
+## для системного — «…системный файл …?». «Удалить» удаляет без второго вопроса.
 func confirm_delete(path: String) -> void:
 	var kind: String = Loc.t("системный файл") if _terminal.home_fs().is_system(path) else Loc.t("файл")
-	_ask(Loc.t("Вы действительно хотите удалить %s %s?") % [kind, FsPath.name_of(path)], func(yes: bool) -> void:
+	var question: String = Loc.t("Вы действительно хотите удалить %s %s?") % [kind, FsPath.name_of(path)]
+	DesktopDialog.ask_command(self, "rm", question, func(yes: bool) -> void:
 		if not yes:
 			return
 		_terminal.execute_local("rm \"%s\"" % path)
@@ -69,22 +70,6 @@ func confirm_delete(path: String) -> void:
 			_finish(_terminal.answer_local(true))
 		else:
 			_finish(TermResult.new()))
-
-
-func _ask(question: String, answered: Callable) -> void:
-	var dialog := ConfirmationDialog.new()
-	dialog.name = "HomeConfirm"
-	dialog.dialog_text = question
-	dialog.ok_button_text = Loc.t("Да")
-	dialog.cancel_button_text = Loc.t("Нет")
-	dialog.confirmed.connect(func() -> void:
-		dialog.queue_free()
-		answered.call(true))
-	dialog.canceled.connect(func() -> void:
-		dialog.queue_free()
-		answered.call(false))
-	add_child(dialog)
-	dialog.popup_centered()
 
 
 func _finish(result: TermResult) -> void:
