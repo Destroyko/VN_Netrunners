@@ -1,5 +1,5 @@
 {
- "about": "Джейн утром перед арестом, ближе к камере: по бёдра, правее середины (слева внизу окно диалога). Кости jane_sprite_hold_outdoor. Кадр frame_corridor_room, утро. Проба 25.12.2026",
+ "about": "Джейн утром перед арестом, ближе к камере: по бёдра, правее середины (слева внизу окно диалога). Кости jane_sprite_hold_outdoor. Кадр frame_corridor_room, утро. Проба 3, 25.12.2026: CORWX=4 GAIN=13 WBX=1.0,1.0,1.0 CURTOPEN=0.5 CURTSHEER=0.1 JGAIN=1.6 JDIR=0.4 JCEL=0.7 JRIM=1",
  "model": [
   "jane",
   "outdoor"
