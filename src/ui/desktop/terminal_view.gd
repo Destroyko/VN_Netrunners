@@ -160,6 +160,9 @@ func _console_label(label_name: String) -> RichTextLabel:
 	label.add_theme_font_size_override("normal_font_size", FONT_SIZE)
 	label.add_theme_color_override("default_color", _paint.colors["text"] as Color)
 	label.add_theme_constant_override("line_separation", 0)
+	# Курсор — фон под одним символом. Движок сам расширяет такой фон на 3 px, и блок залезал на буквы.
+	label.add_theme_constant_override("text_highlight_h_padding", 0)
+	label.add_theme_constant_override("text_highlight_v_padding", 0)
 	label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	label.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	label.add_theme_color_override("selection_color", Color(_paint.colors["path"] as Color, 0.35))

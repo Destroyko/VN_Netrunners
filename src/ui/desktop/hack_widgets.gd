@@ -79,6 +79,7 @@ func place_remote() -> void:
 	# `arrange` мог урезать высоту под место ниже верха консоли: трансляции важнее высота.
 	remote.size.y = minf(want.y, area.y - GAP * 2.0)
 	remote.position = Vector2(maxf(remote.position.x, area.x - remote.size.x - GAP), clampf(remote.position.y, GAP, maxf(area.y - remote.size.y - GAP, GAP)))
+	remote.position = _desktop.beside_goal(remote.position, remote.size)
 
 
 func _has_map() -> bool:

@@ -103,3 +103,10 @@ func test_typed_text_is_shown_in_the_console_line() -> void:
 	view.focus_entry()
 	await wait_process_frames(1)
 	assert_string_contains(view.line_text(), "home:/home$ ls /home")
+
+
+## Баг F9 25.12.2026: блок курсора был шире клетки и закрывал край соседней буквы.
+func test_cursor_is_exactly_one_cell() -> void:
+	var line: RichTextLabel = view.find_child("Line", true, false) as RichTextLabel
+	assert_eq(line.get_theme_constant("text_highlight_h_padding"), 0)
+	assert_eq(line.get_theme_constant("text_highlight_v_padding"), 0)

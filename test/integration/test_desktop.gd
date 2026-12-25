@@ -194,9 +194,9 @@ func test_tracker_and_tasks_on_the_pc() -> void:
 	tracker.open_requested.emit()
 	var window: DesktopWindow = desktop.window_of("tasks")
 	assert_not_null(window, "клик по строке — «Задачи» на ПК")
-	var hud: Node = tracker.get_parent()
-	assert_eq(hud.get_parent(), window.get_parent().get_parent(), "интерфейс игры и слой окон — в одной области стола")
-	assert_gt(hud.get_index(), window.get_parent().get_index(), "строка цели поверх окон")
+	var layer: Node = tracker.get_parent()
+	assert_eq(layer.get_parent(), window.get_parent().get_parent(), "строка и слой окон — в одной области стола")
+	assert_lt(layer.get_index(), window.get_parent().get_index(), "строка цели под окнами")
 
 
 func test_messages_app_on_the_pc() -> void:
@@ -904,24 +904,74 @@ func test_windows_are_square_below_the_title_bar() -> void:
 	assert_gt((theme.get_stylebox("normal", "Button") as StyleBoxFlat).corner_radius_top_left, 0)
 
 
-## Строка цели поверх окон, но кнопки окна, с которым игрок работает, она не закрывает (25.12.2026).
-func test_goal_line_leaves_the_window_buttons_free() -> void:
-	# Настоящий размер экрана: в крошечном окне прогона стол растёт вместе с панелью задач.
-	var screen := SubViewport.new()
-	screen.size = Vector2i(1280, 720)
-	add_child_autofree(screen)
-	desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
-	screen.add_child(desktop)
+## Строка цели стоит на месте, что бы ни делали с окнами (25.12.2026): окно может её накрыть.
+func test_goal_line_never_moves() -> void:
+	await _real_screen()
 	Effects.apply({"unlock_quest": "side_first_job"})
 	var tracker: QuestTracker = desktop.find_child("QuestTracker", true, false) as QuestTracker
 	await wait_process_frames(2)
 	var usual: Rect2 = tracker.get_global_rect()
 	assert_true(usual.has_area())
-	var window: DesktopWindow = desktop.open_app("bank")
-	window.global_position = Vector2(usual.end.x + 8 - window.size.x, usual.position.y + 4)
-	await wait_process_frames(3)
-	assert_true(window.buttons_rect().intersects(usual), "кнопки пришлись под обычное место строки")
-	assert_false(tracker.get_global_rect().intersects(window.buttons_rect()), "строка отошла")
-	window.minimize()
-	await wait_process_frames(3)
-	assert_almost_eq(tracker.get_global_rect().end.x, usual.end.x, 1.0, "место свободно — строка вернулась")
+	var window: DesktopWindow = desktop.open_app("mail")
+	await wait_process_frames(2)
+	assert_false(window.get_global_rect().intersects(usual), "новое окно открылось рядом со строкой")
+	for x: float in [200.0, 400.0, 600.0]:
+		window.position = Vector2(x, 60)
+		await wait_process_frames(2)
+		assert_eq(tracker.get_global_rect(), usual)
+
+
+## Отсчёт виден поверх окон, стоит на месте и не забирает клики.
+func test_countdown_is_above_windows_and_lets_clicks_through() -> void:
+	await _real_screen()
+	var countdown: QuestTracker = desktop.find_child("Countdown", true, false) as QuestTracker
+	var tracker: QuestTracker = desktop.find_child("QuestTracker", true, false) as QuestTracker
+	Effects.apply({"unlock_quest": "side_first_job"})
+	assert_true(tracker.visible)
+	assert_false(countdown.visible, "отсчёта нет")
+	tracker._urgent = true
+	countdown._urgent = true
+	countdown._time.visible = true
+	countdown._goal.text = "Первая\nВторая"
+	await wait_process_frames(2)
+	assert_true(countdown.visible)
+	assert_false(tracker.visible, "одна цель — одна строка")
+	assert_eq(countdown.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_gt(countdown.get_parent().get_index(), desktop._windows.get_index())
+	assert_true(Rect2(Vector2.ZERO, desktop.windows_area()).encloses(countdown.get_rect()), "целиком над панелью задач")
+
+
+func test_new_window_goes_beside_the_kept_place() -> void:
+	var area := Vector2(1280, 680)
+	var keep := Rect2(1000, 72, 264, 80)
+	assert_eq(WindowRules.beside(Vector2(100, 40), Vector2(400, 300), keep, area), Vector2(100, 40), "не мешает")
+	assert_eq(WindowRules.beside(Vector2(560, 100), Vector2(700, 500), keep, area), Vector2(560, 160), "вниз")
+	assert_eq(WindowRules.beside(Vector2(320, 40), Vector2(700, 600), keep, area), Vector2(292, 40), "влево")
+	assert_eq(WindowRules.beside(Vector2(0, 0), Vector2(1280, 680), keep, area), Vector2.ZERO, "некуда")
+
+
+## Настоящий размер экрана: в крошечном окне прогона стол растёт вместе с панелью задач.
+func _real_screen() -> void:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(1280, 720)
+	add_child_autofree(screen)
+	Desktop._remembered.clear()
+	desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+	screen.add_child(desktop)
+	await wait_process_frames(2)
+
+
+func test_unread_letter_has_a_bold_sender_and_a_smaller_subject() -> void:
+	Effects.apply({"send_message": "mail_job_1"})
+	var uid: String = str(Mailbox.latest("mail_job_1")["uid"])
+	var mail: MailApp = desktop.open_app("mail").find_child("MailApp", true, false) as MailApp
+	var row: Button = mail.find_child("Letters", true, false).get_child(0) as Button
+	var sender: Label = row.find_child("Sender", true, false) as Label
+	var subject: Label = row.find_child("Subject", true, false) as Label
+	assert_eq(sender.get_theme_font("font"), GameTheme.font("bold"))
+	var width := func(role: String) -> float: return GameTheme.font(role).get_string_size("Max Miller").x
+	assert_gt(width.call("bold"), width.call("body"), "жирный и правда жирнее")
+	assert_lt(subject.get_theme_font_size("font_size"), sender.get_theme_font_size("font_size"))
+	mail.open(uid)
+	row = mail.find_child("Letters", true, false).get_child(0) as Button
+	assert_ne((row.find_child("Sender", true, false) as Label).get_theme_font("font"), GameTheme.font("bold"), "прочитано")

@@ -20,7 +20,9 @@ const FOLDER_SENT: String = "sent"
 ## Уже этой ширины — одна колонка: список или письмо (телефон).
 const NARROW_WIDTH: float = 560.0
 const LIST_WIDTH: float = 250.0
-const ROW_HEIGHT: float = 52.0
+const ROW_HEIGHT: float = 48.0
+## Тема в списке мельче отправителя.
+const SUBJECT_SCALE: float = 0.85
 
 var _folder: String = FOLDER_INBOX
 var _theme_id: String = ""
@@ -333,7 +335,7 @@ func refresh() -> void:
 	_layout()
 
 
-## Строка письма: значок состояния, отправитель и время, ниже тема. Непрочитанное — ярче.
+## Строка письма: значок состояния, отправитель и время, ниже тема. Непрочитанное — ярче, отправитель жирный.
 func _letter_row(uid: String, icon_id: String, who: String, subject: String, day: int, minute: int, fresh: bool) -> Button:
 	# Открытое письмо — обычным цветом: серое на подсвеченной строке читается как недоступное.
 	var bright: bool = fresh or (uid == _open_uid and GameTheme.has_role("chrome", _theme_id))
@@ -377,13 +379,19 @@ func _letter_row(uid: String, icon_id: String, who: String, subject: String, day
 	text.add_child(top)
 	var sender := _row_label(who, "" if bright else "DimLabel")
 	sender.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sender.name = "Sender"
+	if fresh:
+		sender.add_theme_font_override("font", GameTheme.font("bold"))
 	top.add_child(sender)
 	var time: Label = _row_label(_when(day, minute), "SmallLabel")
 	# Время не обрезается: обрезается отправитель слева от него.
 	time.clip_text = false
 	time.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	top.add_child(time)
-	text.add_child(_row_label(subject, "" if bright else "DimLabel"))
+	var topic := _row_label(subject, "" if bright else "DimLabel")
+	topic.name = "Subject"
+	topic.add_theme_font_size_override("font_size", GameTheme.scaled_font(SUBJECT_SCALE))
+	text.add_child(topic)
 	return row
 
 

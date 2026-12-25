@@ -19,7 +19,7 @@ const GOAL_FONT_SIZE: int = 16
 ## Отступ строки от верхнего и правого края экрана.
 const TOP_OFFSET: float = 72.0
 const SIDE_OFFSET: float = 16.0
-const CLEAR_GAP: float = 8.0
+const TWO_GOALS_HEIGHT: float = 80.0
 ## Сколько секунд держится «выполнено», прежде чем строка перейдёт к следующей задаче.
 const DONE_SECONDS: float = 4.0
 ## Группа узлов, которые накрывают экран: пока такой узел виден, строки цели нет.
@@ -29,11 +29,13 @@ const TIME_FONT_SIZE: int = 20
 const FLASHES: int = 4
 const FLASH_SECONDS: float = 0.35
 
-## Что на экране нельзя закрывать: `func() -> Rect2`. Строка отходит влево и возвращается, когда место свободно.
-var keep_clear: Callable
-
 ## Во сколько раз крупнее обычного (в комнате растёт вместе с экраном, на столе ПК — 1).
 var _unit: float = 1.0
+## Что показывать: на столе ПК обычная цель лежит под окнами, а отсчёт — отдельной строкой поверх них.
+enum Show { ALL, CALM, URGENT }
+var _show: Show = Show.ALL
+## Отступ отсчёта от нижнего края; меньше нуля — строка не внизу.
+var _bottom: float = -1.0
 ## Отступ от правого края; меньше нуля — строку в угол не ставили.
 var _side: float = -1.0
 var _title: Label
@@ -112,6 +114,32 @@ func place_top_right(top: float = TOP_OFFSET, side: float = SIDE_OFFSET) -> void
 	_fit_width()
 
 
+## Только обычные цели: отсчёт покажет другая строка (`make_countdown`).
+func leave_countdown() -> void:
+	_show = Show.CALM
+
+
+## Только отсчёт: внизу слева (справа внизу сообщения, посередине мысли), мышь проходит сквозь него.
+func make_countdown(side: float = SIDE_OFFSET) -> void:
+	_show = Show.URGENT
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tooltip_text = ""
+	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	offset_left = side
+	_bottom = side
+	_fit_width()
+
+
+## Место, которое новым окнам лучше не занимать: строка с двумя целями, даже если сейчас одна.
+func reserved_rect() -> Rect2:
+	if not visible:
+		return Rect2()
+	var rect: Rect2 = get_rect()
+	rect.size.y = maxf(rect.size.y, TWO_GOALS_HEIGHT * _unit)
+	return rect
+
+
 ## Строка на экране в теме этого экрана: тон панели, рамка, название задачи цветом акцента.
 func use_theme(theme_id: String) -> void:
 	theme = GameTheme.build(theme_id)
@@ -159,8 +187,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	# Меню паузы и затемнение появляются и уходят сами: проверяем их каждый кадр, это дёшево.
 	_apply_visibility()
-	# Окна двигают и открывают без нас.
-	_step_aside()
 	if _urgent:
 		_show_time()
 	if _done_left <= 0.0:
@@ -264,25 +290,18 @@ func _fit_width() -> void:
 	_goal.clip_text = true
 	reset_size()
 	# Сменилась ширина — правый край остаётся на месте, строка растёт влево.
-	_step_aside()
-
-
-func _step_aside() -> void:
-	if _side < 0.0:
-		return
-	var side: float = _side
-	if keep_clear.is_valid() and is_inside_tree():
-		var busy: Rect2 = keep_clear.call() as Rect2
-		var parent: Rect2 = get_parent_control().get_global_rect() if get_parent_control() != null else get_viewport_rect()
-		var here := Rect2(Vector2(parent.end.x - _side - size.x, global_position.y), size)
-		if busy.has_area() and here.intersects(busy):
-			side = parent.end.x - busy.position.x + CLEAR_GAP
-	offset_left = -side - size.x
-	offset_right = -side
+	if _side >= 0.0:
+		offset_left = -_side - size.x
+		offset_right = -_side
+	elif _bottom >= 0.0:
+		# Низ на месте, вверх строка растёт сама: «осталось» появляется позже остального.
+		offset_bottom = -_bottom
+		offset_top = -_bottom
 
 
 func _apply_visibility() -> void:
-	var shown: bool = _has_goal and not _in_dialogue and not is_covered(self)
+	var wanted: bool = _has_goal and (_show == Show.ALL or _urgent == (_show == Show.URGENT))
+	var shown: bool = wanted and not _in_dialogue and not is_covered(self)
 	if visible != shown:
 		visible = shown
 

@@ -3,6 +3,7 @@ extends RefCounted
 ## Правила окон рабочего стола без сцен (docs/tech/desktop-layout.md, «Окна»):
 ## куда можно перетащить окно и как оно меняет размер. Вынесено, чтобы проверять тестом.
 
+const KEEP_GAP: float = 8.0
 ## Сколько заголовка окна должно остаться на экране, чтобы окно было можно ухватить обратно.
 const GRAB_MARGIN: float = 60.0
 const TITLE_HEIGHT: float = 36.0
@@ -33,3 +34,16 @@ static func cascade(index: int, size: Vector2, area: Vector2) -> Vector2:
 ## Место, где окно целиком видно над панелью задач; не помещается — от левого верхнего угла.
 static func inside(position: Vector2, size: Vector2, area: Vector2) -> Vector2:
 	return position.min(area - size).max(Vector2.ZERO)
+
+
+## Сдвинуть окно с места `keep`: вниз или влево, куда ближе. Не помещается — остаётся где было.
+static func beside(position: Vector2, size: Vector2, keep: Rect2, area: Vector2) -> Vector2:
+	if not keep.has_area() or not Rect2(position, size).intersects(keep):
+		return position
+	var down := Vector2(position.x, keep.end.y + KEEP_GAP)
+	var left := Vector2(keep.position.x - KEEP_GAP - size.x, position.y)
+	var fits_down: bool = down.y + size.y <= area.y
+	var fits_left: bool = left.x >= 0.0
+	if fits_down and (not fits_left or down.y - position.y <= position.x - left.x):
+		return down
+	return left if fits_left else position

@@ -116,14 +116,22 @@ const FONT_FILES: Dictionary = {
 }
 ## Знаки каомодзи, которых нет в IBM Plex. Без него их брал бы шрифт системы — на каждом компьютере свой.
 const KAOMOJI_FONT: String = "res://assets/fonts/NotoKaomoji-Regular.ttf"
+## Жирный — тот же переменный шрифт текста, отдельного файла нет.
+const BOLD_WEIGHT: int = 700
 static var _fonts: Dictionary = {}
 
 
-## Шрифт роли: `body` — текст, `italic` — мысли и пометки, `mono` — терминал и код, `heading` —
+## Шрифт роли: `body` — текст, `bold` — он же жирный, `italic` — мысли и пометки, `mono` — терминал и код, `heading` —
 ## заголовки окон, имена персонажей, названия программ. Нет файла — шрифт по умолчанию движка.
 static func font(role: String) -> Font:
 	if _fonts.has(role):
 		return _fonts[role] as Font
+	if role == "bold":
+		var heavy := FontVariation.new()
+		heavy.base_font = font("body")
+		heavy.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): BOLD_WEIGHT}
+		_fonts[role] = heavy
+		return heavy
 	var path: String = str(FONT_FILES.get(role, FONT_FILES["body"]))
 	var loaded: Font = load(path) as Font if ResourceLoader.exists(path) else ThemeDB.fallback_font
 	if ResourceLoader.exists(KAOMOJI_FONT):
