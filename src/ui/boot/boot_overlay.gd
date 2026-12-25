@@ -184,8 +184,8 @@ func _watch_failed() -> void:
 	var scene: Node = get_tree().current_scene
 	# Герой ушёл от аварийной консоли — на мониторе она сама, с тем, что в ней набрано (`PcMonitorView`).
 	var console: bool = Desktop.kept_console()
-	var key: String = "%d|%s|%s|%s|%s" % [scene.get_instance_id() if scene != null else 0,
-		Locations.current(), PcPower.is_on(), Room.os_level(), console]
+	var key: String = "%d|%s|%s|%s|%s|%s" % [scene.get_instance_id() if scene != null else 0,
+		Locations.current(), PcPower.is_on(), Room.os_level(), console, PcPower.is_broken()]
 	if key != _failed_key:
 		_failed_key = key
 		var lines: PackedStringArray = Room.failed_screen() if not console and _monitor_quad().size() == 4 else PackedStringArray()
@@ -301,7 +301,9 @@ func _redraw() -> void:
 		return
 	_display.modulate.a = 1.0
 	var install: bool = _mode == INSTALL
-	var splash: bool = not install and progress >= POST_SHARE
+	# Недописанная система до заставки не доходит: проверка железа, потом ошибка.
+	var broken: bool = PcPower.is_broken()
+	var splash: bool = not install and not broken and progress >= POST_SHARE
 	_console.visible = not splash
 	_footer.visible = not splash
 	_splash.visible = splash
@@ -325,7 +327,7 @@ func _redraw() -> void:
 			shown.insert(mini(POST_LINES.size() + 1, shown.size()), Loc.t("носитель: %s") % Inventory.label_of(plugged))
 		_bar.text = TerminalView.progress_text(progress).replace("[lb]", "[").replace("[rb]", "]")
 	else:
-		if post >= 0.95:
+		if post >= 0.95 and not broken:
 			shown.append(Loc.t("загружена тема: %s") % GameTheme.pc_theme_id())
 		_bar.text = ""
 	_text.text = "\n".join(shown)

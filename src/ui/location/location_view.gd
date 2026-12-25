@@ -357,7 +357,8 @@ func click(object_id: String) -> void:
 				return
 			# Сценарная реакция (docs/tech/story-engine.md): на этапе сюжета вместо стола — диалог
 			# героя (поиск работы, решено 12.12.2026).
-			var allowed: Dictionary = StoryEngine.attempt("attempt.open_pc")
+			# Недописанная система — раньше сюжета, как и чёрный экран: за ней ничего не сделать.
+			var allowed: Dictionary = {"ok": true, "text": ""} if PcPower.is_broken() else StoryEngine.attempt("attempt.open_pc")
 			if not bool(allowed["ok"]):
 				if not str(allowed["text"]).is_empty():
 					_think(str(allowed["text"]))

@@ -1,6 +1,6 @@
 extends GutTest
 ## Экран своего ПК при выключении, загрузке и установке системы с флешки (шаг 7.5): виден, пока
-## идут минуты под полоской; «Выключить» в меню системного блока прерывает установку без последствий.
+## идут минуты под полоской; «Выключить» в меню системного блока прерывает загрузку и установку.
 
 const FLASH: String = "item_flash_backup"
 
@@ -51,6 +51,23 @@ func test_install_screen_and_power_off() -> void:
 	assert_eq(BootOverlay.mode(), "", "выключил питание — экран погас")
 	assert_false(PcPower.is_on())
 	assert_eq(Room.os_level(), Terminal.OS_OLD, "ничего не поставлено")
+
+
+## Флешку вынули посреди установки: на мониторе сразу ошибка, а не полоска.
+func test_pulled_flash_shows_the_error_on_the_monitor() -> void:
+	var room: Control = _desk()
+	Inventory.give(FLASH)
+	Room.insert(Inventory.first_uid(FLASH), Filesystem.for_node(Network.HOME_ID))
+	PcPower.shut_down()
+	_wait_until_done()
+	PcPower.power_on()
+	Clock.tick(5.0)
+	Room.eject()
+	BootOverlay._process(0.0)
+	assert_eq(BootOverlay.mode(), BootOverlay.FAILED)
+	assert_string_contains(BootOverlay._error.text(), "interrupted")
+	assert_false(BootOverlay._error.text().contains("fatal error"), "не тот экран, что у старой ОС")
+	_leave_desk(room)
 
 
 # --- Загрузка в комнате: монитор, ошибка, клик по монитору -------------------------------

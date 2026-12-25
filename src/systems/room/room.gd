@@ -13,8 +13,11 @@ static func os_level() -> String:
 
 ## Что на мониторе. `desktop` — рабочий стол загрузился; иначе `lines` — экран вместо него: версия
 ## системы и ошибки. `console` — под ошибками работает терминал (сломан свой файл — чинить можно
-## самому, hacking.md). Старая ОС не загрузилась вовсе: вводить некуда (разработчик, 22.12.2026).
+## самому, hacking.md). Старая ОС и недописанная система не загрузились вовсе: вводить некуда
+## (разработчик, 22.12.2026, 25.12.2026).
 static func monitor(home: Filesystem) -> Dictionary:
+	if PcPower.is_broken():
+		return {"desktop": false, "lines": PackedStringArray(DataLoader.terminal().get("broken_install_errors", []) as Array), "console": false}
 	var old: bool = os_level() == Terminal.OS_OLD
 	var desktop: bool = SystemFiles.has_desktop(home) and not old
 	var lines: PackedStringArray = []
@@ -37,7 +40,8 @@ static func failed_screen() -> PackedStringArray:
 	var report: Dictionary = monitor(Filesystem.for_node(Network.HOME_ID))
 	if bool(report["desktop"]):
 		return PackedStringArray()
-	var lines: PackedStringArray = Terminal.banner_of(os_level())
+	# Недописанная система имени и версии о себе не выводит.
+	var lines: PackedStringArray = PackedStringArray() if PcPower.is_broken() else Terminal.banner_of(os_level())
 	lines.append_array(report["lines"] as PackedStringArray)
 	return lines
 

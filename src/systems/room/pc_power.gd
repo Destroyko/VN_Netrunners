@@ -14,14 +14,18 @@ extends RefCounted
 ## отсчитывает экран загрузки (`BootOverlay`), правила — здесь. Часы стоят (тесты) — всё сразу.
 ##
 ## Резервная флешка в гнезде (решено 25.11.2026, шаг 7.5): **каждое** включение ставит с неё
-## систему — 30 минут. Забыл вынуть — ставится снова: выключи посреди установки, вынь флешку,
-## включи — последствий нет, ПК загрузится как был.
+## систему — 30 минут. Забыл вынуть — ставится снова.
+##
+## Установку прервали — вынули флешку или выключили ПК (решено 25.12.2026): система недописана, ПК
+## включается, но показывает ошибку (`pc.broken`). Чинит только установка заново, с нуля. Файлы игрока целы.
 ##
 ## Чистые правила без сцен. Сцены узнают о переменах из сигнала `pc_power_changed`.
 
 const VAR_POWER: String = "pc.power"
 const ON: String = "on"
 const OFF: String = "off"
+## Система недописана: установку прервали. Нет переменной — ПК исправен.
+const VAR_BROKEN: String = "pc.broken"
 
 ## Идёт загрузка или установка: {install}. Живёт в памяти — сейв посреди полоски запрещён (ISS-003).
 static var _booting: Dictionary = {}
@@ -70,6 +74,12 @@ static func power_on() -> Dictionary:
 static func _listen(on: bool) -> void:
 	var done: Callable = PcPower._on_boot_time_passed
 	var dropped: Callable = PcPower._on_boot_dropped
+	var slot: Callable = PcPower._on_slot_changed
+	if EventBus.inventory_changed.is_connected(slot) != on:
+		if on:
+			EventBus.inventory_changed.connect(slot)
+		else:
+			EventBus.inventory_changed.disconnect(slot)
 	if on:
 		if not Clock.fast_forward_finished.is_connected(done):
 			Clock.fast_forward_finished.connect(done)
@@ -82,11 +92,23 @@ static func _listen(on: bool) -> void:
 		Clock.fast_forward_dropped.disconnect(dropped)
 
 
+## Флешку вынули посреди установки: она встала сразу, на экране ошибка.
+static func _on_slot_changed(container: String) -> void:
+	if container != Inventory.PC or not bool(_booting.get("install", false)) or install_pending():
+		return
+	_on_boot_dropped()
+	Clock.cancel_fast_forward()
+	GameState.set_var(VAR_BROKEN, true)
+	GameState.set_var(VAR_POWER, ON)
+	EventBus.pc_power_changed.emit(true)
+
+
 static func _on_boot_time_passed() -> void:
 	finish_power_on()
 
 
-## Отрезок бросили (выключили посреди загрузки, выход в меню): ничего не поставлено.
+## Отрезок бросили (выключили посреди загрузки, выход в меню). Поломку ставит не он: при выходе в меню
+## состояние уже чужое.
 static func _on_boot_dropped() -> void:
 	_listen(false)
 	_booting = {}
@@ -103,6 +125,7 @@ static func finish_power_on() -> Dictionary:
 	var installed: Dictionary = {}
 	if install:
 		installed = Room.use_item(str(Room.inserted().get("kind", "")), home)
+		GameState.set_var(VAR_BROKEN, false)
 	GameState.set_var(VAR_POWER, ON)
 	PcPassword.on_booted()
 	var report: Dictionary = SystemFiles.reboot(home)
@@ -114,14 +137,21 @@ static func finish_power_on() -> Dictionary:
 	return report
 
 
-## Выключили посреди загрузки или установки: ничего не поставлено, ПК выключен.
+## Выключили посреди загрузки (ничего не изменилось) или установки (система недописана).
 static func abort_boot() -> void:
 	if _booting.is_empty():
 		return
+	if bool(_booting["install"]):
+		GameState.set_var(VAR_BROKEN, true)
 	Clock.cancel_fast_forward()
 	_on_boot_dropped()
 	# ПК так и остался выключенным: стол (если перезагружались с него) уходит в комнату.
 	EventBus.pc_power_changed.emit(false)
+
+
+## Установку прервали, система не загрузится до новой установки.
+static func is_broken() -> bool:
+	return bool(GameState.get_var_or(VAR_BROKEN, false))
 
 
 static func is_booting() -> bool:

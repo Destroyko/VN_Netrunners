@@ -7,6 +7,15 @@
     "CRITICAL: system integrity check failed",
     "Boot aborted. The operating system must be reinstalled."
   ],
+  "_note_broken": "Установку системы прервали: вынули флешку или выключили ПК (разработчик, 25.12.2026).",
+  "broken_install_errors": [
+    "Boot device: SSD 512 GB",
+    "SETUP ERROR 0x00000D1: installation was interrupted before completion",
+    "SETUP ERROR 0x00000D4: system files are missing or incomplete",
+    "",
+    "No bootable operating system found.",
+    "Insert installation media and restart the computer."
+  ],
   "banner": {
     "old": [
       "Cirrus 6.2 (tty1)",

@@ -130,24 +130,90 @@ func test_install_bar_runs_faster_than_a_program() -> void:
 	Clock.stop()
 
 
-func test_power_off_mid_install_changes_nothing() -> void:
-	_old_os_with_flash_inserted()
+func _start_installing() -> void:
+	Inventory.give(FLASH)
+	Room.insert(Inventory.first_uid(FLASH), _home())
 	PcPower.shut_down()
 	Clock.configure({"real_seconds_per_minute": 4, "program_speedup": 3, "program_min_minutes": 2})
 	Clock.start()
-	Clock.tick(10.0)
-	var report: Dictionary = PcPower.power_on()
-	assert_true(bool(report.get("pending", false)))
-	assert_true(PcPower.is_booting())
-	Clock.tick(5.0)
-	PcPower.abort_boot()
-	assert_false(PcPower.is_booting())
-	assert_false(PcPower.is_on(), "выключили посреди установки")
-	assert_eq(Room.os_level(), Terminal.OS_OLD, "ничего не поставлено")
-	Room.eject()
 	PcPower.power_on()
+	Clock.tick(5.0)
+	assert_true(PcPower.is_booting())
+
+
+func _assert_broken_until_reinstalled(files: Array) -> void:
+	assert_true(PcPower.is_broken())
+	var report: Dictionary = Room.monitor(_home())
+	assert_false(bool(report["desktop"]))
+	assert_false(bool(report["console"]), "вводить некуда")
+	assert_string_contains("\n".join(report["lines"] as PackedStringArray), "interrupted")
+	PcPower.shut_down()
+	PcPower.power_on()
+	Clock.tick(60.0)
+	assert_true(PcPower.is_on())
+	assert_false(Room.failed_screen().is_empty(), "без флешки каждое включение кончается ошибкой")
+	var saved: Dictionary = GameState.to_dict()
+	GameState.reset()
+	GameState.from_dict(saved)
+	assert_true(PcPower.is_broken(), "загрузил сейв — ПК всё ещё сломан")
+	Room.insert(Inventory.first_uid(FLASH), _home())
+	PcPower.reboot()
+	var before: int = Clock.total_minutes()
 	Clock.tick(60.0)
 	Clock.stop()
 	Clock.reload_config()
-	assert_true(PcPower.is_on(), "вынул флешку — ПК загрузился как был")
-	assert_eq(Room.os_level(), Terminal.OS_OLD)
+	assert_gt(Clock.total_minutes() - before, PcPower.install_minutes() - 1, "установка с нуля")
+	assert_false(PcPower.is_broken())
+	assert_true(bool(Room.monitor(_home())["desktop"]), "система на месте")
+	assert_eq(_home().list("/home", true), files, "файлы игрока целы")
+
+
+## Флешку вынули посреди установки (баг разработчика, 25.12.2026): установка встаёт сразу.
+func test_flash_pulled_mid_install_breaks_the_system() -> void:
+	var files: Array = _home().list("/home", true)
+	_start_installing()
+	assert_eq(Room.eject(), "")
+	assert_false(PcPower.is_booting())
+	assert_false(Clock.is_fast_forwarding(), "минуты установки дальше не идут")
+	assert_true(PcPower.is_on(), "ПК включён, на экране ошибка")
+	_assert_broken_until_reinstalled(files)
+
+
+func test_power_off_mid_install_breaks_the_system() -> void:
+	var files: Array = _home().list("/home", true)
+	_start_installing()
+	PcPower.abort_boot()
+	assert_false(PcPower.is_booting())
+	assert_false(PcPower.is_on())
+	assert_true(Room.failed_screen().is_empty(), "ПК выключен — экран чёрный")
+	Room.eject()
+	PcPower.power_on()
+	Clock.tick(60.0)
+	_assert_broken_until_reinstalled(files)
+
+
+## Старая ОС сломалась на установке: после установки заново стоит обычная.
+func test_broken_old_os_becomes_normal_after_reinstall() -> void:
+	GameState.set_var(Terminal.VAR_OS, Terminal.OS_OLD)
+	var files: Array = _home().list("/home", true)
+	_start_installing()
+	Room.eject()
+	assert_eq(Room.os_level(), Terminal.OS_OLD, "новая не встала")
+	_assert_broken_until_reinstalled(files)
+	assert_eq(Room.os_level(), Terminal.OS_NORMAL)
+
+
+## Обычную загрузку флешка в гнезде не трогает: вынул — ничего не сломалось.
+func test_flash_change_during_a_plain_boot_is_harmless() -> void:
+	Inventory.give(FLASH)
+	PcPower.shut_down()
+	Clock.configure({"real_seconds_per_minute": 4, "program_speedup": 3, "program_min_minutes": 2})
+	Clock.start()
+	PcPower.power_on()
+	Room.insert(Inventory.first_uid(FLASH), _home())
+	Room.eject()
+	Clock.tick(60.0)
+	Clock.stop()
+	Clock.reload_config()
+	assert_true(PcPower.is_on())
+	assert_false(PcPower.is_broken())
