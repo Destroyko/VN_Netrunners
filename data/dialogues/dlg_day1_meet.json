@@ -11,6 +11,7 @@
       "speaker": "roommate",
       "voice": true,
       "text": "Привет.",
+      "sound": "door",
       "effects": [
         {
           "autosave": true

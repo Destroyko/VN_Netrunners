@@ -45,7 +45,6 @@ var _beep_share: float = -1.0
 
 
 func _ready() -> void:
-	# Меню игры ставит дерево на паузу, а компьютер при этом не замолкает.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_run = _player(RUN_SOUND)
 	_beep = _player(BEEP_SOUND)
@@ -99,6 +98,12 @@ func is_stopping() -> bool:
 
 
 func _process(delta: float) -> void:
+	# На меню паузы ПК замирает вместе с игрой и продолжает с того же места.
+	var held: bool = Clock.is_paused_by(PauseMenu.PAUSE_REASON)
+	for player: AudioStreamPlayer in [_run, _beep, _off]:
+		player.stream_paused = held
+	if held:
+		return
 	var on: bool = PcPower.is_on() or PcPower.is_booting()
 	if not on:
 		_beep_wait = -1.0

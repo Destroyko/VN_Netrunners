@@ -5,6 +5,8 @@ extends Node
 ##
 ## В квартире круга нет: там тихо, и только изредка, через случайные паузы, доносится далёкая машина или птица
 ## (раздел `rare`). Паузы идут по часам игрока, а не по игровым.
+##
+## На меню паузы всё замирает и потом продолжается с того же места.
 
 const DATA: String = "res://data/ambience.json"
 const FADE_PER_SECOND: float = 1.2
@@ -36,6 +38,11 @@ func playing() -> String:
 
 
 func _process(delta: float) -> void:
+	var held: bool = Clock.is_paused_by(PauseMenu.PAUSE_REASON)
+	_player.stream_paused = held
+	_far.stream_paused = held
+	if held:
+		return
 	_tick_rare(delta)
 	var wanted: Dictionary = _wanted()
 	var sound: String = str(wanted.get("sound", ""))
@@ -80,11 +87,11 @@ func _image() -> String:
 	return Locations.background_image(Locations.current(), GameState.minute, PcPower.is_on())
 
 
-## Отсчёт до далёкого звука. Вне квартиры и в меню игры пауза стоит, начатый звук доигрывает.
+## Отсчёт до далёкого звука. Вне квартиры он стоит, начатый звук доигрывает.
 func _tick_rare(delta: float) -> void:
 	var image: String = _image()
 	var rare: Dictionary = _data().get("rare", {}) as Dictionary
-	if image.is_empty() or get_tree().paused \
+	if image.is_empty() \
 			or not (rare.get("places", []) as Array).any(func(start: String) -> bool: return image.begins_with(start)):
 		return
 	if _rare_wait < 0.0:

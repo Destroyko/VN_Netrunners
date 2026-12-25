@@ -63,6 +63,12 @@ func test_knock_is_heard_once() -> void:
 	assert_eq(_count("knock"), 1)
 
 
+func test_neighbour_opens_the_door_once() -> void:
+	DialogueManager.request("dlg_day1_meet")
+	DialogueManager.advance()
+	assert_eq(_count("door"), 1)
+
+
 func test_pack_of_notices_is_one_sound() -> void:
 	for i: int in 4:
 		EventBus.notification_shown.emit("message")
@@ -186,6 +192,30 @@ func test_park_sounds_by_time_of_day() -> void:
 	Locations.enter("loc_room")
 	await wait_seconds(1.5)
 	assert_eq(AmbientSound.playing(), "", "в квартире круга нет")
+
+
+func test_pause_menu_holds_the_sounds_and_lets_them_go_on() -> void:
+	GameState.minute = 12 * 60
+	Locations.enter("loc_park")
+	GameSound.play("phone_ring")
+	await wait_seconds(0.6)
+	var park: AudioStreamPlayer = AmbientSound._player
+	var ring: AudioStreamPlayer = GameSound._players["phone_ring"]
+	Clock.pause(PauseMenu.PAUSE_REASON)
+	await wait_process_frames(3)
+	assert_true(park.stream_paused)
+	assert_true(ring.stream_paused)
+	var at: float = park.get_playback_position()
+	GameSound.play("knock")
+	await wait_seconds(0.5)
+	assert_almost_eq(park.get_playback_position(), at, 0.1, "стоит на месте")
+	assert_false((GameSound._players["knock"] as AudioStreamPlayer).stream_paused, "образец в настройках слышно")
+	Clock.resume(PauseMenu.PAUSE_REASON)
+	await wait_seconds(0.4)
+	assert_false(park.stream_paused)
+	assert_false(ring.stream_paused)
+	assert_between(park.get_playback_position(), at + 0.1, at + 1.5, "продолжилось, а не началось заново")
+	GameSound.stop("phone_ring")
 
 
 func test_far_sounds_in_the_flat_only_and_no_birds_at_night() -> void:

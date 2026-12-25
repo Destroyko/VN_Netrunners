@@ -18,10 +18,11 @@ var _held: String = ""
 var _since_notice: float = PACK_SECONDS
 var _place: String = ""
 var _plugged: String = ""
+## Открыто меню паузы.
+var _paused: bool = false
 
 
 func _ready() -> void:
-	# Меню игры ставит дерево на паузу, а начатый звук должен доиграть.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EventBus.notification_shown.connect(func(kind: String) -> void: notice("mail" if kind == "mail" else "message_in"))
 	# За ПК у письма нет уведомления, меняется только счётчик; в комнате о нём говорит телефон.
@@ -41,6 +42,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_since_notice += delta
+	var paused: bool = Clock.is_paused_by(PauseMenu.PAUSE_REASON)
+	if paused == _paused:
+		return
+	# Начатый звук (гудок, стук) замирает. Только на смене: образцы громкости в настройках звучат и на паузе.
+	_paused = paused
+	for player: AudioStreamPlayer in _players.values():
+		player.stream_paused = paused
 
 
 static func known(id: String) -> bool:
@@ -62,6 +70,7 @@ func play(id: String, pitch: float = 1.0, db: float = 0.0) -> void:
 		_players[id] = player
 	player.volume_db = float(def.get("db", 0.0)) + db
 	player.pitch_scale = pitch
+	player.stream_paused = false
 	player.play()
 	played.append(id)
 

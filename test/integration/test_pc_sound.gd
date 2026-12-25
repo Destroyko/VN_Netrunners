@@ -81,6 +81,20 @@ func test_reboot_keeps_the_hum_and_beeps_after_shutdown() -> void:
 	assert_true(PcPower.is_booting(), "пискнуло во время проверки железа")
 
 
+func test_pause_menu_holds_the_hum() -> void:
+	await _wait_until_sounds(true)
+	await wait_seconds(0.5)
+	Clock.pause(PauseMenu.PAUSE_REASON)
+	await wait_process_frames(3)
+	var at: float = PcSound._run.get_playback_position()
+	assert_true(PcSound._run.stream_paused)
+	await wait_seconds(0.5)
+	assert_almost_eq(PcSound._run.get_playback_position(), at, 0.1)
+	Clock.resume(PauseMenu.PAUSE_REASON)
+	await wait_seconds(0.4)
+	assert_between(PcSound._run.get_playback_position(), at + 0.1, at + 1.5, "гул продолжился")
+
+
 func test_no_beep_when_power_is_cut_at_once() -> void:
 	PcPower.shut_down()
 	await _wait_until_sounds(false)
@@ -105,9 +119,10 @@ func test_ward_sounds_only_on_its_picture() -> void:
 	_step_to("l08")
 	await wait_process_frames(5)
 	assert_eq(AmbientSound.playing(), "res://assets/audio/amb_ward.wav")
-	DialogueManager.clear()
+	_step_to("l13")
 	await wait_seconds(1.5)
-	assert_eq(AmbientSound.playing(), "")
+	assert_eq(AmbientSound.playing(), "", "у двери при выписке приборов нет")
+	DialogueManager.clear()
 
 
 func _step_to(node: String) -> void:
