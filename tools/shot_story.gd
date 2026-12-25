@@ -301,10 +301,11 @@ func _greeting(file: String, topic: String) -> void:
 
 
 ## Стык приветствия и темы покадрово: на нём ничего не должно мелькнуть. Снимки — film_*.png.
-func _film(file: String) -> void:
+func _film(file: String, count: int = 24, step: int = 1) -> void:
 	var frames: Array[Image] = []
-	for i: int in 24:
-		await RenderingServer.frame_post_draw
+	for i: int in count:
+		for skipped: int in step:
+			await RenderingServer.frame_post_draw
 		frames.append(get_viewport().get_texture().get_image())
 	for i: int in frames.size():
 		frames[i].resize(480, 270)
@@ -355,6 +356,9 @@ func _read(id: String) -> void:
 		elif shown.has("choices") and not shown.has("topics"):
 			DialogueManager.choose(0)
 		else:
+			# К словам про дверь экран уже чёрный: переход снимаем покадрово.
+			if id == "dlg_day5_caught" and at == "l02":
+				_film("door", 14, 7)
 			await _click(Vector2(640, 250))
 		for i: int in 60:
 			if not DialogueManager.is_active() or DialogueManager.current.id != id or DialogueManager.current.node_id != at:

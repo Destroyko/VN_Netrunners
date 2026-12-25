@@ -22,6 +22,10 @@
   - `DRESS=boxes bash tools/blockout/hybrid_draft/frame.sh frame_corridor_entry day ПАПКА` → `bg_corridor_arrival.png`
   - `DRESS=boxes bash tools/blockout/hybrid_draft/frame.sh frame_corridor_entry day ПАПКА jane_door_greet` → `bg_corridor_arrival_jane.png`
   - `DRESS=empty bash tools/blockout/hybrid_draft/frame.sh frame_main day ПАПКА` → `bg_room_empty.png`
+- **Концовка с задержанием** (принята по пробе 25.12.2026): лампа коридора слабее, свет холоднее, Джейн освещена ярче комнаты. Маска не
+  нужна, кадр только в диалоге. После сборки закрашены две тёмные точки линий на рукаве (у плеча и у локтя). `CORWX=4 GAIN=13 WBX=1.0,1.0,1.0 CURTOPEN=0.5 CURTSHEER=0.1 JGAIN=1.6 JDIR=0.4 JCEL=0.7 JRIM=1
+  bash tools/blockout/hybrid_draft/frame.sh frame_corridor_room morning ПАПКА jane_door_police_near` → `corridor/bg_corridor_morning_police.png`.
+  Проверка — `tools/shot_story.tscn -- caught`.
 - **Палата:** `RES=1920,1080 CS=1024 bash tools/blockout/hybrid_draft/ward/ward_frame.sh ПАПКА [wake,talk,exit]`. Правки сцены — в
   `ward_cams.py`, файл палаты не сохраняется. `wake` размыт после сборки (гаусс, радиус 10).
 - **Парк:** `tools/blockout/park_final.py -- --phase … --res 1920,1080 --samples 64` → `assets/backgrounds/park/`. Обводка своя, по глубине и

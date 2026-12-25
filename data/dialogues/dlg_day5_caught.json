@@ -1,5 +1,5 @@
 {
-  "_note": "Не успел отключиться в заказе 6: экран темнеет, первая строка на чёрном, утренний коридор, с «После чего открыла дверь» — строки на чёрном, потом главное меню (эффект end_game). Текст разработчика, эталон — docs/story/script/act1-day5-caught.md.",
+  "_note": "Не успел отключиться в заказе 6: экран темнеет, первая строка на чёрном, утренний коридор с Джейн, со слов про дверь («После чего открыла дверь») Джейн в кадре нет: экран сперва гаснет, строки на чёрном, потом главное меню (эффект end_game). Текст разработчика, эталон — docs/story/script/act1-day5-caught.md.",
   "id": "dlg_day5_caught",
   "sources": [
     "act1-day5-caught.md"
@@ -17,7 +17,7 @@
       "speaker": "hero",
       "thought": true,
       "text": "Мы как раз собирались идти по своим делам.",
-      "image": "res://assets/backgrounds/corridor/bg_corridor_morning.png",
+      "image": "res://assets/backgrounds/corridor/bg_corridor_morning_police.png",
       "through_black": true,
       "next": "l02"
     },
