@@ -244,8 +244,9 @@ func test_pause_menu_holds_the_sounds_and_lets_them_go_on() -> void:
 	GameSound.stop("phone_ring")
 
 
-func test_far_sounds_in_the_flat_only_and_no_birds_at_night() -> void:
-	GameState.minute = 23 * 60
+## Птицы в квартире нет: одинокий писк в полсекунды принимается за звук игры (багрепорт 25.12.2026).
+func test_far_sounds_in_the_flat_only_and_no_birds() -> void:
+	GameState.minute = 9 * 60
 	for i: int in 12:
 		AmbientSound.hurry_rare()
 		await wait_process_frames(1)
