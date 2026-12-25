@@ -195,6 +195,8 @@ func _draw_window(on: Control, rect: Rect2, icon_id: String) -> void:
 	style.border_color = GameTheme.color_or("window_border_active", "accent", _theme_id)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(GameTheme.window_radius(_theme_id))
+	style.corner_radius_bottom_left = 0
+	style.corner_radius_bottom_right = 0
 	style.shadow_color = Color(0, 0, 0, 0.25)
 	style.shadow_size = 14
 	on.draw_style_box(style, rect)

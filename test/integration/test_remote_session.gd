@@ -215,8 +215,10 @@ func _row(browser: FileBrowser, name: String) -> int:
 
 func test_guest_cannot_delete_from_the_explorer() -> void:
 	var setup: Array = await _explorer_in_home()
+	var desktop: Desktop = setup[0] as Desktop
 	var browser: FileBrowser = setup[1] as FileBrowser
 	browser.act(_row(browser, "spisok_pokupok.txt"), FileBrowser.MENU_DELETE)
+	((desktop.find_child("DesktopDialog", true, false) as DesktopDialog).find_child("Yes", true, false) as Button).pressed.emit()
 	assert_string_contains(browser.status_text(), "доступ запрещён")
 	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/spisok_pokupok.txt"))
 
@@ -235,6 +237,8 @@ func test_admin_renames_cuts_pastes_and_deletes() -> void:
 	browser.paste()
 	assert_true(fs.has_file("/prog/novoe.txt"), "вырезан и вставлен в другую папку")
 	browser.act(_row(browser, "novoe.txt"), FileBrowser.MENU_DELETE)
+	assert_true(fs.has_file("/prog/novoe.txt"), "сначала вопрос, как в своих «Файлах»")
+	((desktop.find_child("DesktopDialog", true, false) as DesktopDialog).find_child("Yes", true, false) as Button).pressed.emit()
 	assert_false(fs.has_file("/prog/novoe.txt"), "удалён")
 	assert_string_contains((desktop.find_children("*", "TerminalView", true, false)[0] as TerminalView).output_text(),
 		"rm", "действия мышью видны в консоли")
@@ -247,6 +251,27 @@ func test_copy_in_the_session_and_paste_on_own_desktop_downloads() -> void:
 	browser.act(_row(browser, "spisok_pokupok.txt"), FileBrowser.MENU_COPY)
 	desktop.paste_to_own_desktop()
 	assert_true(desktop.terminal.home_fs().has_file(Terminal.DESKTOP_DIR + "/spisok_pokupok.txt"), "вставлен на свой стол — лежит в папке стола")
+
+
+## «Файлы» на своём и чужом ПК — одна программа: имя, меню и копирование в обе стороны.
+func test_files_are_the_same_program_on_both_pcs() -> void:
+	var setup: Array = await _explorer_in_home()
+	var desktop: Desktop = setup[0] as Desktop
+	var remote: FileBrowser = setup[1] as FileBrowser
+	var session: RemoteSession = setup[2] as RemoteSession
+	desktop.open_files("/home")
+	var own: DesktopWindow = desktop.window_of("files")
+	var home: FileBrowser = (own.body.get_child(0) as HomeFiles).browser
+	assert_eq(session.window_of("files").title, own.title)
+	assert_eq(session.window_of("files").icon_id, own.icon_id)
+	remote.act(_row(remote, "spisok_pokupok.txt"), FileBrowser.MENU_COPY)
+	assert_true(home._can_paste())
+	home.paste()
+	assert_true(desktop.terminal.home_fs().has_file("/home/spisok_pokupok.txt"), "вставлен в открытую папку")
+	home.path = "/home/mail"
+	assert_true(home.can_receive(remote.drag_data(_row(remote, "spisok_pokupok.txt"))), "и перетащить можно")
+	desktop.terminal.execute("dc")
+	assert_false(home._can_paste(), "без соединения вставлять нечего")
 
 
 func test_dragging_a_file_onto_own_desktop_downloads_it() -> void:
@@ -440,7 +465,7 @@ func test_opened_file_text_does_not_leak_into_the_status_line() -> void:
 	assert_eq(browser.status_text(), "")
 
 
-## Системный файл чужого ПК: вопрос внутри трансляции, в теме того ПК; ответили в консоли — он закрыт.
+## Системный файл чужого ПК: вопрос внутри трансляции, в теме того ПК, и задаётся один раз.
 func test_question_of_the_remote_pc_is_inside_the_session() -> void:
 	var setup: Array = await _admin_explorer()
 	var desktop: Desktop = setup[0] as Desktop
@@ -454,9 +479,10 @@ func test_question_of_the_remote_pc_is_inside_the_session() -> void:
 	var dialog: DesktopDialog = session.find_children("*", "DesktopDialog", true, false)[0] as DesktopDialog
 	assert_eq(dialog.text(), "Вы действительно хотите удалить системный файл %s?" % FsPath.name_of(file))
 	assert_eq(dialog.window.theme_id, RemoteSession.TARGET_THEME)
-	(desktop.find_children("*", "TerminalView", true, false)[0] as TerminalView).submit("n")
+	(dialog.find_child("No", true, false) as Button).pressed.emit()
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(dialog))
+	assert_false(desktop.terminal.has_question())
 	assert_true(Filesystem.for_node("node_training_pc").has_file(file))
 	browser.act(row, FileBrowser.MENU_DELETE)
 	dialog = session.find_children("*", "DesktopDialog", true, false)[0] as DesktopDialog

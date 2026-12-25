@@ -16,6 +16,8 @@ const WAKE_AT: int = 7 * 60
 const ORDER_AT: int = 9 * 60 + 30
 ## Сколько ждать первого заказа после согласия.
 const ANSWER_MINUTES: int = 40
+## Сколько ждать письма с оплатой после отчёта.
+const PAY_MINUTES: int = 10
 const EVENING_AT: int = 19 * 60
 
 
@@ -69,6 +71,7 @@ static func _do_job(row: Dictionary) -> void:
 		if id.begins_with("side_job_"):
 			var before: int = GameState.money
 			Quests.finish(id, Quests.OUTCOME_DONE)
+			Clock.advance(PAY_MINUTES)
 			row["income"] = int(row["income"]) + GameState.money - before
 			row["job"] = id
 			return

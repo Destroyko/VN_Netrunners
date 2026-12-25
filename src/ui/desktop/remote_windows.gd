@@ -9,7 +9,7 @@ extends RefCounted
 ## Вынесено из `Desktop` (технический разбор 16.11.2026).
 
 const APP_ID: String = "remote"
-## Новое окно трансляции — доля стола: внутри него чужой рабочий стол, в маленьком проводнику тесно.
+## Новое окно трансляции — доля стола: внутри него чужой рабочий стол, в маленьком «Файлам» тесно.
 const SHARE: Vector2 = Vector2(0.55, 0.75)
 const LEAST: Vector2 = Vector2(420, 300)
 
@@ -51,24 +51,34 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 			view.submit("dc"))
 	var session := RemoteSession.new()
 	# Трансляция — чужой экран во всё окно, без полей вокруг.
-	window.set_flush(true, true)
+	window.set_flush(true)
 	window.body.add_child(session)
 	_view = view
 	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(password: String) -> String:
 		view.submit(password)
-		return "" if not _terminal.login_pending() else Loc.t("Неверный пароль"), run_command)
+		return "" if not _terminal.login_pending() else Loc.t("Неверный пароль"), run_command, run_sure)
 	_desktop.attach_window(window, (_desktop.windows_area() * SHARE).max(LEAST).round())
 	return true
 
 
 ## Выполнить действие мышью как команду консоли. Возвращает последнюю строку ответа — её
-## показывает проводник (например, «недостаточно прав»).
+## показывают «Файлы» (например, «недостаточно прав»).
 func run_command(line: String) -> String:
 	var remote: DesktopWindow = _desktop.window_of(APP_ID)
 	var session: RemoteSession = remote.body.get_child(0) as RemoteSession if remote != null else null
-	# Спрашивает чужой ПК — вопрос внутри трансляции, над его проводником.
+	# Спрашивает чужой ПК — вопрос внутри трансляции, над его «Файлами».
 	var explorer: DesktopWindow = session.window_of("files") if session != null else null
 	return _run(line, explorer if explorer != null else remote)
+
+
+## То же, но «Файлы» уже спросили игрока сами: вопрос консоли («y/n») второй раз не задаём.
+func run_sure(line: String) -> String:
+	if _view == null or not is_instance_valid(_view):
+		return ""
+	var result: TermResult = _view.submit(line)
+	if _terminal.has_question():
+		result = _view.submit("y")
+	return result.lines[result.lines.size() - 1] if not result.lines.is_empty() else ""
 
 
 func _run(line: String, near: Node) -> String:
@@ -113,6 +123,13 @@ func drop_file(data: Dictionary) -> void:
 		return
 	# Брошенный на стол файл ложится на стол — в папку рабочего стола, а не в «Загрузки».
 	_run("get \"%s\" %s/" % [str(data["remote_file"]), Terminal.DESKTOP_DIR], _desktop.window_of(APP_ID))
+
+
+## Файл из трансляции брошен или вставлен в свои «Файлы» — скачать в открытую там папку.
+func fetch_file(data: Dictionary, folder: String) -> String:
+	if _terminal.session.target_id() != str(data.get("node", "")):
+		return ""
+	return _run("get \"%s\" \"%s/\"" % [str(data["remote_file"]), folder.trim_suffix("/")], _desktop.window_of("files"))
 
 
 ## После каждой команды окно сверяется с консолью: вошли — стол цели, отменили вход или

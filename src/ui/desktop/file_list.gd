@@ -1,8 +1,8 @@
 class_name FileList
 extends ItemList
-## Список файлов проводника, из которого файл можно утащить мышью. Что тащится, решает
-## проводник (`drag_source(index) -> Variant`, null — тащить нечего). Что можно бросить в список
-## и что с этим делать, тоже решает проводник (`drop_accepts`, `drop_handler`).
+## Список программы «Файлы», из которого файл можно утащить мышью. Что тащится, решает
+## окно (`drag_source(index) -> Variant`, null — тащить нечего). Что можно бросить в список
+## и что с этим делать, тоже решает окно (`drop_accepts`, `drop_handler`).
 
 var drag_source: Callable
 var drop_accepts: Callable

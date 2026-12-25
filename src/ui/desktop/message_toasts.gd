@@ -89,7 +89,7 @@ func _toast(contact: String, title: String, text: String) -> PanelContainer:
 	style.bg_color = GameTheme.color("panel", theme_id)
 	style.border_color = GameTheme.color("accent", theme_id)
 	style.border_width_left = 3
-	style.set_corner_radius_all(int((GameTheme.load_theme(theme_id).get("shape", {}) as Dictionary).get("radius", 4)))
+	style.set_corner_radius_all(GameTheme.corner_radius(theme_id))
 	style.set_content_margin_all(10)
 	style.shadow_color = Color(0, 0, 0, 0.25)
 	style.shadow_size = 6

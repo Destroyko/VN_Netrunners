@@ -1,16 +1,17 @@
 class_name FileBrowser
 extends VBoxContainer
-## Проводник узла внутри удалённого сеанса (docs/tech/desktop-layout.md, «Удалённый сеанс»).
+## Программа «Файлы»: одна и та же на своём ПК (`HomeFiles`) и на чужом, внутри удалённого сеанса
+## (docs/tech/desktop-layout.md, «Файлы и рабочий стол»). Разница только в том, куда идут команды.
 ## Папки — двойной клик, «..» — наверх. Правая кнопка — меню как в Windows: Открыть, Копировать,
 ## Вырезать, Вставить, Переименовать, Удалить. Файл можно утащить мышью на свой рабочий стол.
 ## Своего каталога у консоли он не меняет.
 ##
-## Свой файл — на чужой ПК (12.12.2026): бросить значок своего файла в проводник трансляции или
+## Свой файл — на чужой ПК (12.12.2026): бросить значок своего файла в «Файлы» трансляции или
 ## «Копировать» у себя и «Вставить» здесь — это команда `put` в текущую папку узла.
 ##
 ## Действия мышью — это те же команды консоли (`run_command("rm ...")`): права, фаервол, трейс и
 ## анализ действий работают одинаково, консоль показывает, что произошло, а последняя строка
-## ответа видна внизу проводника (например, «недостаточно прав»).
+## ответа видна внизу окна (например, «недостаточно прав»).
 
 ## Файл открыт двойным кликом или «Открыть»: сеанс показывает его в окне просмотра.
 signal file_opened(path: String)
@@ -22,21 +23,22 @@ const MENU_PASTE: int = 3
 const MENU_RENAME: int = 4
 const MENU_DELETE: int = 5
 
-## Буфер обмена проводника: {"remote_file": путь, "node": узел, "cut": вырезан ли}. Общий на всю
+## Буфер обмена «Файлов»: {"remote_file": путь, "node": узел, "cut": вырезан ли}. Общий на всю
 ## сессию игры, как буфер в RDP: скопировал в трансляции — вставил у себя на столе.
 static var clipboard: Dictionary = {}
 
 var terminal: Terminal
 var node_id: String = ""
 var path: String = FsPath.ROOT
-## Выполнить строку как команду консоли и вернуть итог. Не задано — проводник только смотрит.
+## Выполнить строку как команду консоли и вернуть итог. Не задано — окно только показывает.
 var run_command: Callable
 ## Открыть файл — ещё и `cat` в консоли (трансляция: чтение чужого файла — та же команда).
 ## «Файлы» своего ПК открывают файл в «Блокноте» командой `edit` и `cat` не нужен.
 var cat_on_open: bool = true
-## «Удалить» спрашивает окно-хозяин («Файлы» своего ПК); не задано — сразу `rm` (трансляция:
-## там спрашивает консоль чужого узла).
-var confirm_delete: Callable
+## Выполнить команду, на которую игрок уже согласился в окошке «Удаление файла».
+var run_sure: Callable
+## Скачать файл чужого ПК в свою папку: `func(data: Dictionary, folder: String) -> String`. Есть у своих «Файлов».
+var fetch: Callable
 
 var _crumbs: FileCrumbs
 var _list: FileList
@@ -162,17 +164,25 @@ func act(index: int, action: int) -> void:
 					func(value: String) -> void: rename_file(file, value))
 		MENU_DELETE:
 			if not entry.is_empty():
-				if confirm_delete.is_valid():
-					confirm_delete.call(str(entry["path"]))
-				else:
-					_run("rm " + _quoted(str(entry["path"])))
+				delete_file(str(entry["path"]))
+
+
+## Удалить спрашиваем всегда: «Вы действительно хотите удалить файл …?», о системном — «…системный файл …?».
+func delete_file(file: String) -> void:
+	if not run_sure.is_valid():
+		return
+	var kind: String = Loc.t("системный файл") if Filesystem.for_node(node_id).is_system(file) else Loc.t("файл")
+	var question: String = Loc.t("Вы действительно хотите удалить %s %s?") % [kind, FsPath.name_of(file)]
+	DesktopDialog.ask_command(self, "rm", question, func(yes: bool) -> void:
+		if yes:
+			_show_answer(str(run_sure.call("rm " + _quoted(file)))))
 
 
 ## Вставить в текущую папку. Файл этого узла: вырезанный перемещается (`mv`), скопированный —
 ## копируется здесь же (`cp`, на чужом узле — с правами администратора). Свой файл в трансляции
-## чужого ПК — кладётся туда (`put`, вырезанный — тоже копией).
+## чужого ПК — кладётся туда (`put`, вырезанный — тоже копией), файл чужого ПК у себя — скачивается (`get`).
 func paste() -> void:
-	if _is_home_file_here(clipboard):
+	if can_receive(clipboard):
 		receive(clipboard)
 		return
 	if clipboard.is_empty() or str(clipboard.get("node", "")) != node_id:
@@ -234,7 +244,10 @@ func _entry(index: int) -> Dictionary:
 func _run(line: String) -> void:
 	if not run_command.is_valid():
 		return
-	var answer: String = str(run_command.call(line))
+	_show_answer(str(run_command.call(line)))
+
+
+func _show_answer(answer: String) -> void:
 	_status.text = answer
 	if answer.begins_with(Loc.t("недостаточно")):
 		GameSound.play("error")
@@ -274,27 +287,35 @@ func _on_empty_clicked(at_position: Vector2, button: int) -> void:
 
 
 func _can_paste() -> bool:
-	if _is_home_file_here(clipboard):
+	if can_receive(clipboard):
 		return true
 	return not clipboard.is_empty() and str(clipboard.get("node", "")) == node_id
 
 
-## Можно ли бросить сюда: свой файл в проводник чужого узла.
+## Можно ли бросить сюда: свой файл на чужой ПК или файл чужого ПК, пока подключены к нему, к себе.
 func can_receive(data: Variant) -> bool:
-	return data is Dictionary and _is_home_file_here(data as Dictionary)
+	return data is Dictionary and (_is_home_file_here(data as Dictionary) or _is_remote_file_here(data as Dictionary))
 
 
-## Свой файл брошен или вставлен в проводник чужого узла — `put` в текущую папку.
+## Файл с другого ПК брошен или вставлен — скопировать в текущую папку: `put` или `get`.
 func receive(data: Variant) -> void:
 	if not can_receive(data):
+		return
+	if _is_remote_file_here(data as Dictionary):
+		_show_answer(str(fetch.call(data, path)))
 		return
 	_run("put %s %s" % [_quoted(str((data as Dictionary)["remote_file"])), _quoted(path.trim_suffix("/") + "/")])
 
 
-## Файл своего ПК, а проводник — чужого узла (трансляция).
+## Файл своего ПК, а окно — чужого узла (трансляция).
 func _is_home_file_here(data: Dictionary) -> bool:
 	return not data.is_empty() and str(data.get("node", "")) == Network.HOME_ID and node_id != Network.HOME_ID \
 		and data.has("remote_file") and run_command.is_valid()
+
+
+func _is_remote_file_here(data: Dictionary) -> bool:
+	return node_id == Network.HOME_ID and fetch.is_valid() and data.has("remote_file") \
+		and str(data.get("node", "")) != Network.HOME_ID and terminal.session.target_id() == str(data.get("node", ""))
 
 
 func _popup_menu(index: int, at_position: Vector2) -> void:

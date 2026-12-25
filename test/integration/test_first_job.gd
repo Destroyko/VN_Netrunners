@@ -287,6 +287,10 @@ func _job_1() -> void:
 	assert_eq(GameState.get_quest_stage("side_job_1"), "report")
 	assert_true(_thought("Вроде всё"))
 	_report()
+	assert_ne(_inbox_ids()[0], "mail_job_1_done", "Макс отвечает не мгновенно")
+	EventBus.bank_viewed.emit()
+	assert_false(_thought("Первая зарплата"), "оплата ещё не пришла")
+	Clock.advance(7)
 	assert_eq(GameState.money, 60)
 	assert_eq(_inbox_ids()[0], "mail_job_1_done")
 
@@ -303,6 +307,8 @@ func _job_2() -> void:
 	run("dc")
 	_report()
 	assert_true(GameState.is_quest_completed("side_job_2"))
+	Clock.advance(6)
+	assert_eq(_inbox_ids()[0], "mail_job_2_done")
 
 
 func _job_3() -> void:
@@ -315,6 +321,8 @@ func _job_3() -> void:
 	run("dc")
 	_report()
 	assert_true(GameState.is_quest_completed("side_job_3"))
+	Clock.advance(8)
+	assert_eq(_inbox_ids()[0], "mail_job_3_done")
 
 
 func _job_4() -> void:
@@ -341,6 +349,8 @@ func _job_5() -> void:
 	run("dc")
 	_report()
 	assert_true(GameState.is_quest_completed("side_job_5"))
+	Clock.advance(7)
+	assert_eq(_inbox_ids()[0], "mail_job_5_done")
 
 
 func test_rename_is_not_removal() -> void:

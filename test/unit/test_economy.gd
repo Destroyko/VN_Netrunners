@@ -93,6 +93,7 @@ func test_first_paid_order_keeps_the_rent_off() -> void:
 	assert_true(Quests.is_active("side_job_1"), "первый заказ пришёл")
 	assert_false(Gates.is_open(Gates.RENT), "приняли, но денег ещё не было")
 	Quests.finish("side_job_1", Quests.OUTCOME_DONE)
+	Clock.advance(7)
 	assert_gt(GameState.money, 0)
 	assert_false(Gates.is_open(Gates.RENT), "аренда выключена до M5")
 

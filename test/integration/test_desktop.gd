@@ -890,3 +890,16 @@ func test_story_move_leaves_the_pc_first() -> void:
 		get_tree().current_scene = null
 		scene.free()
 	Desktop.discard_kept()
+
+
+## Обычная ОС: скруглена только шапка окна, поля прямые, кнопки мягче (docs/art/themes.md, «Углы»).
+func test_windows_are_square_below_the_title_bar() -> void:
+	var window: DesktopWindow = desktop.open_app("files")
+	assert_gt(window._frame.corner_radius_top_left, 0)
+	assert_eq([window._frame.corner_radius_bottom_left, window._frame.corner_radius_bottom_right], [0, 0])
+	window.toggle_maximize()
+	assert_eq(window._frame.corner_radius_top_left, 0, "развёрнутое — без скруглений")
+	var theme: Theme = GameTheme.build("standard")
+	for part: Array in [["panel", "ItemList"], ["normal", "LineEdit"], ["normal", "TextEdit"], ["panel", "CardPanel"], ["panel", "SidePanel"]]:
+		assert_eq((theme.get_stylebox(part[0], part[1]) as StyleBoxFlat).corner_radius_bottom_left, 0, str(part))
+	assert_gt((theme.get_stylebox("normal", "Button") as StyleBoxFlat).corner_radius_top_left, 0)

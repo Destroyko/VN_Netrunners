@@ -4,7 +4,7 @@
   "on": "bank_viewed",
   "requires": [
     {
-      "flag": "quest.side_job_1.done"
+      "flag": "quest.side_job_1.paid"
     },
     {
       "not_flag": "quest.side_job_2.done"

@@ -118,7 +118,7 @@ func use_theme(theme_id: String) -> void:
 	_time.add_theme_color_override("font_color", _danger)
 	_style.border_color = _border
 	_style.set_border_width_all(1)
-	_style.set_corner_radius_all(GameTheme.corner_radius(theme_id) + 1)
+	_style.set_corner_radius_all(GameTheme.button_radius(theme_id) + 1)
 	GameTheme.cut_corners(_style, theme_id)
 	_style.shadow_color = Color(0, 0, 0, 0.18)
 	_style.shadow_size = 6

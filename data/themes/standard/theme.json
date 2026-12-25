@@ -22,7 +22,7 @@
     "desk_shadow":    "#172E29",
     "desk_tile":      "#F7F2E8"
   },
-  "shape": {"radius": 5, "window_radius": 10, "border_width": 1, "padding": 8},
+  "shape": {"radius": 0, "button_radius": 5, "window_radius": 10, "border_width": 1, "padding": 8},
   "icons": {"fg": "#4B4F58", "accent": "#D4824A", "tiles": false},
   "wallpaper": "res://assets/ui/wallpapers/cirrus.png"
 }

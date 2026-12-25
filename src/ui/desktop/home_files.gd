@@ -1,6 +1,6 @@
 class_name HomeFiles
 extends VBoxContainer
-## Окно «Файлы» — проводник своего ПК (docs/tech/desktop-layout.md, «Файлы и рабочий стол»).
+## Окно «Файлы» своего ПК (docs/tech/desktop-layout.md, «Файлы и рабочий стол»).
 ## Тот же `FileBrowser`, что в удалённом сеансе, но команды идут на свой ПК (`execute_local`),
 ## даже если открыт сеанс с чужим узлом. Права, логи и вопросы «y/n» — как в консоли.
 ##
@@ -22,7 +22,7 @@ func setup(terminal: Terminal, start_path: String = Terminal.HOME_DIR) -> void:
 	browser = FileBrowser.new()
 	browser.path = start_path
 	browser.run_command = run_local
-	browser.confirm_delete = confirm_delete
+	browser.run_sure = run_sure
 	browser.cat_on_open = false
 	browser.file_opened.connect(_open_file)
 	browser.setup(terminal, Network.HOME_ID)
@@ -57,19 +57,13 @@ func run_local(line: String) -> String:
 	return _last_line(result)
 
 
-## «Удалить» в меню: окно спрашивает само (ISS-007): «Вы действительно хотите удалить файл …?»,
-## для системного — «…системный файл …?». «Удалить» удаляет без второго вопроса.
-func confirm_delete(path: String) -> void:
-	var kind: String = Loc.t("системный файл") if _terminal.home_fs().is_system(path) else Loc.t("файл")
-	var question: String = Loc.t("Вы действительно хотите удалить %s %s?") % [kind, FsPath.name_of(path)]
-	DesktopDialog.ask_command(self, "rm", question, func(yes: bool) -> void:
-		if not yes:
-			return
-		_terminal.execute_local("rm \"%s\"" % path)
-		if not _terminal.local_question().is_empty():
-			_finish(_terminal.answer_local(true))
-		else:
-			_finish(TermResult.new()))
+## Удаление уже подтвердили в окне: вопрос команды о системном файле второй раз не задаём (ISS-007).
+func run_sure(line: String) -> String:
+	var result: TermResult = _terminal.execute_local(line)
+	if not _terminal.local_question().is_empty():
+		result = _terminal.answer_local(true)
+	changed.emit()
+	return _last_line(result)
 
 
 func _finish(result: TermResult) -> void:

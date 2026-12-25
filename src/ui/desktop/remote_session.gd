@@ -3,7 +3,7 @@ extends Control
 ## Удалённый сеанс — трансляция рабочего стола цели в окне, как в Radmin (docs/tech/desktop-layout.md,
 ## «Удалённый сеанс»). У цели обычная ОС: стол, обои, иконки, без консоли и хакерского софта.
 ## Сначала экран входа (`LoginForm`): имя пользователя готовое, игрок вводит пароль. После входа —
-## стол цели; «Проводник» открывается окном внутри трансляции. Часы везде местные (`time_shift`).
+## стол цели; «Файлы» открываются окном внутри трансляции. Часы везде местные (`time_shift`).
 ##
 ## Правил здесь нет: пароль уходит в терминал (`submit`), файлы читает `FileBrowser`, а что разрешено
 ## (фаервол, права, трейс) решают системы — одинаково для мыши и для консоли.
@@ -14,7 +14,7 @@ const UI_SCALE: float = 0.85
 const READING_SCALE: float = 0.93
 const TASKBAR_HEIGHT: float = 26.0 * UI_SCALE
 const ICON_SIZE: Vector2 = Vector2(84, 68) * UI_SCALE
-const APP_TITLES: Dictionary = {"files": "Проводник", "viewer": "Блокнот"}
+const APP_TITLES: Dictionary = {"files": "Файлы", "viewer": "Блокнот"}
 ## У цели обычная ОС: окна и панель трансляции — в стандартной теме (docs/art/themes.md).
 const TARGET_THEME: String = "standard"
 const WALLPAPER_SHADER: Shader = preload("res://src/ui/desktop/remote_wallpaper.gdshader")
@@ -25,8 +25,10 @@ var address: String = ""
 
 var _desk: Dictionary = {}
 var _submit: Callable
-## Выполнить строку как команду консоли — так проводник копирует и удаляет.
+## Выполнить строку как команду консоли — так «Файлы» копируют и переименовывают.
 var _run: Callable
+## То же для уже подтверждённого удаления.
+var _run_sure: Callable
 var _lock: LoginForm
 var _desktop: Control
 var _windows: Control
@@ -38,9 +40,10 @@ var _windows_size: Vector2 = Vector2.ZERO
 ## `submit(password) -> String` — войти: пусто — вошли, иначе текст ошибки.
 func setup(
 	shared_terminal: Terminal, node: String, host: String, desk: Dictionary, submit: Callable,
-	run: Callable = Callable()
+	run: Callable = Callable(), run_sure: Callable = Callable()
 ) -> void:
 	_run = run
+	_run_sure = run_sure
 	terminal = shared_terminal
 	node_id = node
 	address = host
@@ -173,6 +176,7 @@ func open_app(app: String) -> DesktopWindow:
 	if app == "files":
 		var browser := FileBrowser.new()
 		browser.run_command = _run
+		browser.run_sure = _run_sure
 		browser.file_opened.connect(open_file)
 		browser.setup(terminal, node_id)
 		window.body.add_child(browser)
@@ -220,7 +224,7 @@ func open_file(file_path: String) -> DesktopWindow:
 		text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		window.body.add_child(text)
-		# Ниже шапки проводника и его пути: видно, откуда открыт файл.
+		# Ниже шапки «Файлов» и строки пути: видно, откуда открыт файл.
 		_place(window, Vector2(ICON_SIZE.x + 64.0, 96.0))
 	window.title = Loc.t("Блокнот - %s") % FsPath.name_of(file_path)
 	var data: Dictionary = Filesystem.for_node(node_id).file_data(file_path)

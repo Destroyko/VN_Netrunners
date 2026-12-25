@@ -120,18 +120,18 @@ msgid "вырубился"
 msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
-#: res://src/ui/desktop/file_browser.gd:79
+#: res://src/ui/desktop/file_browser.gd:81
 msgid "Вырезать"
 msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
-#: res://src/ui/desktop/file_browser.gd:78
+#: res://src/ui/desktop/file_browser.gd:80
 msgid "Копировать"
 msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
-#: res://src/ui/desktop/file_browser.gd:80
-#: res://src/ui/desktop/remote_windows.gd:95
+#: res://src/ui/desktop/file_browser.gd:82
+#: res://src/ui/desktop/remote_windows.gd:105
 #: res://src/ui/inventory/inventory_overlay.gd:340
 msgid "Вставить"
 msgstr ""
@@ -1378,6 +1378,7 @@ msgid "Карта сети"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:25
+#: res://src/ui/desktop/remote_session.gd:17
 #: res://src/ui/desktop/taskbar.gd:15
 msgid "Файлы"
 msgstr ""
@@ -1434,7 +1435,7 @@ msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:412
 #: res://src/ui/desktop/desktop.gd:447
-#: res://src/ui/desktop/remote_session.gd:225
+#: res://src/ui/desktop/remote_session.gd:229
 msgid "Блокнот - %s"
 msgstr ""
 
@@ -1451,7 +1452,7 @@ msgstr ""
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:635
+#: res://src/ui/desktop/desktop.gd:636
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
@@ -1460,7 +1461,7 @@ msgid "Удаление файла"
 msgstr ""
 
 #: res://src/ui/desktop/desktop_dialog.gd:39
-#: res://src/ui/desktop/file_browser.gd:83
+#: res://src/ui/desktop/file_browser.gd:85
 #: res://src/ui/desktop/mail_app.gd:193
 msgid "Удалить"
 msgstr ""
@@ -1493,20 +1494,20 @@ msgstr ""
 msgid "Взлом"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:149
+#: res://src/ui/desktop/desktop_window.gd:148
 msgid "Свернуть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:150
-#: res://src/ui/desktop/desktop_window.gd:433
+#: res://src/ui/desktop/desktop_window.gd:149
+#: res://src/ui/desktop/desktop_window.gd:430
 msgid "Развернуть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:152
+#: res://src/ui/desktop/desktop_window.gd:151
 msgid "Закрыть"
 msgstr ""
 
-#: res://src/ui/desktop/desktop_window.gd:433
+#: res://src/ui/desktop/desktop_window.gd:430
 msgid "Восстановить"
 msgstr ""
 
@@ -1537,38 +1538,50 @@ msgstr ""
 msgid "Хэш собран. Пароль: %s"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:76
+#: res://src/ui/desktop/file_browser.gd:78
 #: res://src/ui/desktop/mail_app.gd:471
 #: res://src/ui/desktop/mail_app.gd:483
 msgid "Открыть"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:82
-#: res://src/ui/desktop/file_browser.gd:161
+#: res://src/ui/desktop/file_browser.gd:84
+#: res://src/ui/desktop/file_browser.gd:163
 #: res://src/ui/inventory/inventory_overlay.gd:348
 msgid "Переименовать"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:110
+#: res://src/ui/desktop/file_browser.gd:112
 msgid "  [закрыт]"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:126
-#: res://src/ui/desktop/file_browser.gd:182
-#: res://src/ui/desktop/file_browser.gd:239
+#: res://src/ui/desktop/file_browser.gd:128
+#: res://src/ui/desktop/file_browser.gd:192
+#: res://src/ui/desktop/file_browser.gd:252
 msgid "недостаточно"
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:154
+#: res://src/ui/desktop/file_browser.gd:156
 msgid "вырезано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:154
+#: res://src/ui/desktop/file_browser.gd:156
 msgid "скопировано: "
 msgstr ""
 
-#: res://src/ui/desktop/file_browser.gd:161
+#: res://src/ui/desktop/file_browser.gd:163
 msgid "Переименование"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:174
+msgid "системный файл"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:174
+msgid "файл"
+msgstr ""
+
+#: res://src/ui/desktop/file_browser.gd:175
+msgid "Вы действительно хотите удалить %s %s?"
 msgstr ""
 
 #: res://src/ui/desktop/file_editor.gd:50
@@ -1593,18 +1606,6 @@ msgstr ""
 
 #: res://src/ui/desktop/home_file_picker.gd:44
 msgid "Прикрепить выбранные"
-msgstr ""
-
-#: res://src/ui/desktop/home_files.gd:63
-msgid "системный файл"
-msgstr ""
-
-#: res://src/ui/desktop/home_files.gd:63
-msgid "файл"
-msgstr ""
-
-#: res://src/ui/desktop/home_files.gd:64
-msgid "Вы действительно хотите удалить %s %s?"
 msgstr ""
 
 #: res://src/ui/desktop/login_form.gd:75
@@ -1884,14 +1885,10 @@ msgid "итог: слоёв %d"
 msgstr ""
 
 #: res://src/ui/desktop/remote_session.gd:17
-msgid "Проводник"
-msgstr ""
-
-#: res://src/ui/desktop/remote_session.gd:17
 msgid "Блокнот"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:227
+#: res://src/ui/desktop/remote_session.gd:231
 msgid "(двоичный файл)"
 msgstr ""
 
@@ -5096,7 +5093,7 @@ msgid "Копирование мышью, через меню и команда�
 msgstr ""
 
 #: res://data/notes/copy_files.json
-msgid "Мышью. Откройте рядом свои «Файлы» и «Проводник» удалённого компьютера. Перетащите файл из одного окна в другое и подождите, пока он скопируется. Исходный файл останется на месте.\n\nЧерез меню. Нажмите на файл правой кнопкой и выберите «Копировать». Откройте нужную папку, нажмите правую кнопку и выберите «Вставить».\n\nВ терминале. [[cmd_put]] отправляет файл с вашего компьютера на удалённый, [[cmd_get]] скачивает файл к вам. [[cmd_cp]] копирует файл в пределах одного компьютера."
+msgid "Мышью. Откройте рядом «Файлы» на своём компьютере и на удалённом. Перетащите файл из одного окна в другое и подождите, пока он скопируется. Исходный файл останется на месте.\n\nЧерез меню. Нажмите на файл правой кнопкой и выберите «Копировать». Откройте нужную папку, нажмите правую кнопку и выберите «Вставить».\n\nВ терминале. [[cmd_put]] отправляет файл с вашего компьютера на удалённый, [[cmd_get]] скачивает файл к вам. [[cmd_cp]] копирует файл в пределах одного компьютера."
 msgstr ""
 
 #: res://data/notes/delete_files.json
@@ -5112,7 +5109,7 @@ msgid "Правка текста командой edit."
 msgstr ""
 
 #: res://data/notes/edit_files.json
-msgid "«Проводник» удалённого компьютера открывает файлы для чтения. Чтобы изменить файл, наберите в терминале [[cmd_edit]] и путь к нему, например edit /home/work/report.txt.\n\nВнесите правку и нажмите «Сохранить». Отключайтесь только после этого."
+msgid "На удалённом компьютере «Файлы» открывают документы для чтения. Чтобы изменить файл, наберите в терминале [[cmd_edit]] и путь к нему, например edit /home/work/report.txt.\n\nВнесите правку и нажмите «Сохранить». Отключайтесь только после этого."
 msgstr ""
 
 #: res://data/notes/gridrunner.json
@@ -5132,7 +5129,7 @@ msgid "Как зайти на другой компьютер через тер�
 msgstr ""
 
 #: res://data/notes/remote.json
-msgid "Откройте терминал. Наберите [[cmd_connect]], пробел и адрес компьютера, нажмите Enter.\n\nПоявится окно «Удалённый сеанс». После ввода пароля откроется рабочий стол удалённого компьютера. Файлы на нём открываются через «Проводник».\n\nЧтобы отключиться, закройте окно «Удалённый сеанс» или наберите в терминале [[cmd_dc]]. Если закрыть только «Проводник», вы останетесь подключены."
+msgid "Откройте терминал. Наберите [[cmd_connect]], пробел и адрес компьютера, нажмите Enter.\n\nПоявится окно «Удалённый сеанс». После ввода пароля откроется рабочий стол удалённого компьютера. Файлы на нём открываются через программу «Файлы».\n\nЧтобы отключиться, закройте окно «Удалённый сеанс» или наберите в терминале [[cmd_dc]]. Если закрыть только «Файлы», вы останетесь подключены."
 msgstr ""
 
 #: res://data/notes/server.json

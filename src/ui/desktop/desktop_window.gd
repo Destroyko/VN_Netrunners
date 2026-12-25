@@ -59,7 +59,6 @@ var _handle: Control
 var _grip_color: Color = Color.WHITE
 ## Содержимое во всё окно, без полей (терминал: у консоли свой край).
 var _flush: bool = false
-var _square_bottom: bool = false
 var _saved_rect: Rect2 = Rect2()
 var _tween: Tween
 ## Окошко-вопрос: только «Закрыть», размер по содержимому (DesktopDialog).
@@ -204,10 +203,8 @@ func _apply_margins() -> void:
 
 
 ## Содержимое во всё окно без полей: у терминала свой край и свой фон.
-## `square_bottom` — содержимое закрашивает низ окна, скруглять его нечем.
-func set_flush(flush: bool, square_bottom: bool = false) -> void:
+func set_flush(flush: bool) -> void:
 	_flush = flush
-	_square_bottom = square_bottom
 	_apply_margins()
 	_apply_theme()
 
@@ -221,7 +218,7 @@ func _apply_theme() -> void:
 	var raised: Color = GameTheme.color("panel_raised", theme_id)
 	var text: Color = GameTheme.color("text", theme_id)
 	var dim: Color = GameTheme.color("text_dim", theme_id)
-	var radius: int = int((GameTheme.load_theme(theme_id).get("shape", {}) as Dictionary).get("radius", 4))
+	var radius: int = GameTheme.button_radius(theme_id)
 	var dark: bool = panel.get_luminance() < 0.4
 
 	theme = GameTheme.scaled(theme_id, ui_scale)
@@ -234,8 +231,8 @@ func _apply_theme() -> void:
 		_frame.border_color = GameTheme.color_or("window_border_active" if is_focused else "window_border", "border", theme_id)
 	_frame.set_border_width_all(1)
 	_frame.set_corner_radius_all(corner)
-	# Консоль и карта закрашивают окно до самого низа: скруглённый низ рамки торчал бы из-под них.
-	if framed and _square_bottom:
+	# Скруглена только шапка: рабочая область прямоугольная (docs/art/themes.md, «Углы»).
+	if framed:
 		_frame.corner_radius_bottom_left = 0
 		_frame.corner_radius_bottom_right = 0
 	# На светлой теме тень мягче: тёмный ореол на светлом фоне читается грязным пятном.

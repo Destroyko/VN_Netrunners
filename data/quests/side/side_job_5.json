@@ -62,10 +62,17 @@
     "done": {
       "effects": [
         {
-          "send_message": "mail_job_5_done"
-        },
-        {
-          "money": 110
+          "schedule": {
+            "delay_minutes": 7,
+            "effects": [
+              {
+                "send_message": "mail_job_5_done"
+              },
+              {
+                "money": 110
+              }
+            ]
+          }
         },
         {
           "set_flag": "quest.side_job_5.done"

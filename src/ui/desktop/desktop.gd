@@ -370,7 +370,7 @@ func _make_file_icon(entry: Dictionary) -> Button:
 		button.add_theme_constant_override("h_separation", 0)
 	var path: String = str(entry["path"]) if bool(entry["is_dir"]) else Terminal.DESKTOP_DIR
 	button.pressed.connect(func() -> void: open_files(path))
-	# Файл со стола можно утащить в проводник трансляции чужого ПК (`put`), как из «Файлов».
+	# Файл со стола можно утащить в «Файлы» трансляции чужого ПК (`put`), как из «Файлов».
 	if not bool(entry["is_dir"]):
 		var file_path: String = str(entry["path"])
 		button.set_drag_forwarding(func(_at: Vector2) -> Variant:
@@ -566,7 +566,7 @@ func open_app(app_id: String) -> DesktopWindow:
 	# Консоль — свой экран во всё окно, как у настоящего эмулятора терминала.
 	# Приложения с боковой панелью — тоже: панель доходит до рамки.
 	var fills: bool = app_id == "terminal" or app_id == "map"
-	window.set_flush(fills or (SPLIT_APPS.has(app_id) and GameTheme.has_role("chrome", window.theme_id)), fills)
+	window.set_flush(fills or (SPLIT_APPS.has(app_id) and GameTheme.has_role("chrome", window.theme_id)))
 	attach_window(window, app["size"] as Vector2)
 	# Приложение помнит, где его закрыли: открываем там же (в пределах сессии).
 	var remembered: Rect2 = _remembered.get(app_id, Rect2()) as Rect2
@@ -602,6 +602,7 @@ func _make_content(app_id: String) -> Control:
 	if app_id == "files":
 		var files := HomeFiles.new()
 		files.setup(terminal, Terminal.DESKTOP_DIR)
+		files.browser.fetch = _remote.fetch_file
 		files.changed.connect(_fill_icons)
 		files.edit_requested.connect(func(request: Dictionary) -> void: open_editor(request, null))
 		return files

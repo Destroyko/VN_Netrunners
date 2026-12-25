@@ -222,7 +222,7 @@ static func _make(id: String) -> Theme:
 		theme.set_stylebox("pressed", kind, _button_box(raised.darkened(0.08), accent, id))
 		theme.set_stylebox("hover_pressed", kind, _button_box(raised.darkened(0.08), accent, id))
 		theme.set_stylebox("disabled", kind, _button_box(panel, border.lerp(panel, 0.5), id))
-		theme.set_stylebox("focus", kind, cut_corners(_outline(accent, id), id))
+		theme.set_stylebox("focus", kind, cut_corners(_soft(_outline(accent, id), id), id))
 	# Главное действие окна («Написать», «Оплатить», «Отправить»): заливка акцентом.
 	var on_accent: Color = Color.WHITE if accent.get_luminance() < 0.6 else background
 	theme.set_type_variation("AccentButton", "Button")
@@ -266,7 +266,7 @@ static func _make(id: String) -> Theme:
 				none.content_margin_left = 0
 				none.content_margin_right = 0
 			theme.set_stylebox(state, kind, none)
-	var tick: int = mini(3, corner_radius(id))
+	var tick: int = mini(3, button_radius(id))
 	theme.set_icon("unchecked", "CheckBox", _svg_icon(
 		'<rect x="1.5" y="1.5" width="15" height="15" rx="%d" fill="%s" stroke="%s" stroke-width="1.5"/>' % [tick, _hex(background), _hex(border)]))
 	theme.set_icon("checked", "CheckBox", _svg_icon(
@@ -437,7 +437,6 @@ static func _add_panes(theme: Theme, id: String) -> void:
 	side.bg_color = color("chrome", id)
 	side.border_color = border
 	side.border_width_right = 1
-	side.corner_radius_bottom_left = window_radius(id) - 1
 	theme.set_stylebox("panel", "SidePanel", side)
 	var reader := StyleBoxEmpty.new()
 	reader.set_content_margin_all(16)
@@ -471,13 +470,13 @@ static func _add_panes(theme: Theme, id: String) -> void:
 	var card: StyleBoxFlat = _box(color("chrome", id), border, id)
 	card.set_content_margin_all(12)
 	theme.set_stylebox("panel", "TaskCard", card)
-	var today: StyleBoxFlat = _control_box(wash, wash, id, 8)
+	var today: StyleBoxFlat = _soft(_control_box(wash, wash, id, 8), id)
 	today.content_margin_top = 2
 	today.content_margin_bottom = 2
 	theme.set_stylebox("normal", "TodayLabel", today)
 	theme.set_color("font_color", "TodayLabel", accent)
-	theme.set_stylebox("normal", "BubbleLabel", _control_box(color("chrome", id), border, id, 10))
-	theme.set_stylebox("normal", "MyBubbleLabel", _control_box(wash, wash, id, 10))
+	theme.set_stylebox("normal", "BubbleLabel", _soft(_control_box(color("chrome", id), border, id, 10), id))
+	theme.set_stylebox("normal", "MyBubbleLabel", _soft(_control_box(wash, wash, id, 10), id))
 	theme.set_color("font_color", "MyBubbleLabel", color("text", id))
 
 
@@ -492,6 +491,20 @@ static func corner_radius(theme_id: String) -> int:
 	if corner_cut(theme_id) > 0:
 		return 0
 	return int((load_theme(theme_id).get("shape", {}) as Dictionary).get("radius", 4))
+
+
+## Скругление кнопок, флажков, ползунков и облачков переписки: в обычной ОС поля прямые, а кнопки мягче
+## (docs/art/themes.md, «Углы»). Не задано — как у всего остального.
+static func button_radius(theme_id: String) -> int:
+	if corner_cut(theme_id) > 0:
+		return 0
+	var shape: Dictionary = load_theme(theme_id).get("shape", {}) as Dictionary
+	return int(shape.get("button_radius", shape.get("radius", 4)))
+
+
+static func _soft(box: StyleBoxFlat, theme_id: String) -> StyleBoxFlat:
+	box.set_corner_radius_all(button_radius(theme_id))
+	return box
 
 
 ## Срезать левый верхний и правый нижний угол: так выглядят окна, отдельные плашки и кнопки. Тема без
@@ -530,14 +543,14 @@ static func _control_box(fill: Color, border: Color, theme_id: String, horizonta
 
 
 static func _button_box(fill: Color, border: Color, theme_id: String, horizontal: float = 12.0) -> StyleBoxFlat:
-	return cut_corners(_control_box(fill, border, theme_id, horizontal), theme_id)
+	return cut_corners(_soft(_control_box(fill, border, theme_id, horizontal), theme_id), theme_id)
 
 
 ## Ползунок полосы прокрутки: скруглённая «таблетка», в теме со срезами — прямой.
 static func _pill(fill: Color, theme_id: String) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
-	box.set_corner_radius_all(mini(3, corner_radius(theme_id)))
+	box.set_corner_radius_all(mini(3, button_radius(theme_id)))
 	box.set_content_margin_all(3)
 	return box
 

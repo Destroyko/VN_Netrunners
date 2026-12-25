@@ -12,7 +12,8 @@
     "pause": [90, 240],
     "places": ["res://assets/backgrounds/room/", "res://assets/backgrounds/kitchen/", "res://assets/backgrounds/roommate_room/"],
     "sounds": [
-      {"sound": "res://assets/audio/sfx_far_car.wav", "db": -12}
+      {"sound": "res://assets/audio/sfx_far_car.wav", "db": -12},
+      {"sound": "res://assets/audio/sfx_far_bird.wav", "db": -14, "times": ["morning", "day"]}
     ]
   }
 }
