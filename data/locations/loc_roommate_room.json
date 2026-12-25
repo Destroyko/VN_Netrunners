@@ -1,7 +1,7 @@
 {
   "_note": "Комната соседки (камера frame_jane). bed — принятая проба вечера 960×540, до финального рендера; маску делает tools/blockout/room_masks.py, пока её нет — прямоугольник из расписания. empty — тот же кадр без неё, фон разговора. Пустой комнаты утром, днём и ночью и кадра за ПК ещё нет — цвет. Дверь из коридора открыта по расписанию хозяйки (owner у двери, docs/gameplay/locations.md).",
   "id": "loc_roommate_room",
-  "title": "Комната соседки",
+  "title": "Комната {name_roommate}",
   "background": {
     "color": "#2b2230",
     "image": "res://assets/backgrounds/roommate_room/bg_roommate_room_{time}.png",

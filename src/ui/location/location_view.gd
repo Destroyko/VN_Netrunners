@@ -136,7 +136,7 @@ func _show_location() -> void:
 	_stop_fade()
 	var id: String = Locations.current()
 	var def: Dictionary = Locations.def_of(id)
-	_hud.place.show_place(str(def.get("title", id)))
+	_hud.place.show_place(_title(def, id))
 	_card.refresh_time()
 	var background: Dictionary = def.get("background", {}) as Dictionary
 	_background.color = Color(str(background.get("color", "#1f2433")))
@@ -221,6 +221,11 @@ func _refresh_objects() -> void:
 		_objects.add_child(_object_button(object))
 
 
+## Подпись места или предмета: имя персонажа в ней — подстановкой, как в репликах.
+func _title(def: Dictionary, id: String) -> String:
+	return DialogueText.with_names(str(def.get("title", id)))
+
+
 func _object_button(object: Dictionary) -> Button:
 	var id: String = str(object.get("id", ""))
 	if str(object.get("kind", "")) in ["turn", "back"]:
@@ -231,7 +236,7 @@ func _object_button(object: Dictionary) -> Button:
 	var masked: bool = _background_art.visible and not mask.is_empty() and ResourceLoader.exists(mask)
 	var button: Button = MaskButton.new() if masked else Button.new()
 	button.name = "Obj_" + id
-	button.tooltip_text = str(object.get("title", id))
+	button.tooltip_text = _title(object, id)
 	var image: String = str(object.get("image", ""))
 	if not masked:
 		# Доли экрана → якоря: сцена тянется под любой размер окна.
@@ -261,7 +266,7 @@ func _object_button(object: Dictionary) -> Button:
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	else:
 		# Заглушка без арта: полупрозрачная плашка с подписью.
-		button.text = str(object.get("title", id))
+		button.text = _title(object, id)
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(1, 1, 1, 0.06)
 		style.border_color = Color(1, 1, 1, 0.25)
@@ -288,7 +293,7 @@ func _passage_button(object: Dictionary) -> PassageButton:
 		side = PassageButton.Edge.LEFT if on_left else PassageButton.Edge.RIGHT
 	var button := PassageButton.new()
 	button.name = "Obj_" + id
-	button.setup(str(object.get("title", id)), side, _unit(), _hud)
+	button.setup(_title(object, id), side, _unit(), _hud)
 	button.pressed.connect(click.bind(id))
 	return button
 

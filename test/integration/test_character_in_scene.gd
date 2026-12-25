@@ -27,6 +27,15 @@ func test_character_appears_and_leaves_with_the_clock() -> void:
 	assert_null(room.call("object_button", "chr_roommate"), "в 11:00 ушла к себе")
 
 
+## Имя персонажа в подписи двери и места — подстановкой: сменится в names.json, сменится и тут.
+func test_neighbor_room_is_called_by_name() -> void:
+	var title: String = "Комната %s" % str(DataLoader.names()["name_roommate"])
+	Clock.set_time(1, 20 * 60)
+	assert_eq((_room("loc_corridor").call("object_button", "door_neighbor") as Button).tooltip_text, title)
+	var place: Label = _room("loc_roommate_room").find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == title).pop_front()
+	assert_not_null(place, "место на экране")
+
+
 func test_click_on_character_starts_the_talk() -> void:
 	Clock.set_time(1, 8 * 60)
 	GameState.set_flag("world.test_topics")

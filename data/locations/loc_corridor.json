@@ -5,7 +5,7 @@
   "background": {"color": "#24262b", "image": "res://assets/backgrounds/corridor/bg_corridor_{time}.png"},
   "objects": [
     {"id": "door_room", "title": "Твоя комната", "kind": "door", "rect": [0.0, 0.1, 0.07, 0.85], "mask": "res://assets/masks/corridor/loc_corridor_door_room.png", "sound": "door", "to": "loc_room"},
-    {"id": "door_neighbor", "title": "Соседняя дверь", "kind": "door", "rect": [0.29, 0.08, 0.06, 0.82], "mask": "res://assets/masks/corridor/loc_corridor_door_neighbor.png", "sound": "door", "to": "loc_roommate_room", "owner": "roommate"},
+    {"id": "door_neighbor", "title": "Комната {name_roommate}", "kind": "door", "rect": [0.29, 0.08, 0.06, 0.82], "mask": "res://assets/masks/corridor/loc_corridor_door_neighbor.png", "sound": "door", "to": "loc_roommate_room", "owner": "roommate"},
     {"id": "door_street", "title": "Входная дверь", "kind": "look", "rect": [0.415, 0.27, 0.17, 0.53], "mask": "res://assets/masks/corridor/loc_corridor_door_hall.png", "text": "Выходить пока незачем."},
     {"_note": "Та же входная дверь поверх door_street, пока открыта пробежка: ведёт в парк, позже — на карту. Порядок важен, клик ловит верхняя.", "id": "door_jog", "title": "Выйти в парк", "kind": "door", "rect": [0.415, 0.27, 0.17, 0.53], "mask": "res://assets/masks/corridor/loc_corridor_door_hall.png", "sound": "door", "to": "loc_park", "requires": [{"flag": "gate.jogging"}, {"time_between": ["06:00", "22:00"]}]},
     {"id": "door_kitchen", "title": "Кухня", "kind": "door", "rect": [0.88, 0.0, 0.1, 1.0], "mask": "res://assets/masks/corridor/loc_corridor_door_kitchen.png", "to": "loc_kitchen"}
