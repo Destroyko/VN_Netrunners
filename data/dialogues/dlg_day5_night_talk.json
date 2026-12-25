@@ -91,14 +91,56 @@
     },
     "l16": {
       "speaker": "roommate",
-      "text": "У меня, кроме кафе, есть ещё одна подработка.",
+      "text": "Это долго объяснять.",
       "emotion": "look_away",
+      "next": "l16b"
+    },
+    "l16b": {
+      "speaker": "hero",
+      "text": "Я не тороплюсь. Комп я уже выключил.",
+      "next": "l16c"
+    },
+    "l16c": {
+      "speaker": "roommate",
+      "text": "Есть люди, которым я иногда помогаю. С компьютерами.",
+      "emotion": "look_away",
+      "next": "l16d"
+    },
+    "l16d": {
+      "speaker": "hero",
+      "text": "Чинишь?",
+      "next": "l16e"
+    },
+    "l16e": {
+      "speaker": "roommate",
+      "text": "Иногда, но обычно наоборот.",
+      "next": "l16f"
+    },
+    "l16f": {
+      "speaker": "hero",
+      "text": "Подожди. Вы что, хакеры?",
       "next": "l17"
     },
     "l17": {
       "speaker": "roommate",
-      "text": "Я работаю с одной группой хакеров.",
+      "text": "Ну, обычно нас так и называют, да.",
+      "emotion": "look_away",
+      "next": "l17b"
+    },
+    "l17b": {
+      "speaker": "roommate",
+      "text": "Только не говори никому, ладно?",
+      "next": "l17c"
+    },
+    "l17c": {
+      "speaker": "roommate",
+      "text": "Я же надеюсь, ты понимаешь, что мы вне закона.",
       "emotion": "serious",
+      "next": "l17d"
+    },
+    "l17d": {
+      "speaker": "roommate",
+      "text": "И теперь можно сказать, что и ты тоже.",
       "next": "l18"
     },
     "l18": {
