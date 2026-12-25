@@ -196,3 +196,60 @@ func test_bed_with_the_gate_open_needs_no_alarm() -> void:
 	await _clear()
 	assert_eq(GameState.minute, Rest.default_alarm())
 	assert_eq(GameState.day, 2)
+
+
+class LeavingScene extends Node:
+	var shown: int = 0
+
+	func leave() -> void:
+		ScreenVeil.cover(get_tree(), ScreenVeil.DOOR_SECONDS, func() -> void: shown += 1)
+
+
+## Сцену удалили, пока экран гаснет (ISS-033): действовать некому, но экран проясняется и часы идут.
+func test_scene_removed_while_darkening_does_not_leave_the_screen_black() -> void:
+	var room := LeavingScene.new()
+	add_child(room)
+	room.leave()
+	await get_tree().process_frame
+	room.free()
+	for i: int in 200:
+		if not ScreenVeil.is_dark() and ScreenVeil.darkness() <= 0.0:
+			break
+		await get_tree().process_frame
+	assert_false(ScreenVeil.is_dark())
+	assert_false(Clock.is_paused())
+	assert_true(_cover("дальше"), "следующий переход работает")
+
+
+## Пока гаснет, управление заперто, как в разговоре (разработчик, 25.12.2026): Esc не открывает паузу, клавиши
+## не достают телефон и инвентарь. Просветлело — всё снова работает.
+func test_keys_do_nothing_while_darkening() -> void:
+	GameStart.begin()
+	DialogueManager.clear()
+	Locations.enter("loc_room")
+	await _clear()
+	var room: Control = (load(Screens.ROOM) as PackedScene).instantiate() as Control
+	get_tree().root.add_child(room)
+	await get_tree().process_frame
+	DialogueManager.clear()
+	_cover("a")
+	for code: Key in [KEY_ESCAPE, KEY_Q, KEY_J, KEY_I]:
+		_press(code)
+	await get_tree().process_frame
+	assert_false(Clock.is_paused_by(PauseMenu.PAUSE_REASON), "Esc не открыл паузу")
+	assert_false(PhoneOverlay.is_open())
+	assert_false(InventoryOverlay.is_open())
+	await _clear()
+	_press(KEY_ESCAPE)
+	await get_tree().process_frame
+	assert_true(Clock.is_paused_by(PauseMenu.PAUSE_REASON), "после затемнения Esc работает")
+	(room.call("pause_menu") as PauseMenu).close()
+	room.free()
+
+
+func _press(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	get_viewport().push_input(event)

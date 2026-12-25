@@ -117,11 +117,14 @@ func _process(delta: float) -> void:
 				_phase = Phase.HOLDING
 		Phase.HOLDING:
 			# Полностью чёрный кадр уже нарисован — теперь можно менять.
-			if _action.is_valid():
-				_acting = true
-				_action.call()
-				_acting = false
+			# Действие забираем до вызова, и `_acting` сбрасываем заново: сцену, которая его просила, могли удалить,
+			# вызов оборвёт этот кадр — следующий всё равно прояснит экран.
+			var action: Callable = _action
 			_action = Callable()
+			_acting = action.is_valid() and is_instance_valid(action.get_object())
+			if _acting:
+				action.call()
+			_acting = false
 			_hold -= step
 			if _hold <= 0.0:
 				_phase = Phase.CLEARING
