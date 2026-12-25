@@ -488,3 +488,20 @@ func test_question_of_the_remote_pc_is_inside_the_session() -> void:
 	dialog = session.find_children("*", "DesktopDialog", true, false)[0] as DesktopDialog
 	(dialog.find_child("Yes", true, false) as Button).pressed.emit()
 	assert_false(Filesystem.for_node("node_training_pc").has_file(file))
+
+
+## Под кем вошёл — в шапке и на панели задач, что за компьютер — внизу трансляции.
+func test_title_tells_who_is_logged_in() -> void:
+	var setup: Array = await _explorer_in_home()
+	var desktop: Desktop = setup[0] as Desktop
+	var window: DesktopWindow = desktop.window_of("remote")
+	var user: String = desktop.terminal.net.access.login_user("node_training_pc")
+	assert_eq(window.title, "Удалённый сеанс - %s@10.0.0.7" % user)
+	var node_title: String = str(desktop.terminal.net.definition("node_training_pc")["title"])
+	assert_eq((window.find_child("NodeTitle", true, false) as Label).text.strip_edges(), node_title)
+	desktop.terminal.session.grant_admin()
+	desktop.terminal.net.access.grant_root("node_training_pc", desktop.terminal.now())
+	(desktop.find_children("*", "TerminalView", true, false)[0] as TerminalView).submit("pwd")
+	assert_eq(window.title, "Удалённый сеанс - root@10.0.0.7")
+	assert_true(desktop.terminal.prompt().begins_with("root@10.0.0.7:"))
+	assert_true(desktop.terminal.prompt().ends_with("# "))

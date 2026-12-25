@@ -262,7 +262,12 @@ func now() -> int:
 	return net.abs_minute(GameState.day, GameState.minute)
 
 
-## Приглашение: `home:/home$`, `10.0.0.7:/home$` (гость), `10.0.0.7:/sys#` (администратор).
+## Кто и где, как у ssh: `owen@10.0.0.7`, после взлома прав — `root@10.0.0.7`. Дома пусто.
+func who() -> String:
+	return "" if not is_remote() else "%s@%s" % [net.access.session_user(node_id(), now()), session.target_address()]
+
+
+## Приглашение: `home:/home$`, `owen@10.0.0.7:/home$` (вошёл по паролю), `root@10.0.0.7:/sys#` (взлом).
 func prompt() -> String:
 	_sync()
 	if not _login.is_empty():
@@ -270,13 +275,11 @@ func prompt() -> String:
 		if _login.has("user"):
 			return Loc.t("пароль для %s@%s: ") % [_login["user"], _login["address"]]
 		return Loc.t("имя пользователя: ") if login_asks_name() else Loc.t("пароль: ")
-	var where: String = "home"
-	if is_remote():
-		where = str(net.definition(node_id()).get("address", node_id()))
-	elif not session.target_id().is_empty():
+	var where: String = who() if is_remote() else "home"
+	if not is_remote() and not session.target_id().is_empty():
 		# Соединение есть, входа нет: адрес без каталога — файлы узла ещё недоступны.
 		return "%s> " % session.target_address()
-	return "%s:%s%s " % [where, cwd(), "#" if is_remote() and admin() else "$"]
+	return "%s:%s%s " % [where, cwd(), "#" if where.begins_with(NodeAccess.ROOT_USER + "@") else "$"]
 
 
 ## Заставка при открытии окна: версия ОС и ядра, как у настоящего терминала. Текст — в

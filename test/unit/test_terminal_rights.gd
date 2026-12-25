@@ -71,7 +71,7 @@ func test_guest_cannot_open_sys() -> void:
 			closed = i
 	assert_gt(closed, -1, "закрытая папка в списке")
 	assert_eq(last.role_at(closed), "error", "закрытая папка — красным, без метки")
-	assert_eq(t.prompt(), "10.0.0.7:/home$ ", "гость: доллар")
+	assert_eq(t.prompt(), "student@10.0.0.7:/home$ ", "гость: доллар")
 
 
 func test_rootstep_needs_a_connection() -> void:
@@ -88,7 +88,7 @@ func test_rootstep_raises_rights_and_leaves_a_trace() -> void:
 	assert_string_contains(text, "права администратора получены")
 	assert_false(text.contains("работает…"), "без заглушки прогресса после результата")
 	assert_eq(minute(), before + 3)
-	assert_eq(t.prompt(), "10.0.0.7:/home# ", "решётка вместо доллара")
+	assert_eq(t.prompt(), "root@10.0.0.7:/home# ", "root и решётка вместо доллара")
 	assert_true(logbook("node_training_pc").categories().has(Logbook.CATEGORY_ROOT))
 	assert_eq(logbook("node_training_pc").heat_weight(), 5, "сеанс 1 + права 4")
 

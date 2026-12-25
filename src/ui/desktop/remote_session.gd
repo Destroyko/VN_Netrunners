@@ -150,7 +150,10 @@ func unlock() -> void:
 	var row := HBoxContainer.new()
 	bar.add_child(row)
 	var who := Label.new()
-	who.text = "  %s@%s" % [_desk.get("user", "user"), address]
+	# Пользователь и адрес — в шапке окна, здесь — что это за компьютер.
+	who.name = "NodeTitle"
+	who.text = "  " + str(_desk.get("title", ""))
+	who.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(who)
 	_clock = Label.new()

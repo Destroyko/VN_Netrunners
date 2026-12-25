@@ -183,7 +183,7 @@ func test_prime_time_ending_cuts_the_session() -> void:
 	reveal("node_husband_pc", ["svc_firewall"])
 	Clock.set_time(1, 23 * 60)
 	run("connect 92.44.18.3")
-	assert_eq(t.prompt(), "92.44.18.3:/home$ ")
+	assert_eq(t.prompt(), "user@92.44.18.3:/home$ ")
 	var cut: TermResult = TermResult.new()
 	t.spend(45, cut)
 	assert_string_contains(cut.text(), "соединение разорвано")

@@ -26,7 +26,7 @@ func test_server_asks_in_the_console_with_the_user_name() -> void:
 	assert_true(t.password_pending())
 	assert_false(t.session.has_connection())
 	assert_string_contains(run("harbor27"), "вход выполнен")
-	assert_eq(t.prompt(), "203.0.113.31:/home$ ")
+	assert_eq(t.prompt(), "backup@203.0.113.31:/home$ ")
 	assert_false(t.history().has("harbor27"), "пароль не попадает в историю")
 
 

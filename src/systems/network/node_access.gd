@@ -9,6 +9,7 @@ extends RefCounted
 
 ## Вместо id сервиса, когда узел ждёт пароль учётной записи из заказа (`set_client_login`).
 const CLIENT_LOGIN: String = "client_login"
+const ROOT_USER: String = "root"
 
 var _net: Network
 
@@ -167,6 +168,12 @@ func login_user(node_id: String) -> String:
 	if not user.is_empty():
 		return user
 	return str((_net.definition(node_id).get("desktop", {}) as Dictionary).get("user", "user"))
+
+
+## Под кем игрок на узле: `root` — права подняты взломом, иначе тот, чьим паролем вошёл (или чей это ПК).
+## Только показ: что разрешено, решают `has_admin` и `has_admin_login`.
+func session_user(node_id: String, now: int) -> String:
+	return ROOT_USER if has_root(node_id, now) else login_user(node_id)
 
 
 ## Игрок ввёл пароль. Ждали учётную запись (`CLIENT_LOGIN`) — должно совпасть и имя `user`. После

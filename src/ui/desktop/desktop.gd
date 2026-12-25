@@ -1003,6 +1003,7 @@ func paste_to_own_desktop() -> void:
 func _on_result_shown() -> void:
 	_puzzles.close_stale()
 	_remote.sync()
+	_sync_taskbar()
 	_widgets.sync()
 	# Команда могла положить файл на стол или убрать ярлык; «Файлы» показывают свежий каталог.
 	_fill_icons()

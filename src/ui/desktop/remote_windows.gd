@@ -39,7 +39,7 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	var address: String = str(request.get("address", ""))
 	var window := DesktopWindow.new()
 	window.app_id = APP_ID
-	window.title = Loc.t("Удалённый сеанс - %s") % address
+	window.title = _title(address)
 	window.set_meta("node", node)
 	window.set_minimum(LEAST)
 	window.closed.connect(func(_w: DesktopWindow) -> void:
@@ -146,11 +146,18 @@ func sync() -> void:
 	if not inside:
 		window.close()
 		return
+	# Вошли или подняли права — в шапке и на панели задач другой пользователь.
+	window.title = _title("")
 	var session: RemoteSession = window.body.get_child(0) as RemoteSession
 	if session.is_locked():
 		session.unlock()
 	else:
 		session.refresh()
+
+
+## Пока пароль не введён — только адрес, дальше пользователь и адрес, как в приглашении консоли.
+func _title(address: String) -> String:
+	return Loc.t("Удалённый сеанс - %s") % (_terminal.who() if _terminal.is_remote() else address)
 
 
 ## Стол цели из данных узла (`desktop`): имя пользователя (заказ может дать своё), обои, иконки и
@@ -160,6 +167,7 @@ static func desktop_of(net: Network, node_id: String) -> Dictionary:
 	var def: Dictionary = net.definition(node_id).get("desktop", {}) as Dictionary
 	return {
 		"user": net.access.login_user(node_id),
+		"title": str(net.definition(node_id).get("title", "")),
 		"wallpaper": str(def.get("wallpaper", "#24476b")),
 		"apps": (def.get("apps", ["files"]) as Array).duplicate(),
 		"time_shift": net.time_shift(node_id),

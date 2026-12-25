@@ -90,7 +90,7 @@ func test_connect_to_own_pc_is_refused() -> void:
 func test_connect_router_changes_the_prompt() -> void:
 	run("scan")
 	assert_string_contains(run("connect 10.0.0.1"), "вход выполнен")
-	assert_eq(t.prompt(), "10.0.0.1:/home$ ")
+	assert_eq(t.prompt(), "user@10.0.0.1:/home$ ")
 	assert_signal_emitted(EventBus, "node_connected")
 
 
