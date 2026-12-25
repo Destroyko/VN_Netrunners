@@ -2,13 +2,17 @@ class_name MailCompose
 extends VBoxContainer
 ## Новое письмо со своего ПК (docs/story/side-quests/first-job.md, заказ 4): кому — только из
 ## адресной книги (выпадающий список, чтобы не отправить не туда), тема, текст, вложения —
-## файлы со своего ПК: кнопкой «Прикрепить файлы» (мини-проводник, можно несколько) или
-## перетаскиванием в письмо. Правил здесь нет: «Отправить» — это `Mailbox.send`.
+## файлы со своего ПК: на ПК их бросают в поле (`AttachZone`), в телефоне, где окон нет, выбирают
+## кнопкой «Прикрепить файлы» (мини-проводник). Правил здесь нет: «Отправить» — это `Mailbox.send`.
 
 signal closed
+## Клик по полю вложений: открыть рядом «Файлы».
+signal files_requested
 
 var _to: OptionButton
 var _subject: LineEdit
+var _zone: AttachZone
+var _attach_row: HBoxContainer
 var _attached: ItemList
 var _picker: HomeFilePicker
 var _files: PackedStringArray = []
@@ -33,7 +37,17 @@ func _init() -> void:
 	_subject.name = "Subject"
 	_subject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_row(Loc.t("Тема:"), _subject))
-	var attach_row := HBoxContainer.new()
+	_zone = AttachZone.new()
+	_zone.visible = false
+	_zone.files_requested.connect(func() -> void: files_requested.emit())
+	_zone.file_added.connect(attach_file)
+	_zone.file_removed.connect(func(path: String) -> void:
+		_attached.remove_item(_files.find(path))
+		_files.remove_at(_files.find(path))
+		_zone.show_files(_files))
+	add_child(_zone)
+	_attach_row = HBoxContainer.new()
+	var attach_row: HBoxContainer = _attach_row
 	add_child(attach_row)
 	var attach := Button.new()
 	attach.name = "Attach"
@@ -92,10 +106,18 @@ func reset() -> void:
 	_files.clear()
 	_answers = ""
 	_attached.clear()
+	_zone.show_files(_files)
 	_show_picker(false)
 	_subject.text = ""
 	_body.text = ""
 	_status.text = "" if _to.item_count > 0 else Loc.t("Адресов пока нет")
+
+
+## Письмо пишут на ПК: файлы бросают из окна «Файлы», свой список в письме не нужен.
+func use_files_window() -> void:
+	_zone.visible = true
+	_attach_row.visible = false
+	_attached.visible = false
 
 
 ## Проводник встаёт на место текста письма: вместе им в небольшом окне тесно.
@@ -126,6 +148,7 @@ func attach_file(path: String) -> void:
 	if _files.has(path):
 		return
 	_files.append(path)
+	_zone.show_files(_files)
 	_attached.add_item(FsPath.name_of(path))
 	_attached.set_item_tooltip(_attached.item_count - 1, path)
 
@@ -145,12 +168,17 @@ func _detach_selected() -> void:
 		_attached.remove_item(picked[i])
 
 
-## Бросили в письмо свои файлы (из мини-проводника, позже — из окна «Файлы»).
+## Бросили мимо поля, но в письмо, — тоже вложение.
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	if _zone.visible:
+		return _zone._can_drop_data(_at, data)
 	return data is Dictionary and (data as Dictionary).has(HomeFilePicker.DRAG_KEY)
 
 
 func _drop_data(_at: Vector2, data: Variant) -> void:
+	if _zone.visible:
+		_zone._drop_data(_at, data)
+		return
 	for path: String in (data as Dictionary)[HomeFilePicker.DRAG_KEY] as PackedStringArray:
 		attach_file(path)
 

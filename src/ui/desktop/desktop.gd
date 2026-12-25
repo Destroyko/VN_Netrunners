@@ -491,6 +491,25 @@ func open_files(path: String) -> void:
 		(window.body.get_child(0) as HomeFiles).open_path(path)
 
 
+## «Файлы» рядом с почтой, чтобы видеть и файл, и поле вложений: справа или слева от неё, а нет места —
+## почта отходит к левому краю.
+func open_files_beside_mail() -> void:
+	var mail: DesktopWindow = window_of("mail")
+	var files: DesktopWindow = open_app("files")
+	if mail == null or files == null:
+		return
+	for window: DesktopWindow in [mail, files]:
+		if window.is_maximized:
+			window.toggle_maximize()
+		window._reset_motion()
+	var places: Array[Rect2] = WindowRules.side_by_side(Rect2(mail.position, mail.size), mail.smallest_size(),
+		Rect2(files.position, files.size), files.smallest_size(), windows_area())
+	mail.position = places[0].position
+	mail.size = places[0].size
+	files.position = places[1].position
+	files.size = places[1].size
+
+
 ## Непрочитанные новости — числом на иконке.
 func _refresh_news_icon() -> void:
 	var icon: Button = _icons.get_node_or_null("Icon_news") as Button
@@ -640,6 +659,7 @@ func _make_content(app_id: String) -> Control:
 		mail.note_requested.connect(open_note)
 		mail.text_requested.connect(open_text)
 		mail.file_requested.connect(show_file)
+		mail.use_files_window(open_files_beside_mail)
 		return mail
 	if app_id == "notes":
 		return NotesApp.new()

@@ -47,3 +47,19 @@ static func beside(position: Vector2, size: Vector2, keep: Rect2, area: Vector2)
 	if fits_down and (not fits_left or down.y - position.y <= position.x - left.x):
 		return down
 	return left if fits_left else position
+
+
+## Поставить `other` рядом с `main`, чтобы они не перекрывались: [место main, место other]. Уже рядом — всё
+## на своих местах. Справа, слева, а не помещается — `main` к левому краю; тесно и так — оба сжимаются до минимума.
+static func side_by_side(main: Rect2, main_least: Vector2, other: Rect2, other_least: Vector2, area: Vector2) -> Array[Rect2]:
+	if not main.intersects(other):
+		return [main, other]
+	var y: float = inside(main.position, other.size, area).y
+	if area.x - main.end.x - KEEP_GAP >= other.size.x:
+		return [main, Rect2(Vector2(main.end.x + KEEP_GAP, y), other.size)]
+	if main.position.x - KEEP_GAP >= other.size.x:
+		return [main, Rect2(Vector2(main.position.x - KEEP_GAP - other.size.x, y), other.size)]
+	var width: float = clampf(area.x - main.size.x - KEEP_GAP, other_least.x, maxf(other.size.x, other_least.x))
+	var main_width: float = clampf(area.x - width - KEEP_GAP, main_least.x, maxf(main.size.x, main_least.x))
+	return [Rect2(Vector2(0.0, main.position.y), Vector2(main_width, main.size.y)),
+		Rect2(Vector2(main_width + KEEP_GAP, y), Vector2(width, other.size.y))]

@@ -129,7 +129,14 @@ func _job_4() -> void:
 	await _run("dc")
 	var compose: MailCompose = _mail().show_compose()
 	compose.pick("manager@pinegate.com")
-	compose.attach_file("/home/weekly_report.doc")
+	var zone: AttachZone = compose.find_child("AttachZone", true, false) as AttachZone
+	await _shoot("4_zone", 0.5)
+	await _click(zone.get_global_rect().get_center())
+	var files: FileBrowser = (_desktop.window_of("files").body.get_child(0) as HomeFiles).browser
+	files.open_folder("/home")
+	await _shoot("4_beside", 0.5)
+	await _drag_to(files, "weekly_report.doc", zone)
+	_expect(compose.attached().size() == 1, "файл не прикрепился мышью")
 	await _shoot("4_compose")
 	compose.find_child("Send", true, false).emit_signal("pressed")
 	await _shoot("4_done")
@@ -296,3 +303,50 @@ func _shoot(step: String, wait: float = 0.4) -> void:
 	_step += 1
 	get_tree().root.get_texture().get_image().save_png("res://tools/out/jobs_%02d_%s.png" % [_step, step])
 	print("%02d %s | %s | $%d" % [_step, step, " / ".join(QuestTracker.goals("side_first_job")), GameState.money])
+
+
+# --- Настоящая мышь --------------------------------------------------------------------
+
+var _mouse_at := Vector2.ZERO
+
+
+func _mouse(at: Vector2, pressed: Variant = null, held: bool = false) -> void:
+	var event: InputEventMouse
+	if pressed == null:
+		event = InputEventMouseMotion.new()
+		# Движок ищет, за что взялись, вычитая пройденное: сдвиг должен быть настоящим.
+		(event as InputEventMouseMotion).relative = at - _mouse_at
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	else:
+		event = InputEventMouseButton.new()
+		(event as InputEventMouseButton).button_index = MOUSE_BUTTON_LEFT
+		(event as InputEventMouseButton).pressed = bool(pressed)
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if bool(pressed) else 0
+	_mouse_at = at
+	event.position = at
+	event.global_position = at
+	get_viewport().push_input(event, true)
+	await get_tree().process_frame
+
+
+func _click(at: Vector2) -> void:
+	await _mouse(at)
+	await _mouse(at, true)
+	await _mouse(at, false)
+
+
+## Утащить файл из «Файлов» в поле письма, снять подсветку и бросить.
+func _drag_to(browser: FileBrowser, file: String, zone: AttachZone) -> void:
+	var table: FileTable = browser.table()
+	var row: TreeItem = table.get_root().get_child(browser.item_names().find(file))
+	var from: Vector2 = table.global_position + table.get_item_area_rect(row, 0).position + Vector2(40, 36)
+	while table.get_item_at_position(from - table.global_position) != row and from.y > table.global_position.y:
+		from.y -= 4.0
+	var to: Vector2 = zone.get_global_rect().get_center()
+	await _mouse(from)
+	await _mouse(from, true)
+	for i: int in 6:
+		await _mouse(from.lerp(to, (i + 1) / 6.0), null, true)
+	await _mouse(to, null, true)
+	await _shoot("4_hover", 0.2)
+	await _mouse(to, false)

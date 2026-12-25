@@ -130,6 +130,7 @@ msgid "Копировать"
 msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
+#: res://src/ui/desktop/attach_zone.gd:138
 #: res://src/ui/desktop/file_browser.gd:112
 #: res://src/ui/desktop/remote_windows.gd:138
 #: res://src/ui/inventory/inventory_overlay.gd:340
@@ -665,6 +666,7 @@ msgid "  ИМЯ"
 msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:48
+#: res://src/ui/desktop/attach_zone.gd:84
 #: res://src/ui/desktop/file_table.gd:148
 #: res://src/ui/desktop/mail_app.gd:479
 msgid "%d КБ"
@@ -1301,6 +1303,22 @@ msgstr ""
 msgid "Загрузка…"
 msgstr ""
 
+#: res://src/ui/desktop/attach_zone.gd:59
+#: res://src/ui/desktop/attach_zone.gd:104
+#: res://src/ui/desktop/attach_zone.gd:158
+msgid "Перетащите файл сюда"
+msgstr ""
+
+#: res://src/ui/desktop/attach_zone.gd:91
+#: res://src/ui/desktop/mail_compose.gd:59
+msgid "Убрать"
+msgstr ""
+
+#: res://src/ui/desktop/attach_zone.gd:104
+#: res://src/ui/desktop/attach_zone.gd:118
+msgid "Сначала скопируйте файл на свой ПК"
+msgstr ""
+
 #: res://src/ui/desktop/bank_app.gd:31
 msgid "Баланс"
 msgstr ""
@@ -1351,7 +1369,7 @@ msgstr ""
 #: res://src/ui/desktop/copy_window.gd:51
 #: res://src/ui/desktop/desktop_dialog.gd:78
 #: res://src/ui/desktop/file_editor.gd:45
-#: res://src/ui/desktop/mail_compose.gd:77
+#: res://src/ui/desktop/mail_compose.gd:91
 #: res://src/ui/inventory/item_menu.gd:61
 #: res://src/ui/reading/reading_overlay.gd:106
 msgid "Отмена"
@@ -1416,7 +1434,7 @@ msgid "Файлы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:26
-#: res://src/ui/desktop/desktop.gd:509
+#: res://src/ui/desktop/desktop.gd:528
 #: res://src/ui/phone/phone_overlay.gd:42
 msgid "Почта"
 msgstr ""
@@ -1427,7 +1445,7 @@ msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:29
-#: res://src/ui/desktop/desktop.gd:500
+#: res://src/ui/desktop/desktop.gd:519
 #: res://src/ui/phone/phone_overlay.gd:44
 msgid "Новости"
 msgstr ""
@@ -1476,15 +1494,15 @@ msgstr ""
 msgid "Вложение: "
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:500
+#: res://src/ui/desktop/desktop.gd:519
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:509
+#: res://src/ui/desktop/desktop.gd:528
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:661
+#: res://src/ui/desktop/desktop.gd:681
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
@@ -1767,45 +1785,41 @@ msgstr ""
 msgid "Нельзя удалить: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:31
+#: res://src/ui/desktop/mail_compose.gd:35
 msgid "Кому:"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:35
+#: res://src/ui/desktop/mail_compose.gd:39
 msgid "Тема:"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:40
+#: res://src/ui/desktop/mail_compose.gd:54
 msgid "Прикрепить файлы"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:45
-msgid "Убрать"
-msgstr ""
-
-#: res://src/ui/desktop/mail_compose.gd:52
+#: res://src/ui/desktop/mail_compose.gd:66
 msgid "Перетащите сюда файлы"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:71
+#: res://src/ui/desktop/mail_compose.gd:85
 #: res://data/mail/mail_test_courier_decide.json
 #: res://data/quests/side/side_test_courier.json
 msgid "Отправить"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:98
+#: res://src/ui/desktop/mail_compose.gd:113
 msgid "Адресов пока нет"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:160
+#: res://src/ui/desktop/mail_compose.gd:188
 msgid "Выберите адресата"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:163
+#: res://src/ui/desktop/mail_compose.gd:191
 msgid "Отправлено"
 msgstr ""
 
-#: res://src/ui/desktop/mail_compose.gd:166
+#: res://src/ui/desktop/mail_compose.gd:194
 msgid "Не отправлено"
 msgstr ""
 
@@ -8161,15 +8175,15 @@ msgid "Пришли. Первая зарплата в моей жизни, а я
 msgstr ""
 
 #: res://data/triggers/trigger_job_kyle_letter.json
-msgid "Я ему, оказывается, уже и компьютер чиню…"
-msgstr ""
-
-#: res://data/triggers/trigger_job_kyle_letter.json
 msgid "Макс же говорил, все заявки идут через него."
 msgstr ""
 
 #: res://data/triggers/trigger_job_kyle_letter.json
 msgid "Хотя это скорее выглядит как просьба, а не заявка. Ладно, выручу."
+msgstr ""
+
+#: res://data/triggers/trigger_job_kyle_login.json
+msgid "Я ему, оказывается, уже и компьютер чиню…"
 msgstr ""
 
 #: res://data/triggers/trigger_job_laptop_letter.json

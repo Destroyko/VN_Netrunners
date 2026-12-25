@@ -353,21 +353,47 @@ func test_mail_compose_sends_to_known_address() -> void:
 	var compose: MailCompose = mail.show_compose()
 	assert_eq((compose.find_child("To", true, false) as OptionButton).item_count, 1, "только известные адреса")
 	compose.pick("dispatch@example.local")
-	# Мини-проводник: открыть папку, выделить файл, «Прикрепить выбранные».
-	(compose.find_child("Attach", true, false) as Button).emit_signal("pressed")
-	var picker: HomeFilePicker = compose.picker()
-	assert_true(picker.visible)
-	picker.open_dir("/home/mail")
-	picker.select_names(PackedStringArray(["instrukciya.txt"]))
-	(picker.find_child("Choose", true, false) as Button).emit_signal("pressed")
+	var zone: AttachZone = compose.find_child("AttachZone", true, false) as AttachZone
+	assert_true(zone.is_visible_in_tree())
+	assert_false(compose.picker().visible, "своего списка файлов в письме нет")
+	assert_false((compose.find_child("Attach", true, false) as Button).is_visible_in_tree())
+	var data: Dictionary = {"remote_file": path, "node": Network.HOME_ID}
+	assert_true(zone._can_drop_data(Vector2.ZERO, data))
+	assert_true(zone.is_hot, "поле подсвечено")
+	zone._drop_data(Vector2.ZERO, data)
+	assert_false(zone.is_hot)
 	assert_eq(compose.attached(), PackedStringArray([path]))
-	# Перетаскивание: то же, что бросить файл в письмо.
-	assert_true(compose._can_drop_data(Vector2.ZERO, {HomeFilePicker.DRAG_KEY: PackedStringArray([path])}))
-	compose._drop_data(Vector2.ZERO, {HomeFilePicker.DRAG_KEY: PackedStringArray([path])})
+	(zone.find_child("Remove", true, false) as Button).pressed.emit()
+	assert_eq(compose.attached().size(), 0, "крестик убирает")
+	FileBrowser.clipboard = data
+	zone.take(FileBrowser.clipboard)
+	zone.take(FileBrowser.clipboard)
+	FileBrowser.clipboard = {}
 	assert_eq(compose.attached().size(), 1, "тот же файл второй раз не прикрепляется")
 	(compose.find_child("Send", true, false) as Button).emit_signal("pressed")
 	assert_eq(Mailbox.sent().size(), 1)
 	assert_true((Mailbox.sent()[0]["file_ids"] as Array).has("file_test_instruction"))
+
+
+## Файл чужого ПК в письмо не ложится, поле говорит почему; «Файлы» встают рядом с почтой.
+func test_attach_zone_wants_own_files_and_opens_files_beside() -> void:
+	await _real_screen()
+	Mailbox.deliver("mail_test_order")
+	var window: DesktopWindow = desktop.open_app("mail")
+	var compose: MailCompose = (window.find_child("MailApp", true, false) as MailApp).show_compose()
+	var zone: AttachZone = compose.find_child("AttachZone", true, false) as AttachZone
+	var alien: Dictionary = {"remote_file": "/home/x.txt", "node": "node_training_pc"}
+	assert_false(zone._can_drop_data(Vector2.ZERO, alien))
+	assert_false(zone.is_hot)
+	assert_string_contains((zone.find_child("Hint", true, false) as Label).text, "скопируйте")
+	zone.take(alien)
+	assert_eq(compose.attached().size(), 0)
+	zone.files_requested.emit()
+	await wait_process_frames(2)
+	var files: DesktopWindow = desktop.window_of("files")
+	assert_true(files.is_focused)
+	assert_false(files.get_global_rect().intersects(window.get_global_rect()), "рядом, а не поверх")
+	assert_true(Rect2(Vector2.ZERO, desktop.windows_area()).encloses(Rect2(files.position, files.size)))
 
 
 func test_save_notice_is_a_system_message() -> void:

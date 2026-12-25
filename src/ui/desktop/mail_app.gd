@@ -628,6 +628,12 @@ func answer(uid: String) -> MailCompose:
 	return compose
 
 
+## Почта на ПК: вложения бросают из «Файлов»; `open_files` ставит их рядом с почтой.
+func use_files_window(open_files: Callable) -> void:
+	_compose.use_files_window()
+	_compose.files_requested.connect(open_files)
+
+
 ## Новое письмо вместо читалки.
 func show_compose() -> MailCompose:
 	_compose.reset()
