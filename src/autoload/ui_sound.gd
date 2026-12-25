@@ -13,23 +13,27 @@ extends Node
 const SOUND: String = "res://assets/audio/sfx_ui_click.wav"
 const MOUSE_SOUNDS: PackedStringArray = ["res://assets/audio/sfx_mouse_click_1.wav",
 	"res://assets/audio/sfx_mouse_click_2.wav", "res://assets/audio/sfx_mouse_click_3.wav"]
-## Рядом с живыми записями мягкий щелчок выделялся (разработчик, 24.12.2026): теперь он не громче мыши.
-const CLICK_DB: float = -7.0
+## Клик и наведение — пара из одной записи (выбрал разработчик, 25.12.2026), соотношение громкостей её же.
+const HOVER_SOUND: String = "res://assets/audio/sfx_ui_hover.wav"
+const CLICK_DB: float = 1.0
+const HOVER_DB: float = 1.0
+## Сразу после нажатия под курсором оказывается пункт нового экрана: это не наведение.
+const HOVER_QUIET_MSEC: int = 150
 const MOUSE_DB: float = -4.0
-## В меню игры тот же мягкий щелчок громче: рядом нет щелчков мыши, а с общей громкостью его было не
-## расслышать (разработчик, 25.12.2026).
-const MENU_DB: float = -1.0
 ## Окно или папка открылись; закрытие — та же запись чуть ниже тоном.
 const CLOSE_PITCH: float = 0.88
 const MOUSE_GROUP: StringName = &"mouse_clicks"
 const GAME_GROUP: StringName = &"game_clicks"
-const MENU_GROUP: StringName = &"menu_clicks"
 
 ## Сколько раз щёлкнуло (для тестов).
 var clicks: int = 0
+## Сколько раз прозвучало наведение (для тестов).
+var hovers: int = 0
 ## Какая запись мыши прозвучала последней; -1 — мягкий щелчок.
 var last_mouse: int = -1
 var _player: AudioStreamPlayer
+var _hover: AudioStreamPlayer
+var _clicked_at: int = -HOVER_QUIET_MSEC
 var _mouse: Array[AudioStreamPlayer] = []
 var _previous_mouse: int = -1
 var _last_frame: int = -1
@@ -44,6 +48,13 @@ func _ready() -> void:
 	_player.volume_db = CLICK_DB
 	_player.bus = AppSettings.BUS_INTERFACE
 	add_child(_player)
+	_hover = AudioStreamPlayer.new()
+	_hover.stream = load(HOVER_SOUND) as AudioStream
+	# Быстро провели по списку: касания не обрывают друг друга.
+	_hover.max_polyphony = 4
+	_hover.volume_db = HOVER_DB
+	_hover.bus = AppSettings.BUS_INTERFACE
+	add_child(_hover)
 	for path: String in MOUSE_SOUNDS:
 		var player := AudioStreamPlayer.new()
 		player.stream = load(path) as AudioStream
@@ -61,9 +72,9 @@ func click(from: Node = null) -> void:
 		return
 	_last_frame = frame
 	clicks += 1
+	_clicked_at = Time.get_ticks_msec()
 	if not _on_pc(from):
 		last_mouse = -1
-		_player.volume_db = MENU_DB if _in_menu(from) else CLICK_DB
 		_player.play()
 		return
 	# Одна и та же запись дважды подряд звучит механически.
@@ -72,6 +83,14 @@ func click(from: Node = null) -> void:
 		last_mouse = (last_mouse + 1) % _mouse.size()
 	_previous_mouse = last_mouse
 	_mouse[last_mouse].play()
+
+
+## Мышь зашла на пункт меню игры (`MenuPanel`). Неактивный пункт меню сюда не зовёт.
+func hover() -> void:
+	if Time.get_ticks_msec() - _clicked_at < HOVER_QUIET_MSEC:
+		return
+	hovers += 1
+	_hover.play()
 
 
 ## Открылась папка или окно: звучит только это, щелчок того же нажатия молчит — раньше он прозвучал или
@@ -84,13 +103,6 @@ func window(opened: bool) -> void:
 			player.stop()
 	_last_frame = frame
 	GameSound.play("window", 1.0 if opened else CLOSE_PITCH)
-
-
-static func _in_menu(from: Node) -> bool:
-	var node: Node = from
-	while node != null and not node.is_in_group(MENU_GROUP):
-		node = node.get_parent()
-	return node != null
 
 
 static func _on_pc(from: Node) -> bool:

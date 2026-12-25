@@ -22,7 +22,7 @@
 
 | Файл в игре | Что это | Автор | Источник (ссылка) | Лицензия | Нужно указать в титрах |
 | --- | --- | --- | --- | --- | --- |
-| `assets/audio/sfx_ui_click.wav` | Щелчок интерфейса | Собран своим скриптом | `tools/audio/voice_samples.py` | Своё | Нет |
+| `assets/audio/sfx_ui_click.wav`, `sfx_ui_hover.wav` | Клик интерфейса и наведение на пункт меню | Joseph SARDIN | bigsoundbank.com/pen-cap-s0054.html | CC0 (страница проверена 25.12.2026) | Нет |
 | `assets/audio/sfx_text_tick.wav` | Стук набора текста | Собран своим скриптом | `tools/audio/voice_samples.py` | Своё | Нет |
 | `assets/audio/sfx_mouse_click_1.wav`, `_2`, `_3` | Щелчок мыши на столе ПК: три нажатия клавиш, по звуку как мышь | Joseph SARDIN | bigsoundbank.com/slow-imac-keyboard-s1730.html | CC0 | Нет |
 | `assets/audio/sfx_pc_run.wav` | Запуск ПК (2,8 с) и гул по кругу (36 с), сведено из четырёх записей | kyles; VKProduktion; FOSSarts; Joseph SARDIN | freesound.org/people/kyles/sounds/453818, freesound.org/people/VKProduktion/sounds/344974, freesound.org/people/FOSSarts/sounds/740546, bigsoundbank.com/computer-2-ventilation-s0126.html | CC0 (страницы проверены 24.12.2026) | Нет |

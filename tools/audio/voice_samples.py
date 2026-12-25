@@ -204,19 +204,6 @@ def tap(f, rng, seconds=0.04):
     return out
 
 
-def ui_click():
-    """Щелчок интерфейса: суше и вдвое с лишним выше стука, в два касания — «тк-тик», как кнопка мыши."""
-    rng = random.Random(11)
-    out = array.array("d", bytes(8 * int(0.09 * SR)))
-    for begin, f, loud, fade in ((0.0, 820, 1.0, 0.0055), (0.03, 1230, 0.55, 0.0045)):
-        first = int(begin * SR)
-        for q in range(len(out) - first):
-            t = q / SR
-            env = min(1.0, t / 0.0012) * math.exp(-t / fade)
-            out[first + q] += loud * env * (math.sin(2 * math.pi * f * t) + 0.35 * rng.uniform(-1, 1))
-    return lowpass(out, 4200)
-
-
 def save_game_tap():
     """Один стук для игры (DialogueTypingSound): высоту и громкость меняет уже игра."""
     # Пик 0,26 — как у образца, который выбрал разработчик.
@@ -272,8 +259,6 @@ def save(name, parts):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     save_game_tap()
-    # Разработчик, 22.12.2026: щелчок на 15% тише первого варианта (был пик 0,3).
-    save_game("sfx_ui_click.wav", ui_click(), 0.3 * 0.85)
     kinds = {
         "voice_1_beeps.wav": beeps,
         "voice_2_syllables.wav": speak,

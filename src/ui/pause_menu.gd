@@ -39,8 +39,6 @@ func _init() -> void:
 	name = "PauseMenu"
 	# Меню паузы накрывает экран: строка цели под ним не нужна.
 	add_to_group(QuestTracker.COVER_GROUP)
-	# Окошко-вопрос лежит рядом с листом меню, а не в нём.
-	add_to_group(UiSound.MENU_GROUP)
 	# Выше подписи предмета под курсором (`MaskButton`, z 10): она оставалась поверх меню.
 	z_index = 20
 	visible = false

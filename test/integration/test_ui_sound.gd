@@ -119,15 +119,26 @@ func test_desktop_clicks_like_a_mouse() -> void:
 	assert_eq(UiSound.last_mouse, -1, "«Отойти от ПК» - кнопка игры")
 
 
-## В меню игры тот же щелчок, но слышнее; вернулись в игру — прежняя громкость.
-func test_menu_click_is_louder() -> void:
+## Наведение: раз на заход, неактивный пункт молчит, сразу после нажатия тоже.
+func test_menu_items_touch_on_hover() -> void:
 	var menu := PauseMenu.new()
 	add_child_autofree(menu)
 	menu.open()
-	(menu.find_child("Settings", true, false) as Button).pressed.emit()
+	UiSound._clicked_at = -UiSound.HOVER_QUIET_MSEC
+	UiSound.hovers = 0
+	var item: Button = menu.find_child("Settings", true, false) as Button
+	item.mouse_entered.emit()
+	assert_eq(UiSound.hovers, 1)
+	var off: Button = menu.find_child("Load", true, false) as Button
+	off.disabled = true
+	off.mouse_entered.emit()
+	assert_eq(UiSound.hovers, 1, "неактивный пункт")
+	item.pressed.emit()
 	assert_eq(UiSound.clicks, 1)
-	assert_eq(UiSound._player.volume_db, UiSound.MENU_DB)
-	await wait_process_frames(2)
+	var slider: Slider = menu.find_children("*", "Slider", true, false)[0] as Slider
+	slider.mouse_entered.emit()
+	assert_eq(UiSound.hovers, 1, "курсор стоял, сменился экран")
+	UiSound._clicked_at = -UiSound.HOVER_QUIET_MSEC
+	slider.mouse_entered.emit()
+	assert_eq(UiSound.hovers, 2, "ползунок настроек")
 	menu.close()
-	await _press(_button(Vector2(10, 10)))
-	assert_eq(UiSound._player.volume_db, UiSound.CLICK_DB)

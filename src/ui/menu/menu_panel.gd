@@ -42,7 +42,6 @@ var _veil: TextureRect
 static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, narrow: bool = false) -> MenuPanel:
 	var panel := MenuPanel.new()
 	panel.name = "MenuPanel"
-	screen.add_to_group(UiSound.MENU_GROUP)
 	panel._rows = rows
 	panel._narrow = narrow
 	# До добавления в дерево: от города зависит вид самой панели.
@@ -96,6 +95,9 @@ func _ready() -> void:
 	for child: Node in _rows.get_children():
 		if _is_item(child):
 			_wire(child as Button)
+	for control: Control in _rows.find_children("*", "Control", true, false):
+		if control is BaseButton or control is Slider:
+			control.mouse_entered.connect(_on_hover.bind(control))
 	get_viewport().size_changed.connect(fit)
 	fit()
 
@@ -209,6 +211,12 @@ func _take_air(over: float, unit: float) -> void:
 ## Пункт меню — обычная кнопка; выпадающие списки и переключатели остаются собой.
 func _is_item(node: Node) -> bool:
 	return node.get_class() == "Button"
+
+
+## Касание при наведении — на всём, что в меню нажимается или двигается.
+func _on_hover(control: Control) -> void:
+	if not (control is BaseButton and (control as BaseButton).disabled):
+		UiSound.hover()
 
 
 ## Мышь и клавиатура ведут один и тот же выбор: подсвечен всегда один пункт.
