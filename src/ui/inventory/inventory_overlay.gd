@@ -350,7 +350,7 @@ func _actions_for(found: Dictionary) -> Array[Dictionary]:
 				item_menu.close()
 				Inventory.rename(uid, text))})
 	actions.append({"id": "Discard", "text": Loc.t("Выбросить"),
-		"off": Loc.t("Квестовый предмет: пока задача не закончена, не выбросить.") if Inventory.is_locked(entry) else "",
+		"off": Loc.t("Квестовый предмет: выбросить нельзя.") if Inventory.is_locked(entry) else "",
 		"run": func() -> void:
 			item_menu.ask(Loc.t("Выбросить насовсем?"), _then_close(func() -> void: _say(Inventory.discard(uid))))})
 	return actions

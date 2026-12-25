@@ -2274,7 +2274,7 @@ msgid "Выбросить"
 msgstr ""
 
 #: res://src/ui/inventory/inventory_overlay.gd:353
-msgid "Квестовый предмет: пока задача не закончена, не выбросить."
+msgid "Квестовый предмет: выбросить нельзя."
 msgstr ""
 
 #: res://src/ui/inventory/inventory_overlay.gd:355

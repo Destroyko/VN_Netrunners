@@ -4,9 +4,6 @@ extends "res://test/invariants/story_fixture.gd"
 
 const STEPS: int = 150
 const FINISH_STEPS: int = 1500
-## Выбросил флешку и удалил системный файл, хотя игра переспросила оба раза. Как быть, решает разработчик
-## (open-questions.md): бот такую партию считает и не ругается.
-const NO_FLASH: String = "свой ПК сломан, а флешки нет"
 
 var week: WeekWalker
 var moves: ChaosMoves
@@ -107,7 +104,7 @@ func _repair() -> String:
 	if not PcSwitch.is_running() and not bool(Triggers.check_attempt("attempt.pc_power_on")["ok"]):
 		return ""
 	if Inventory.count(StoryWalker.FLASH) == 0:
-		return NO_FLASH
+		return "свой ПК сломан, а флешки нет"
 	if Room.inserted().is_empty():
 		Room.insert(moves.flash_uid(), home)
 	PcPower.shut_down()
@@ -199,9 +196,6 @@ func _finish(seed_value: int) -> void:
 		if GameEnding.is_running():
 			return
 		var broken: String = _repair()
-		if broken == NO_FLASH:
-			moves.hit("спорное: " + NO_FLASH)
-			return
 		if not broken.is_empty():
 			_problem(seed_value, "ТУПИК: " + broken)
 			return

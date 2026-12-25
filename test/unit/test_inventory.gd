@@ -51,6 +51,17 @@ func test_rename_and_label() -> void:
 	assert_eq(Inventory.label_of(Inventory.find(uid)["entry"] as Dictionary), "с системой")
 
 
+## Метка флешки: выбросить нельзя, переложить можно; снимает её сюжет (разработчик, 25.12.2026).
+func test_kept_item_is_released_by_the_story() -> void:
+	Effects.apply({"give_item": {"item": FLASH, "keep": true}})
+	var uid: String = Inventory.first_uid(FLASH)
+	assert_eq(Inventory.move(uid, Inventory.STORAGE), "")
+	assert_eq(Inventory.move(uid, Inventory.PC), "")
+	assert_eq(Inventory.discard(uid), Inventory.ERROR_QUEST)
+	Effects.apply({"release_item": FLASH})
+	assert_eq(Inventory.discard(uid), "", "сюжет снял метку")
+
+
 func test_quest_item_cannot_be_thrown_away_until_quest_ends() -> void:
 	Effects.apply({"give_item": {"item": FLASH, "quest": "side_test_courier"}})
 	var uid: String = Inventory.first_uid(FLASH)

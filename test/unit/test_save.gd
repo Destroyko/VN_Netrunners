@@ -165,6 +165,13 @@ func test_v4_save_with_income_keeps_paying_rent() -> void:
 	assert_false((idle["flags"] as Dictionary).has(Gates.RENT))
 
 
+func test_v5_flash_gets_its_mark_back() -> void:
+	var entry: Dictionary = {"uid": "it_1", "kind": "item_flash_backup", "label": "", "quest": "main_settling"}
+	var old: Dictionary = {"version": 5, "inventory": {"containers": {"room_storage": [entry]}, "next": 2}}
+	var state: Dictionary = SaveMigrations.migrate(old)["state"]
+	assert_true(Inventory.is_locked(state["inventory"]["containers"]["room_storage"][0] as Dictionary))
+
+
 func test_current_version_needs_no_migration() -> void:
 	assert_true(bool(SaveMigrations.migrate(GameState.to_dict())["ok"]))
 

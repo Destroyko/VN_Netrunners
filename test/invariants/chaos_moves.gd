@@ -216,9 +216,6 @@ func _discard() -> void:
 	if uid == null:
 		return
 	var kind: String = str((Inventory.find(str(uid))["entry"] as Dictionary)["kind"])
-	# Без флешки ПК не починить, такая партия обрывается: выбрасываем её изредка.
-	if kind == StoryWalker.FLASH and rnd(9) > 0:
-		return
 	hit(("выброшено: " if Inventory.discard(str(uid)).is_empty() else "выбросить нельзя: ") + kind)
 
 

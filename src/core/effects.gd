@@ -19,6 +19,7 @@ const KNOWN_TYPES: PackedStringArray = [
 	"reveal_node",
 	"give_item",
 	"take_item",
+	"release_item",
 	"consume_item",
 	"energy",
 	"set_energy",
@@ -284,12 +285,20 @@ static func _apply_one(type: String, value: Variant, quest: String = "") -> bool
 			return Messenger.send(value)
 		"give_item":
 			# Формат: "item_x" или {"item": "item_x", "quest": "quest_id"} — квестовую вещь нельзя
-			# выбросить, пока квест не завершён (docs/gameplay/inventory.md).
+			# выбросить, пока квест не завершён; "keep": true — пока сюжет не снимет метку (docs/gameplay/inventory.md).
 			if value is Dictionary:
-				return Inventory.give(str((value as Dictionary).get("item", "")), str((value as Dictionary).get("quest", "")))
+				var given: Dictionary = value as Dictionary
+				return Inventory.give(str(given.get("item", "")), str(given.get("quest", "")), bool(given.get("keep", false)))
 			return Inventory.give(str(value))
 		"take_item":
 			return Inventory.take(str(value))
+		"release_item":
+			# Формат: {"release_item": "item_x"} — вещь больше не квестовая, её можно выбросить.
+			if not Inventory.is_item(str(value)):
+				push_error("Effects: release_item: нет такого предмета: '%s'" % str(value))
+				return false
+			Inventory.release(str(value))
+			return true
 		"consume_item":
 			# Герой съел или выпил вещь по ходу сцены: {"consume_item": "drink_coffee"}.
 			return Inventory.consume(str(value))

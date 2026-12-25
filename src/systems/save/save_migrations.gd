@@ -13,7 +13,7 @@ extends RefCounted
 
 ## Шаги по версиям: {N: Callable(state: Dictionary) -> Dictionary}.
 static func steps() -> Dictionary:
-	return {1: v1_to_v2, 2: v2_to_v3, 3: v3_to_v4, 4: v4_to_v5}
+	return {1: v1_to_v2, 2: v2_to_v3, 3: v3_to_v4, 4: v4_to_v5, 5: v5_to_v6}
 
 
 ## v1 → v2 (M3): предмет был флагом `item.<имя>`, еда — счётчиком «запаса» у магазина
@@ -112,4 +112,15 @@ static func v4_to_v5(state: Dictionary) -> Dictionary:
 		var flags: Dictionary = state.get("flags", {}) as Dictionary
 		flags[Gates.RENT] = true
 		state["flags"] = flags
+	return state
+
+
+## v5 → v6 (M3): метку с флешки-резерва снимает сюжет, а не конец заселения (25.12.2026).
+static func v5_to_v6(state: Dictionary) -> Dictionary:
+	var containers: Dictionary = (state.get("inventory", {}) as Dictionary).get("containers", {}) as Dictionary
+	for container: String in containers.keys():
+		for entry: Dictionary in containers[container] as Array:
+			if str(entry.get("kind", "")) == "item_flash_backup":
+				entry["quest"] = ""
+				entry["keep"] = true
 	return state

@@ -8,7 +8,8 @@ extends RefCounted
 ## Чистые правила без сцен. Состояние — `GameState.inventory_state()` (в сейве с v2).
 ## Описания: вещи — `data/items.json`, еда и напитки — каталог магазина `data/shop.json`.
 ## Сюжет выдаёт вещи эффектом `give_item` (`"item_x"` или `{"item": "item_x", "quest": "…"}` —
-## квестовую нельзя выбросить, пока квест не завершён).
+## квестовую нельзя выбросить, пока квест не завершён; `"keep": true` вместо `quest` держит метку, пока
+## сюжет не снимет её эффектом `release_item`).
 
 const ID_PREFIX: String = "item_"
 
@@ -198,7 +199,7 @@ static func move(uid: String, to: String) -> String:
 	return ""
 
 
-## Выбросить насовсем. Квестовый, пока квест не завершён, — нельзя.
+## Выбросить насовсем. С квестовой меткой — нельзя.
 static func discard(uid: String) -> String:
 	var found: Dictionary = find(uid)
 	if found.is_empty():
@@ -211,8 +212,20 @@ static func discard(uid: String) -> String:
 
 
 static func is_locked(entry: Dictionary) -> bool:
+	if bool(entry.get("keep", false)):
+		return true
 	var quest: String = str(entry.get("quest", ""))
 	return not quest.is_empty() and not GameState.is_quest_completed(quest)
+
+
+## Сюжет снимает квестовую метку со всех вещей этого вида: дальше их можно выбросить.
+static func release(kind: String) -> void:
+	for container: String in _containers().keys():
+		for entry: Dictionary in _containers()[container] as Array:
+			if str(entry.get("kind", "")) == kind and is_locked(entry):
+				entry["quest"] = ""
+				entry.erase("keep")
+				EventBus.inventory_changed.emit(container)
 
 
 static func rename(uid: String, label: String) -> bool:
@@ -255,12 +268,15 @@ static func count(kind: String, container: String = "") -> int:
 
 
 ## Выдать вещь герою (сюжет). Инвентарь полон — всё равно выдаётся: сюжетная вещь не теряется.
-static func give(kind: String, quest: String = "") -> bool:
+static func give(kind: String, quest: String = "", keep: bool = false) -> bool:
 	if not is_item(kind):
 		push_error("Inventory: неизвестный предмет '%s'" % kind)
 		return false
-	if add(HERO, kind, quest, true).is_empty():
+	var uid: String = add(HERO, kind, quest, true)
+	if uid.is_empty():
 		return false
+	if keep:
+		(find(uid)["entry"] as Dictionary)["keep"] = true
 	EventBus.item_gained.emit(kind)
 	return true
 
