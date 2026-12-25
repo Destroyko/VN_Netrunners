@@ -3,7 +3,7 @@ extends Node
 ##   godot --path . res://tools/shot_story.tscn [-- intro]
 ## `intro` — только пролог, до первой реплики в квартире;
 ## `arrival` — пролог и заселение, до обжитой комнаты; `visit` — сразу визит к соседке за флешкой;
-## `day2` — сразу второй день, от звонка мамы до сна; `night` — ночь после заказа 6, до конца главы 1; `evening` — от расстановки вещей до сна первого дня.
+## `day2` — сразу второй день, от звонка мамы до сна; `night` — ночь после заказа 6, до конца главы 1; `caught` — концовка с задержанием; `evening` — от расстановки вещей до сна первого дня.
 ## Клики — настоящими событиями мыши по дверям, монитору, персонажу и кнопкам, поэтому видно и то,
 ## чего не видят тесты: перекрытия, фокус, фоны. Кладёт PNG и список реплик в tools/out/story/.
 ## Нужен режим с окном (не --headless). Свои сейвы не трогать — запускать с другой папкой APPDATA.
@@ -39,6 +39,12 @@ func _run() -> void:
 		_drain()
 	get_tree().change_scene_to_file(Screens.ROOM)
 	await _wait(0.5)
+	if OS.get_cmdline_user_args().has("caught"):
+		DialogueManager.clear()
+		DialogueManager.request("dlg_day5_caught")
+		await _read("dlg_day5_caught")
+		_finish()
+		return
 	if night:
 		await _night()
 		_finish()
