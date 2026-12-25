@@ -164,6 +164,7 @@ func _fill_books() -> void:
 		button.disabled = not Books.can_read(kind)
 		if button.disabled and not Books.is_read(kind):
 			button.tooltip_text = Loc.t("Сначала предыдущий том.")
+			button.theme = DialogueSkin.hint_theme(RoomHud.unit_for(get_viewport_rect().size))
 		button.pressed.connect(choose.bind(kind))
 		_books.add_child(button)
 

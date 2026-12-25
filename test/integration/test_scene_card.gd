@@ -52,6 +52,19 @@ func test_card_shows_energy() -> void:
 	assert_almost_eq(card.vitals.energy_value(), 33.0, 0.6, "настоящая бодрость")
 
 
+## Подсказки игрового экрана — одной плашкой, а не плашкой темы ПК (баг разработчика, 25.12.2026).
+func test_hints_share_the_caption_plate() -> void:
+	var hud := RoomHud.new()
+	add_child_autofree(hud)
+	var want: StyleBoxFlat = DialogueSkin.caption_box(RoomHud.unit_for(hud.get_viewport_rect().size))
+	for control: Control in [hud.card.find_child("Energy", true, false).get_parent(),
+			hud.card.find_child("Hunger", true, false).get_parent(), hud.tracker]:
+		assert_false(control.tooltip_text.is_empty())
+		var box: StyleBoxFlat = control.get_theme_stylebox("panel", "TooltipPanel") as StyleBoxFlat
+		assert_eq([box.bg_color, box.border_color, box.corner_radius_top_left],
+			[want.bg_color, want.border_color, want.corner_radius_top_left], str(control.name))
+
+
 ## Красная отметка — двадцать процентов (разработчик, 25.12.2026); выспался — снова зелёная.
 func test_energy_bar_turns_red_at_the_mark() -> void:
 	var card: SceneCard = _card()

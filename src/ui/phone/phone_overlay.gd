@@ -443,6 +443,7 @@ func _build() -> void:
 	_status.gui_input.connect(_on_status_input)
 	_status.mouse_filter = Control.MOUSE_FILTER_STOP
 	_status.tooltip_text = Loc.t("Телефон (Q)")
+	_status.theme = DialogueSkin.hint_theme(RoomHud.unit_for(get_viewport().get_visible_rect().size))
 	_status.custom_minimum_size = Vector2(0, _status_height)
 	column.add_child(_status)
 	_screen = MarginContainer.new()
@@ -464,6 +465,7 @@ func _build() -> void:
 	_home_button = PhoneHomeButton.new()
 	_home_button.name = "HomeButton"
 	_home_button.tooltip_text = Loc.t("Домой. На главном экране: убрать телефон (Q)")
+	_home_button.theme = _status.theme
 	_home_button.pressed.connect(press_home)
 	var home: Dictionary = _layout.get("home_button", DEFAULT_LAYOUT["home_button"]) as Dictionary
 	_home_button.place(Rect2(Vector2(float(home["x"]), float(home["y"])) * _k,

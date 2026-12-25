@@ -7,7 +7,7 @@ extends Button
 ##
 ## Выделение под курсором (разработчик, 03.12.2026): обводка по контуру маски цветом акцента темы
 ## (шейдер `mask_outline.gdshader`), уголки-скобки вокруг предмета, как прицел в интерфейсе, и подпись
-## у курсора — плашка темы вместо стандартной подсказки.
+## у курсора — плашка интерфейса комнаты вместо стандартной подсказки.
 
 const OUTLINE_SHADER: Shader = preload("res://src/ui/location/mask_outline.gdshader")
 ## Время появления выделения, секунды.
@@ -29,6 +29,7 @@ var _used: Rect2i                  # рамка силуэта в пикселя
 var _glow: TextureRect
 var _hint: PanelContainer
 var _hint_label: Label
+var _hint_unit: float = 0.0
 var _strength: float = 0.0
 var _tween: Tween
 
@@ -91,18 +92,8 @@ func _build_hint() -> void:
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint.top_level = true             # поверх соседних объектов и не тянется якорями кнопки
 	_hint.z_index = 10
-	var box := StyleBoxFlat.new()
-	var panel: Color = GameTheme.color("panel")
-	box.bg_color = Color(panel.r, panel.g, panel.b, 0.92)
-	box.border_color = GameTheme.color("accent")
-	box.border_width_left = 3
-	box.content_margin_left = 12
-	box.content_margin_right = 12
-	box.content_margin_top = 5
-	box.content_margin_bottom = 6
-	_hint.add_theme_stylebox_override("panel", GameTheme.cut_corners(box, GameTheme.current_id))
 	_hint_label = Label.new()
-	_hint_label.add_theme_color_override("font_color", GameTheme.color("text"))
+	_hint_label.add_theme_color_override("font_color", DialogueSkin.color("text"))
 	_hint.add_child(_hint_label)
 	_hint.visible = false
 	add_child(_hint)
@@ -142,6 +133,12 @@ func _gui_input(event: InputEvent) -> void:
 
 ## Плашка справа снизу от курсора; у края экрана — с другой стороны, чтобы не обрезалась.
 func _place_hint(mouse: Vector2) -> void:
+	# Плашка — как подпись значков; размер под экран, на котором её показывают.
+	var unit: float = RoomHud.unit_for(get_viewport_rect().size)
+	if unit != _hint_unit:
+		_hint_unit = unit
+		_hint.add_theme_stylebox_override("panel", DialogueSkin.caption_box(unit))
+		_hint_label.add_theme_font_size_override("font_size", roundi(HudIcons.CAPTION_FONT_SIZE * unit))
 	_hint.reset_size()
 	var screen: Vector2 = get_viewport_rect().size
 	var at: Vector2 = mouse + HINT_OFFSET

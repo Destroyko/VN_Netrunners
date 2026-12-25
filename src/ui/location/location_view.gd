@@ -342,7 +342,7 @@ func click(object_id: String) -> void:
 		"monitor":
 			# Чёрный экран — раньше сюжета: искать работу на выключенном ПК нельзя.
 			if not PcPower.is_on() and not PcPower.is_booting():
-				_think(Loc.t("Экран чёрный: компьютер выключен."))
+				_think(Loc.t("Компьютер выключен."))
 				return
 			# Сценарная реакция (docs/tech/story-engine.md): на этапе сюжета вместо стола — диалог
 			# героя (поиск работы, решено 12.12.2026).

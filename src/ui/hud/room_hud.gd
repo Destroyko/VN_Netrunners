@@ -79,12 +79,17 @@ static func unit_for(view: Vector2) -> float:
 func _fit() -> void:
 	var unit: float = unit_for(get_viewport_rect().size)
 	var margin: float = roundf(MARGIN * unit)
+	theme = DialogueSkin.hint_theme(unit)
 	card.fit(unit)
 	card.position = Vector2(margin, margin)
 	icons.fit(unit)
 	icons.offset_right = -margin
 	icons.offset_left = -margin
 	icons.offset_top = margin
+	# У строки цели тема своя, подсказку от общей она не берёт.
+	var tracker_theme: Theme = GameTheme.build(DialogueSkin.THEME_ID).duplicate() as Theme
+	tracker_theme.merge_with(theme)
+	tracker.theme = tracker_theme
 	tracker.fit(unit)
 	var gap: float = roundf(8.0 * unit)
 	var place_end: float = place.fit(unit, margin + roundf(HudIcons.BUTTON_SIZE * unit) + gap, margin)

@@ -158,6 +158,16 @@ static func caption_box(unit: float) -> StyleBoxFlat:
 	return box
 
 
+## Стандартные подсказки игрового экрана — та же плашка, что подпись значка. В теме только они: ставится
+## на узел интерфейса, а всё остальное под ним берёт свою тему как раньше.
+static func hint_theme(unit: float) -> Theme:
+	var hints := Theme.new()
+	hints.set_stylebox("panel", "TooltipPanel", caption_box(unit))
+	hints.set_color("font_color", "TooltipLabel", color("text"))
+	hints.set_font_size("font_size", "TooltipLabel", roundi(HudIcons.CAPTION_FONT_SIZE * unit))
+	return hints
+
+
 ## Кружок со счётчиком на значке.
 static func badge_box(side: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
