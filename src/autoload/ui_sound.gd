@@ -16,10 +16,14 @@ const MOUSE_SOUNDS: PackedStringArray = ["res://assets/audio/sfx_mouse_click_1.w
 ## Рядом с живыми записями мягкий щелчок выделялся (разработчик, 24.12.2026): теперь он не громче мыши.
 const CLICK_DB: float = -7.0
 const MOUSE_DB: float = -4.0
+## В меню игры тот же мягкий щелчок громче: рядом нет щелчков мыши, а с общей громкостью его было не
+## расслышать (разработчик, 25.12.2026).
+const MENU_DB: float = -1.0
 ## Окно или папка открылись; закрытие — та же запись чуть ниже тоном.
 const CLOSE_PITCH: float = 0.88
 const MOUSE_GROUP: StringName = &"mouse_clicks"
 const GAME_GROUP: StringName = &"game_clicks"
+const MENU_GROUP: StringName = &"menu_clicks"
 
 ## Сколько раз щёлкнуло (для тестов).
 var clicks: int = 0
@@ -59,6 +63,7 @@ func click(from: Node = null) -> void:
 	clicks += 1
 	if not _on_pc(from):
 		last_mouse = -1
+		_player.volume_db = MENU_DB if _in_menu(from) else CLICK_DB
 		_player.play()
 		return
 	# Одна и та же запись дважды подряд звучит механически.
@@ -79,6 +84,13 @@ func window(opened: bool) -> void:
 			player.stop()
 	_last_frame = frame
 	GameSound.play("window", 1.0 if opened else CLOSE_PITCH)
+
+
+static func _in_menu(from: Node) -> bool:
+	var node: Node = from
+	while node != null and not node.is_in_group(MENU_GROUP):
+		node = node.get_parent()
+	return node != null
 
 
 static func _on_pc(from: Node) -> bool:

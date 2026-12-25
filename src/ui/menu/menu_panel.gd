@@ -42,6 +42,7 @@ var _veil: TextureRect
 static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, narrow: bool = false) -> MenuPanel:
 	var panel := MenuPanel.new()
 	panel.name = "MenuPanel"
+	screen.add_to_group(UiSound.MENU_GROUP)
 	panel._rows = rows
 	panel._narrow = narrow
 	# До добавления в дерево: от города зависит вид самой панели.

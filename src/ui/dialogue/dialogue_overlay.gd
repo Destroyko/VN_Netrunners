@@ -19,6 +19,9 @@ extends CanvasLayer
 const BOX_RIGHT: float = 0.58
 ## Две строки реплики и строка кнопок; размер один для всех реплик, чтобы окно не прыгало.
 const BOX_HEIGHT: float = 114.0
+## На столько окно поднято над нижним краем экрана (разработчик, 25.12.2026). Плашка под ним доходит до края:
+## щель открывала бы полоску комнаты.
+const BOX_RISE: float = 31.0
 const BOX_MARGIN: float = 12.0
 ## Варианты ответа — столбиком прямо над панелью у её правого края, снизу вверх (разработчик,
 ## 17.12.2026): ближе к тексту реплики, ярлык имени слева не задевают. Зазор до панели, px.
@@ -207,7 +210,7 @@ func _close() -> void:
 func _close_panels() -> void:
 	_tooltip.visible = false
 	_show_journal(false)
-	if _pause.visible:
+	if _pause.is_open():
 		_pause.close()
 
 
@@ -420,7 +423,7 @@ func _process(delta: float) -> void:
 	var before: int = _text.visible_characters
 	_text.visible_characters = int(_typing)
 	# Под меню игры текст допечатывается молча.
-	if not _pause.visible:
+	if not _pause.is_open():
 		_typing_sound.advance(before, _text.visible_characters)
 	if not is_typing():
 		_choices.visible = true
@@ -458,12 +461,15 @@ func _place_choices() -> void:
 func _fit() -> void:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	_unit = maxf(1.0, minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y))
-	var height: float = BOX_HEIGHT * _unit
+	var height: float = (BOX_HEIGHT + BOX_RISE) * _unit
 	box.offset_top = -height
 	_frame.offset_top = -height
+	_frame.offset_bottom = -BOX_RISE * _unit
 	_name_tab.offset_bottom = -height
 	_choices_area.offset_bottom = -height - CHOICES_GAP * _unit
-	box.add_theme_stylebox_override("panel", DialogueSkin.panel_box(_unit))
+	var panel: StyleBoxFlat = DialogueSkin.panel_box(_unit)
+	panel.content_margin_bottom += BOX_RISE * _unit
+	box.add_theme_stylebox_override("panel", panel)
 	_name_tab.fit(_unit)
 	_frame.unit = _unit
 	# История и подсказка термина — тем же масштабом: шрифт по умолчанию темы окна.
@@ -522,7 +528,7 @@ func _on_journal_shade(event: InputEvent) -> void:
 ## Открыта история — пробел, Enter и Esc только закрывают её. Здесь, раньше интерфейса: иначе Enter отправил
 ## бы имя из поля ввода под историей, а Esc в комнате открыл бы меню игры.
 func _input(event: InputEvent) -> void:
-	if not _journal.visible or _pause.visible:
+	if not _journal.visible or _pause.is_open():
 		return
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -531,7 +537,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Пока открыто меню игры, окно не реагирует: Esc закрывает меню, остальные клавиши — меню.
-	if _pause.visible:
+	if _pause.is_open():
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			_pause.back()

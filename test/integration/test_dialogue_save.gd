@@ -128,7 +128,7 @@ func test_settings_open_from_pause_and_apply_at_once() -> void:
 	assert_eq(DialogueOverlay.typing_sound().enabled, not was, "стук переключился посреди разговора")
 	(screen.get_node("Rows/Back") as Button).pressed.emit()
 	assert_true(menu.visible, "«Назад» — в паузу")
-	assert_true(menu.get_node("Rows").visible)
+	assert_true((menu.find_child("Rows", true, false) as Control).visible)
 	assert_true(Clock.is_paused_by(PauseMenu.PAUSE_REASON))
 	assert_eq(get_tree().current_scene, scene, "сцена на месте")
 	assert_not_null(DialogueManager.current, "разговор на месте")

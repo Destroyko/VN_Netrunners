@@ -12,6 +12,20 @@ const LAYER: int = 47
 
 signal main_menu_requested
 
+## Меню выезжает слева и так же уходит (разработчик, 25.12.2026): заметить можно, ждать не приходится.
+const SLIDE_SECONDS: float = 0.15
+
+## Без экрана (тесты) — без движения.
+static var animate: bool = DisplayServer.get_name() != "headless"
+
+## Меню открыто. Пока оно уезжает, игра уже идёт, а `visible` ещё держится.
+var _open: bool = false
+## Насколько меню выехало, 0…1.
+var _shown: float = 0.0
+var _shade: ColorRect
+## Панель и пункты вместе — чтобы ехали одним движением.
+var _sheet: Control
+
 ## Окошко поверх меню: ошибка сохранения или вопрос перед выходом.
 var _notice: MenuNotice
 var _rows: VBoxContainer
@@ -25,19 +39,26 @@ func _init() -> void:
 	name = "PauseMenu"
 	# Меню паузы накрывает экран: строка цели под ним не нужна.
 	add_to_group(QuestTracker.COVER_GROUP)
+	# Окошко-вопрос лежит рядом с листом меню, а не в нём.
+	add_to_group(UiSound.MENU_GROUP)
 	# Выше подписи предмета под курсором (`MaskButton`, z 10): она оставалась поверх меню.
 	z_index = 20
 	visible = false
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(shade)
+	_shade = ColorRect.new()
+	_shade.color = Color(0, 0, 0, 0.6)
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shade)
+	_sheet = Control.new()
+	_sheet.name = "Sheet"
+	_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sheet)
 	var box := VBoxContainer.new()
 	box.name = "Rows"
-	add_child(box)
+	_sheet.add_child(box)
 	var title := Label.new()
 	title.name = "Title"
 	title.text = Loc.t("Пауза")
@@ -48,12 +69,16 @@ func _init() -> void:
 	_button(box, "Settings", Loc.t("Настройки"), open_settings)
 	_button(box, "MainMenu", Loc.t("Сохранить и выйти"), leave)
 	_rows = box
-	_panel = MenuPanel.attach(self, box, false, true)
+	_panel = MenuPanel.attach(_sheet, box, false, true)
+	set_process(false)
 
 
 func open() -> void:
 	_refresh()
+	_open = true
+	_take_input(true)
 	show()
+	_start_slide()
 	Clock.pause(PAUSE_REASON)
 	(find_child("Continue", true, false) as Button).grab_focus()
 
@@ -70,8 +95,47 @@ func _refresh() -> void:
 func close() -> void:
 	close_over()
 	_drop_notice()
-	hide()
 	Clock.resume(PAUSE_REASON)
+	_open = false
+	_take_input(false)
+	_start_slide()
+
+
+func is_open() -> bool:
+	return _open
+
+
+## Уезжающее меню ничего не ловит: клики и клавиши уже достаются игре.
+func _take_input(on: bool) -> void:
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if on else Control.MOUSE_BEHAVIOR_DISABLED
+	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if on else Control.FOCUS_BEHAVIOR_DISABLED
+	var owner_now: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if not on and owner_now != null and is_ancestor_of(owner_now):
+		owner_now.release_focus()
+
+
+## С того места, где меню сейчас: повторный Esc разворачивает его на ходу.
+func _start_slide() -> void:
+	if not animate:
+		_shown = 1.0 if _open else 0.0
+	_place()
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	# Долгий кадр (открытие собирает список сохранений) не должен съесть движение.
+	_shown = move_toward(_shown, 1.0 if _open else 0.0, minf(delta, 0.03) / SLIDE_SECONDS)
+	_place()
+
+
+## Сдвигается только картинка: пункты для мыши сразу стоят на своих местах, и клик по ним на ходу не теряется.
+func _place() -> void:
+	var left: float = pow(1.0 - _shown, 2.0)
+	RenderingServer.canvas_item_set_transform(_sheet.get_canvas_item(), Transform2D(0.0, Vector2(-roundf(_panel.size.x * left), 0.0)))
+	_shade.modulate.a = _shown
+	if _shown == (1.0 if _open else 0.0):
+		set_process(false)
+		visible = _open
 
 
 ## Esc: сначала закрыть сообщение, из настроек — в паузу, из паузы — в игру.
@@ -112,12 +176,12 @@ func close_over() -> void:
 	_over = null
 	_rows.show()
 	_panel.show()
-	if visible:
+	if _open:
 		(_rows.get_node(_over_button) as Button).grab_focus()
 
 
 func toggle() -> void:
-	if visible:
+	if _open:
 		back()
 	else:
 		open()
@@ -158,7 +222,7 @@ func _show_notice(notice: MenuNotice, from: String) -> void:
 	_notice = notice
 	_notice.closed.connect(func() -> void:
 		_notice = null
-		if visible and _over == null:
+		if _open and _over == null:
 			(_rows.get_node(from) as Button).grab_focus())
 
 

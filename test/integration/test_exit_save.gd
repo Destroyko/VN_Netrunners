@@ -108,6 +108,25 @@ func test_failed_save_is_shown() -> void:
 		DirAccess.remove_absolute(path)
 
 
+## Меню выезжает: пункты нажимаются сразу, повторный Esc на ходу закрывает, закрытое ничего не ловит.
+func test_menu_slides_without_losing_input() -> void:
+	PauseMenu.animate = true
+	menu.open()
+	assert_true(menu.is_open())
+	assert_lt(menu._shown, 1.0, "ещё едет")
+	menu.toggle()
+	assert_false(menu.is_open())
+	assert_false(Clock.is_paused(), "игра идёт сразу")
+	assert_null(get_viewport().gui_get_focus_owner())
+	menu.toggle()
+	assert_true(menu.is_open(), "открыли, пока уезжало")
+	_press("Continue")
+	assert_false(menu.is_open(), "пункт нажался на ходу")
+	await wait_seconds(0.5)
+	assert_false(menu.visible)
+	PauseMenu.animate = false
+
+
 func test_mark_goes_away() -> void:
 	SaveSystem.save_day()
 	assert_true(SaveMark.is_shown())

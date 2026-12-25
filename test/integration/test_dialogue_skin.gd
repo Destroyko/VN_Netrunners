@@ -100,7 +100,7 @@ func test_window_takes_the_same_share_of_any_screen() -> void:
 		shares.append(Vector2(overlay.box.size.y, text.get_theme_font_size("normal_font_size")) / unit)
 	root.content_scale_factor = old
 	overlay.call("_fit")
-	assert_almost_eq(shares[0].x, DialogueOverlay.BOX_HEIGHT, 1.0)
+	assert_almost_eq(shares[0].x, DialogueOverlay.BOX_HEIGHT + DialogueOverlay.BOX_RISE, 1.0)
 	assert_almost_eq(shares[0].x, shares[1].x, 1.0, "высота панели")
 	assert_almost_eq(shares[0].y, shares[1].y, 1.0, "шрифт реплики")
 

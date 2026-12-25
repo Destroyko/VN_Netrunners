@@ -117,3 +117,17 @@ func test_desktop_clicks_like_a_mouse() -> void:
 	box.add_child(leave)
 	leave.pressed.emit()
 	assert_eq(UiSound.last_mouse, -1, "«Отойти от ПК» - кнопка игры")
+
+
+## В меню игры тот же щелчок, но слышнее; вернулись в игру — прежняя громкость.
+func test_menu_click_is_louder() -> void:
+	var menu := PauseMenu.new()
+	add_child_autofree(menu)
+	menu.open()
+	(menu.find_child("Settings", true, false) as Button).pressed.emit()
+	assert_eq(UiSound.clicks, 1)
+	assert_eq(UiSound._player.volume_db, UiSound.MENU_DB)
+	await wait_process_frames(2)
+	menu.close()
+	await _press(_button(Vector2(10, 10)))
+	assert_eq(UiSound._player.volume_db, UiSound.CLICK_DB)
