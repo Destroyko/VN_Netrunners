@@ -19,6 +19,7 @@ const GOAL_FONT_SIZE: int = 16
 ## Отступ строки от верхнего и правого края экрана.
 const TOP_OFFSET: float = 72.0
 const SIDE_OFFSET: float = 16.0
+const CLEAR_GAP: float = 8.0
 ## Сколько секунд держится «выполнено», прежде чем строка перейдёт к следующей задаче.
 const DONE_SECONDS: float = 4.0
 ## Группа узлов, которые накрывают экран: пока такой узел виден, строки цели нет.
@@ -27,6 +28,9 @@ const TIME_FONT_SIZE: int = 20
 ## Вспышка сменившейся цели: сколько раз и как долго одна.
 const FLASHES: int = 4
 const FLASH_SECONDS: float = 0.35
+
+## Что на экране нельзя закрывать: `func() -> Rect2`. Строка отходит влево и возвращается, когда место свободно.
+var keep_clear: Callable
 
 ## Во сколько раз крупнее обычного (в комнате растёт вместе с экраном, на столе ПК — 1).
 var _unit: float = 1.0
@@ -155,6 +159,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	# Меню паузы и затемнение появляются и уходят сами: проверяем их каждый кадр, это дёшево.
 	_apply_visibility()
+	# Окна двигают и открывают без нас.
+	_step_aside()
 	if _urgent:
 		_show_time()
 	if _done_left <= 0.0:
@@ -258,9 +264,21 @@ func _fit_width() -> void:
 	_goal.clip_text = true
 	reset_size()
 	# Сменилась ширина — правый край остаётся на месте, строка растёт влево.
-	if _side >= 0.0:
-		offset_left = -_side - size.x
-		offset_right = -_side
+	_step_aside()
+
+
+func _step_aside() -> void:
+	if _side < 0.0:
+		return
+	var side: float = _side
+	if keep_clear.is_valid() and is_inside_tree():
+		var busy: Rect2 = keep_clear.call() as Rect2
+		var parent: Rect2 = get_parent_control().get_global_rect() if get_parent_control() != null else get_viewport_rect()
+		var here := Rect2(Vector2(parent.end.x - _side - size.x, global_position.y), size)
+		if busy.has_area() and here.intersects(busy):
+			side = parent.end.x - busy.position.x + CLEAR_GAP
+	offset_left = -side - size.x
+	offset_right = -side
 
 
 func _apply_visibility() -> void:

@@ -902,3 +902,26 @@ func test_windows_are_square_below_the_title_bar() -> void:
 	for part: Array in [["panel", "ItemList"], ["normal", "LineEdit"], ["normal", "TextEdit"], ["panel", "CardPanel"], ["panel", "SidePanel"]]:
 		assert_eq((theme.get_stylebox(part[0], part[1]) as StyleBoxFlat).corner_radius_bottom_left, 0, str(part))
 	assert_gt((theme.get_stylebox("normal", "Button") as StyleBoxFlat).corner_radius_top_left, 0)
+
+
+## Строка цели поверх окон, но кнопки окна, с которым игрок работает, она не закрывает (25.12.2026).
+func test_goal_line_leaves_the_window_buttons_free() -> void:
+	# Настоящий размер экрана: в крошечном окне прогона стол растёт вместе с панелью задач.
+	var screen := SubViewport.new()
+	screen.size = Vector2i(1280, 720)
+	add_child_autofree(screen)
+	desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
+	screen.add_child(desktop)
+	Effects.apply({"unlock_quest": "side_first_job"})
+	var tracker: QuestTracker = desktop.find_child("QuestTracker", true, false) as QuestTracker
+	await wait_process_frames(2)
+	var usual: Rect2 = tracker.get_global_rect()
+	assert_true(usual.has_area())
+	var window: DesktopWindow = desktop.open_app("bank")
+	window.global_position = Vector2(usual.end.x + 8 - window.size.x, usual.position.y + 4)
+	await wait_process_frames(3)
+	assert_true(window.buttons_rect().intersects(usual), "кнопки пришлись под обычное место строки")
+	assert_false(tracker.get_global_rect().intersects(window.buttons_rect()), "строка отошла")
+	window.minimize()
+	await wait_process_frames(3)
+	assert_almost_eq(tracker.get_global_rect().end.x, usual.end.x, 1.0, "место свободно — строка вернулась")

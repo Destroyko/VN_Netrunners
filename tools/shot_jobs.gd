@@ -1,9 +1,12 @@
 extends Node
 ## Неделя первой подработки в окне игры: письмо о работе и шесть заявок подряд (docs/story/side-quests/first-job.md).
-##   godot --path . res://tools/shot_jobs.tscn
-## Нужен режим с окном. Почта — кнопками окна, работа — командами терминала, пароли — в экран входа.
+##   python tools/shot.py res://tools/shot_jobs.tscn
+## Почта — кнопками окна, работа с файлами — в «Файлах» на своём и чужом ПК, сервер без экрана и правка
+## текста — командами терминала, пароли — в экран входа. Не вышло — ошибка в журнале, проход идёт дальше.
 ## PNG в tools/out/jobs_<шаг>.png; в консоль — цель и деньги на каждом шаге.
 
+## Письма приходят с паузой; дольше этого (игровых минут) не ждём.
+const LETTER_WAIT: int = 60
 const TRANSCRIPTS: PackedStringArray = ["2026-03-10", "2026-03-31", "2026-04-07"]
 
 var _desktop: Desktop
@@ -63,10 +66,14 @@ func _job_1() -> void:
 	_desktop.window_of("notes").close()
 	for pc: Array in [["203.0.113.11", "harbor27"], ["203.0.113.12", "maple614"]]:
 		await _login(pc[0], pc[1])
-		await _shoot("1_inside")
-		await _run("put /home/mail/reportStinger_2_1.exe /home/work")
-		await _run("put /home/mail/readme.txt /home/work")
-		await _run("ls /home/work")
+		var own: FileBrowser = _own_files("/home/mail")
+		var there: FileBrowser = _remote_files("/home/work")
+		for file: String in ["reportStinger_2_1.exe", "readme.txt"]:
+			await _act(own, file, FileBrowser.MENU_COPY)
+			there.act(-1, FileBrowser.MENU_PASTE)
+			await _settle()
+			_expect(there.item_names().has(file), "файл не лёг на чужой ПК: %s" % file)
+		await _shoot("1_copied")
 		await _run("dc")
 	await _shoot("1_ready")
 	await _answer("mail_job_1")
@@ -78,13 +85,16 @@ func _job_1() -> void:
 func _job_2() -> void:
 	await _open_letter("mail_job_2")
 	await _login("203.0.113.21", "lantern58")
-	await _run("cat /home/personal/todo.txt")
-	await _run("cd /home/work")
-	await _run("ls")
+	var there: FileBrowser = _remote_files("/home/personal")
+	await _read(there, "todo.txt", "2_todo")
+	for file: String in there.item_names():
+		await _delete(there, file, "2_ask" if file == "todo.txt" else "")
+	there.open_folder("/home/work")
 	await _shoot("2_files")
-	await _run("rm *.tmp")
-	await _run("rm old_report.doc")
-	await _run("rm /home/personal/*")
+	for file: String in there.item_names():
+		if file.ends_with(".tmp") or file == "old_report.doc":
+			await _delete(there, file)
+	await _shoot("2_clean")
 	await _run("dc")
 	await _answer("mail_job_2")
 
@@ -111,11 +121,17 @@ func _job_4() -> void:
 	for i: int in 3:
 		await _shoot("4_thought", 0.4 if i == 0 else HeroThoughts.SHOW_SECONDS)
 	await _login("203.0.113.41", "penguin19")
-	await _run("get /home/work/weekly_report.doc")
+	var there: FileBrowser = _remote_files("/home/work")
+	await _act(there, "weekly_report.doc", FileBrowser.MENU_COPY)
+	var own: FileBrowser = _own_files("/home")
+	own.act(-1, FileBrowser.MENU_PASTE)
+	await _settle()
+	_expect(own.item_names().has("weekly_report.doc"), "отчёт не скачался в свою папку")
+	await _shoot("4_fetched")
 	await _run("dc")
 	var compose: MailCompose = _mail().show_compose()
 	compose.pick("manager@pinegate.com")
-	compose.attach_file(Terminal.DUMP_DIR + "/weekly_report.doc")
+	compose.attach_file("/home/weekly_report.doc")
 	await _shoot("4_compose")
 	compose.find_child("Send", true, false).emit_signal("pressed")
 	await _shoot("4_done")
@@ -126,6 +142,7 @@ func _job_5() -> void:
 	await _shoot("5_letter")
 	_mail().close_letter()
 	await _login("203.0.113.51", "walnut42")
+	await _read(_remote_files("/home/work"), "equipment_march.txt", "5_read")
 	await _run("edit /home/work/equipment_march.txt")
 	var editor: Node = _desktop.find_children("*", "FileEditor", true, false)[0]
 	var text: TextEdit = editor.find_child("Text", true, false) as TextEdit
@@ -143,11 +160,15 @@ func _job_6() -> void:
 	_mail().close_letter()
 	await _login("203.0.113.61", "cobalt88")
 	await _shoot("6_inside")
+	var there: FileBrowser = _remote_files("/home/work")
 	for day: String in TRANSCRIPTS:
-		await _run("cat /home/work/transcript_%s.txt" % day)
-		await _run("rm /home/work/transcript_%s.txt" % day)
+		await _read(there, "transcript_%s.txt" % day)
+		await _delete(there, "transcript_%s.txt" % day)
 	await _shoot("6_three_gone")
-	await _run("rm /home/personal/transcript_2026-02-17.txt")
+	there.open_folder("/")
+	there.search("transcript")
+	await _shoot("6_search")
+	await _delete(there, "transcript_2026-02-17.txt")
 	await _shoot("6_trap", 1.5)
 	await _run("dc")
 	await _shoot("6_disconnected")
@@ -160,6 +181,10 @@ func _mail() -> MailApp:
 
 
 func _open_letter(id: String) -> void:
+	for minute: int in LETTER_WAIT:
+		if not Mailbox.latest(id).is_empty():
+			break
+		Clock.advance(1)
 	var letter: Dictionary = Mailbox.latest(id)
 	if letter.is_empty():
 		push_error("письмо не пришло: %s" % id)
@@ -187,10 +212,65 @@ func _login(address: String, password: String) -> void:
 		push_error("не вошли: %s" % address)
 
 
+func _own_files(folder: String) -> FileBrowser:
+	_desktop.open_files(folder)
+	return (_desktop.window_of("files").body.get_child(0) as HomeFiles).browser
+
+
+func _remote_files(folder: String) -> FileBrowser:
+	var session: RemoteSession = _desktop.window_of("remote").body.get_child(0) as RemoteSession
+	var browser: FileBrowser = session.open_app("files").body.get_child(0) as FileBrowser
+	browser.open_folder(folder)
+	return browser
+
+
+## Прочитать файл и закрыть «Блокнот», чтобы он не загораживал список; `picture` — снять текст.
+func _read(browser: FileBrowser, file: String, picture: String = "") -> void:
+	await _act(browser, file, FileBrowser.MENU_OPEN)
+	if not picture.is_empty():
+		await _shoot(picture)
+	for window: DesktopWindow in (_desktop.window_of("remote").body.get_child(0) as RemoteSession).app_windows():
+		if not window.is_ancestor_of(browser):
+			window.close()
+
+
+## Пункт меню правой кнопки у файла с этим именем.
+func _act(browser: FileBrowser, file: String, action: int) -> void:
+	var index: int = browser.item_names().find(file)
+	_expect(index >= 0, "нет файла %s в %s" % [file, browser.path])
+	if index >= 0:
+		browser.act(index, action)
+	await _settle()
+
+
+## «Удалить» и согласие в окошке; `picture` — снять вопрос.
+func _delete(browser: FileBrowser, file: String, picture: String = "") -> void:
+	await _act(browser, file, FileBrowser.MENU_DELETE)
+	var asked: Array[Node] = get_tree().root.find_children("DesktopDialog", "", true, false)
+	_expect(not asked.is_empty(), "удаление не спросило: %s" % file)
+	if asked.is_empty():
+		return
+	if not picture.is_empty():
+		await _shoot(picture)
+	(asked[0].find_child("Yes", true, false) as Button).pressed.emit()
+	await _settle()
+	_expect(not browser.item_names().has(file), "файл остался: %s" % file)
+
+
+func _expect(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+
+
 ## Команда в терминал; ждём, пока она отработает (передача файла идёт на глазах).
 func _run(line: String) -> void:
 	_view = _desktop.open_app("terminal").body.get_child(0) as TerminalView
 	_view.submit(line)
+	await _settle()
+
+
+## Дождаться конца команды: передача файла идёт на глазах.
+func _settle() -> void:
 	await get_tree().process_frame
 	while Clock.is_fast_forwarding():
 		await get_tree().process_frame

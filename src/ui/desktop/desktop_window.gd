@@ -341,6 +341,16 @@ func follow_area(old: Vector2, now: Vector2) -> void:
 	size = rect.size
 
 
+## Где на экране «Свернуть», «Развернуть» и «Закрыть»; у свёрнутого окна их нет.
+func buttons_rect() -> Rect2:
+	var rect := Rect2()
+	if is_visible_in_tree() and not is_minimized:
+		for button: WindowButton in _buttons:
+			if button.visible:
+				rect = button.get_global_rect() if not rect.has_area() else rect.merge(button.get_global_rect())
+	return rect
+
+
 func _scaled(rect: Rect2, old: Vector2, now: Vector2) -> Rect2:
 	var part: Vector2 = now / old
 	var fitted: Vector2 = (rect.size * part).max(smallest_size())

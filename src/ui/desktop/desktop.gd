@@ -202,6 +202,7 @@ func _build() -> void:
 	var tracker := QuestTracker.new()
 	tracker.use_theme(DialogueSkin.THEME_ID)
 	tracker.place_top_right()
+	tracker.keep_clear = _focused_buttons
 	tracker.open_requested.connect(func() -> void: open_app("tasks"))
 	_game_hud.add_child(tracker)
 	_area.add_child(_game_hud)
@@ -651,6 +652,14 @@ func focus(window: DesktopWindow) -> void:
 		if view != null:
 			view.focus_entry.call_deferred()
 	_sync_taskbar()
+
+
+## Кнопки окна, с которым игрок работает: строка цели их не закрывает.
+func _focused_buttons() -> Rect2:
+	for window: DesktopWindow in open_windows():
+		if window.is_focused:
+			return window.buttons_rect()
+	return Rect2()
 
 
 ## Место под окна; пока стол не разложен, это весь экран без панели задач.
