@@ -60,11 +60,14 @@ var _area: Control
 var _icons: VFlowContainer
 var _toasts: MessageToasts
 var _windows: Control
-## Строка цели и мысли героя: интерфейс игры, а не экран ПК — на мониторе в комнате их нет.
+## Отсчёт срочной цели и прочее от игры: интерфейс игры, а не экран ПК — на мониторе в комнате их нет.
 var _game_hud: Control
 ## Строка цели лежит под окнами, поэтому слой у неё свой.
 var _goal_layer: Control
 var _tracker: QuestTracker
+var _thoughts: HeroThoughts
+## Ход копирования — над всеми окнами.
+var _progress: Control
 var _taskbar: Taskbar
 var _open: Dictionary = {}
 var _puzzles: DesktopPuzzles
@@ -189,7 +192,7 @@ func _build() -> void:
 			_fill_icons())
 
 	# Самочувствие и деньги — в панели задач, трекер задачи — в
-	# правом верхнем углу стола, мысли героя — внизу по центру.
+	# правом верхнем углу стола.
 	_game_hud = Control.new()
 	_game_hud.name = "GameHud"
 	_game_hud.add_to_group(UiSound.GAME_GROUP)
@@ -204,6 +207,10 @@ func _build() -> void:
 	_goal_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_area.add_child(_goal_layer)
 	_area.add_child(_windows)
+	_progress = Control.new()
+	_progress.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_area.add_child(_progress)
 
 	# Строка цели стоит на месте под окнами: кнопки и шапки окон всегда свободны. Это интерфейс игры:
 	# вид один при любой теме ПК; клик открывает «Задачи» окном стола.
@@ -235,12 +242,11 @@ func _build() -> void:
 	_toasts.is_reading = is_reading_messages
 	_toasts.chat_requested.connect(open_chat)
 
-	# Мысль поверх окон: её должно быть видно, даже когда стол завален окнами.
-	var thoughts := HeroThoughts.new()
-	thoughts.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
-	thoughts.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	thoughts.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_game_hud.add_child(thoughts)
+	# Мысли — обычным диалогом, как в комнате; пока игрок занят, ждут.
+	_thoughts = HeroThoughts.new()
+	_thoughts.is_here = at_pc
+	_thoughts.is_busy = terminal.has_job
+	add_child(_thoughts)
 	_area.add_child(notice)
 	_area.add_child(_toasts)
 
@@ -668,6 +674,14 @@ func focus(window: DesktopWindow) -> void:
 	_sync_taskbar()
 
 
+## Окно копирования встаёт над окном `source`; остальной стол при этом доступен.
+func show_copying(window: CopyWindow, source: DesktopWindow) -> void:
+	_progress.add_child(window)
+	var rect := Rect2(source.global_position - _progress.global_position, source.size)
+	window.place_over(rect, windows_area())
+	window.play_open()
+
+
 ## Новое окно по возможности не ложится на строку цели.
 func beside_goal(at: Vector2, size: Vector2) -> Vector2:
 	return WindowRules.beside(at, size, _tracker.reserved_rect(), windows_area())
@@ -729,6 +743,8 @@ func _on_passed_out() -> void:
 	if not at_pc():
 		return
 	NeedsManager.claim_pass_out(self)
+	_thoughts.forget()
+	DialogueManager.hush()
 	var curtain := PassOutCurtain.new()
 	add_child(curtain)
 	curtain.finished.connect(func() -> void:
@@ -814,6 +830,7 @@ func _leave_if_off() -> void:
 
 ## Уйти в комнату, не сохраняя стол.
 func _leave_for_good() -> void:
+	_thoughts.flush()
 	if _kept == self:
 		_kept = null
 	_left_pc = true
@@ -870,6 +887,7 @@ static func take_left() -> bool:
 func hide_pc() -> void:
 	if _kept != self:
 		discard_kept()
+	_thoughts.flush()
 	_kept = self
 	var root: Window = get_tree().root
 	visible = false

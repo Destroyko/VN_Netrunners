@@ -84,12 +84,44 @@ func run_sure(line: String) -> String:
 func _run(line: String, near: Node) -> String:
 	if _view == null or not is_instance_valid(_view):
 		return ""
+	var was_busy: bool = _terminal.has_job()
 	var result: TermResult = _view.submit(line)
+	if not was_busy:
+		_show_copying(line)
 	if _terminal.has_question():
 		_dialog = DesktopDialog.ask_command(near if near != null else _desktop, line, _terminal.last_question(),
-			func(yes: bool) -> void: _answer("y" if yes else "n"))
+			func(yes: bool) -> void:
+				_answer("y" if yes else "n")
+				_show_copying(line))
 		return ""
 	return result.lines[result.lines.size() - 1] if not result.lines.is_empty() else ""
+
+
+## Копирование мышью между компьютерами видно там, откуда копируют, а не только в консоли.
+func _show_copying(line: String) -> void:
+	var words: PackedStringArray = CommandLine.parse(line)
+	if words.size() < 3 or not ["put", "get"].has(words[0]) or not CopyWindow.is_worth(_terminal):
+		return
+	var here: String = Loc.t("этот компьютер")
+	var there: String = str(_terminal.net.definition(_terminal.node_id()).get("title", ""))
+	var sends: bool = words[0] == "put"
+	var window := CopyWindow.new()
+	window.setup(_terminal, FsPath.name_of(words[1]),
+		"%s, %s" % [here if sends else there, FsPath.parent(words[1])],
+		"%s, %s" % [there if sends else here, FsPath.normalize(words[2])],
+		func() -> void:
+			if is_instance_valid(_view):
+				_view.interrupt()
+			else:
+				_terminal.cancel_job())
+	_desktop.show_copying(window, _copy_source(sends))
+
+
+## Окно «Файлы», из которого копируют; его нет (файл взяли со стола) — окно трансляции.
+func _copy_source(sends: bool) -> DesktopWindow:
+	var remote: DesktopWindow = _desktop.window_of(APP_ID)
+	var files: DesktopWindow = _desktop.window_of("files") if sends else (remote.body.get_child(0) as RemoteSession).window_of("files")
+	return files if files != null and files.is_visible_in_tree() else remote
 
 
 func _answer(answer: String) -> void:

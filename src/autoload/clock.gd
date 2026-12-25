@@ -138,6 +138,11 @@ func fast_speed() -> float:
 	return program_speedup * _fast_rate
 
 
+## Сколько реальных секунд ещё бежит полоска.
+func fast_seconds_left() -> float:
+	return maxf(0.0, float(_fast_left) * real_seconds_per_minute - _carry) / fast_speed()
+
+
 func is_fast_forwarding() -> bool:
 	return _fast_left > 0
 

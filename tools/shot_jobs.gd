@@ -12,6 +12,7 @@ const TRANSCRIPTS: PackedStringArray = ["2026-03-10", "2026-03-31", "2026-04-07"
 var _desktop: Desktop
 var _view: TerminalView
 var _step: int = 0
+var _copy_shown: bool = false
 
 
 func _ready() -> void:
@@ -25,7 +26,6 @@ func _ready() -> void:
 	add_child(_desktop)
 	await get_tree().process_frame
 	DialogueManager.clear()
-	EventBus.hero_thought.connect(func(text: String) -> void: print("    мысль: ", text))
 	Clock.set_time(3, 8 * 60 + 59)
 	GameState.set_flag("story.first_job_started")
 	Clock.advance(1)
@@ -118,8 +118,6 @@ func _job_4() -> void:
 	await _open_letter("mail_job_4")
 	await _shoot("4_letter")
 	_mail().close_letter()
-	for i: int in 3:
-		await _shoot("4_thought", 0.4 if i == 0 else HeroThoughts.SHOW_SECONDS)
 	await _login("203.0.113.41", "penguin19")
 	var there: FileBrowser = _remote_files("/home/work")
 	await _act(there, "weekly_report.doc", FileBrowser.MENU_COPY)
@@ -190,7 +188,7 @@ func _open_letter(id: String) -> void:
 		push_error("письмо не пришло: %s" % id)
 		return
 	_mail().open(str(letter["uid"]))
-	await get_tree().process_frame
+	await _hear()
 
 
 ## «Ответить» под письмом заказа и «Отправить».
@@ -272,8 +270,23 @@ func _run(line: String) -> void:
 ## Дождаться конца команды: передача файла идёт на глазах.
 func _settle() -> void:
 	await get_tree().process_frame
+	if Clock.is_fast_forwarding() and not _copy_shown:
+		_copy_shown = true
+		await _shoot("copying", 1.0)
 	while Clock.is_fast_forwarding():
 		await get_tree().process_frame
+	await _hear()
+
+
+## Прочитать мысли героя: снять каждую и закрыть, как кликом.
+func _hear() -> void:
+	await get_tree().process_frame
+	while DialogueManager.is_active():
+		var text: String = str(DialogueManager.current.snapshot().get("thought", DialogueManager.current.id))
+		print("    мысль: ", text)
+		await _shoot("thought", 1.5)
+		DialogueManager.advance()
+		await get_tree().create_timer(0.8).timeout
 	await get_tree().create_timer(0.1).timeout
 
 

@@ -1,36 +1,36 @@
 class_name HeroThoughts
-extends PanelContainer
-## Мысль героя внизу стола: «скоро пора отдыхать», «надо бы поесть»
-## (docs/gameplay/needs.md, «Предупреждение»). Не блокирует управление и сама гаснет.
-## Тексты — `data/needs.json`.
+extends Node
+## Мысли героя, пока он за ПК: в том же окне диалога, что и в комнате, по клику (docs/tech/dialogue-format.md,
+## «Комментарии героя»; разработчик, 25.12.2026). Тексты потребностей — `data/needs.json`.
+##
+## Разговор останавливает время и забирает ввод, поэтому мысль ждёт удобного момента: пока игрок печатает,
+## держит кнопку мыши, идёт программа консоли (копирование) или отсчёт срочной цели — она в очереди.
 
-const SHOW_SECONDS: float = 6.0
+## Столько секунд без нажатий — игрок закончил печатать; после Enter ждать почти нечего.
+const TYPING_SECONDS: float = 1.5
+const ENTER_SECONDS: float = 0.4
 
-var _label: Label
-var _timer: Timer
-## Мысли, которые ждут, пока погаснет текущая: сцена может дать несколько подряд.
+## Занят ли стол тем, что нельзя прервать: `func() -> bool`.
+var is_busy: Callable
+## Герой за этим ПК: `func() -> bool`. Из комнаты стол не думает — мысли показывает она.
+var is_here: Callable
+
 var _queue: PackedStringArray = []
+var _typing_left: float = 0.0
+## Где стоял курсор до мысли: окно диалога забирает ввод себе.
+var _was_focused: Control
 
 
 func _init() -> void:
 	name = "HeroThoughts"
-	visible = false
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Мысль — интерфейс игры, а не окно ОС: вид один при любой теме ПК.
-	theme = DialogueSkin.theme()
-	add_theme_stylebox_override("panel", DialogueSkin.caption_box(1.0))
-	_label = Label.new()
-	add_child(_label)
-	_timer = Timer.new()
-	_timer.one_shot = true
-	_timer.timeout.connect(_next)
-	add_child(_timer)
 
 
 func _ready() -> void:
+	set_process(false)
 	EventBus.need_warned.connect(func(kind: String) -> void: say(thought(kind)))
 	EventBus.order_delivered.connect(func(_id: String) -> void: say(thought("delivered")))
 	EventBus.hero_thought.connect(say)
+	EventBus.dialogue_ended.connect(func(_id: String) -> void: _give_focus_back.call_deferred())
 
 
 static func thought(kind: String) -> String:
@@ -38,30 +38,61 @@ static func thought(kind: String) -> String:
 
 
 func say(text: String) -> void:
-	if text.is_empty():
+	if text.is_empty() or _queue.has(text) or (is_here.is_valid() and not bool(is_here.call())):
 		return
-	if visible and not _timer.is_stopped():
-		if text != _label.text and not _queue.has(text):
-			_queue.append(text)
+	_queue.append(text)
+	set_process(true)
+	if not must_wait():
+		flush()
+
+
+## Показать всё, что ждёт, не выбирая момента (герой отошёл от ПК).
+func flush() -> void:
+	var ready_now: PackedStringArray = _queue
+	forget()
+	if not DialogueManager.is_active():
+		_was_focused = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	for text: String in ready_now:
+		DialogueManager.think(text)
+
+
+## Мысли устарели (герой вырубился).
+func forget() -> void:
+	_queue = []
+	set_process(false)
+
+
+func _give_focus_back() -> void:
+	if DialogueManager.is_active() or not is_inside_tree():
 		return
-	_show(text)
+	if is_instance_valid(_was_focused) and _was_focused.is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null:
+		_was_focused.grab_focus()
+	_was_focused = null
 
 
-func _next() -> void:
-	if _queue.is_empty():
-		hide()
+func waiting() -> PackedStringArray:
+	return _queue
+
+
+func must_wait() -> bool:
+	return _typing_left > 0.0 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+		or Planner.urgent_seconds(Planner.tracked()) >= 0.0 or (is_busy.is_valid() and bool(is_busy.call()))
+
+
+func _process(_delta: float) -> void:
+	if not must_wait():
+		flush()
+
+
+func _physics_process(delta: float) -> void:
+	_typing_left = maxf(0.0, _typing_left - delta)
+
+
+func _input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed:
 		return
-	var text: String = _queue[0]
-	_queue.remove_at(0)
-	_show(text)
-
-
-func _show(text: String) -> void:
-	_label.text = text
-	show()
-	if is_inside_tree():
-		_timer.start(SHOW_SECONDS)
-
-
-func text() -> String:
-	return _label.text
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		var sent: bool = focus is LineEdit and [KEY_ENTER, KEY_KP_ENTER].has(key.keycode)
+		_typing_left = ENTER_SECONDS if sent else TYPING_SECONDS

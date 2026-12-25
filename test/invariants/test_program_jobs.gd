@@ -29,6 +29,8 @@ func after_each() -> void:
 
 func _running_clock() -> void:
 	Clock.configure({"real_seconds_per_minute": 4, "program_speedup": 3, "program_min_minutes": 2})
+	# Мысль героя из прошлого теста — открытый разговор, а он держит часы.
+	DialogueManager.clear()
 	Clock.start()
 
 

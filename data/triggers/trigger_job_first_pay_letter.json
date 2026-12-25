@@ -1,15 +1,10 @@
 {
   "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
-  "id": "trigger_job_first_shift_over",
-  "on": "pc_left",
-  "requires": [
-    {
-      "flag": "quest.side_job_2.done"
-    },
-    {
-      "not_flag": "quest.side_first_job.day_2"
-    }
-  ],
+  "id": "trigger_job_first_pay_letter",
+  "on": "mail_read",
+  "match": {
+    "mail_id": "mail_job_1_done"
+  },
   "once": true,
   "effects": [
     {

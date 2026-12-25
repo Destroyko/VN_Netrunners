@@ -525,3 +525,65 @@ func test_title_tells_who_is_logged_in() -> void:
 	assert_eq(window.title, "Удалённый сеанс - root@10.0.0.7")
 	assert_true(desktop.terminal.prompt().begins_with("root@10.0.0.7:"))
 	assert_true(desktop.terminal.prompt().ends_with("# "))
+
+
+# --- Окно копирования ---------------------------------------------------------------
+
+## Начать копирование программы на чужой ПК с идущими часами: [стол, «Файлы» чужого ПК, окно хода].
+func _start_copying() -> Array:
+	var setup: Array = await _explorer_in_home()
+	var desktop: Desktop = setup[0] as Desktop
+	Filesystem.for_node(Network.HOME_ID).put_file("/home/mail/big.exe", {"size_kb": 4200})
+	desktop.terminal.session.grant_admin()
+	desktop.open_files("/home/mail")
+	var there: FileBrowser = setup[1] as FileBrowser
+	there.open_folder("/home")
+	Clock.running = true
+	there.receive({"remote_file": "/home/mail/big.exe", "node": Network.HOME_ID})
+	return [desktop, there, desktop.find_child("CopyWindow", true, false)]
+
+
+func test_copy_window_shows_the_way_and_closes_itself() -> void:
+	var setup: Array = await _start_copying()
+	var desktop: Desktop = setup[0] as Desktop
+	var window: CopyWindow = setup[2] as CopyWindow
+	assert_not_null(window)
+	assert_eq((window.find_child("File", true, false) as Label).text, "big.exe")
+	assert_string_contains((window.find_child("From", true, false) as Label).text, "/home/mail")
+	assert_string_contains((window.find_child("To", true, false) as Label).text, "/home")
+	Clock.tick(60.0)
+	Clock.running = false
+	await wait_seconds(0.5)
+	assert_true(Filesystem.for_node("node_training_pc").has_file("/home/big.exe"))
+	assert_null(desktop.find_child("CopyWindow", true, false), "закончило — ушло")
+
+
+func test_cancelled_copy_leaves_no_file() -> void:
+	var setup: Array = await _start_copying()
+	var desktop: Desktop = setup[0] as Desktop
+	((setup[2] as CopyWindow).find_child("Cancel", true, false) as Button).pressed.emit()
+	assert_false(desktop.terminal.has_job())
+	Clock.tick(60.0)
+	Clock.running = false
+	await wait_seconds(0.5)
+	assert_false(Filesystem.for_node("node_training_pc").has_file("/home/big.exe"))
+	assert_true(desktop.terminal.session.has_connection(), "связь осталась")
+	assert_null(desktop.find_child("CopyWindow", true, false))
+
+
+func test_copying_survives_closed_files_but_not_a_lost_connection() -> void:
+	var setup: Array = await _start_copying()
+	var desktop: Desktop = setup[0] as Desktop
+	var window: CopyWindow = setup[2] as CopyWindow
+	desktop.window_of("files").close()
+	await wait_process_frames(2)
+	assert_true(desktop.terminal.has_job(), "закрыли «Файлы» — копирование идёт")
+	desktop.window_of("remote").close()
+	Clock.running = false
+	await wait_process_frames(3)
+	assert_false(desktop.terminal.has_job())
+	var note: Label = window.find_child("Note", true, false) as Label
+	assert_true(note.visible, "обрыв виден")
+	(window.find_child("Cancel", true, false) as Button).pressed.emit()
+	await wait_seconds(0.5)
+	assert_null(desktop.find_child("CopyWindow", true, false))

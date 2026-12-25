@@ -14,6 +14,11 @@ func after_all() -> void:
 	DesktopWindow.animate = true
 
 
+## Мысль героя — открытый разговор: он не должен достаться следующему тесту.
+func after_each() -> void:
+	DialogueManager.clear()
+
+
 func before_each() -> void:
 	GameState.reset()
 	var scene: PackedScene = load(Screens.DESKTOP) as PackedScene
@@ -205,20 +210,36 @@ func test_messages_app_on_the_pc() -> void:
 	assert_not_null(window.find_child("MessagesApp", true, false))
 
 
-func test_hero_thought_appears_on_warning() -> void:
-	var thoughts: HeroThoughts = desktop.find_child("HeroThoughts", true, false) as HeroThoughts
+func test_hero_thought_opens_a_dialogue_on_the_pc() -> void:
+	DialogueManager.clear()
 	EventBus.need_warned.emit(Needs.EVENT_ENERGY_LOW)
-	assert_true(thoughts.visible)
-	assert_string_contains(thoughts.text(), "отдыхать")
+	assert_string_contains(_thought(), "отдыхать")
+	assert_true(Clock.is_paused())
+	DialogueManager.advance()
+	assert_false(DialogueManager.is_active())
 
 
+## Мысль забирает ввод; дочитал — курсор снова там, где игрок печатал.
+func test_typing_goes_on_after_a_thought() -> void:
+	var view: TerminalView = desktop.open_app("terminal").body.get_child(0) as TerminalView
+	view.focus_entry()
+	EventBus.hero_thought.emit("раз")
+	assert_false(view.entry().has_focus())
+	DialogueManager.advance()
+	await wait_process_frames(2)
+	assert_true(view.entry().has_focus())
 
-func test_goal_and_thoughts_keep_game_style_on_any_os() -> void:
+
+func _thought() -> String:
+	return str(DialogueManager.current.snapshot().get("thought", "")) if DialogueManager.is_active() else ""
+
+
+func test_goal_line_keeps_game_style_on_any_os() -> void:
 	for theme_id: String in ["standard", "hacker"]:
 		GameState.set_var(GameTheme.VAR_PC_THEME, theme_id)
 		var desk: Desktop = (load(Screens.DESKTOP) as PackedScene).instantiate() as Desktop
 		add_child_autofree(desk)
-		for type: String in ["QuestTracker", "HeroThoughts"]:
+		for type: String in ["QuestTracker"]:
 			var plate: PanelContainer = desk.find_child(type, true, false) as PanelContainer
 			var box: StyleBoxFlat = plate.get_theme_stylebox("panel") as StyleBoxFlat
 			assert_eq(Color(box.bg_color, 1.0), DialogueSkin.color("panel"), "%s, тема %s" % [type, theme_id])
@@ -355,7 +376,7 @@ func test_save_notice_is_a_system_message() -> void:
 	var notice: SystemNotice = desktop.find_child("SystemNotice", true, false) as SystemNotice
 	assert_true(notice.visible)
 	assert_eq(notice.text(), "Игра сохранена.", "сообщение системы, не мысль героя")
-	assert_false((desktop.find_child("HeroThoughts", true, false) as HeroThoughts).visible)
+	assert_false(DialogueManager.is_active())
 	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
 
@@ -517,14 +538,35 @@ func test_opened_bank_is_an_event() -> void:
 
 ## Несколько мыслей подряд показываются по очереди, повтор не копится.
 func test_hero_thoughts_wait_for_each_other() -> void:
-	var thoughts: HeroThoughts = desktop.find_child("HeroThoughts", true, false) as HeroThoughts
+	DialogueManager.clear()
 	for text: String in ["раз", "раз", "два"]:
 		EventBus.hero_thought.emit(text)
-	assert_eq(thoughts.text(), "раз")
-	thoughts._timer.timeout.emit()
-	assert_eq(thoughts.text(), "два")
-	thoughts._timer.timeout.emit()
-	assert_false(thoughts.visible)
+	assert_eq(_thought(), "раз")
+	DialogueManager.advance()
+	assert_eq(_thought(), "два")
+	DialogueManager.advance()
+	assert_false(DialogueManager.is_active())
+
+
+## Мысль не перебивает набор текста и программу консоли, а ждёт; ушёл из-за ПК — показывает комната.
+func test_hero_thought_waits_while_the_player_is_busy() -> void:
+	DialogueManager.clear()
+	var thoughts: HeroThoughts = desktop.find_child("HeroThoughts", true, false) as HeroThoughts
+	thoughts._typing_left = 0.2
+	EventBus.hero_thought.emit("раз")
+	assert_false(DialogueManager.is_active(), "печатает")
+	await wait_seconds(0.4)
+	assert_eq(_thought(), "раз")
+	DialogueManager.advance()
+	var busy: Array = [true]
+	thoughts.is_busy = func() -> bool: return bool(busy[0])
+	EventBus.hero_thought.emit("два")
+	await wait_process_frames(3)
+	assert_false(DialogueManager.is_active(), "идёт программа")
+	busy[0] = false
+	await wait_process_frames(3)
+	assert_eq(_thought(), "два")
+	DialogueManager.clear()
 
 
 func test_answer_button_opens_filled_form() -> void:
