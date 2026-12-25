@@ -70,6 +70,17 @@ func test_door_sounds_at_the_click() -> void:
 	assert_eq(_count("door"), 2, "перешёл не кликом - на входе")
 
 
+## «Спустя полтора часа» приводит героя домой в темноте: двери он не открывал (разработчик, 25.12.2026).
+func test_no_door_sound_on_a_black_screen() -> void:
+	Locations.enter("loc_park")
+	var before: int = _count("door")
+	DialogueManager.request("dlg_day2_jogging")
+	while DialogueManager.is_active():
+		DialogueManager.advance()
+	assert_eq(Locations.current(), "loc_corridor")
+	assert_eq(_count("door"), before)
+
+
 func test_knock_is_heard_once() -> void:
 	DialogueManager.request("dlg_day1_knock")
 	assert_eq(_count("knock"), 1)

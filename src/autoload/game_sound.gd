@@ -134,8 +134,14 @@ func _on_location_entered(id: String) -> void:
 	_place = id
 	var heard: bool = _heard_to == id
 	_heard_to = ""
-	if not heard:
+	if not heard and not _is_dark():
 		_play_passage(from, id)
+
+
+## Экран чёрный: «спустя полтора часа» или вырубание. Двери герой не открывал (разработчик, 25.12.2026).
+func _is_dark() -> bool:
+	var run: DialogueRun = DialogueManager.current
+	return (run != null and run.node().has("fade")) or NeedsManager.is_pass_out_pending()
 
 
 ## Звук у прохода — поле `sound` в данных локации: смотрим, какой проход связывает два места.

@@ -114,11 +114,30 @@ func test_apps_from_pc_open_in_phone() -> void:
 		assert_not_null(PhoneOverlay.app_node(), app)
 
 
-func test_alarm_from_phone_only_sets_time() -> void:
+## Ждать можно где угодно, спать — только в кровати (разработчик, 25.12.2026).
+func test_alarm_from_phone_only_waits() -> void:
 	PhoneOverlay.open("alarm")
 	var alarm: AlarmApp = PhoneOverlay.app_node() as AlarmApp
 	assert_false((alarm.find_child("Sleep", true, false) as Button).visible, "спать — только у кровати")
-	assert_false((alarm.find_child("Wait", true, false) as Button).visible)
+	assert_true((alarm.find_child("Wait", true, false) as Button).visible)
+	assert_false((alarm.find_child("Read", true, false) as Button).visible)
+
+
+## Днём будильник — на час вперёд, чтобы случайное нажатие не съело сутки; на кнопке видно, сколько пройдёт.
+func test_alarm_offers_an_hour_from_now() -> void:
+	Clock.set_time(2, 13 * 60 + 38)
+	Needs.set_energy(80.0)
+	PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP]))
+	var alarm: AlarmApp = PhoneOverlay.app_node() as AlarmApp
+	var sleep: Button = alarm.find_child("Sleep", true, false) as Button
+	assert_eq(sleep.text, "Спать 1 ч 2 мин, до 14:40")
+	alarm.set_alarm(8, 0)
+	assert_eq(sleep.text, "Спать 18 ч 22 мин, до 8:00")
+	PhoneOverlay.close()
+	PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_WAIT]))
+	alarm = PhoneOverlay.app_node() as AlarmApp
+	assert_eq((alarm.find_child("Wait", true, false) as Button).text, "Подождать 1 ч 2 мин, до 14:40", "прошлый выбор не помнится")
+	PhoneOverlay.close()
 
 
 func test_stub_apps_are_grey() -> void:

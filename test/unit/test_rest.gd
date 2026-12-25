@@ -93,3 +93,16 @@ func test_bed_console_command() -> void:
 	assert_eq(GameState.minute, 7 * 60)
 	assert_string_contains(DebugCommands.run("bed nap 07:00"), "bed:")
 	assert_string_contains(DebugCommands.run("bed wait 7"), "чч:мм")
+
+
+func test_suggested_alarm_is_an_hour_ahead_by_day_and_morning_by_night() -> void:
+	Needs.set_energy(80.0)
+	for pair: Array in [[13 * 60 + 40, 14 * 60 + 40], [13 * 60 + 41, 14 * 60 + 45], [20 * 60 + 59, 22 * 60], [7 * 60, 8 * 60],
+			[21 * 60, 8 * 60], [2 * 60, 8 * 60]]:
+		Clock.set_time(2, int(pair[0]))
+		assert_eq(Rest.suggested_alarm(Rest.MODE_SLEEP), int(pair[1]), str(pair))
+	Clock.set_time(2, 23 * 60 + 30)
+	assert_eq(Rest.suggested_alarm(Rest.MODE_WAIT), 30, "ждут на час и ночью")
+	Clock.set_time(2, 18 * 60)
+	Needs.set_energy(20.0)
+	assert_eq(Rest.suggested_alarm(Rest.MODE_SLEEP), 8 * 60, "без сил — до утра")

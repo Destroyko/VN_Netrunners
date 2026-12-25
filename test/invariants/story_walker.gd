@@ -82,12 +82,15 @@ func step() -> void:
 				Rest.sleep_until(MORNING)
 
 
-## Дождаться утра; устал — лечь, как посоветует герой.
+## Дождаться утра по телефону; устал — дойти до кровати и лечь, как советует герой.
 func _until_morning() -> void:
 	if Fatigue.refusal(Fatigue.WAIT).is_empty():
 		Rest.wait_until(MORNING)
-	elif _toward("loc_room"):
-		Rest.sleep_until(MORNING)
+		return
+	for i: int in 5:
+		if _toward("loc_room"):
+			Rest.sleep_until(MORNING)
+			return
 
 
 ## Дойти до пробежки: дверь открыта только днём.

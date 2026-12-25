@@ -1,8 +1,8 @@
 class_name AlarmApp
 extends VBoxContainer
 ## Приложение «Будильник» (docs/gameplay/time.md, «Ждать и спать»): время пробуждения и «Спать»
-## или «Подождать». Открывает его объект в мире — кровать даёт оба действия, скамейка (позже) —
-## только «Подождать». Открыт просто из телефона — только посмотреть и поставить время.
+## или «Подождать». Из телефона — «Подождать», где бы герой ни был; кровать даёт «Спать», скамейка —
+## «Подождать», но силы тают медленнее. На кнопке видно, сколько пройдёт и до какого часа: случайный выбор не проскочит.
 ## Правил здесь нет: время проматывает `Rest`.
 
 signal rested(mode: String)
@@ -15,7 +15,7 @@ var _minute: SpinBox
 var _sleep: Button
 var _wait: Button
 var _read: Button
-var _hint: Label
+var _sitting: bool = false
 
 
 func _init() -> void:
@@ -34,16 +34,14 @@ func _init() -> void:
 	_minute = SpinBox.new()
 	_minute.name = "Minute"
 	_minute.max_value = 55
-	_minute.step = 5
+	_minute.step = Rest.ALARM_STEP
 	row.add_child(_minute)
 	_sleep = Button.new()
 	_sleep.name = "Sleep"
-	_sleep.text = Loc.t("Спать")
 	_sleep.pressed.connect(_rest.bind(Rest.MODE_SLEEP))
 	add_child(_sleep)
 	_wait = Button.new()
 	_wait.name = "Wait"
-	_wait.text = Loc.t("Подождать")
 	_wait.pressed.connect(_rest.bind(Rest.MODE_WAIT))
 	add_child(_wait)
 	_read = Button.new()
@@ -53,36 +51,60 @@ func _init() -> void:
 		rested.emit(MODE_READ)
 		EventBus.reading_requested.emit())
 	add_child(_read)
-	_hint = Label.new()
-	_hint.name = "Hint"
-	_hint.text = Loc.t("Будильник включается перед сном.")
-	add_child(_hint)
-	var alarm: int = Rest.default_alarm()
-	set_alarm(alarm / 60, alarm % 60)
-	set_modes([])
+	_hour.value_changed.connect(func(_v: float) -> void: _refresh_labels())
+	_minute.value_changed.connect(func(_v: float) -> void: _refresh_labels())
+	set_modes([Rest.MODE_WAIT])
 
 
-## Какие действия доступны: [] — только время, кровать — сон и ожидание.
-func set_modes(modes: PackedStringArray) -> void:
+func _ready() -> void:
+	# Телефон в руках, а часы идут: до будильника остаётся всё меньше.
+	EventBus.time_advanced.connect(func(_now: int, _passed: int) -> void: _refresh_labels())
+
+
+## Какие действия доступны; `sitting` — на скамейке. Время каждый раз ставится заново, прошлый выбор не помнится.
+func set_modes(modes: PackedStringArray, sitting: bool = false) -> void:
+	_sitting = sitting
 	_sleep.visible = modes.has(Rest.MODE_SLEEP)
 	_wait.visible = modes.has(Rest.MODE_WAIT)
 	_read.visible = modes.has(MODE_READ)
-	_hint.visible = modes.is_empty()
+	var alarm: int = Rest.suggested_alarm(Rest.MODE_SLEEP if _sleep.visible else Rest.MODE_WAIT)
+	set_alarm(alarm / 60, alarm % 60)
 
 
 func set_alarm(hour: int, minute: int) -> void:
 	_hour.value = hour
 	_minute.value = minute
+	_refresh_labels()
+
+
+func _alarm() -> int:
+	return int(_hour.value) * 60 + int(_minute.value)
+
+
+func _refresh_labels() -> void:
+	var minutes: int = Rest.minutes_until(_alarm())
+	var span: PackedStringArray = []
+	if minutes >= 60:
+		span.append(Loc.t("%d ч") % (minutes / 60))
+	if minutes % 60 > 0:
+		span.append(Loc.t("%d мин") % (minutes % 60))
+	var until: Array = [" ".join(span), int(_hour.value), int(_minute.value)]
+	_sleep.text = Loc.t("Спать %s, до %d:%02d") % until
+	_wait.text = Loc.t("Подождать %s, до %d:%02d") % until
+	_wait.disabled = not Rest.can_wait()
 
 
 func _rest(mode: String) -> void:
-	var alarm: int = int(_hour.value) * 60 + int(_minute.value)
+	if mode == Rest.MODE_WAIT and not Rest.can_wait():
+		_refresh_labels()
+		return
+	var alarm: int = _alarm()
 	# Сон — через затемнение с часами: утро наступает в темноте. Ожидание проходит на глазах.
 	if mode == Rest.MODE_SLEEP:
 		SleepClock.fall_asleep(get_tree(), alarm, func() -> void: rested.emit(mode))
 	else:
 		if Fatigue.refusal(Fatigue.WAIT).is_empty():
-			Rest.wait_until(alarm)
+			Rest.wait_until(alarm, _sitting)
 		rested.emit(mode)
 		# Устал ещё до ожидания или посреди него — герой говорит, почему дальше не ждёт.
 		var tired: String = Fatigue.refusal(Fatigue.WAIT)

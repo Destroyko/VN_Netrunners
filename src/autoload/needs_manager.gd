@@ -26,7 +26,7 @@ func _ready() -> void:
 func _on_time_advanced(_minute: int, minutes_passed: int) -> void:
 	if not Clock.running and not always_on:
 		return
-	for event: String in Needs.pass_minutes(minutes_passed, Rest.is_asleep()):
+	for event: String in Needs.pass_minutes(minutes_passed, Rest.is_asleep(), Rest.is_sitting()):
 		if event == Needs.EVENT_PASSED_OUT:
 			_schedule_pass_out()
 		else:

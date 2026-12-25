@@ -67,8 +67,8 @@ func test_open_connection_lets_back_to_the_pc() -> void:
 	assert_ne(Fatigue.refusal(Fatigue.PC), "")
 
 
-func _wait_at_bed(hour: int) -> void:
-	PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP, Rest.MODE_WAIT]))
+func _wait_on_bench(hour: int) -> void:
+	PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_WAIT]))
 	var alarm: AlarmApp = PhoneOverlay.app_node() as AlarmApp
 	alarm.set_alarm(hour, 0)
 	(alarm.get_node("Wait") as Button).pressed.emit()
@@ -78,8 +78,8 @@ func _wait_at_bed(hour: int) -> void:
 func test_waiting_stops_at_the_red_mark() -> void:
 	NeedsManager.always_on = true
 	Clock.set_time(2, 12 * 60)
-	Needs.set_energy(24.0)
-	_wait_at_bed(8)
+	Needs.set_energy(22.0)
+	_wait_on_bench(8)
 	NeedsManager.always_on = false
 	assert_almost_eq(Needs.energy(), 20.0, 0.1)
 	assert_eq(GameState.day, 2)
@@ -87,7 +87,7 @@ func test_waiting_stops_at_the_red_mark() -> void:
 	assert_eq(_shown(), Fatigue.text_of(Fatigue.WAIT))
 	DialogueManager.clear()
 	var now: int = Clock.total_minutes()
-	_wait_at_bed(8)
+	_wait_on_bench(8)
 	assert_eq(Clock.total_minutes(), now, "на отметке ждать не начинает")
 	assert_eq(_shown(), Fatigue.text_of(Fatigue.WAIT))
 
@@ -96,6 +96,51 @@ func test_waiting_goes_on_while_the_bed_is_closed() -> void:
 	Clock.set_time(2, 12 * 60)
 	Needs.set_energy(15.0)
 	GameState.set_flag("quest.main_settling.no_sleep", true)
-	_wait_at_bed(14)
+	_wait_on_bench(14)
 	assert_eq(GameState.minute, 14 * 60)
 	assert_eq(_shown(), "")
+
+
+## На скамейке силы тают вчетверо медленнее, в остальных местах — как обычно.
+func test_bench_saves_strength() -> void:
+	NeedsManager.always_on = true
+	for pair: Array in [[false, 78.0], [true, 79.5]]:
+		Clock.set_time(2, 12 * 60)
+		Needs.set_satiety(50.0)
+		Needs.set_energy(80.0)
+		Rest.wait_until(13 * 60, bool(pair[0]))
+		assert_almost_eq(Needs.energy(), float(pair[1]), 0.01, str(pair))
+	NeedsManager.always_on = false
+
+
+func test_news_and_talks_interrupt_waiting() -> void:
+	Needs.set_energy(80.0)
+	var ring := func(kind: String) -> void:
+		match kind:
+			"mail": Mailbox.deliver("mail_job_offer")
+			"message": EventBus.message_received.emit("", "")
+			"talk": DialogueManager.request("dlg_day2_jog_idea")
+	for kind: String in ["mail", "message", "talk"]:
+		Clock.set_time(2, 12 * 60)
+		var at_ten := func(now: int, _passed: int) -> void:
+			if now == 12 * 60 + 10:
+				ring.call(kind)
+		EventBus.time_advanced.connect(at_ten)
+		var report: Dictionary = Rest.wait_until(14 * 60)
+		EventBus.time_advanced.disconnect(at_ten)
+		assert_eq(int(report["minutes"]), 10, kind)
+		DialogueManager.clear()
+
+
+func test_no_waiting_during_an_open_connection() -> void:
+	Needs.set_energy(80.0)
+	assert_true(Rest.can_wait())
+	var session: Dictionary = Network.for_game().session_state()
+	session["target"] = "node_job6_laptop"
+	session["connected"] = true
+	var now: int = Clock.total_minutes()
+	_wait_on_bench(8)
+	assert_true((PhoneOverlay.app_node().get_node("Wait") as Button).disabled)
+	assert_eq(Clock.total_minutes(), now)
+	session["connected"] = false
+	PhoneOverlay.close()

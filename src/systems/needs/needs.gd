@@ -111,9 +111,11 @@ static func drink_energy(amount: float, crash: float, crash_after: int) -> void:
 ## Прошло `minutes` игровых минут. Считаем по минуте: сытость за это время может перейти порог,
 ## а энергия — дойти до нуля посередине. Возвращает события по порядку: `energy_low`, `hungry`,
 ## `passed_out`.
-static func pass_minutes(minutes: int, asleep: bool) -> Array[String]:
+static func pass_minutes(minutes: int, asleep: bool, sitting: bool = false) -> Array[String]:
 	var events: Array[String] = []
 	var start: int = Clock.total_minutes() - minutes
+	# Сидит и ждёт: силы почти не тратит.
+	var effort: float = _num("wait_drain_mult", 0.25) if sitting else 1.0
 	for i: int in minutes:
 		var before: float = energy()
 		_apply_crashes(start + i + 1)
@@ -122,7 +124,7 @@ static func pass_minutes(minutes: int, asleep: bool) -> Array[String]:
 		if asleep:
 			set_energy(energy() + restore_per_hour() / 60.0)
 		elif energy() > 0.0:
-			set_energy(energy() - drain_per_hour() / 60.0)
+			set_energy(energy() - drain_per_hour() * effort / 60.0)
 		# Вырубился — только в ту минуту, когда энергия дошла до нуля (от усталости или отката).
 		if not asleep and before > 0.0 and energy() <= 0.0:
 			events.append(EVENT_PASSED_OUT)

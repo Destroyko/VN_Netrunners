@@ -332,6 +332,8 @@ func test_room_bed_sleeps_until_alarm() -> void:
 	assert_eq(PhoneOverlay.current_app(), "alarm", "кровать — телефон с будильником")
 	var alarm: AlarmApp = PhoneOverlay.app_node() as AlarmApp
 	assert_true((alarm.find_child("Sleep", true, false) as Button).visible, "у кровати можно спать")
+	assert_false((alarm.find_child("Wait", true, false) as Button).visible, "ждать — на скамейке")
+	assert_eq((alarm.find_child("Sleep", true, false) as Button).text, "Спать 10 ч, до 8:00", "вечером — до утра")
 	alarm.set_alarm(9, 0)
 	(alarm.find_child("Sleep", true, false) as Button).emit_signal("pressed")
 	assert_eq(GameState.day, 2)

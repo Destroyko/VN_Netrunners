@@ -214,12 +214,12 @@ func current_app() -> String:
 	return _app if _open else ""
 
 
-## Будильник от объекта в мире: кровать даёт «Спать» и «Подождать».
-func open_alarm(modes: PackedStringArray) -> void:
+## Будильник от объекта в мире: кровать даёт «Спать», скамейка — «Подождать».
+func open_alarm(modes: PackedStringArray, sitting: bool = false) -> void:
 	open("alarm")
 	var alarm: AlarmApp = _screen.get_child(0) as AlarmApp if _screen.get_child_count() > 0 else null
 	if alarm != null:
-		alarm.set_modes(modes)
+		alarm.set_modes(modes, sitting)
 
 
 func show_app(app: String) -> void:
