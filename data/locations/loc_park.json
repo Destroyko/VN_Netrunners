@@ -4,7 +4,7 @@
   "title": "Парк",
   "background": {"color": "#2b3a2e", "image": "res://assets/backgrounds/park/bg_park_{time}.png"},
   "objects": [
-    {"id": "path", "title": "Пробежка", "kind": "dialogue", "rect": [0.4898, 0.6917, 0.4852, 0.3083], "mask": "res://assets/masks/park/loc_park_path.png", "dialogue": "dlg_park_jog", "requires": [{"flag": "gate.jogging"}]},
+    {"id": "path", "title": "Пробежка", "kind": "dialogue", "rect": [0.4898, 0.6917, 0.4852, 0.3083], "mask": "res://assets/masks/park/loc_park_path.png", "dialogue": "dlg_park_jog", "tired": "jog", "requires": [{"flag": "gate.jogging"}]},
     {"id": "bench", "title": "Скамейка", "kind": "bench", "rect": [0.1875, 0.7208, 0.1484, 0.1861], "mask": "res://assets/masks/park/loc_park_bench.png"},
     {"id": "back", "title": "Домой", "kind": "back", "rect": [0.0, 0.93, 1.0, 0.07], "sound": "door", "to": "loc_corridor"}
   ]

@@ -140,6 +140,7 @@
 				"unit/test_locations",
 				"unit/test_money",
 				"unit/test_needs",
+				"integration/test_fatigue",
 				"unit/test_rest",
 				"unit/test_room",
 				"unit/test_shop",

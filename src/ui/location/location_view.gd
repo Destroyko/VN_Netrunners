@@ -332,6 +332,10 @@ func click(object_id: String) -> void:
 		else:
 			InventoryOverlay.open(Inventory.PC)
 		return
+	var tired: String = Fatigue.refusal(str(object["tired"])) if object.has("tired") else ""
+	if not tired.is_empty():
+		_think(tired)
+		return
 	match kind:
 		"character":
 			CharacterTopics.talk(str(object.get("character", "")))
@@ -346,6 +350,11 @@ func click(object_id: String) -> void:
 			if not bool(allowed["ok"]):
 				if not str(allowed["text"]).is_empty():
 					_think(str(allowed["text"]))
+				return
+			# После сюжета: его сцена у монитора важнее усталости.
+			var too_tired: String = Fatigue.refusal(Fatigue.PC)
+			if not too_tired.is_empty():
+				_think(too_tired)
 				return
 			if PcPower.is_on():
 				_on_sit()

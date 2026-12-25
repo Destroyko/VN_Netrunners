@@ -52,6 +52,8 @@ func _validate_one(id: String, loc: Dictionary, locations: Dictionary, dialogues
 		_check_rect(at, object.get("rect", null))
 		if object.has("sound") and not GameSound.known(str(object["sound"])):
 			errors.append("%s: нет звука '%s' в data/sounds.json" % [at, object["sound"]])
+		if object.has("tired") and Fatigue.text_of(str(object["tired"])).is_empty():
+			errors.append("%s: нет мысли '%s' в data/needs.json, раздел tired" % [at, object["tired"]])
 		match kind:
 			"door", "turn":
 				var to: String = str(object.get("to", ""))
