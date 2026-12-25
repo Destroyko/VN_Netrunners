@@ -576,7 +576,7 @@ func toggle_journal() -> void:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in DialogueRun.journal():
 		var speaker: String = str(entry.get("speaker", ""))
-		var text: String = DialogueText.tint_hero(_escape_bb(str(entry.get("marked", entry.get("text", "")))), _hero_hex())
+		var text: String = DialogueText.tint_names(_escape_bb(str(entry.get("marked", entry.get("text", "")))), _hero_hex())
 		if bool(entry.get("choice", false)):
 			lines.append("[color=%s]→ %s[/color]" % [_hex("text_dim"), text])
 			continue

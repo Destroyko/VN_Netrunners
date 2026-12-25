@@ -28,6 +28,28 @@ func test_hero_name_is_tinted_in_text() -> void:
 	GameState.set_var("hero.name", "")
 
 
+## Имена и названия красятся сами, в любом падеже; похожее слово и имя героя — нет.
+func test_names_from_list_are_tinted_in_any_case() -> void:
+	var line := func(text: String) -> String: return DialogueText.to_bbcode(text, "#111111", false, "#e3c07a")
+	var person: String = "#" + GameTheme.color("person", "dialogue").to_html(false)
+	assert_eq(line.call("Напиши Максу Миллеру, [он] ждёт."), "Напиши [color=%s]Максу Миллеру[/color], [lb]он[rb] ждёт." % person)
+	assert_eq(line.call("Макс?"), "[color=%s]Макс[/color]?" % person)
+	assert_eq(line.call("Максимум"), "Максимум")
+	var company: String = "#" + GameTheme.color("company", "dialogue").to_html(false)
+	assert_eq(line.call("В {name_company_1}."), "В [color=%s]%s[/color]." % [company, DataLoader.names()["name_company_1"]])
+	assert_eq(DialogueText.to_bbcode("Макс"), "Макс", "справочник и окна ПК — без цвета")
+	GameState.set_var("hero.name", "Макс")
+	assert_eq(line.call("{name_hero}, это Макс."), "[color=#e3c07a]Макс[/color], это [color=%s]Макс[/color]." % person)
+	GameState.set_var("hero.name", "")
+
+
+## До знакомства имя цветом не выдаётся ни в окне, ни в истории.
+func test_unknown_name_is_not_tinted() -> void:
+	assert_eq(DialogueText.to_bbcode("{name_roommate}.", "#111111", false, "#e3c07a"), "Джейн.")
+	CharacterNames.reveal("roommate")
+	assert_eq(DialogueText.to_bbcode("{name_roommate}.", "#111111", false, "#e3c07a"), "[color=#b58fe0]Джейн[/color].")
+
+
 ## Каомодзи берут знаки из шрифта игры, а не системы: на другом компьютере вид тот же.
 func test_kaomoji_glyphs_ship_with_game() -> void:
 	for role: String in GameTheme.FONT_FILES:

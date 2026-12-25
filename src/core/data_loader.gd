@@ -123,6 +123,11 @@ static func names() -> Dictionary:
 	return _dict("res://data/names.json")
 
 
+## Имена и названия, которые красятся внутри реплик: [{character | role, forms, when}].
+static func name_colors() -> Array:
+	return _dict("res://data/name_colors.json").get("names", []) as Array
+
+
 ## Статьи справочника, они же термины с подсказкой (docs/gameplay/notebook.md). Кэшируются целиком: их
 ## спрашивает каждая реплика и каждая буква поиска (и тест может подложить свои).
 static func notes() -> Dictionary:

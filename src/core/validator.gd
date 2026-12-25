@@ -116,6 +116,7 @@ func validate_all() -> bool:
 			if not owner.is_empty() and not (characters.get(owner) is Dictionary):
 				errors.append("%s: owner '%s' — нет такого персонажа в characters.json" % [at, owner])
 	_validate_schedules(characters)
+	_validate_name_colors(characters)
 	_validate_notes()
 	ok = ok and errors.is_empty()
 	_validate_balance()
@@ -639,3 +640,22 @@ func _event_exists(event_name: String) -> bool:
 	if bus == null:
 		return true
 	return bus.has_signal(event_name)
+
+
+## Цвета имён в репликах (data/name_colors.json): опечатка в персонаже или роли молча дала бы белое имя.
+func _validate_name_colors(characters: Dictionary) -> void:
+	for entry: Dictionary in DataLoader.name_colors():
+		var forms: Array = entry.get("forms", []) as Array
+		var at: String = "name_colors, %s" % str(forms)
+		if forms.is_empty():
+			errors.append("%s: нет forms" % at)
+		if entry.has("character"):
+			var who: Variant = characters.get(str(entry["character"]))
+			if not (who is Dictionary) or not (who as Dictionary).has("color"):
+				errors.append("%s: нет персонажа '%s' с цветом" % [at, entry["character"]])
+		elif not GameTheme.has_role(str(entry.get("role", "")), NameColors.THEME_ID):
+			errors.append("%s: в теме окна диалога нет роли '%s'" % [at, entry.get("role", "")])
+		for form: Variant in forms:
+			if DialogueText.with_names(str(form)).contains("{"):
+				errors.append("%s: неизвестная подстановка '%s'" % [at, form])
+		_validate_conditions(at, entry.get("when", []) as Array)
