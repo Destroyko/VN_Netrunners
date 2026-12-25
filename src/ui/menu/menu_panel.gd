@@ -122,6 +122,7 @@ func fit() -> void:
 		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		_veil.offset_right = roundf(width * (VEIL_WIDTH - 1.0))
 	_theme_copy.default_font_size = roundi(TEXT_SIZE * unit)
+	_theme_copy.merge_with(DialogueSkin.hint_theme(unit))
 	var game_title: bool = _rows.has_node("Subtitle")
 	_rows.position = Vector2(inset, roundf((TOP if game_title or _narrow else TOP_LOW) * unit))
 	_rows.size = Vector2(width - inset * 1.7, 0)

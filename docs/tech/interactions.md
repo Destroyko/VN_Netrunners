@@ -82,7 +82,7 @@
 | Сон и ожидание (кровать) | `Rest.pass_time` → `advance(1)` подряд, прерывается событиями | до будильника |
 | Вырубание | `NeedsManager.sleep_after_pass_out` → `Rest` | до полной энергии |
 | Еда | `Shop.apply_food` → `advance` | `eat_minutes` |
-| Питание ПК | `PcPower` → `Clock.fast_forward(…, bar)`, экран `BootOverlay` | выключение 1, загрузка 2, установка с флешки 30 (`pc.install_minutes`) |
+| Питание ПК | `PcPower` → `Clock.fast_forward(…, bar)`, экран `BootOverlay` | выключение 1, загрузка 2, установка с флешки 30 (`pc.install_minutes`), её полоска быстрее обычной в `pc.install_rate` раз |
 | Затемнение диалога (поиск работы, пробежка) | `DialogueRun` → `Clock.advance` сразу; доставки, письма и потребности идут как обычно | `minutes` узла |
 | Консоль F1 | `time`, `bed` | — |
 

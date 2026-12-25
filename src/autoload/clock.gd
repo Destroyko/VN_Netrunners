@@ -31,6 +31,8 @@ var program_min_minutes: int = 2
 ## Сколько минут программы ещё пройти ускоренно и сколько было всего (для полоски).
 var _fast_left: int = 0
 var _fast_total: int = 0
+## Во сколько раз этот отрезок быстрее обычной программы (установка системы).
+var _fast_rate: float = 1.0
 ## Минута отрезка идёт из `tick`: она уже списана с `_fast_left`, `advance` её второй раз не считает.
 var _in_fast_tick: bool = false
 
@@ -76,7 +78,7 @@ func tick(seconds: float) -> void:
 		return
 	# Идёт программа: её минуты бегут в `program_speedup` раз быстрее, обычный ход ждёт.
 	if _fast_left > 0:
-		_carry += seconds * program_speedup
+		_carry += seconds * fast_speed()
 		while _carry >= real_seconds_per_minute and _fast_left > 0:
 			_carry -= real_seconds_per_minute
 			_fast_left -= 1
@@ -98,12 +100,14 @@ func tick(seconds: float) -> void:
 ## в игре они проходят ускоренно, пока в терминале бежит полоска; короткие (меньше
 ## `program_min_minutes`) и всё вне игры (тесты, часы стоят) — сразу, как `advance`.
 ## `bar` — показать полоску и для короткого отрезка (слой `probe` — минута).
-func fast_forward(minutes: int, bar: bool = false) -> void:
+## `rate` — ещё во столько раз быстрее; отрезки, сложенные в одну полоску, идут с большим из них.
+func fast_forward(minutes: int, bar: bool = false, rate: float = 1.0) -> void:
 	if minutes <= 0:
 		return
 	if not will_fast_forward(minutes, bar):
 		advance(minutes)
 		return
+	_fast_rate = maxf(rate, _fast_rate if _fast_left > 0 else 1.0)
 	_fast_left += minutes
 	_fast_total += minutes
 
@@ -127,6 +131,11 @@ func cancel_fast_forward() -> void:
 ## Под полоской программы счёт идёт в ускоренных секундах.
 func seconds_into_minute() -> float:
 	return _carry
+
+
+## Во сколько раз сейчас ускорены минуты полоски.
+func fast_speed() -> float:
+	return program_speedup * _fast_rate
 
 
 func is_fast_forwarding() -> bool:

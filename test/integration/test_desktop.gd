@@ -354,7 +354,7 @@ func test_save_notice_is_a_system_message() -> void:
 	desktop.save_game()
 	var notice: SystemNotice = desktop.find_child("SystemNotice", true, false) as SystemNotice
 	assert_true(notice.visible)
-	assert_eq(notice.text(), "игра сохранена", "сообщение системы, не мысль героя")
+	assert_eq(notice.text(), "Игра сохранена.", "сообщение системы, не мысль героя")
 	assert_false((desktop.find_child("HeroThoughts", true, false) as HeroThoughts).visible)
 	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR

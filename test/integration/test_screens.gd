@@ -490,14 +490,65 @@ func test_room_pause_menu_saves_and_stops_time() -> void:
 	var menu: PauseMenu = room.pause_menu()
 	assert_true(menu.visible)
 	assert_true(Clock.is_paused(), "в меню время стоит")
+	var load_button: Button = menu.find_child("Load", true, false) as Button
+	assert_true(load_button.disabled, "загружать нечего")
 	(menu.find_child("Save", true, false) as Button).emit_signal("pressed")
-	assert_eq(menu.status_text(), "игра сохранена")
+	assert_eq(menu.notice_text(), "Игра сохранена.")
 	assert_true(SaveSystem.exists(SaveSystem.SLOT_MANUAL))
+	assert_false(load_button.disabled, "есть что загрузить")
+	menu.back()
+	assert_true(menu.visible, "Esc закрыл сообщение, а не меню")
+	await wait_seconds(MenuNotice.FADE_SECONDS + 0.2)
+	assert_eq(menu.notice_text(), "")
 	(menu.find_child("Continue", true, false) as Button).emit_signal("pressed")
 	assert_false(menu.visible)
 	assert_false(Clock.is_paused())
 	SaveSystem.delete(SaveSystem.SLOT_MANUAL)
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
+
+
+## Сохранить нельзя — кнопка неактивна, подсказка одна на все случаи (разработчик, 25.12.2026).
+func test_save_is_disabled_while_saving_is_blocked() -> void:
+	GameState.reset()
+	Clock.reset_pauses()
+	Clock.start()
+	var menu := PauseMenu.new()
+	add_child_autofree(menu)
+	var button: Button = menu.find_child("Save", true, false) as Button
+	menu.open()
+	assert_false(button.disabled)
+	assert_eq(button.tooltip_text, "")
+	menu.close()
+	Clock.fast_forward(30, true)
+	menu.open()
+	assert_true(button.disabled, "идёт полоска")
+	assert_eq(button.tooltip_text, "Сейчас сохранение недоступно")
+	menu.close()
+	Clock.cancel_fast_forward()
+	GameState.set_var(GameEnding.VAR_ENDING, "dlg_x")
+	menu.open()
+	assert_true(button.disabled, "наступает конец игры")
+	menu.close()
+	Clock.stop()
+	GameState.reset()
+
+
+## Удачное сообщение уходит само, ошибка ждёт клика; клик достаётся сообщению, а не кнопке под ним.
+func test_menu_notice_closes_by_itself_or_by_click() -> void:
+	var screen := Control.new()
+	add_child_autofree(screen)
+	var done: MenuNotice = MenuNotice.show_over(screen, "да", false)
+	var error: MenuNotice = MenuNotice.show_over(screen, "нет", true)
+	assert_eq(error.mouse_filter, Control.MOUSE_FILTER_STOP)
+	await wait_seconds(MenuNotice.SECONDS + MenuNotice.FADE_SECONDS + 0.3)
+	assert_false(is_instance_valid(done))
+	assert_true(is_instance_valid(error))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	error._gui_input(click)
+	await wait_seconds(MenuNotice.FADE_SECONDS + 0.2)
+	assert_false(is_instance_valid(error))
 
 
 func test_menu_panel_fades_over_the_city_only() -> void:

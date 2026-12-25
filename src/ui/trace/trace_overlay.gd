@@ -36,7 +36,7 @@ func _process(_delta: float) -> void:
 		return
 	var left: int = session.trace_left()
 	var total: int = maxi(1, session.trace_total())
-	var speed: float = Clock.program_speedup if Clock.is_fast_forwarding() else 1.0
+	var speed: float = Clock.fast_speed() if Clock.is_fast_forwarding() else 1.0
 	_seconds_left = TraceAlarm.real_seconds(left, Clock.real_seconds_per_minute, speed, Clock.seconds_into_minute() if not Clock.is_paused() else 0.0)
 	_strip.visible = true
 	_bar.value = float(left) / float(total)

@@ -58,7 +58,7 @@ static func power_on() -> Dictionary:
 	var install: bool = install_pending()
 	var minutes: int = install_minutes() if install else _minutes("boot_minutes", 2)
 	_booting = {"install": install}
-	Clock.fast_forward(minutes, true)
+	Clock.fast_forward(minutes, true, _install_rate() if install else 1.0)
 	if Clock.is_fast_forwarding():
 		# Конец минут загрузки ловим сами: экран загрузки только показывает её.
 		_listen(true)
@@ -132,6 +132,11 @@ static func is_booting() -> bool:
 static func install_pending() -> bool:
 	var plugged: Dictionary = Room.inserted()
 	return not plugged.is_empty() and Inventory.kind_of(str(plugged.get("kind", ""))) == Inventory.KIND_RESTORE
+
+
+## Полчаса установки игрок просто ждёт — идут быстрее минут программы.
+static func _install_rate() -> float:
+	return float((DataLoader.balance().get("pc", {}) as Dictionary).get("install_rate", 1.0))
 
 
 static func install_minutes() -> int:

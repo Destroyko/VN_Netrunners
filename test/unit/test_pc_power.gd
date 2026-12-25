@@ -111,6 +111,25 @@ func test_forgotten_flash_installs_again_on_every_boot() -> void:
 	assert_false(bool(PcPower.reboot().get("installed", false)), "вынул — обычная загрузка")
 
 
+## Полоска установки: 28 секунд вместо 40, игровых минут столько же; обычная загрузка прежняя.
+func test_install_bar_runs_faster_than_a_program() -> void:
+	_old_os_with_flash_inserted()
+	PcPower.shut_down()
+	Clock.configure({"real_seconds_per_minute": 4, "program_speedup": 3, "program_min_minutes": 2})
+	Clock.start()
+	PcPower.power_on()
+	var before: int = Clock.total_minutes()
+	Clock.tick(27.0)
+	assert_true(PcPower.is_booting())
+	Clock.tick(1.5)
+	assert_true(PcPower.is_on())
+	assert_eq(Clock.total_minutes() - before, PcPower.install_minutes())
+	Room.eject()
+	Clock.fast_forward(1, true)
+	assert_eq(Clock.fast_speed(), 3.0, "дальше прежняя скорость")
+	Clock.stop()
+
+
 func test_power_off_mid_install_changes_nothing() -> void:
 	_old_os_with_flash_inserted()
 	PcPower.shut_down()

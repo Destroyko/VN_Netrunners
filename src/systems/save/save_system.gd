@@ -72,17 +72,17 @@ const BUSY_ERROR: String = "идёт программа"
 ## Нельзя и посреди отсчёта срочной цели: загрузка рвёт соединение, и сейв стал бы выходом из неё.
 ## Так же, пока наступает конец игры (`GameEnding`).
 const URGENT_ERROR: String = "идёт отсчёт"
+## Игроку — одно на все случаи: причину он и так видит (разработчик, 25.12.2026).
+const BLOCKED_TEXT: String = "Сейчас сохранение недоступно"
 
 
 ## Что сказать игроку после сохранения.
 static func result_text(error: String) -> String:
 	if error.is_empty():
-		return Loc.t("игра сохранена")
-	if error == BUSY_ERROR:
-		return Loc.t("сохранить нельзя: идёт программа")
-	if error == URGENT_ERROR:
-		return Loc.t("сохранить нельзя: время на исходе")
-	return Loc.t("ошибка сохранения: ") + error
+		return Loc.t("Игра сохранена.")
+	if error == BUSY_ERROR or error == URGENT_ERROR:
+		return Loc.t(BLOCKED_TEXT)
+	return Loc.t("Ошибка сохранения: ") + error
 
 
 static func can_save() -> bool:

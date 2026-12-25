@@ -12,7 +12,8 @@ const LAYER: int = 47
 
 signal main_menu_requested
 
-var _status: Label
+## Сообщение поверх меню: сохранено или ошибка.
+var _notice: MenuNotice
 var _rows: VBoxContainer
 var _panel: MenuPanel
 ## Экран поверх паузы: настройки или список сохранений.
@@ -48,31 +49,37 @@ func _init() -> void:
 	_button(box, "MainMenu", Loc.t("В главное меню"), func() -> void:
 		close()
 		main_menu_requested.emit())
-	_status = Label.new()
-	_status.name = "Status"
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_status)
 	_rows = box
 	_panel = MenuPanel.attach(self, box, false, true)
 
 
 func open() -> void:
-	_status.text = ""
-	(find_child("Load", true, false) as Button).disabled = SaveSystem.latest().is_empty()
+	_refresh()
 	show()
 	Clock.pause(PAUSE_REASON)
 	(find_child("Continue", true, false) as Button).grab_focus()
 
 
+## Что сейчас можно. Время в меню стоит, поэтому запрет сохранять сам собой не меняется.
+func _refresh() -> void:
+	(_rows.get_node("Load") as Button).disabled = SaveSystem.latest().is_empty()
+	var save_button: Button = _rows.get_node("Save") as Button
+	save_button.disabled = not SaveSystem.can_save()
+	save_button.tooltip_text = Loc.t(SaveSystem.BLOCKED_TEXT) if save_button.disabled else ""
+
+
 func close() -> void:
 	close_over()
+	_drop_notice()
 	hide()
 	Clock.resume(PAUSE_REASON)
 
 
-## Esc: из настроек — в паузу, из паузы — в игру.
+## Esc: сначала закрыть сообщение, из настроек — в паузу, из паузы — в игру.
 func back() -> void:
-	if _over != null:
+	if _notice != null:
+		_notice.close()
+	elif _over != null:
 		close_over()
 	else:
 		close()
@@ -119,11 +126,24 @@ func toggle() -> void:
 
 func save() -> void:
 	var error: String = SaveSystem.save(SaveSystem.SLOT_MANUAL)
-	_status.text = SaveSystem.result_text(error)
+	_refresh()
+	_drop_notice()
+	_notice = MenuNotice.show_over(self, SaveSystem.result_text(error), not error.is_empty())
+	_notice.closed.connect(func() -> void:
+		_notice = null
+		if visible and _over == null:
+			(_rows.get_node("Save") as Button).grab_focus())
 
 
-func status_text() -> String:
-	return _status.text
+func _drop_notice() -> void:
+	if _notice != null:
+		_notice.queue_free()
+		_notice = null
+
+
+## Текст сообщения поверх меню ("" — его нет).
+func notice_text() -> String:
+	return _notice.text() if _notice != null else ""
 
 
 func _button(box: Container, button_name: String, text: String, on_press: Callable) -> void:
