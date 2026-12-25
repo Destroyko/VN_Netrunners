@@ -30,6 +30,8 @@ var _hud: CanvasItem
 static func leave_pc(on_press: Callable) -> PassageButton:
 	var button := PassageButton.new()
 	button.name = "BackToRoom"
+	# Стоит и поверх стола, где щёлкает мышь героя, но нажимает её игрок.
+	button.add_to_group(UiSound.GAME_GROUP)
 	button.pressed.connect(on_press)
 	button.ready.connect(func() -> void:
 		button.fit()

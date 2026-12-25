@@ -56,6 +56,20 @@ func test_door_sounds_only_where_there_is_a_door() -> void:
 	assert_eq(_count("door"), 2)
 
 
+## Звук — в момент клика, а не когда экран погас (разработчик, 25.12.2026); и только один.
+func test_door_sounds_at_the_click() -> void:
+	ScreenVeil.animate = true
+	room.call("click", "back")
+	assert_eq(_count("door"), 1, "сразу")
+	assert_eq(Locations.current(), "loc_room", "экран ещё гаснет")
+	await wait_until(func() -> bool: return Locations.current() == "loc_corridor", 3.0)
+	assert_eq(_count("door"), 1, "второй раз на входе не звучит")
+	ScreenVeil.animate = false
+	await wait_until(func() -> bool: return ScreenVeil.darkness() == 0.0, 3.0)
+	Locations.enter("loc_room")
+	assert_eq(_count("door"), 2, "перешёл не кликом - на входе")
+
+
 func test_knock_is_heard_once() -> void:
 	DialogueManager.request("dlg_day1_knock")
 	assert_eq(_count("knock"), 1)

@@ -80,6 +80,8 @@ signal decrypt_done(path: String, result_path: String)
 signal game_started
 ## Диалоги (DialogueManager): начался, показан новый узел, закончился (квесты ждут «поговорить»).
 signal dialogue_started(dialogue_id: String)
+## Игрок нажал проход, и тот открыт: экран гаснет, `location_entered` придёт в темноте.
+signal passage_taken(location_id: String)
 ## Герой перешёл в локацию (Locations.enter): окно сцены перестраивается, цель visit_location.
 signal location_entered(location_id: String)
 signal dialogue_node_changed(dialogue_id: String, node_id: String)

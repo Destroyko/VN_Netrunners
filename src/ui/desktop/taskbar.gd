@@ -128,6 +128,7 @@ func _init() -> void:
 	var leave := Button.new()
 	leave.name = "Leave"
 	leave.tooltip_text = Loc.t("Отойти от ПК (Esc)")
+	leave.add_to_group(UiSound.GAME_GROUP)
 	leave.icon = GameTheme.icon("leave", theme_id)
 	if leave.icon == null:
 		leave.text = Loc.t("Отойти")

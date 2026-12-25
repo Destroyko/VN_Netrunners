@@ -372,6 +372,7 @@ func click(object_id: String) -> void:
 				_think(str(result["text"]))
 				return
 			var to: String = str(result["to"])
+			EventBus.passage_taken.emit(to)
 			ScreenVeil.cover(get_tree(), ScreenVeil.DOOR_SECONDS, func() -> void: Locations.enter(to))
 		"look":
 			_think(str(object.get("text", "")))

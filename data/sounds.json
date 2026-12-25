@@ -1,5 +1,5 @@
 {
-  "_note": "Разовые звуки (src/autoload/game_sound.gd): имя → запись и громкость, дБ; interface — слушается ползунка «Громкость интерфейса», остальные — «Громкость звуков». Что где звучит — docs/art/sound-list.md, источники — docs/art/audio.md.",
+  "_note": "Разовые звуки (src/autoload/game_sound.gd): имя → запись и громкость, дБ; interface — слушается ползунка «Громкость интерфейса», остальные — «Громкость звуков»; from — с какой секунды играть: тишина в начале записи слышна как задержка. Что где звучит — docs/art/sound-list.md, источники — docs/art/audio.md.",
   "login": {"file": "res://assets/audio/sfx_login.wav", "db": 0, "interface": true},
   "error": {"file": "res://assets/audio/sfx_error.wav", "db": -4, "interface": true},
   "window": {"file": "res://assets/audio/sfx_window_open.wav", "db": 0, "interface": true},
@@ -8,7 +8,7 @@
   "mail": {"file": "res://assets/audio/sfx_mail.wav", "db": 0, "interface": true},
   "phone_ring": {"file": "res://assets/audio/sfx_phone_ring.wav", "db": 0},
   "knock": {"file": "res://assets/audio/sfx_knock.wav", "db": 0},
-  "door": {"file": "res://assets/audio/sfx_door.wav", "db": -2},
+  "door": {"file": "res://assets/audio/sfx_door.wav", "db": -2, "from": 0.055},
   "usb": {"file": "res://assets/audio/sfx_usb.wav", "db": -4},
   "trace": {"file": "res://assets/audio/sfx_trace.wav", "db": 0}
 }

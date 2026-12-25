@@ -112,3 +112,8 @@ func test_desktop_clicks_like_a_mouse() -> void:
 	hud.add_child(game)
 	await _press(game)
 	assert_eq(UiSound.last_mouse, -1)
+	UiSound.last_mouse = 0
+	var leave: PassageButton = PassageButton.leave_pc(func() -> void: pass)
+	box.add_child(leave)
+	leave.pressed.emit()
+	assert_eq(UiSound.last_mouse, -1, "«Отойти от ПК» - кнопка игры")

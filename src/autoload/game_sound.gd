@@ -17,6 +17,8 @@ var _players: Dictionary = {}
 var _held: String = ""
 var _since_notice: float = PACK_SECONDS
 var _place: String = ""
+## Проход, чей звук уже прозвучал по клику: место сменится позже, в темноте.
+var _heard_to: String = ""
 var _plugged: String = ""
 ## Открыто меню паузы.
 var _paused: bool = false
@@ -34,6 +36,7 @@ func _ready() -> void:
 	EventBus.rested.connect(func(_mode: String, _minutes: int, _woke: String) -> void: _release())
 	EventBus.dialogue_ended.connect(func(_id: String) -> void: _release())
 	EventBus.dialogue_node_changed.connect(_on_node_changed)
+	EventBus.passage_taken.connect(_on_passage_taken)
 	EventBus.location_entered.connect(_on_location_entered)
 	EventBus.inventory_changed.connect(_on_inventory_changed)
 	EventBus.game_started.connect(_look_around)
@@ -71,7 +74,7 @@ func play(id: String, pitch: float = 1.0, db: float = 0.0) -> void:
 	player.volume_db = float(def.get("db", 0.0)) + db
 	player.pitch_scale = pitch
 	player.stream_paused = false
-	player.play()
+	player.play(float(def.get("from", 0.0)))
 	played.append(id)
 
 
@@ -107,6 +110,7 @@ func _release() -> void:
 ## Новая игра или загрузка: где герой и что в гнезде, запоминаем молча.
 func _look_around() -> void:
 	_held = ""
+	_heard_to = ""
 	_place = Locations.current()
 	_plugged = str(Room.inserted().get("uid", ""))
 
@@ -118,11 +122,24 @@ func _on_node_changed(_dialogue: String, _node: String) -> void:
 		play(str(run.node()["sound"]))
 
 
-## Звук у прохода — поле `sound` в данных локации. Герой мог перейти и не кликом, а сюжетом, поэтому
-## смотрим, какой проход связывает прежнее место с новым.
+## Клик по двери: звук сразу, не дожидаясь, пока экран погаснет (разработчик, 25.12.2026).
+func _on_passage_taken(to: String) -> void:
+	_heard_to = to
+	_play_passage(Locations.current(), to)
+
+
+## Герой мог перейти и не кликом, а сюжетом: тогда звук — на входе.
 func _on_location_entered(id: String) -> void:
 	var from: String = _place
 	_place = id
+	var heard: bool = _heard_to == id
+	_heard_to = ""
+	if not heard:
+		_play_passage(from, id)
+
+
+## Звук у прохода — поле `sound` в данных локации: смотрим, какой проход связывает два места.
+func _play_passage(from: String, id: String) -> void:
 	for object: Dictionary in Locations.def_of(from).get("objects", []) as Array:
 		if str(object.get("to", "")) == id and object.has("sound"):
 			play(str(object["sound"]))
