@@ -3848,10 +3848,6 @@ msgid "Я же надеюсь, ты понимаешь, что мы вне за�
 msgstr ""
 
 #: res://data/dialogues/dlg_day5_night_talk.json
-msgid "И теперь можно сказать, что и ты тоже."
-msgstr ""
-
-#: res://data/dialogues/dlg_day5_night_talk.json
 msgid "И что вам понадобилось на моём компе?"
 msgstr ""
 
@@ -3896,7 +3892,11 @@ msgid "Подожди. Мне же от них деньги приходили."
 msgstr ""
 
 #: res://data/dialogues/dlg_day5_night_talk.json
-msgid "Мы тебе платили."
+msgid "Это мы тебе платили."
+msgstr ""
+
+#: res://data/dialogues/dlg_day5_night_talk.json
+msgid "Так что теперь можно сказать, что и ты вне закона."
 msgstr ""
 
 #: res://data/dialogues/dlg_day5_night_talk.json
