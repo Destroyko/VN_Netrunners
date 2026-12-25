@@ -319,3 +319,27 @@ func test_cracker_with_nothing_left_to_open_says_so() -> void:
 
 func test_ls_ignores_flags() -> void:
 	assert_false(run("ls -la").contains("нет такого"))
+
+
+## Tab дописывает имя у каждой команды, которая берёт файл или папку.
+func test_autocomplete_for_every_path_command() -> void:
+	t.home_fs().put_file("/home/zametka.txt", {"text": "x"})
+	for command: String in ["ls", "cd", "cat", "cp", "mv", "edit", "rm", "mkdir", "decrypt"]:
+		assert_eq(t.complete(command + " /home/zam")["line"], command + " /home/zametka.txt ", command)
+	assert_eq(t.complete("cp x /home/zam")["line"], "cp x /home/zametka.txt ", "второе слово тоже")
+
+
+func test_autocomplete_name_with_a_space() -> void:
+	t.home_fs().put_file("/home/my file.txt", {"text": "x"})
+	t.home_fs().put_file("/home/my other.txt", {"text": "x"})
+	assert_eq(t.complete("edit \"/home/my f")["line"], "edit \"/home/my file.txt\" ")
+	assert_eq(t.complete("edit \"/home/my ")["line"], "edit \"/home/my ", "два варианта: кавычка открыта")
+
+
+## На чужом узле: `put` берёт файл своего ПК, `get` кладёт в папку своего ПК.
+func test_autocomplete_put_and_get_across_nodes() -> void:
+	t.home_fs().make_dir("/home", "svoya")
+	t.home_fs().put_file("/home/svoy.txt", {"text": "x"})
+	enter("node_training_pc")
+	assert_eq(t.complete("put /home/svoy.")["line"], "put /home/svoy.txt ")
+	assert_eq(t.complete("get x /home/svoya")["line"], "get x /home/svoya/")
