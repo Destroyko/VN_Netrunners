@@ -22,7 +22,8 @@ signal order_placed(item_id: String)
 ## Почта: письмо пришло, прочитано, на него ответили (квесты слушают ответ), вложение сохранено.
 signal mail_received(uid: String, mail_id: String)
 signal mail_read(uid: String, mail_id: String)
-## Игрок дочитал и ушёл с письма: открыл другое, вернулся к списку, закрыл или свернул почту.
+## Игрок дочитал письмо: ушёл с него (другое письмо, список, почта закрыта или свёрнута, встал из-за ПК)
+## или прошло время чтения (`ReadingPace`). Один раз на открытие.
 signal mail_closed(uid: String, mail_id: String)
 signal mail_replied(uid: String, mail_id: String, reply_id: String)
 ## Письмо удалено игроком (у отправленного `mail_id` пустой).
@@ -151,6 +152,8 @@ signal trace_finished(node_id: String)
 # --- Файлы (M1) --------------------------------------------------------------
 
 signal file_read(node_id: String, path: String)
+## Игрок дочитал файл на экране (`FileReading`): закрыл его или прошло время чтения.
+signal file_closed(node_id: String, path: String)
 signal file_copied(node_id: String, path: String)
 ## Файл скачан с узла на свой ПК (`get`); путь — на узле.
 signal file_downloaded(node_id: String, path: String)

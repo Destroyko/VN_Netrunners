@@ -208,6 +208,10 @@ func window_of(app: String) -> DesktopWindow:
 	return null
 
 
+## «Блокнот» закрыт: игрок дочитал файл.
+signal reader_closed
+
+
 ## Показать файл узла в «Блокноте» внутри трансляции. Двоичный файл — без текста, как в жизни.
 func open_file(file_path: String) -> DesktopWindow:
 	var window: DesktopWindow = null
@@ -221,6 +225,7 @@ func open_file(file_path: String) -> DesktopWindow:
 		window.ui_scale = UI_SCALE
 		window.set_minimum(Vector2(220, 140))
 		window.focus_requested.connect(func(w: DesktopWindow) -> void: w.move_to_front())
+		window.closed.connect(func(_w: DesktopWindow) -> void: reader_closed.emit())
 		_windows.add_child(window)
 		var text := TextEdit.new()
 		text.editable = false

@@ -1,7 +1,7 @@
 {
   "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
   "id": "trigger_job_todo_read",
-  "on": "file_read",
+  "on": "file_closed",
   "match": {
     "node": "node_job2_pc",
     "path": "/home/personal/todo.txt"

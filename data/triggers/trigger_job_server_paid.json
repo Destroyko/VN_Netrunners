@@ -1,7 +1,7 @@
 {
   "_note": "Мысль героя, первая подработка (docs/story/script/act1-work-rewrite.md). ",
   "id": "trigger_job_server_paid",
-  "on": "mail_read",
+  "on": "mail_closed",
   "match": {
     "mail_id": "mail_job_3_done"
   },

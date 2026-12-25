@@ -131,7 +131,7 @@ msgstr ""
 
 #: res://src/autoload/text_menus.gd:9
 #: res://src/ui/desktop/file_browser.gd:112
-#: res://src/ui/desktop/remote_windows.gd:137
+#: res://src/ui/desktop/remote_windows.gd:138
 #: res://src/ui/inventory/inventory_overlay.gd:340
 msgid "Вставить"
 msgstr ""
@@ -666,7 +666,7 @@ msgstr ""
 
 #: res://src/systems/terminal/file_commands.gd:48
 #: res://src/ui/desktop/file_table.gd:148
-#: res://src/ui/desktop/mail_app.gd:475
+#: res://src/ui/desktop/mail_app.gd:479
 msgid "%d КБ"
 msgstr ""
 
@@ -1416,7 +1416,7 @@ msgid "Файлы"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:26
-#: res://src/ui/desktop/desktop.gd:506
+#: res://src/ui/desktop/desktop.gd:509
 #: res://src/ui/phone/phone_overlay.gd:42
 msgid "Почта"
 msgstr ""
@@ -1427,7 +1427,7 @@ msgid "Банк"
 msgstr ""
 
 #: res://src/ui/desktop/desktop.gd:29
-#: res://src/ui/desktop/desktop.gd:497
+#: res://src/ui/desktop/desktop.gd:500
 #: res://src/ui/phone/phone_overlay.gd:44
 msgid "Новости"
 msgstr ""
@@ -1459,32 +1459,32 @@ msgstr ""
 msgid "Сайт группы"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:287
+#: res://src/ui/desktop/desktop.gd:290
 #: res://src/ui/inventory/item_cell.gd:58
 #: res://src/ui/inventory/system_block_menu.gd:34
 msgid "Пока недоступно"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:433
-#: res://src/ui/desktop/desktop.gd:468
-#: res://src/ui/desktop/remote_session.gd:233
+#: res://src/ui/desktop/desktop.gd:436
+#: res://src/ui/desktop/desktop.gd:471
+#: res://src/ui/desktop/remote_session.gd:238
 msgid "Блокнот - %s"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:470
-#: res://src/ui/desktop/mail_app.gd:524
+#: res://src/ui/desktop/desktop.gd:473
+#: res://src/ui/desktop/mail_app.gd:528
 msgid "Вложение: "
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:497
+#: res://src/ui/desktop/desktop.gd:500
 msgid "Новости (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:506
+#: res://src/ui/desktop/desktop.gd:509
 msgid "Почта (%d)"
 msgstr ""
 
-#: res://src/ui/desktop/desktop.gd:658
+#: res://src/ui/desktop/desktop.gd:661
 msgid "Здесь будет приложение «%s».\nВ M1 это заглушка."
 msgstr ""
 
@@ -1559,8 +1559,8 @@ msgid "Хэш собран. Пароль: %s"
 msgstr ""
 
 #: res://src/ui/desktop/file_browser.gd:108
-#: res://src/ui/desktop/mail_app.gd:479
-#: res://src/ui/desktop/mail_app.gd:491
+#: res://src/ui/desktop/mail_app.gd:483
+#: res://src/ui/desktop/mail_app.gd:495
 msgid "Открыть"
 msgstr ""
 
@@ -1601,7 +1601,7 @@ msgid "Вы действительно хотите удалить %s %s?"
 msgstr ""
 
 #: res://src/ui/desktop/file_editor.gd:50
-#: res://src/ui/desktop/mail_app.gd:498
+#: res://src/ui/desktop/mail_app.gd:502
 #: res://src/ui/desktop/pc_login.gd:59
 #: res://src/ui/inventory/item_menu.gd:60
 msgid "Сохранить"
@@ -1743,27 +1743,27 @@ msgstr ""
 msgid "Выберите письмо слева"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:484
+#: res://src/ui/desktop/mail_app.gd:488
 msgid "Добавлено в справочник"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:499
+#: res://src/ui/desktop/mail_app.gd:503
 msgid "Сохранить к себе: %s"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:505
+#: res://src/ui/desktop/mail_app.gd:509
 msgid "сохранено: "
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:516
+#: res://src/ui/desktop/mail_app.gd:520
 msgid "Кому: %s  ·  %s"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:555
+#: res://src/ui/desktop/mail_app.gd:559
 msgid "Удалить письмо"
 msgstr ""
 
-#: res://src/ui/desktop/mail_app.gd:555
+#: res://src/ui/desktop/mail_app.gd:559
 msgid "Нельзя удалить: "
 msgstr ""
 
@@ -1965,19 +1965,19 @@ msgstr ""
 msgid "Блокнот"
 msgstr ""
 
-#: res://src/ui/desktop/remote_session.gd:235
+#: res://src/ui/desktop/remote_session.gd:240
 msgid "(двоичный файл)"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:59
+#: res://src/ui/desktop/remote_windows.gd:60
 msgid "Неверный пароль"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:105
+#: res://src/ui/desktop/remote_windows.gd:106
 msgid "этот компьютер"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:192
+#: res://src/ui/desktop/remote_windows.gd:193
 msgid "Удалённый сеанс - %s"
 msgstr ""
 

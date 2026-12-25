@@ -424,10 +424,14 @@ func open(uid: String) -> void:
 	if _folder != FOLDER_INBOX:
 		_folder = FOLDER_INBOX
 		_mark_folder()
+	var again: bool = uid == _open_uid
 	_open_uid = uid
 	Mailbox.mark_read(uid)
 	var e: Dictionary = Mailbox.entry(uid)
 	var def: Dictionary = Mailbox.definition(str(e["id"]))
+	if not again:
+		_told = false
+		_reading_left = ReadingPace.seconds_for(str(def.get("body", "")))
 	_from.text = "%s  ·  %s, %s" % [Mailbox.signature_of(def), Clock.format_date(int(e["day"])), _clock(int(e["minute"]))]
 	_subject.text = str(def.get("subject", ""))
 	_body.text = str(def.get("body", ""))
@@ -561,6 +565,9 @@ func delete_open() -> bool:
 	if _open_uid.begins_with("sent:"):
 		done = Mailbox.delete_sent(int(_open_uid.get_slice(":", 1)))
 	else:
+		# Удалённого письма в ящике уже нет — сказать, что с него ушли, надо раньше.
+		if Mailbox.delete_block(_open_uid).is_empty():
+			put_away()
 		done = Mailbox.delete(_open_uid)
 	if done:
 		_open_uid = ""
@@ -585,9 +592,24 @@ func _check_hidden() -> void:
 		put_away()
 
 
+## Осталось дочитать открытое письмо, секунд; дочитал или ушёл — `_told`.
+var _reading_left: float = 0.0
+var _told: bool = true
+
+
+## Игрок остался на письме: через время чтения оно считается прочитанным до конца.
+func _process(delta: float) -> void:
+	if _told or _compose.visible or not is_visible_in_tree() or Clock.is_paused():
+		return
+	_reading_left -= delta
+	if _reading_left <= 0.0:
+		_tell_closed(_open_uid)
+
+
 func _tell_closed(uid: String) -> void:
 	var e: Dictionary = Mailbox.entry(uid)
-	if not e.is_empty():
+	if not e.is_empty() and not _told:
+		_told = true
 		EventBus.mail_closed.emit(uid, str(e["id"]))
 
 

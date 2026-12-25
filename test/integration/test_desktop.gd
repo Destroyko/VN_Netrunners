@@ -507,7 +507,7 @@ func test_saved_line_leads_to_the_file() -> void:
 	assert_eq(files.browser.item_names()[files.browser.table().selected_index()], "readme.txt")
 
 
-## «Письмо закрыто»: другое письмо, список, закрытое или свёрнутое окно. Уйти от ПК — не закрыть.
+## «Письмо дочитано»: другое письмо, список, закрытое или свёрнутое окно, встал из-за ПК. Один раз на открытие.
 func test_leaving_a_letter_is_an_event() -> void:
 	watch_signals(EventBus)
 	Mailbox.deliver("mail_job_4")
@@ -520,10 +520,55 @@ func test_leaving_a_letter_is_an_event() -> void:
 	assert_signal_emitted_with_parameters(EventBus, "mail_closed", [str(Mailbox.inbox()[1]["uid"]), "mail_job_4"])
 	desktop.hide_pc()
 	await wait_process_frames(2)
-	assert_signal_emit_count(EventBus, "mail_closed", 1, "письмо так и открыто на мониторе")
+	assert_signal_emit_count(EventBus, "mail_closed", 2, "встал из-за ПК")
 	desktop.show_pc()
 	window.close()
-	assert_signal_emit_count(EventBus, "mail_closed", 2)
+	assert_signal_emit_count(EventBus, "mail_closed", 2, "второй раз о том же письме не говорим")
+
+
+## Мысль о письме не закрывает его: ждёт времени чтения или ухода; удалил письмо — тоже ушёл.
+func test_thought_waits_until_the_letter_is_read() -> void:
+	DialogueManager.clear()
+	Mailbox.deliver("mail_job_1_done")
+	var mail: MailApp = desktop.open_app("mail").find_child("MailApp", true, false) as MailApp
+	mail.open(str(Mailbox.inbox()[0]["uid"]))
+	mail._process(4.9)
+	assert_eq(_thought(), "", "раньше пяти секунд — никогда")
+	mail._process(60.0)
+	assert_string_contains(_thought(), "Вчера сидел")
+
+
+func test_thought_survives_a_letter_closed_at_once() -> void:
+	for way: String in ["window", "delete", "leave"]:
+		GameState.reset()
+		DialogueManager.clear()
+		Mailbox.deliver("mail_job_1_done")
+		var window: DesktopWindow = desktop.open_app("mail")
+		var mail: MailApp = window.find_child("MailApp", true, false) as MailApp
+		mail.open(str(Mailbox.inbox()[0]["uid"]))
+		match way:
+			"window":
+				window.close()
+			"delete":
+				assert_true(mail.delete_open())
+			"leave":
+				desktop._finish_reading()
+		await wait_process_frames(2)
+		assert_string_contains(_thought(), "Вчера сидел", way)
+
+
+func test_file_is_finished_once_by_time_or_by_the_next_one() -> void:
+	watch_signals(EventBus)
+	var reading: FileReading = desktop.find_child("FileReading", true, false) as FileReading
+	EventBus.file_read.emit("node_job2_pc", "/home/personal/todo.txt")
+	reading._process(4.9)
+	assert_signal_emit_count(EventBus, "file_closed", 0)
+	reading._process(120.0)
+	reading.finish()
+	assert_signal_emit_count(EventBus, "file_closed", 1)
+	EventBus.file_read.emit("node_job2_pc", "/home/personal/todo.txt")
+	EventBus.file_read.emit("node_job2_pc", "/home/x.txt")
+	assert_signal_emit_count(EventBus, "file_closed", 2)
 
 
 func test_opened_bank_is_an_event() -> void:

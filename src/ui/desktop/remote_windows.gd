@@ -53,6 +53,7 @@ func open(request: Dictionary, view: TerminalView) -> bool:
 	# Трансляция — чужой экран во всё окно, без полей вокруг.
 	window.set_flush(true)
 	window.body.add_child(session)
+	session.reader_closed.connect(_desktop.finish_file)
 	_view = view
 	session.setup(_terminal, node, address, desktop_of(_terminal.net, node), func(password: String) -> String:
 		view.submit(password)

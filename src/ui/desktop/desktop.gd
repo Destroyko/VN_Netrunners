@@ -66,6 +66,7 @@ var _game_hud: Control
 var _goal_layer: Control
 var _tracker: QuestTracker
 var _thoughts: HeroThoughts
+var _file_reading: FileReading
 ## Ход копирования — над всеми окнами.
 var _progress: Control
 var _taskbar: Taskbar
@@ -247,6 +248,8 @@ func _build() -> void:
 	_thoughts.is_here = at_pc
 	_thoughts.is_busy = terminal.has_job
 	add_child(_thoughts)
+	_file_reading = FileReading.new()
+	add_child(_file_reading)
 	_area.add_child(notice)
 	_area.add_child(_toasts)
 
@@ -828,9 +831,23 @@ func _leave_if_off() -> void:
 	_leave_for_good()
 
 
+## Игрок уходит от ПК: открытое письмо и файл он дочитал, ждущие мысли — сейчас.
+func _finish_reading() -> void:
+	var mail: DesktopWindow = window_of("mail")
+	if mail != null:
+		(mail.find_child("MailApp", true, false) as MailApp).put_away()
+	_file_reading.finish()
+	_thoughts.flush()
+
+
+## Игрок закрыл «Блокнот» в трансляции.
+func finish_file() -> void:
+	_file_reading.finish()
+
+
 ## Уйти в комнату, не сохраняя стол.
 func _leave_for_good() -> void:
-	_thoughts.flush()
+	_finish_reading()
 	if _kept == self:
 		_kept = null
 	_left_pc = true
@@ -887,7 +904,7 @@ static func take_left() -> bool:
 func hide_pc() -> void:
 	if _kept != self:
 		discard_kept()
-	_thoughts.flush()
+	_finish_reading()
 	_kept = self
 	var root: Window = get_tree().root
 	visible = false

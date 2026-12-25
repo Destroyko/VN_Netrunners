@@ -38,6 +38,7 @@ func _thought(part: String) -> bool:
 func _read_all_mail() -> void:
 	for e: Dictionary in Mailbox.inbox():
 		Mailbox.mark_read(str(e["uid"]))
+		EventBus.mail_closed.emit(str(e["uid"]), str(e["id"]))
 
 
 func _start_week() -> void:
@@ -303,6 +304,7 @@ func _job_2() -> void:
 	_read_all_mail()
 	_login("203.0.113.21", "lantern58")
 	run("cat /home/personal/todo.txt")
+	EventBus.file_closed.emit("node_job2_pc", "/home/personal/todo.txt")
 	assert_true(_thought("записку про стул"))
 	run("rm /home/personal/*")
 	run("rm /home/work/*.tmp")
