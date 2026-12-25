@@ -28,9 +28,9 @@ var _seconds: float = DOOR_SECONDS
 var _clear_seconds: float = DOOR_SECONDS
 var _hold: float = 0.0
 var _action: Callable
-## Показ на чёрном до действия (часы сна): сперва — как его создать, потом — он сам.
+## Показ на чёрном до действия (бегущие часы): сперва — как его создать, потом — он сам.
 var _make_interlude: Callable
-var _interlude: SleepClock = null
+var _interlude: TimeSkip = null
 var _acting: bool = false
 
 
@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 				_phase = Phase.INTERLUDE if _make_interlude.is_valid() else Phase.HOLDING
 		Phase.INTERLUDE:
 			if _interlude == null:
-				_interlude = _make_interlude.call() as SleepClock
+				_interlude = _make_interlude.call() as TimeSkip
 				add_child(_interlude)
 			_interlude.advance(step)
 			if _interlude.is_done():

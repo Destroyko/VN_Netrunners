@@ -73,6 +73,13 @@ func _bar(node_name: String, glyph: String, color: Color) -> ProgressBar:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(icon)
 	_icons.append(icon)
+	var bar: ProgressBar = make_bar(node_name, color)
+	box.add_child(bar)
+	return bar
+
+
+## Полоска самочувствия: та же и на экране промотки времени (`TimeSkip`).
+static func make_bar(node_name: String, color: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.name = node_name
 	bar.show_percentage = false
@@ -85,7 +92,6 @@ func _bar(node_name: String, glyph: String, color: Color) -> ProgressBar:
 	var back := StyleBoxFlat.new()
 	back.bg_color = DialogueSkin.color("border")
 	bar.add_theme_stylebox_override("background", back)
-	box.add_child(bar)
 	return bar
 
 

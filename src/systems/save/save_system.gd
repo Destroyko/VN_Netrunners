@@ -93,7 +93,7 @@ static func can_save() -> bool:
 
 ## Почему сейчас нельзя сохранить ("" — можно).
 static func block_reason() -> String:
-	if Clock.is_fast_forwarding():
+	if Clock.is_fast_forwarding() or Rest.is_running():
 		return BUSY_ERROR
 	return URGENT_ERROR if QuestTimer.any_running() or GameEnding.is_running() else ""
 

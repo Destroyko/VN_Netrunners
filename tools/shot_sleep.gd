@@ -50,10 +50,10 @@ func _run() -> void:
 	_check("телефон с будильником только в обычную ночь", PhoneOverlay.is_open() == (mode == "alarm"))
 	if mode == "click":
 		await _wait(1.4)
-		_check("часы бегут, игра ещё стоит", get_tree().root.find_child("SleepClock", true, false) != null and GameState.day == 1)
+		_check("часы бегут", get_tree().root.find_child("TimeSkip", true, false) != null)
 		await _click(Vector2(640, 360))
 		await _wait(0.1)
-		_check("клик часы не пропускает", GameState.day == 1 and ScreenVeil.is_dark())
+		_check("клик часы не пропускает", ScreenVeil.is_dark())
 	while ScreenVeil.is_dark() or ScreenVeil.darkness() > 0.0:
 		await get_tree().process_frame
 	await _wait(1.5)

@@ -178,7 +178,7 @@ func _fill_chats() -> void:
 	if contacts.is_empty():
 		var empty := Label.new()
 		empty.name = "Empty"
-		empty.text = Loc.t("Сообщений нет.")
+		empty.text = Loc.t("Пусто")
 		if _bubbles:
 			empty.theme_type_variation = "DimLabel"
 			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

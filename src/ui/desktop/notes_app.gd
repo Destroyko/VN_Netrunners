@@ -207,7 +207,7 @@ func refresh() -> void:
 		if expanded:
 			for id: String in section["notes"] as Array:
 				_rows.add_child(_row(id))
-	_empty.text = Loc.t("Статей пока нет") if query.is_empty() else Loc.t("Ничего не найдено")
+	_empty.text = Loc.t("Пусто") if query.is_empty() else Loc.t("Ничего не найдено")
 	_empty.visible = _rows.get_child_count() == 0
 	_placeholder.text = Loc.t("Выберите статью слева") if _rows.get_child_count() > 0 else ""
 	_layout()

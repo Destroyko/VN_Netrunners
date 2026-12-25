@@ -386,7 +386,7 @@ func click(object_id: String) -> void:
 		"bed":
 			# Ворота: спать сразу, до будильника по умолчанию, без телефона.
 			if Gates.is_open(Gates.SLEEP_NOW):
-				SleepClock.fall_asleep(get_tree(), Rest.default_alarm(), PhoneOverlay.close)
+				TimeSkip.fall_asleep(get_tree(), Rest.default_alarm(), PhoneOverlay.close)
 				return
 			PhoneOverlay.open_alarm(PackedStringArray([Rest.MODE_SLEEP, AlarmApp.MODE_READ]))
 		"bench":

@@ -79,6 +79,7 @@ func test_no_door_sound_on_a_black_screen() -> void:
 		DialogueManager.advance()
 	assert_eq(Locations.current(), "loc_corridor")
 	assert_eq(_count("door"), before)
+	assert_eq(Needs.energy(), 20.0, "последствия — после промотки")
 
 
 func test_knock_is_heard_once() -> void:

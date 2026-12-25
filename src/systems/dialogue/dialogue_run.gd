@@ -38,6 +38,8 @@ const THOUGHT_ID: String = "hero_thought"
 const THOUGHT_NODE: String = "thought"
 const DEFAULT_EMOTION: String = "neutral"
 
+## Время и силы до промотки на узле с часами (`clock`); пусто — разговор поднят из сейва, показывать нечего.
+var skip_from: Dictionary = {}
 var id: String = ""
 var node_id: String = ""
 var _def: Dictionary = {}
@@ -288,9 +290,14 @@ func _enter(target: String) -> void:
 	_update_stage(shown)
 	if directing:
 		return
+	skip_from = {}
+	# Часы вместо подписи: сперва время, потом последствия — на экране «стало» ровно то, что осталось игроку.
+	if bool(shown.get("clock", false)):
+		skip_from = TimeSkip.now()
+		Clock.advance(int(shown.get("minutes", 0)))
 	Effects.apply_all(shown.get("effects", []) as Array)
 	# Затемнение: время идёт сразу, окно только показывает подпись на чёрном.
-	if shown.has("fade"):
+	if shown.has("fade") and not bool(shown.get("clock", false)):
 		Clock.advance(int(shown.get("minutes", 0)))
 	if shown.has("text"):
 		_journal(str(shown.get("speaker", "")), str(shown["text"]), false)

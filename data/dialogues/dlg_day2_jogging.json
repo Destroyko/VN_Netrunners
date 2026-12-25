@@ -14,10 +14,14 @@
     },
     "l02": {
       "fade": "Спустя полтора часа",
+      "clock": true,
       "minutes": 90,
       "effects": [
         {
           "move_to": "loc_corridor"
+        },
+        {
+          "set_energy": 20
         }
       ],
       "next": "l03"
@@ -26,11 +30,6 @@
       "speaker": "hero",
       "thought": true,
       "text": "Хорошо, что обратно я пешком пошёл…",
-      "effects": [
-        {
-          "set_energy": 20
-        }
-      ],
       "end": true
     }
   }

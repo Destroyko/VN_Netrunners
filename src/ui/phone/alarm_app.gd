@@ -99,14 +99,19 @@ func _rest(mode: String) -> void:
 		_refresh_labels()
 		return
 	var alarm: int = _alarm()
-	# Сон — через затемнение с часами: утро наступает в темноте. Ожидание проходит на глазах.
+	# Через затемнение с бегущими часами: утро наступает в темноте.
 	if mode == Rest.MODE_SLEEP:
-		SleepClock.fall_asleep(get_tree(), alarm, func() -> void: rested.emit(mode))
-	else:
-		if Fatigue.refusal(Fatigue.WAIT).is_empty():
-			Rest.wait_until(alarm, _sitting)
-		rested.emit(mode)
-		# Устал ещё до ожидания или посреди него — герой говорит, почему дальше не ждёт.
-		var tired: String = Fatigue.refusal(Fatigue.WAIT)
-		if not tired.is_empty() and not NeedsManager.is_pass_out_pending():
-			EventBus.hero_thought.emit(tired)
+		TimeSkip.fall_asleep(get_tree(), alarm, func() -> void: rested.emit(mode))
+		return
+	if not Fatigue.refusal(Fatigue.WAIT).is_empty():
+		_stop_waiting()
+		return
+	TimeSkip.wait(get_tree(), alarm, _sitting, _stop_waiting)
+
+
+## Дождался, прервали или ждать нет сил: тогда герой говорит, почему дальше не ждёт.
+func _stop_waiting() -> void:
+	rested.emit(Rest.MODE_WAIT)
+	var tired: String = Fatigue.refusal(Fatigue.WAIT)
+	if not tired.is_empty() and not NeedsManager.is_pass_out_pending() and not DialogueManager.is_active():
+		EventBus.hero_thought.emit(tired)

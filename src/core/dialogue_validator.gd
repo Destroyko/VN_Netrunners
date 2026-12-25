@@ -63,6 +63,8 @@ func _validate_one(id: String, dlg: Dictionary, characters: Dictionary, notes: D
 				errors.append("%s: после ввода нужен next или end" % at)
 		if node.has("fade") and int(node.get("minutes", 0)) < 0:
 			errors.append("%s: minutes у затемнения не может быть меньше нуля" % at)
+		if node.has("clock") and not (node["clock"] is bool and node.has("fade") and int(node.get("minutes", 0)) > 0):
+			errors.append("%s: clock — true или false, рядом нужны fade и minutes" % at)
 		if node.has("sound") and not GameSound.known(str(node["sound"])):
 			errors.append("%s: нет звука '%s' в data/sounds.json" % [at, node["sound"]])
 		if node.has("image"):

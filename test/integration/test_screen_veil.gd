@@ -93,57 +93,85 @@ func _click() -> void:
 	get_viewport().push_input(event)
 
 
-func _sleep_clock() -> SleepClock:
-	return get_tree().root.find_child("SleepClock", true, false) as SleepClock
+func _skip() -> TimeSkip:
+	return get_tree().root.find_child("TimeSkip", true, false) as TimeSkip
 
 
 func _until_clock() -> void:
-	while _sleep_clock() == null:
+	while _skip() == null:
 		await get_tree().process_frame
 
 
 func test_clock_runs_from_bedtime_to_wake_up() -> void:
 	Clock.set_time(1, 23 * 60)
-	var clock := SleepClock.new(9 * 60, 2.0)
+	var clock: TimeSkip = TimeSkip.of_session(Rest.sleeping(8 * 60))
 	add_child_autofree(clock)
 	assert_string_contains(clock.time_text(), "4 апреля 23:00")
-	clock.advance(1.2)
+	clock.advance(TimeSkip.APPEAR_SECONDS + TimeSkip.run_seconds(9 * 60) * 0.6)
 	assert_string_contains(clock.time_text(), "5 апреля", "после полуночи дата сменилась")
 	assert_false(clock.is_done())
-	clock.advance(1.2)
+	clock.advance(TimeSkip.run_seconds(9 * 60))
 	assert_string_contains(clock.time_text(), "08:00", "время подъёма видно до конца показа")
-	clock.advance(0.5)
+	clock.advance(1.0)
 	assert_true(clock.is_done())
+	RestSession.current.finish()
 
 
 func test_long_sleep_runs_longer_at_the_same_speed() -> void:
-	var night: float = SleepClock.run_seconds(8 * 60)
-	assert_almost_eq(SleepClock.run_seconds(16 * 60), night * 2.0, 0.001)
-	assert_lt(SleepClock.run_seconds(3 * 60), night)
-	assert_eq(SleepClock.run_seconds(5), SleepClock.seconds_of("min_run"), "короткий сон успевает прочитаться")
+	var night: float = TimeSkip.run_seconds(8 * 60)
+	assert_almost_eq(TimeSkip.run_seconds(16 * 60), night * 2.0, 0.001)
+	assert_lt(TimeSkip.run_seconds(3 * 60), night)
+	assert_eq(TimeSkip.run_seconds(5), TimeSkip.seconds_of("min_run"), "короткий сон успевает прочитаться")
 
 
-func test_game_does_not_change_while_the_clock_runs() -> void:
+## На экране настоящие минуты и настоящие силы; посреди промотки игру не сохранить.
+func test_screen_shows_what_the_hero_gets() -> void:
+	NeedsManager.always_on = true
 	Clock.set_time(1, 23 * 60)
-	SleepClock.fall_asleep(get_tree(), 8 * 60)
+	Needs.set_energy(40.0)
+	TimeSkip.fall_asleep(get_tree(), 8 * 60)
 	await _until_clock()
-	assert_eq(Clock.total_minutes(), 23 * 60, "вышел из игры посреди показа — сохранение цело")
-	assert_false(Rest.is_asleep())
 	assert_true(Clock.is_paused())
+	assert_false(SaveSystem.can_save())
+	var last: String = ""
+	while _skip() != null:
+		var now: int = GameState.minute
+		assert_string_contains(_skip().time_text(), "%02d:%02d" % [now / 60, now % 60])
+		last = _skip().energy_text()
+		await get_tree().process_frame
 	await _clear()
+	NeedsManager.always_on = false
 	assert_eq(GameState.day, 2)
+	assert_eq(last, str(roundi(Needs.energy())))
+	assert_gt(Needs.energy(), 90.0)
 	assert_false(Clock.is_paused())
-	assert_null(_sleep_clock())
+	assert_true(SaveSystem.can_save())
+
+
+func test_waiting_stops_the_clock_at_the_red_mark() -> void:
+	NeedsManager.always_on = true
+	Clock.set_time(2, 12 * 60)
+	Needs.set_energy(22.0)
+	TimeSkip.wait(get_tree(), 20 * 60, false)
+	await _until_clock()
+	var last: String = ""
+	while _skip() != null:
+		last = "%s %s" % [_skip().time_text(), _skip().energy_text()]
+		assert_false(_skip().satiety_shown(), "голода в игре ещё нет")
+		await get_tree().process_frame
+	await _clear()
+	NeedsManager.always_on = false
+	assert_lt(GameState.minute, 14 * 60)
+	assert_true(last.ends_with("%02d:%02d 20" % [GameState.minute / 60, GameState.minute % 60]), last)
 
 
 func test_click_does_not_skip_the_clock() -> void:
 	Clock.set_time(1, 23 * 60)
-	SleepClock.fall_asleep(get_tree(), 8 * 60)
+	TimeSkip.fall_asleep(get_tree(), 8 * 60)
 	await _until_clock()
 	_click()
 	await wait_process_frames(3)
-	assert_not_null(_sleep_clock(), "часы бегут дальше")
-	assert_eq(GameState.minute, 23 * 60)
+	assert_not_null(_skip(), "часы бегут дальше")
 	await _clear()
 	assert_eq(GameState.minute, 8 * 60)
 	assert_eq(GameState.day, 2)
@@ -151,7 +179,7 @@ func test_click_does_not_skip_the_clock() -> void:
 
 func test_nap_for_an_hour() -> void:
 	Clock.set_time(3, 14 * 60)
-	SleepClock.fall_asleep(get_tree(), 15 * 60)
+	TimeSkip.fall_asleep(get_tree(), 15 * 60)
 	await _clear()
 	assert_eq(GameState.day, 3)
 	assert_eq(GameState.minute, 15 * 60)

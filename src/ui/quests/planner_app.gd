@@ -41,7 +41,7 @@ func refresh() -> void:
 			_text(line)
 	var tasks: Array = Planner.tasks()
 	if tasks.is_empty() and bills.is_empty():
-		_text(Loc.t("Задач нет."))
+		_text(Loc.t("Пусто"))
 	var group: String = ""
 	for id: String in tasks:
 		if Planner.group_of(id) != group:

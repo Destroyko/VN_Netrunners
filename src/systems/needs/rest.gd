@@ -17,9 +17,6 @@ const DEFAULT_ALARM: int = 480
 ## Шаг минут в будильнике.
 const ALARM_STEP: int = 5
 
-## Ждёт сидя, на скамейке: силы тают медленно (`needs.wait_drain_mult`). Живёт только внутри `wait_until`, в сейв не попадает.
-static var _sitting: bool = false
-
 
 ## Будильник по умолчанию в окне кровати (минуты от начала суток).
 static func default_alarm() -> int:
@@ -46,27 +43,25 @@ static func minutes_until(alarm: int) -> int:
 
 
 static func sleep_until(alarm: int) -> Dictionary:
-	return pass_time(minutes_until(alarm), MODE_SLEEP)
+	return _run(sleeping(alarm))
 
 
 ## Ждать до будильника; `sitting` — на скамейке. Дошёл до красной отметки — ожидание кончается: иначе оно само
 ## довело бы героя до вырубания (разработчик, 25.12.2026). Письмо, сообщение и разговор его прерывают.
 static func wait_until(alarm: int, sitting: bool = false) -> Dictionary:
-	var minutes: int = minutes_until(alarm)
-	var called: Dictionary = {"yes": false}
-	var on_news := func(_uid: String, _id: String) -> void: called["yes"] = true
-	var on_talk := func(_id: String) -> void: called["yes"] = true
-	EventBus.mail_received.connect(on_news)
-	EventBus.message_received.connect(on_news)
-	EventBus.dialogue_started.connect(on_talk)
-	_sitting = sitting
-	var report: Dictionary = _run(MODE_WAIT, func(passed: int) -> bool:
-		return passed < minutes and not bool(called["yes"]) and Fatigue.refusal(Fatigue.WAIT).is_empty())
-	_sitting = false
-	EventBus.mail_received.disconnect(on_news)
-	EventBus.message_received.disconnect(on_news)
-	EventBus.dialogue_started.disconnect(on_talk)
-	return report
+	return _run(waiting(alarm, sitting))
+
+
+## Сон до будильника, ещё не начатый: экран промотки шагает по нему сам.
+static func sleeping(alarm: int) -> RestSession:
+	return RestSession.new(MODE_SLEEP, minutes_until(alarm))
+
+
+static func waiting(alarm: int, sitting: bool = false) -> RestSession:
+	var session := RestSession.new(MODE_WAIT, minutes_until(alarm))
+	session.sitting = sitting
+	session.careful = true
+	return session
 
 
 ## Промотать время нельзя, пока идёт разговор, отсчёт задания или открыто подключение к чужому узлу.
@@ -78,8 +73,9 @@ static func can_wait() -> bool:
 ## Вырубился: сон без будильника, пока энергия не станет полной (не дольше `rest.pass_out_max_minutes`
 ## на случай, если голод почти не даёт восстановиться). Будящие события прерывают и его.
 static func sleep_until_rested() -> Dictionary:
-	var cap: int = int(_cfg().get("pass_out_max_minutes", 1440))
-	return _run(MODE_SLEEP, func(passed: int) -> bool: return passed < cap and Needs.energy() < Needs.energy_max())
+	var session := RestSession.new(MODE_SLEEP, int(_cfg().get("pass_out_max_minutes", 1440)))
+	session.until_rested = true
+	return _run(session)
 
 
 static func is_asleep() -> bool:
@@ -87,34 +83,24 @@ static func is_asleep() -> bool:
 
 
 static func is_sitting() -> bool:
-	return _sitting
+	return is_running() and RestSession.current.sitting
+
+
+## Идёт сон или ожидание: посреди него игру не сохранить.
+static func is_running() -> bool:
+	return RestSession.current != null
 
 
 ## Промотать `minutes` сна или ожидания. Возвращает {minutes, interrupted}: сколько прошло и
 ## что разбудило ("" — будильник). Заметность ото сна не зависит: она спадает за тихие сутки (Heat).
 static func pass_time(minutes: int, mode: String) -> Dictionary:
-	return _run(mode, func(passed: int) -> bool: return passed < minutes)
+	return _run(RestSession.new(mode, minutes))
 
 
-## Общий ход сна и ожидания: по минуте, пока `go_on(прошло)` и никто не разбудил.
-static func _run(mode: String, go_on: Callable) -> Dictionary:
-	# Словарь, а не локальная строка: лямбда захватывает локальные значения копией.
-	var woke: Dictionary = {"reason": ""}
-	var on_wake := func(reason: String) -> void:
-		if str(woke["reason"]).is_empty():
-			woke["reason"] = reason if not reason.is_empty() else "?"
-	EventBus.wake_requested.connect(on_wake)
-	if mode == MODE_SLEEP:
-		GameState.set_var(VAR_ASLEEP, true)
-	var passed: int = 0
-	while go_on.call(passed) and str(woke["reason"]).is_empty():
-		Clock.advance(1)
-		passed += 1
-	EventBus.wake_requested.disconnect(on_wake)
-	GameState.set_var(VAR_ASLEEP, false)
-
-	EventBus.rested.emit(mode, passed, str(woke["reason"]))
-	return {"minutes": passed, "interrupted": str(woke["reason"])}
+static func _run(session: RestSession) -> Dictionary:
+	session.begin()
+	session.run_all()
+	return session.finish()
 
 
 ## «08:00» → 480; не время — -1.

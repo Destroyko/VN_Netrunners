@@ -294,9 +294,7 @@ func refresh() -> void:
 			_rows.add_child(_letter_row("sent:%d" % i, "mail_sent", Loc.t("Кому: ") + str(s["to"]), str(s["subject"]),
 				int(s["day"]), int(s["minute"]), false))
 	_empty.visible = _rows.get_child_count() == 0
-	_empty.text = "Писем нет
-Новые письма появятся здесь" if _folder == FOLDER_INBOX 		else "Отправленных нет
-Письма, которые вы отправите, появятся здесь"
+	_empty.text = Loc.t("Пусто")
 	_placeholder.text = Loc.t("Выберите письмо слева") if _rows.get_child_count() > 0 else ""
 	if _open_uid.is_empty() or (_folder == FOLDER_INBOX and Mailbox.entry(_open_uid).is_empty()):
 		_open_uid = ""

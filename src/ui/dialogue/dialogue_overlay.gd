@@ -84,6 +84,9 @@ var _ring_first: bool = false
 var _ring_node: String = ""
 ## Чёрный экран со строками (узел `fade`).
 var _black: DialogueBlackScreen
+## Часы на чёрном (узел с `clock`): что было до промотки; пусто — часов нет.
+var _clock_from: Dictionary = {}
+var _clock: TimeSkip = null
 ## Прежний кадр, пока экран темнеет.
 var _freeze: DialogueFreezeFrame
 ## Идёт смена кадра через чёрное; null — нет.
@@ -331,6 +334,7 @@ func _stop_crossing() -> void:
 ## Показать текущий узел: говорящий, портрет, текст (набирается заново), выборы.
 func show_node() -> void:
 	_stop_crossing()
+	_stop_clock()
 	var run: DialogueRun = DialogueManager.current
 	if run == null:
 		_set_shown(false)
@@ -351,6 +355,10 @@ func show_node() -> void:
 		if not _black.visible:
 			_freeze.hold()
 		_set_box(false)
+		if bool(node.get("clock", false)) and not run.directing and not run.skip_from.is_empty():
+			_black.show_line([""], 0, false)
+			_clock_from = run.skip_from
+			return
 		var group: Dictionary = run.black_group()
 		var lines: PackedStringArray = []
 		for line: String in group["lines"] as Array:
@@ -399,7 +407,8 @@ func proceed() -> void:
 		_answer()
 		return
 	if _black.visible:
-		if not _black.skip():
+		# Бегущие часы не пропустить, как и во сне: дальше разговор идёт сам.
+		if _clock_from.is_empty() and not _black.skip():
 			DialogueManager.advance()
 		return
 	if is_typing():
@@ -414,6 +423,7 @@ func proceed() -> void:
 
 func _process(delta: float) -> void:
 	_animate_exit(delta)
+	_run_clock(delta)
 	if _freeze.visible and (not _black.visible or _black.modulate.a >= 1.0):
 		_freeze.release()
 	_frame.ready_mark = box.visible and not is_typing() and DialogueManager.current != null \
@@ -432,8 +442,29 @@ func _process(delta: float) -> void:
 		_update_mouth()
 
 
+## Узел с часами (`clock`): экран стал чёрным — бегут часы, добежали — следующая реплика.
+func _run_clock(delta: float) -> void:
+	if _clock_from.is_empty() or _pause.is_open() or _black.modulate.a < 1.0:
+		return
+	if _clock == null:
+		_clock = TimeSkip.between(_clock_from, TimeSkip.now())
+		_black.add_child(_clock)
+	_clock.advance(minf(delta, ScreenVeil.MAX_STEP))
+	if _clock.is_done():
+		_stop_clock()
+		DialogueManager.advance()
+
+
+func _stop_clock() -> void:
+	_clock_from = {}
+	if _clock != null:
+		_clock.queue_free()
+		_clock = null
+
+
 func _set_shown(on: bool) -> void:
 	_stop_crossing()
+	_stop_clock()
 	_stop_ringing()
 	_exiting = false
 	_set_box(on)
