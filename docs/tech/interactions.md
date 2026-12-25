@@ -98,6 +98,7 @@
 | `StoryEngine` | `time_advanced` (отложенные эффекты — каждую минуту, цели «дождаться» — раз в час), `day_started`, реальные секунды кадра, `rested` | очередь событий квестов и триггеров, сроки |
 | `NewsManager` | `day_started` | лента |
 | `SaveManager` | `rested` (сон), `autosave_requested` | автосейв дня в конце кадра; `save.day` в `GameState` — какой день уже записан |
+| `SavePictures` | `game_saved` | картинка `<слот>.jpg` рядом с сейвом; в `GameState` ничего, без неё сейв цел |
 
 ### Паузы
 

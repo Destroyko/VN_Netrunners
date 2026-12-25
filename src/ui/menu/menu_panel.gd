@@ -46,22 +46,28 @@ static func attach(screen: Control, rows: VBoxContainer, backdrop: bool = true, 
 	panel._narrow = narrow
 	# До добавления в дерево: от города зависит вид самой панели.
 	if backdrop:
-		panel._city = CityBackdrop.create(city_folder(), is_city_dark())
+		panel._city = add_city(screen)
 	screen.add_child(panel)
 	screen.move_child(panel, rows.get_index())
 	if backdrop:
-		var back := ColorRect.new()
-		back.name = "Backdrop"
-		back.color = DialogueSkin.color("background")
-		back.set_anchors_preset(Control.PRESET_FULL_RECT)
-		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		screen.add_child(back)
-		screen.move_child(back, 0)
-		panel._city.name = "City"
-		panel._apply_settings()
-		back.add_child(panel._city)
 		EventBus.settings_changed.connect(panel._apply_settings)
 	return panel
+
+
+## Живой город позади всего экрана.
+static func add_city(screen: Control) -> CityBackdrop:
+	var back := ColorRect.new()
+	back.name = "Backdrop"
+	back.color = DialogueSkin.color("background")
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(back)
+	screen.move_child(back, 0)
+	var city: CityBackdrop = CityBackdrop.create(city_folder(), is_city_dark())
+	city.name = "City"
+	_animate_by_settings(city)
+	back.add_child(city)
+	return city
 
 
 ## За меню город без света. Без ночного набора показать его нечем.
@@ -104,10 +110,14 @@ func _ready() -> void:
 
 ## Выключатель анимации действует сразу, прямо на экране настроек.
 func _apply_settings() -> void:
+	_animate_by_settings(_city)
+
+
+static func _animate_by_settings(city: CityBackdrop) -> void:
 	var settings := AppSettings.new()
 	settings.load_from()
-	if _city.animated != settings.menu_animation:
-		_city.animated = settings.menu_animation
+	if city.animated != settings.menu_animation:
+		city.animated = settings.menu_animation
 
 
 func fit() -> void:

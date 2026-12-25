@@ -39,6 +39,8 @@ InventoryOverlay="*res://src/ui/inventory/inventory_overlay.gd"
 ItemNotices="*res://src/ui/hud/item_notices.gd"
 ; Значок сохранения справа внизу: только показ, событие шлёт SaveSystem.
 SaveMark="*res://src/ui/hud/save_mark.gd"
+; Картинка к каждому сохранению: слушает то же событие.
+SavePictures="*res://src/ui/saves/save_pictures.gd"
 ; Экран своего ПК при выключении, загрузке и установке системы: только показ, правила — PcPower.
 BootOverlay="*res://src/ui/boot/boot_overlay.gd"
 ; Звуки места и компьютера: только слушают, что на экране и включён ли ПК.

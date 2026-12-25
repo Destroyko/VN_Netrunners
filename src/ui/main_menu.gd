@@ -22,7 +22,7 @@ func _ready() -> void:
 
 	$Rows/NewGame.pressed.connect(_on_new_game)
 	$Rows/Load.disabled = _continue_button.disabled
-	$Rows/Load.pressed.connect(func() -> void: get_tree().change_scene_to_file(Screens.LOAD))
+	$Rows/Load.pressed.connect(func() -> void: get_tree().change_scene_to_file(Screens.SAVES))
 	$Rows/Settings.pressed.connect(_on_settings)
 	$Rows/About.pressed.connect(_on_about)
 	$Rows/Quit.pressed.connect(_on_quit)

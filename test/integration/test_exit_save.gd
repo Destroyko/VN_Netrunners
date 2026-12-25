@@ -93,14 +93,16 @@ func test_failed_save_is_shown() -> void:
 		DirAccess.make_dir_recursive_absolute(path)
 	menu.open()
 	_press("Save")
-	assert_string_contains(menu.notice_text(), "Ошибка сохранения")
+	menu.saves_screen().cell(SaveSystem.SLOT_MANUAL).pressed.emit()
+	assert_string_contains(menu.saves_screen().question_text(), "Ошибка сохранения")
 	assert_false(SaveMark.is_shown())
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	(menu.find_child("Notice", true, false) as MenuNotice)._gui_input(click)
 	await wait_seconds(MenuNotice.FADE_SECONDS + 0.2)
-	assert_eq(menu.notice_text(), "", "закрыли кликом")
+	assert_eq(menu.saves_screen().question_text(), "", "закрыли кликом")
+	menu.back()
 	_press("MainMenu")
 	assert_eq(left.size(), 0)
 	assert_string_contains(menu.notice_text(), "Ошибка сохранения")

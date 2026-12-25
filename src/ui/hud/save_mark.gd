@@ -57,7 +57,7 @@ func _ready() -> void:
 
 
 func _on_saved(slot: String) -> void:
-	var by_hand: bool = slot == SaveSystem.SLOT_MANUAL
+	var by_hand: bool = SaveSystem.is_manual(slot)
 	_label.text = Loc.t("Сохранено")
 	_label.visible = by_hand
 	_seconds = SECONDS_TEXT if by_hand else SECONDS

@@ -3,8 +3,8 @@ extends Control
 ## Меню игры поверх комнаты (Esc или кнопка «Меню»): продолжить, сохранить, загрузить, выйти в главное
 ## меню (плейтест M2, 17.11.2026: сохранение не место в «Пуске» ПК). То же меню — поверх окна диалога
 ## (Esc в разговоре, tech/dialogue-format.md). Пока меню открыто, время стоит.
-## Правил здесь нет: сохраняет и загружает `SaveSystem`. «Загрузить» и «Настройки» открывают
-## свои экраны поверх паузы.
+## Правил здесь нет: сохраняет и загружает `SaveSystem`. «Сохранить», «Загрузить» и «Настройки»
+## открывают свои экраны поверх паузы.
 
 const PAUSE_REASON: String = "menu"
 ## Слой меню в комнате: над экраном ПК (1), телефоном (40) и полоской трейса (45), под затемнением (48).
@@ -26,11 +26,11 @@ var _shade: ColorRect
 ## Панель и пункты вместе — чтобы ехали одним движением.
 var _sheet: Control
 
-## Окошко поверх меню: ошибка сохранения или вопрос перед выходом.
+## Окошко поверх меню: вопрос перед выходом.
 var _notice: MenuNotice
 var _rows: VBoxContainer
 var _panel: MenuPanel
-## Экран поверх паузы: настройки или список сохранений.
+## Экран поверх паузы: настройки или окно сохранений.
 var _over: Control
 var _over_button: String = ""
 
@@ -62,7 +62,7 @@ func _init() -> void:
 	title.text = Loc.t("Пауза")
 	box.add_child(title)
 	_button(box, "Continue", Loc.t("Продолжить"), close)
-	_button(box, "Save", Loc.t("Сохранить игру"), save)
+	_button(box, "Save", Loc.t("Сохранить игру"), open_save)
 	_button(box, "Load", Loc.t("Загрузить"), open_load)
 	_button(box, "Settings", Loc.t("Настройки"), open_settings)
 	_button(box, "MainMenu", Loc.t("Сохранить и выйти"), leave)
@@ -136,12 +136,13 @@ func _place() -> void:
 		visible = _open
 
 
-## Esc: сначала закрыть сообщение, из настроек — в паузу, из паузы — в игру.
+## Esc: сначала закрыть сообщение или вопрос, из настроек и сохранений — в паузу, из паузы — в игру.
 func back() -> void:
 	if _notice != null:
 		_notice.close()
 	elif _over != null:
-		close_over()
+		if not (_over is SavesScreen and (_over as SavesScreen).close_question()):
+			close_over()
 	else:
 		close()
 
@@ -151,15 +152,21 @@ func open_settings() -> void:
 
 
 func open_load() -> void:
-	_open_over(Screens.LOAD, "Load")
+	_open_over(Screens.SAVES, "Load")
+
+
+func open_save() -> void:
+	_open_over(Screens.SAVES, "Save", true)
 
 
 ## Экран поверх паузы: сцену не меняем, иначе игра за меню пропала бы.
-func _open_over(path: String, from: String) -> void:
+func _open_over(path: String, from: String, saving: bool = false) -> void:
 	if _over != null:
 		return
 	_over = (load(path) as PackedScene).instantiate() as Control
 	_over.set("in_game", true)
+	if saving:
+		_over.set("saving", true)
 	_over.connect("closed", close_over)
 	_over_button = from
 	add_child(_over)
@@ -172,6 +179,7 @@ func close_over() -> void:
 		return
 	_over.queue_free()
 	_over = null
+	_refresh()
 	_rows.show()
 	_panel.show()
 	if _open:
@@ -183,14 +191,6 @@ func toggle() -> void:
 		back()
 	else:
 		open()
-
-
-func save() -> void:
-	var error: String = SaveSystem.save(SaveSystem.SLOT_MANUAL)
-	_refresh()
-	# Удачу показывает значок справа внизу (`SaveMark`).
-	if not error.is_empty():
-		_show_notice(MenuNotice.tell(self, SaveSystem.result_text(error)), "Save")
 
 
 ## В главное меню. Игра сохраняется в своё место; нельзя или не вышло — сначала спросить.
@@ -228,6 +228,11 @@ func _drop_notice() -> void:
 	if _notice != null:
 		_notice.queue_free()
 		_notice = null
+
+
+## Окно сохранений поверх паузы (для тестов); null — закрыто.
+func saves_screen() -> SavesScreen:
+	return _over as SavesScreen
 
 
 ## Текст сообщения поверх меню ("" — его нет).

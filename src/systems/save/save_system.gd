@@ -2,7 +2,8 @@ class_name SaveSystem
 extends RefCounted
 ## Сохранения (docs/tech/architecture.md, «Сохранения»): сейв = сериализованный `GameState` +
 ## снимок `Rng` + версия формата. Слоты — файлы в `user://saves/`: `day_N` (утро дня N, хранятся
-## три последних), ручной и сохранение при выходе.
+## три последних), двенадцать ручных и сохранение при выходе. Рядом с сейвом — его картинка
+## (`picture_path`, делает `SavePictures`).
 ##
 ## Чистые правила без сцен; кнопки меню и стола только зовут их, автосейв — `SaveManager`.
 ##
@@ -23,7 +24,9 @@ const DAYS_KEPT: int = 3
 ## За какой день утро уже записано (в сейве). Проснулся среди ночи — утром запись обновится.
 const VAR_SAVED_DAY: String = "save.day"
 const MORNING: int = 5 * 60
+## Первая ручная ячейка: до 25.12.2026 ручное сохранение было одно, под этим именем.
 const SLOT_MANUAL: String = "manual"
+const MANUAL_SLOTS: int = 12
 ## Выход в главное меню (разработчик, 25.12.2026): своё место, ручное и утренние не затирает.
 const SLOT_EXIT: String = "exit"
 const DEFAULT_DIR: String = "user://saves"
@@ -34,6 +37,19 @@ static var dir: String = DEFAULT_DIR
 
 static func path_of(slot: String) -> String:
 	return dir.path_join("%s.json" % slot)
+
+
+static func picture_path(slot: String) -> String:
+	return dir.path_join("%s.jpg" % slot)
+
+
+## Ручная ячейка по порядку, с нуля: `manual`, `manual_2` … `manual_12`.
+static func manual_slot(index: int) -> String:
+	return SLOT_MANUAL if index == 0 else "%s_%d" % [SLOT_MANUAL, index + 1]
+
+
+static func is_manual(slot: String) -> bool:
+	return slot == SLOT_MANUAL or slot.begins_with(SLOT_MANUAL + "_")
 
 
 static func slot_of_day(day: int) -> String:
@@ -129,6 +145,8 @@ static func save(slot: String) -> String:
 	var moved: int = DirAccess.rename_absolute(tmp, path_of(slot))
 	if moved != OK:
 		return Loc.t("не удалось сохранить сейв (%d)") % moved
+	# Картинка прежнего сейва новому не подходит; новую сделают по сигналу.
+	_delete_picture(slot)
 	EventBus.game_saved.emit(slot)
 	return ""
 
@@ -176,7 +194,8 @@ static func apply(data: Dictionary, slot: String) -> void:
 	EventBus.game_loaded.emit(slot)
 
 
-## Сейвы, новые сверху: [{slot, meta}]. Битые пропускаются.
+## Сейвы, новые сверху: [{slot, meta}]. Битые пропускаются. Место (`location`) берётся из состояния: оно
+## есть и в старых сейвах.
 static func list() -> Array:
 	var found: Array = []
 	if not DirAccess.dir_exists_absolute(dir):
@@ -187,7 +206,12 @@ static func list() -> Array:
 		var slot: String = name.get_basename()
 		var got: Dictionary = read(slot)
 		if bool(got["ok"]):
-			found.append({"slot": slot, "meta": (got["data"] as Dictionary).get("meta", {})})
+			var data: Dictionary = got["data"] as Dictionary
+			var meta: Dictionary = data["meta"] as Dictionary if data.get("meta") is Dictionary else {}
+			var vars: Dictionary = (data["state"] as Dictionary).get("vars", {}) as Dictionary
+			var place: String = str(vars.get(Locations.VAR_LOCATION, ""))
+			meta["location"] = place if Locations.all().has(place) else Locations.home()
+			found.append({"slot": slot, "meta": meta})
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var at: int = int((a["meta"] as Dictionary).get("saved_at", 0))
 		var other: int = int((b["meta"] as Dictionary).get("saved_at", 0))
@@ -205,3 +229,9 @@ static func latest() -> String:
 static func delete(slot: String) -> void:
 	if exists(slot):
 		DirAccess.remove_absolute(path_of(slot))
+	_delete_picture(slot)
+
+
+static func _delete_picture(slot: String) -> void:
+	if FileAccess.file_exists(picture_path(slot)):
+		DirAccess.remove_absolute(picture_path(slot))

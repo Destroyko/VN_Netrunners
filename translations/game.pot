@@ -103,7 +103,7 @@ msgstr ""
 
 #: res://src/autoload/clock.gd:307
 #: res://src/systems/filesystem/logbook.gd:237
-#: res://src/ui/load_screen.gd:33
+#: res://src/ui/saves/saves_screen.gd:194
 msgid "День %d, %02d:%02d"
 msgstr ""
 
@@ -115,7 +115,7 @@ msgstr ""
 msgid "не нашёл файл диалога %s"
 msgstr ""
 
-#: res://src/autoload/needs_manager.gd:40
+#: res://src/autoload/needs_manager.gd:47
 msgid "вырубился"
 msgstr ""
 
@@ -132,7 +132,7 @@ msgstr ""
 #: res://src/autoload/text_menus.gd:9
 #: res://src/ui/desktop/attach_zone.gd:138
 #: res://src/ui/desktop/file_browser.gd:112
-#: res://src/ui/desktop/remote_windows.gd:138
+#: res://src/ui/desktop/remote_windows.gd:153
 #: res://src/ui/inventory/inventory_overlay.gd:340
 msgid "Вставить"
 msgstr ""
@@ -169,7 +169,7 @@ msgstr ""
 msgid "Сразу"
 msgstr ""
 
-#: res://src/core/effects.gd:124
+#: res://src/core/effects.gd:125
 msgid "Перевод"
 msgstr ""
 
@@ -497,46 +497,46 @@ msgstr ""
 msgid "прочитано %d %%"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:22
+#: res://src/systems/room/inventory.gd:23
 #: res://src/ui/hud/hud_icons.gd:16
 #: res://src/ui/inventory/inventory_overlay.gd:147
 msgid "Инвентарь"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:22
+#: res://src/systems/room/inventory.gd:23
 #: res://data/locations/loc_room.json
 msgid "Стеллаж"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:22
+#: res://src/systems/room/inventory.gd:23
 #: res://data/locations/loc_kitchen.json
 #: res://data/locations/loc_kitchen.json
 #: res://data/locations/loc_kitchen.json
 msgid "Холодильник"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:22
+#: res://src/systems/room/inventory.gd:23
 #: res://data/locations/loc_room_desk.json
 msgid "Системный блок"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:33
+#: res://src/systems/room/inventory.gd:34
 msgid "заполнен"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:34
+#: res://src/systems/room/inventory.gd:35
 msgid "сюда это не положить"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:35
+#: res://src/systems/room/inventory.gd:36
 msgid "квестовый предмет"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:79
+#: res://src/systems/room/inventory.gd:80
 msgid "Сытость +%d"
 msgstr ""
 
-#: res://src/systems/room/inventory.gd:81
+#: res://src/systems/room/inventory.gd:82
 msgid "Энергия +%d"
 msgstr ""
 
@@ -598,47 +598,47 @@ msgstr ""
 msgid "нет миграции с версии %d"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:73
+#: res://src/systems/save/save_system.gd:89
 msgid "идёт программа"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:76
+#: res://src/systems/save/save_system.gd:92
 msgid "идёт отсчёт"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:78
+#: res://src/systems/save/save_system.gd:94
 msgid "Сейчас сохранение недоступно"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:84
+#: res://src/systems/save/save_system.gd:100
 msgid "Игра сохранена."
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:87
+#: res://src/systems/save/save_system.gd:103
 msgid "Ошибка сохранения: "
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:107
+#: res://src/systems/save/save_system.gd:124
 msgid "не удалось создать каталог сейвов (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:123
+#: res://src/systems/save/save_system.gd:140
 msgid "не удалось записать сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:130
+#: res://src/systems/save/save_system.gd:147
 msgid "не удалось сохранить сейв (%d)"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:142
+#: res://src/systems/save/save_system.gd:161
 msgid "сейва нет"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:146
+#: res://src/systems/save/save_system.gd:165
 msgid "сейв повреждён"
 msgstr ""
 
-#: res://src/systems/save/save_system.gd:149
+#: res://src/systems/save/save_system.gd:168
 msgid "в сейве нет состояния игры"
 msgstr ""
 
@@ -1368,6 +1368,7 @@ msgstr ""
 #: res://src/ui/desktop/mail_compose.gd:91
 #: res://src/ui/inventory/item_menu.gd:61
 #: res://src/ui/reading/reading_overlay.gd:106
+#: res://src/ui/saves/saves_screen.gd:225
 msgid "Отмена"
 msgstr ""
 
@@ -1618,6 +1619,7 @@ msgstr ""
 #: res://src/ui/desktop/mail_app.gd:502
 #: res://src/ui/desktop/pc_login.gd:59
 #: res://src/ui/inventory/item_menu.gd:60
+#: res://src/ui/saves/saves_screen.gd:84
 msgid "Сохранить"
 msgstr ""
 
@@ -1673,6 +1675,7 @@ msgid "Дерево папок"
 msgstr ""
 
 #: res://src/ui/desktop/file_toolbar.gd:28
+#: res://src/ui/saves/saves_screen.gd:96
 msgid "Назад"
 msgstr ""
 
@@ -1749,6 +1752,7 @@ msgstr ""
 #: res://src/ui/desktop/notes_app.gd:210
 #: res://src/ui/inventory/usb_panel.gd:51
 #: res://src/ui/phone/messages_app.gd:181
+#: res://src/ui/saves/saves_screen.gd:186
 msgid "Пусто"
 msgstr ""
 
@@ -1978,15 +1982,15 @@ msgstr ""
 msgid "(двоичный файл)"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:60
+#: res://src/ui/desktop/remote_windows.gd:62
 msgid "Неверный пароль"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:106
+#: res://src/ui/desktop/remote_windows.gd:124
 msgid "этот компьютер"
 msgstr ""
 
-#: res://src/ui/desktop/remote_windows.gd:193
+#: res://src/ui/desktop/remote_windows.gd:208
 msgid "Удалённый сеанс - %s"
 msgstr ""
 
@@ -2306,14 +2310,6 @@ msgstr ""
 msgid "Детали"
 msgstr ""
 
-#: res://src/ui/load_screen.gd:35
-msgid "При выходе: %s"
-msgstr ""
-
-#: res://src/ui/load_screen.gd:36
-msgid "Своё сохранение: %s"
-msgstr ""
-
 #: res://src/ui/location/location_view.gd:356
 msgid "Компьютер выключен."
 msgstr ""
@@ -2392,6 +2388,7 @@ msgid "Сохранить игру"
 msgstr ""
 
 #: res://src/ui/pause_menu.gd:66
+#: res://src/ui/saves/saves_screen.gd:84
 msgid "Загрузить"
 msgstr ""
 
@@ -2545,6 +2542,31 @@ msgstr ""
 msgid "Пока хватит. «%s», прочитано %d %%."
 msgstr ""
 
+#: res://src/ui/saves/saves_screen.gd:89
+msgid "Ручные"
+msgstr ""
+
+#: res://src/ui/saves/saves_screen.gd:90
+#: res://src/ui/settings_screen.gd:233
+msgid "Авто"
+msgstr ""
+
+#: res://src/ui/saves/saves_screen.gd:158
+msgid "При выходе из игры"
+msgstr ""
+
+#: res://src/ui/saves/saves_screen.gd:186
+msgid "Повреждено"
+msgstr ""
+
+#: res://src/ui/saves/saves_screen.gd:221
+msgid "Перезаписать сохранение?"
+msgstr ""
+
+#: res://src/ui/saves/saves_screen.gd:225
+msgid "Перезаписать"
+msgstr ""
+
 #: res://src/ui/settings_screen.gd:16
 msgid "Громкость музыки"
 msgstr ""
@@ -2575,10 +2597,6 @@ msgstr ""
 
 #: res://src/ui/settings_screen.gd:205
 msgid "По размеру окна"
-msgstr ""
-
-#: res://src/ui/settings_screen.gd:233
-msgid "Авто"
 msgstr ""
 
 #: res://src/ui/trace/trace_overlay.gd:101

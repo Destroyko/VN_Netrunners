@@ -176,6 +176,7 @@
 				"integration/test_room_hud",
 				"integration/test_scene_card",
 				"integration/test_screen_veil",
+				"integration/test_saves_screen",
 				"integration/test_exit_save",
 				"integration/test_screens",
 				"integration/test_ui_sound"

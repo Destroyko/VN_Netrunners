@@ -57,13 +57,22 @@ static func time_of_day(minute_of_day: int) -> String:
 ## `talking` — персонаж, с которым идёт разговор: он стоит спрайтом, поэтому в кадре его нет (`empty`).
 static func background_image(id: String, minute_of_day: int, pc_on: bool = false, talking: String = "") -> String:
 	var background: Dictionary = def_of(id).get("background", {}) as Dictionary
-	var time: String = time_of_day(minute_of_day)
-	var aliases: Dictionary = _balance().get("background_alias", {}) as Dictionary
 	var frame: Dictionary = CharacterSchedule.frame_in(id)
 	var image: String = str(frame.get("image", background.get("image", "")))
 	if not talking.is_empty() and str(frame.get("character", "")) == talking:
 		image = str(frame.get("empty", image))
-	image = image.replace("{pc}", "on" if pc_on else "off")
+	return _at_time(image, minute_of_day, pc_on)
+
+
+## Место само по себе: без персонажей и с выключенным ПК, что бы сейчас ни шло в игре (окно сохранений).
+static func empty_background(id: String, minute_of_day: int) -> String:
+	return _at_time(str((def_of(id).get("background", {}) as Dictionary).get("image", "")), minute_of_day, false)
+
+
+static func _at_time(template: String, minute_of_day: int, pc_on: bool) -> String:
+	var time: String = time_of_day(minute_of_day)
+	var aliases: Dictionary = _balance().get("background_alias", {}) as Dictionary
+	var image: String = template.replace("{pc}", "on" if pc_on else "off")
 	var exact: String = image.replace("{time}", time)
 	if not aliases.has(time) or ResourceLoader.exists(exact):
 		return exact

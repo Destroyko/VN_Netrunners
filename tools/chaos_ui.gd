@@ -7,7 +7,7 @@ const KEYS: Array = [KEY_ESCAPE, KEY_ESCAPE, KEY_Q, KEY_J, KEY_H, KEY_I, KEY_ENT
 const LINES: Array = ["ls", "cd /home/work", "cat readme.txt", "rm *", "rm /home/work/*", "y", "n", "dc", "reboot", "help",
 	"nodes", "history", "clear", "get *", "put /home/readme.txt", "mv *.txt /home/x", "cp * /home/y", "edit readme.txt",
 	"rm /sys/theme.sys", "", "1234", "Макс", "qwerty", "../..", "connect 198.51.100.77", "pwd", "mkdir /home/a"]
-const SCREENS: Array = [Screens.ROOM, Screens.DESKTOP, Screens.MAIN_MENU, Screens.SETTINGS, Screens.LOAD, Screens.ABOUT]
+const SCREENS: Array = [Screens.ROOM, Screens.DESKTOP, Screens.MAIN_MENU, Screens.SETTINGS, Screens.SAVES, Screens.ABOUT]
 ## Столько кадров подряд темно или часы стоят без причины — зависло.
 const STUCK_FRAMES: int = 1500
 

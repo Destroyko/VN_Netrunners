@@ -117,27 +117,6 @@ func test_continue_is_disabled_until_saves_exist() -> void:
 	SaveSystem.dir = SaveSystem.DEFAULT_DIR
 
 
-func test_load_screen_lists_days_and_own_save() -> void:
-	SaveSystem.dir = "user://test_saves_menu"
-	GameState.reset()
-	for day: int in [2, 3, 4, 5]:
-		Clock.set_time(day, 8 * 60)
-		SaveSystem.save_day()
-	Clock.set_time(5, 21 * 60 + 5)
-	SaveSystem.save(SaveSystem.SLOT_MANUAL)
-	Clock.set_time(5, 22 * 60 + 10)
-	SaveSystem.save(SaveSystem.SLOT_EXIT)
-	var screen: Node = _open(Screens.LOAD)
-	var texts: Array = screen.get_node("Rows").get_children().filter(func(n: Node) -> bool:
-		return str(n.name).begins_with("Save_")).map(func(n: Node) -> String: return (n as Button).text)
-	assert_eq(texts.size(), 5, "три дня, ручное и при выходе")
-	for text: String in ["День 3, 08:00", "День 4, 08:00", "День 5, 08:00", "Своё сохранение: День 5, 21:05", "При выходе: День 5, 22:10"]:
-		assert_has(texts, text)
-	for save: Dictionary in SaveSystem.list():
-		SaveSystem.delete(str(save["slot"]))
-	SaveSystem.dir = SaveSystem.DEFAULT_DIR
-
-
 func test_new_game_lists_four_difficulties() -> void:
 	var screen: Node = _open(Screens.NEW_GAME)
 	var levels: VBoxContainer = screen.get_node("Rows/Levels") as VBoxContainer
@@ -497,7 +476,9 @@ func test_room_pause_menu_saves_and_stops_time() -> void:
 	var load_button: Button = menu.find_child("Load", true, false) as Button
 	assert_true(load_button.disabled, "загружать нечего")
 	(menu.find_child("Save", true, false) as Button).emit_signal("pressed")
-	assert_eq(menu.notice_text(), "", "удачу показывает значок")
+	menu.saves_screen().cell(SaveSystem.SLOT_MANUAL).pressed.emit()
+	assert_eq(menu.saves_screen().question_text(), "", "удачу показывает значок")
+	menu.back()
 	assert_eq(SaveMark.caption(), "Сохранено")
 	assert_true(SaveSystem.exists(SaveSystem.SLOT_MANUAL))
 	assert_false(load_button.disabled, "есть что загрузить")

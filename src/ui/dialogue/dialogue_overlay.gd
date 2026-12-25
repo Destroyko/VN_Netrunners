@@ -1071,6 +1071,15 @@ func sprite_path() -> String:
 	return _sprite.texture.resource_path if _sprite.visible and _sprite.texture != null else ""
 
 
+## Собеседник в кадре для картинки сохранения: {texture, rect — доли экрана, tone}; пусто — никого.
+func sprite_for_save() -> Dictionary:
+	if not _sprite.visible or _rest_texture == null:
+		return {}
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var rect: Rect2 = _sprite_rect(_rest_texture)
+	return {"texture": _rest_texture, "rect": Rect2(rect.position / view, rect.size / view), "tone": _sprite.modulate}
+
+
 func blur_visible() -> bool:
 	return _backdrop.is_blurred()
 

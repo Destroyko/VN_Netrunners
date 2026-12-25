@@ -32,7 +32,7 @@ func _run() -> void:
 		SaveSystem.save_day()
 	Clock.set_time(5, 21 * 60)
 	SaveSystem.save(SaveSystem.SLOT_MANUAL)
-	for screen: Array in [[Screens.MAIN_MENU, "main_menu"], [Screens.LOAD, "load"], ["res://src/ui/settings_screen.tscn", "settings"], ["res://src/ui/new_game.tscn", "new_game"], [Screens.ABOUT, "about"]]:
+	for screen: Array in [[Screens.MAIN_MENU, "main_menu"], [Screens.SAVES, "load"], ["res://src/ui/settings_screen.tscn", "settings"], ["res://src/ui/new_game.tscn", "new_game"], [Screens.ABOUT, "about"]]:
 		get_tree().change_scene_to_file(str(screen[0]))
 		await _wait(0.4)
 		await _shot(str(screen[1]))

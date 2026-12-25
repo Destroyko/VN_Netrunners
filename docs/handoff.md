@@ -28,7 +28,7 @@
   сюжета добавляй в `STAGES` нужного файла.
 - **Хакерская ОС** (шаг 8) начинается с панели виджетов (`tech/desktop-layout.md`).
 
-Проход сцен мышью со снимками: `tools/shot_story.tscn` (`-- day2`, `-- visit`, `-- arrival`), `shot_jobs.tscn`, `shot_hud.tscn`,
+Проход сцен мышью со снимками: `tools/shot_story.tscn` (`-- day2`, `-- visit`, `-- arrival`), `shot_jobs.tscn`, `shot_hud.tscn`, `shot_saves.tscn`,
 `shot_inventory.tscn`, `shot_sleep.tscn`, `shot_dialogue.tscn`.
 
 ## Сюжет
