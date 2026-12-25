@@ -5,7 +5,7 @@ extends VBoxContainer
 ## свёрнуто или не в фокусе; держатся несколько секунд; клик открывает чат.
 ##
 ## Сообщение — то же светлое облачко с хвостиком, что и вне ПК (`BubbleShape`), но с текстом: читать его тут же.
-## Облачко одно: пришло несколько — показываются по очереди, каждому время на чтение.
+## Видно до трёх сразу, новое встаёт снизу. Уходит всегда верхнее; четвёртое ждёт, пока верхнее прочитают.
 ##
 ## Правил здесь нет: что пришло — `Messenger`, открыто ли окно — спрашивает стол (`is_reading`).
 
@@ -15,7 +15,7 @@ signal chat_requested(contact: String)
 ## Сколько секунд держится уведомление (разработчик: 5–10).
 const SECONDS: float = 7.0
 const WIDTH: float = 300.0
-## Сколько видно сообщение, если за ним ждёт следующее, с. Длинное держится, пока его читают.
+## Сколько видно верхнее, если места ждёт следующее, с. Длинное держится, пока его читают.
 const NEXT_SECONDS: float = 3.5
 ## Больше — старые уходят: стопка не закрывает стол.
 const MAX_SHOWN: int = 3
@@ -24,11 +24,12 @@ const MAX_SHOWN: int = 3
 var is_reading: Callable
 var theme_id: String = ""
 
-## Сообщения, которые ещё не показали: {contact, title, text}.
+## Уведомления, которым не хватило места: {panel, kind}.
 var _waiting: Array[Dictionary] = []
-var _bubble: PanelContainer
-## Сколько секунд видно нынешнее облачко.
-var _shown_for: float = 0.0
+## Сколько секунд видно каждое уведомление на экране.
+var _ages: Dictionary = {}
+## Сколько секунд верхнее стоит верхним: пришли вместе — уходят по одному, а не разом.
+var _on_top: float = 0.0
 
 
 func _init() -> void:
@@ -47,12 +48,14 @@ func _ready() -> void:
 
 ## Системное уведомление (фоновая задача закончилась). Клик просто убирает его.
 func on_system(title: String, text: String) -> void:
-	add_child(_system(title, text))
-	while get_child_count() > MAX_SHOWN:
-		var oldest: Node = get_child(0)
-		remove_child(oldest)
-		oldest.queue_free()
-	_report("system")
+	_push(_system(title, text), "system")
+
+
+func _notification(what: int) -> void:
+	# Ждущие в дерево не попали: вместе со столом их никто не освободит.
+	if what == NOTIFICATION_PREDELETE:
+		for next: Dictionary in _waiting:
+			(next["panel"] as Node).free()
 
 
 func on_message(uid: String) -> void:
@@ -62,37 +65,51 @@ func on_message(uid: String) -> void:
 	if entry.is_empty():
 		return
 	var contact: String = Messenger.contact_of(entry)
-	_waiting.append({"contact": contact, "title": MessagesApp.name_of(contact), "text": Messenger.text_of(entry)})
-	if _bubble == null:
-		_show_next()
+	_push(_message(contact, MessagesApp.name_of(contact), Messenger.text_of(entry)), "message")
+
+
+func _push(panel: PanelContainer, kind: String) -> void:
+	_waiting.append({"panel": panel, "kind": kind})
+	_fill()
+
+
+## Показать ждущие, пока есть место.
+func _fill() -> void:
+	while _ages.size() < MAX_SHOWN and not _waiting.is_empty():
+		var next: Dictionary = _waiting.pop_front() as Dictionary
+		var panel: PanelContainer = next["panel"] as PanelContainer
+		add_child(panel)
+		_ages[panel] = 0.0
+		_report(str(next["kind"]))
 
 
 func _process(delta: float) -> void:
-	if _bubble == null:
+	if _ages.is_empty():
 		return
-	_shown_for += delta
-	var text: String = (_bubble.find_child("Text", true, false) as Label).text
-	if _shown_for >= (SECONDS if _waiting.is_empty() else minf(SECONDS, _reading_seconds(text))):
-		_show_next()
+	for panel: Variant in _ages.keys():
+		_ages[panel] = float(_ages[panel]) + delta
+	_on_top += delta
+	var top: PanelContainer = get_child(0) as PanelContainer
+	var age: float = float(_ages[top])
+	var text: String = (top.find_child("Text", true, false) as Label).text
+	if (age >= SECONDS and _on_top >= NEXT_SECONDS) or (not _waiting.is_empty() and _on_top >= minf(SECONDS, _reading_seconds(text))):
+		_drop(top)
 
 
 static func _reading_seconds(text: String) -> float:
 	return maxf(NEXT_SECONDS, ReadingPace.by_length(text))
 
 
-## Убрать нынешнее облачко и показать следующее из ждущих.
-func _show_next() -> void:
-	if _bubble != null:
-		remove_child(_bubble)
-		_bubble.queue_free()
-		_bubble = null
-	if _waiting.is_empty():
+## Убрать уведомление; на освободившееся место встаёт ждущее.
+func _drop(panel: PanelContainer) -> void:
+	if not _ages.has(panel):
 		return
-	var next: Dictionary = _waiting.pop_front() as Dictionary
-	_bubble = _message(str(next["contact"]), str(next["title"]), str(next["text"]))
-	add_child(_bubble)
-	_shown_for = 0.0
-	_report("message")
+	if get_child(0) == panel:
+		_on_top = 0.0
+	_ages.erase(panel)
+	remove_child(panel)
+	panel.queue_free()
+	_fill()
 
 
 ## Стол на мониторе в комнате уведомление рисует, но герою о нём говорит телефон: иначе сообщение в открытом на
@@ -104,8 +121,11 @@ func _report(kind: String) -> void:
 
 ## Убрать все уведомления (игрок открыл мессенджер).
 func clear() -> void:
+	for next: Dictionary in _waiting:
+		(next["panel"] as Node).queue_free()
 	_waiting.clear()
-	_bubble = null
+	_ages.clear()
+	_on_top = 0.0
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -203,15 +223,7 @@ func _system(title: String, text: String) -> PanelContainer:
 	panel.gui_input.connect(func(event: InputEvent) -> void:
 		if _is_click(event):
 			UiSound.click(panel)
-			panel.queue_free())
-	# Уходит сам через несколько секунд. Таймер — ребёнок панели: исчезает вместе с ней и не
-	# срабатывает на уже убранной.
-	var timer := Timer.new()
-	timer.one_shot = true
-	timer.wait_time = SECONDS
-	timer.autostart = true
-	timer.timeout.connect(panel.queue_free)
-	panel.add_child(timer)
+			_drop(panel))
 	return panel
 
 

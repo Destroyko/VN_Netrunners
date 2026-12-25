@@ -230,7 +230,7 @@ func test_mail_banner_only_tells() -> void:
 	assert_eq(banner.body_text(), "+", "конверт с плюсом, без слов")
 	assert_true((banner.find_child("Envelope", true, false) as Control).visible, "с конвертом")
 	Messenger.deliver("msg_test")
-	assert_false((banner.find_child("Envelope", true, false) as Control).visible, "у сообщения конверта нет")
+	assert_false((PhoneOverlay.banner().find_child("Envelope", true, false) as Control).visible, "у сообщения конверта нет")
 	Mailbox.deliver("mail_job_1")
 	banner.mail_requested.emit()
 	assert_false(PhoneOverlay.is_open(), "письмо ждёт за ПК, телефон не выезжает")
@@ -246,6 +246,25 @@ func test_banner_waits_for_the_dialogue_to_end() -> void:
 		DialogueManager.advance()
 	assert_true(PhoneOverlay.banner().visible)
 	PhoneOverlay.banner().dismiss()
+
+
+## До трёх уведомлений стопкой: новое снизу, прежние над ним, лишнее верхнее уходит.
+func test_banners_pile_up_to_three() -> void:
+	for i: int in 2:
+		Messenger.deliver("msg_test")
+	Mailbox.deliver("mail_job_1")
+	assert_eq(PhoneOverlay.banner_count(), 3)
+	assert_eq(PhoneOverlay.banner().body_text(), "+", "последнее снизу")
+	await wait_process_frames(2)
+	var shown: Array[PhoneBanner] = PhoneOverlay._banners
+	for i: int in 2:
+		assert_lt(shown[i].get_global_rect().end.y, shown[i + 1].get_global_rect().position.y, "не налезают")
+	Messenger.deliver("msg_test")
+	assert_eq(PhoneOverlay.banner_count(), 3)
+	assert_eq(PhoneOverlay.banner().contact(), "roommate")
+	PhoneOverlay.banner().chat_requested.emit("roommate")
+	assert_eq(PhoneOverlay.banner_count(), 0, "открыл чат — стопки нет")
+	PhoneOverlay.close()
 
 
 func test_no_banner_while_reading_messages() -> void:

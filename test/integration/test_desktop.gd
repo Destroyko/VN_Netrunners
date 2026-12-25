@@ -784,23 +784,38 @@ func test_toast_when_messenger_is_closed() -> void:
 	assert_eq(Messenger.unread_count(), 0, "чат прочитан")
 
 
-## Два сообщения подряд: видно одно, второе — когда первое прочитано.
-func test_messages_pop_up_one_by_one() -> void:
-	var toasts: MessageToasts = desktop.toasts()
+## Облачко выше любого окна, и открытого после него тоже.
+func test_toast_lies_above_windows() -> void:
 	Messenger.deliver("msg_job6_warn")
-	Messenger.deliver("msg_job6_warn_who")
-	var shown := func() -> String: return (toasts.get_child(0).find_child("Text", true, false) as Label).text
-	assert_eq(toasts.count(), 1)
-	assert_string_contains(str(shown.call()), "срочно")
+	desktop.open_app("mail").toggle_maximize()
+	var toasts: MessageToasts = desktop.toasts()
+	assert_gt(toasts.get_index(), desktop.window_of("mail").get_parent().get_index())
+	assert_eq(toasts.get_parent(), desktop.window_of("mail").get_parent().get_parent())
+
+
+## Несколько сообщений подряд: видно до трёх, новое снизу, уходит верхнее (разработчик, 25.12.2026).
+func test_messages_pile_up_to_three() -> void:
+	var toasts: MessageToasts = desktop.toasts()
+	var texts := func() -> Array:
+		return toasts.get_children().map(func(one: Node) -> String: return (one.find_child("Text", true, false) as Label).text)
+	for i: int in 3:
+		toasts.on_system("Готово", "файл %d" % i)
+	assert_eq(texts.call(), ["файл 0", "файл 1", "файл 2"])
+	toasts.on_system("Готово", "файл 3")
+	toasts.on_system("Готово", "файл 4")
+	assert_eq(toasts.count(), 3, "четвёртое ждёт")
 	toasts._process(MessageToasts.NEXT_SECONDS - 0.1)
-	assert_string_contains(str(shown.call()), "срочно", "ещё читает")
+	assert_eq(texts.call(), ["файл 0", "файл 1", "файл 2"], "верхнее ещё читают")
 	toasts._process(0.2)
-	assert_eq(toasts.count(), 1)
-	assert_string_contains(str(shown.call()), "это")
-	toasts._process(MessageToasts.NEXT_SECONDS + 0.1)
-	assert_eq(toasts.count(), 1, "последнее держится дольше")
-	toasts._process(MessageToasts.SECONDS)
-	assert_eq(toasts.count(), 0)
+	assert_eq(texts.call(), ["файл 1", "файл 2", "файл 3"])
+	toasts._process(0.2)
+	assert_eq(toasts.count(), 3)
+	assert_eq(texts.call()[0], "файл 1", "следующее не уходит следом сразу")
+	toasts.click(1)
+	assert_eq(texts.call(), ["файл 1", "файл 3", "файл 4"], "клик убрал своё")
+	for i: int in 3:
+		toasts._process(MessageToasts.SECONDS)
+		assert_eq(toasts.count(), 2 - i, "дальше уходят по одному")
 
 
 func test_finished_decryption_shows_a_toast_and_console_lines() -> void:
@@ -1068,24 +1083,26 @@ func test_goal_line_never_moves() -> void:
 		assert_eq(tracker.get_global_rect(), usual)
 
 
-## Отсчёт виден поверх окон, стоит на месте и не забирает клики.
-func test_countdown_is_above_windows_and_lets_clicks_through() -> void:
+## Срочная цель остаётся вверху справа и ложится поверх окон, потом снова под ними (25.12.2026).
+func test_urgent_goal_rises_above_windows_in_place() -> void:
 	await _real_screen()
-	var countdown: QuestTracker = desktop.find_child("Countdown", true, false) as QuestTracker
-	var tracker: QuestTracker = desktop.find_child("QuestTracker", true, false) as QuestTracker
 	Effects.apply({"unlock_quest": "side_first_job"})
-	assert_true(tracker.visible)
-	assert_false(countdown.visible, "отсчёта нет")
-	tracker._urgent = true
-	countdown._urgent = true
-	countdown._time.visible = true
-	countdown._goal.text = "Первая\nВторая"
+	var tracker: QuestTracker = desktop.find_child("QuestTracker", true, false) as QuestTracker
+	var windows: Control = desktop.open_app("mail").get_parent() as Control
 	await wait_process_frames(2)
-	assert_true(countdown.visible)
-	assert_false(tracker.visible, "одна цель — одна строка")
-	assert_eq(countdown.mouse_filter, Control.MOUSE_FILTER_IGNORE)
-	assert_gt(countdown.get_parent().get_index(), desktop._windows.get_index())
-	assert_true(Rect2(Vector2.ZERO, desktop.windows_area()).encloses(countdown.get_rect()), "целиком над панелью задач")
+	var usual: Rect2 = tracker.get_global_rect()
+	assert_lt(tracker.get_parent().get_index(), windows.get_index())
+	tracker._set_urgent(true)
+	await wait_process_frames(2)
+	assert_gt(tracker.get_parent().get_index(), windows.get_index())
+	assert_lt(tracker.get_parent().get_index(), desktop.toasts().get_index(), "облачка ещё выше")
+	assert_eq(tracker.get_global_rect().position.y, usual.position.y, "на том же месте")
+	assert_eq(tracker.get_global_rect().end.x, usual.end.x)
+	tracker._set_urgent(false)
+	assert_lt(tracker.get_parent().get_index(), windows.get_index())
+	tracker._set_urgent(true)
+	tracker._set_urgent(false)
+	assert_eq(tracker.get_parent().get_index(), windows.get_index() - 1)
 
 
 func test_new_window_goes_beside_the_kept_place() -> void:

@@ -12,6 +12,8 @@ extends PanelContainer
 ## вырубания): такие узлы входят в группу `COVER_GROUP`. Правил здесь нет: что показать, решает `Planner`.
 
 signal open_requested
+## Цель стала срочной или перестала ею быть: на столе ПК срочная лежит поверх окон.
+signal urgency_changed(urgent: bool)
 
 const MAX_WIDTH: float = 320.0
 const TITLE_FONT_SIZE: int = 12
@@ -31,11 +33,6 @@ const FLASH_SECONDS: float = 0.35
 
 ## Во сколько раз крупнее обычного (в комнате растёт вместе с экраном, на столе ПК — 1).
 var _unit: float = 1.0
-## Что показывать: на столе ПК обычная цель лежит под окнами, а отсчёт — отдельной строкой поверх них.
-enum Show { ALL, CALM, URGENT }
-var _show: Show = Show.ALL
-## Отступ отсчёта от нижнего края; меньше нуля — строка не внизу.
-var _bottom: float = -1.0
 ## Отступ от правого края; меньше нуля — строку в угол не ставили.
 var _side: float = -1.0
 var _title: Label
@@ -111,23 +108,6 @@ func place_top_right(top: float = TOP_OFFSET, side: float = SIDE_OFFSET) -> void
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	offset_top = top
 	_side = side
-	_fit_width()
-
-
-## Только обычные цели: отсчёт покажет другая строка (`make_countdown`).
-func leave_countdown() -> void:
-	_show = Show.CALM
-
-
-## Только отсчёт: внизу слева (справа внизу сообщения, посередине мысли), мышь проходит сквозь него.
-func make_countdown(side: float = SIDE_OFFSET) -> void:
-	_show = Show.URGENT
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tooltip_text = ""
-	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_left = side
-	_bottom = side
 	_fit_width()
 
 
@@ -211,7 +191,7 @@ func _on_completed(id: String, outcome: String) -> void:
 		refresh()
 		return
 	_goal.text = Loc.t("выполнено")
-	_urgent = false
+	_set_urgent(false)
 	_time.visible = false
 	_style.border_color = _border
 	_fit_width()
@@ -220,7 +200,7 @@ func _on_completed(id: String, outcome: String) -> void:
 
 func refresh() -> void:
 	var id: String = Planner.tracked()
-	_urgent = Planner.urgent_seconds(id) >= 0.0
+	_set_urgent(Planner.urgent_seconds(id) >= 0.0)
 	# Срочная цель не ждёт, пока погаснет «выполнено» прошлой задачи.
 	if _urgent:
 		_done_left = 0.0
@@ -236,6 +216,13 @@ func refresh() -> void:
 		_goal.text = "\n".join(goals(id))
 	_fit_width()
 	_apply_visibility()
+
+
+func _set_urgent(on: bool) -> void:
+	if _urgent == on:
+		return
+	_urgent = on
+	urgency_changed.emit(on)
 
 
 func _show_time() -> void:
@@ -293,15 +280,10 @@ func _fit_width() -> void:
 	if _side >= 0.0:
 		offset_left = -_side - size.x
 		offset_right = -_side
-	elif _bottom >= 0.0:
-		# Низ на месте, вверх строка растёт сама: «осталось» появляется позже остального.
-		offset_bottom = -_bottom
-		offset_top = -_bottom
 
 
 func _apply_visibility() -> void:
-	var wanted: bool = _has_goal and (_show == Show.ALL or _urgent == (_show == Show.URGENT))
-	var shown: bool = wanted and not _in_dialogue and not is_covered(self)
+	var shown: bool = _has_goal and not _in_dialogue and not is_covered(self)
 	if visible != shown:
 		visible = shown
 

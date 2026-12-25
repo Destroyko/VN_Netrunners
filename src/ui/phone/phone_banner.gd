@@ -34,7 +34,6 @@ var _shift: float = 0.0
 
 
 func _init() -> void:
-	name = "PhoneBanner"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -80,7 +79,7 @@ func _init() -> void:
 			_on_click())
 
 
-## Сообщение от `contact`: новое заменяет прежнее, отсчёт начинается заново.
+## Сообщение от `contact`. Стопку из нескольких уведомлений складывает `PhoneOverlay`.
 func show_message(contact: String, title: String) -> void:
 	_show(contact, false, title, Loc.t("Новое сообщение"))
 	EventBus.notification_shown.emit("message")

@@ -61,7 +61,6 @@ var _icons: VFlowContainer
 var _toasts: MessageToasts
 var _windows: Control
 ## Отсчёт срочной цели и прочее от игры: интерфейс игры, а не экран ПК — на мониторе в комнате их нет.
-var _game_hud: Control
 ## Строка цели лежит под окнами, поэтому слой у неё свой.
 var _goal_layer: Control
 var _tracker: QuestTracker
@@ -194,15 +193,11 @@ func _build() -> void:
 
 	# Самочувствие и деньги — в панели задач, трекер задачи — в
 	# правом верхнем углу стола.
-	_game_hud = Control.new()
-	_game_hud.name = "GameHud"
-	_game_hud.add_to_group(UiSound.GAME_GROUP)
-	_game_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_game_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_windows = Control.new()
 	_windows.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_windows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_goal_layer = Control.new()
+	_goal_layer.name = "GameHud"
 	_goal_layer.add_to_group(UiSound.GAME_GROUP)
 	_goal_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_goal_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -213,21 +208,15 @@ func _build() -> void:
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_area.add_child(_progress)
 
-	# Строка цели стоит на месте под окнами: кнопки и шапки окон всегда свободны. Это интерфейс игры:
-	# вид один при любой теме ПК; клик открывает «Задачи» окном стола.
+	# Строка цели стоит на месте под окнами: кнопки и шапки окон всегда свободны. Срочная (красная, с
+	# отсчётом) — там же, но поверх окон: пропустить её нельзя. Это интерфейс игры: вид один при любой
+	# теме ПК; клик открывает «Задачи» окном стола.
 	_tracker = QuestTracker.new()
 	_tracker.use_theme(DialogueSkin.THEME_ID)
 	_tracker.place_top_right()
-	_tracker.leave_countdown()
+	_tracker.urgency_changed.connect(_raise_goal)
 	_tracker.open_requested.connect(func() -> void: open_app("tasks"))
 	_goal_layer.add_child(_tracker)
-	# Отсчёт пропустить нельзя: он поверх окон.
-	var countdown := QuestTracker.new()
-	countdown.use_theme(DialogueSkin.THEME_ID)
-	countdown.make_countdown()
-	_game_hud.add_child(countdown)
-	countdown.name = "Countdown"
-	_area.add_child(_game_hud)
 
 	# Сообщения системы ПК — вверху по центру, поверх окон (не мысли героя).
 	var notice := SystemNotice.new()
@@ -712,6 +701,11 @@ func show_copying(window: CopyWindow, source: DesktopWindow) -> void:
 	window.play_open()
 
 
+## Срочная цель — над окнами, обычная — под ними. Облачка сообщений выше в любом случае.
+func _raise_goal(urgent: bool) -> void:
+	_area.move_child(_goal_layer, (_progress if urgent else _windows).get_index())
+
+
 ## Новое окно по возможности не ложится на строку цели.
 func beside_goal(at: Vector2, size: Vector2) -> Vector2:
 	return WindowRules.beside(at, size, _tracker.reserved_rect(), windows_area())
@@ -979,7 +973,6 @@ func _refocus() -> void:
 
 ## На мониторе в комнате — только то, что показывает сам ПК: без интерфейса игры.
 func _dress_for_room(away: bool) -> void:
-	_game_hud.visible = not away
 	_goal_layer.visible = not away
 	var back: Control = find_child("BackToRoom", true, false) as Control
 	if back != null:
@@ -1006,7 +999,7 @@ static func kept() -> Desktop:
 
 ## Герой отошёл от аварийной консоли (сломанная система, терминал работает).
 static func kept_console() -> bool:
-	return kept() != null and _kept.is_emergency() and Room.os_level() != Terminal.OS_OLD
+	return kept() != null and _kept.is_emergency() and bool(Room.monitor(Filesystem.for_node(Network.HOME_ID))["console"])
 
 
 ## Экран для монитора в комнате. Стола ещё нет (загрузили сейв, включили ПК из комнаты) — собирается

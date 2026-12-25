@@ -59,10 +59,14 @@ var _image_size: Vector2 = Vector2.ZERO
 var _inset: float = 16.0
 var _status_height: float = 34.0
 var _status: PhoneStatus
-## Уведомление о новом сообщении у края, из-под которого выезжает телефон (когда герой не за ПК).
-var _banner: PhoneBanner
-## Уведомление пришло во время разговора: покажется, когда он закончится (последнее из пришедших).
-var _held: Callable = Callable()
+## Сколько уведомлений видно сразу, как и за ПК.
+const MAX_BANNERS: int = MessageToasts.MAX_SHOWN
+## Просвет между уведомлениями стопки.
+const BANNER_GAP: float = 8.0
+## Уведомления у края, из-под которого выезжает телефон (когда герой не за ПК): снизу последнее, выше прежние.
+var _banners: Array[PhoneBanner] = []
+## Пришли во время разговора: покажутся, когда он закончится.
+var _held: Array[Callable] = []
 var _screen: MarginContainer
 var _home_button: PhoneHomeButton
 var _app: String = APP_HOME
@@ -85,11 +89,11 @@ func _ready() -> void:
 	# Интерфейс на время разговора прячется — телефон в руках тоже.
 	EventBus.mail_received.connect(func(_uid: String, _id: String) -> void: _on_mail())
 	EventBus.dialogue_started.connect(func(_id: String) -> void:
-		_banner.dismiss()
+		_dismiss_banners()
 		close())
 	EventBus.dialogue_ended.connect(func(_id: String) -> void: _show_held())
-	EventBus.game_loaded.connect(func(_slot: String) -> void: _held = Callable())
-	EventBus.game_started.connect(func() -> void: _held = Callable())
+	EventBus.game_loaded.connect(func(_slot: String) -> void: _held.clear())
+	EventBus.game_started.connect(func() -> void: _held.clear())
 
 
 ## Новое сообщение: телефон под рукой и не открыт на «Сообщениях» — облачко внизу справа. За ПК телефона
@@ -101,35 +105,55 @@ func _on_message(uid: String) -> void:
 	if entry.is_empty():
 		return
 	var contact: String = Messenger.contact_of(entry)
-	_notify(func() -> void: _banner.show_message(contact, MessagesApp.name_of(contact)))
+	_notify(func(banner: PhoneBanner) -> void: banner.show_message(contact, MessagesApp.name_of(contact)))
 
 
 func _on_mail() -> void:
 	if not is_available() or (_open and _app == "mail"):
 		return
-	_notify(func() -> void: _banner.show_mail())
+	_notify(func(banner: PhoneBanner) -> void: banner.show_mail())
 
 
 ## В разговоре интерфейс спрятан — облачко подождёт его конца.
 func _notify(show: Callable) -> void:
 	if DialogueManager.is_active():
-		_held = show
+		_held.append(show)
 		return
-	show.call()
-	_place_banner()
+	show.call(_next_banner())
+	_place_banners()
+
+
+## Место для нового уведомления — внизу стопки. Свободного нет — уходит верхнее.
+func _next_banner() -> PhoneBanner:
+	var next: PhoneBanner = _banners[0]
+	for one: PhoneBanner in _banners:
+		if not one.visible:
+			next = one
+			break
+	_banners.erase(next)
+	_banners.append(next)
+	return next
+
+
+func _dismiss_banners() -> void:
+	for one: PhoneBanner in _banners:
+		one.dismiss()
 
 
 func _show_held() -> void:
-	if DialogueManager.is_continuing() or not _held.is_valid():
+	if DialogueManager.is_continuing() or _held.is_empty():
 		return
-	var show: Callable = _held
-	_held = Callable()
+	# Больше трёх всё равно не поместится — остались бы последние.
+	var shows: Array[Callable] = _held.slice(-MAX_BANNERS)
+	_held.clear()
 	if is_available():
-		_notify(show)
+		for show: Callable in shows:
+			_notify(show)
 
 
-## Открыть телефон сразу на чате собеседника (клик по уведомлению).
+## Открыть телефон сразу на чате собеседника (клик по уведомлению). Остальные сообщения видны там же.
 func open_chat(contact: String) -> void:
+	_dismiss_banners()
 	open("messages")
 	var app: MessagesApp = app_node() as MessagesApp
 	if app != null:
@@ -299,11 +323,11 @@ func _apply() -> void:
 		# Ушли со сцены, открыли меню игры или сели за ПК — телефона нет сразу, без движения.
 		_open = false
 		_slide = 0.0
-		_banner.dismiss()
+		_dismiss_banners()
 	elif not animate:
 		_slide = 1.0 if _open else 0.0
 	if _open:
-		_banner.dismiss()
+		_dismiss_banners()
 	# Пока телефон уезжает, его кнопки не нажимаются: двойной клик по «Спать» не усыпит дважды.
 	frame.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if _open else Control.MOUSE_BEHAVIOR_DISABLED
 	_refresh_bezel()
@@ -326,15 +350,19 @@ func _place() -> void:
 	frame.offset_top = top
 	frame.offset_right = left + _image_size.x
 	frame.offset_bottom = top + _image_size.y
-	_place_banner()
+	_place_banners()
 
 
-## Облачко — в правом нижнем углу.
-func _place_banner() -> void:
-	if _banner == null or frame == null:
+## Стопка — от правого нижнего угла вверх.
+func _place_banners() -> void:
+	if _banners.is_empty() or frame == null:
 		return
 	var unit: float = RoomHud.unit_for(get_viewport().get_visible_rect().size)
-	_banner.fit(unit, MARGIN * unit, _bottom + BACK_BAR * unit)
+	var taken: float = _bottom + BACK_BAR * unit
+	for i: int in range(_banners.size() - 1, -1, -1):
+		_banners[i].fit(unit, MARGIN * unit, taken)
+		if _banners[i].visible:
+			taken += _banners[i].get_combined_minimum_size().y + BANNER_GAP * unit
 
 
 ## Рамка по времени суток комнаты: день, вечер или ночь (утро как день).
@@ -483,13 +511,18 @@ func _build() -> void:
 		Vector2(float(home["w"]), float(home["h"])) * _k))
 	frame.add_child(_home_button)
 	frame.size = _image_size
-	_banner = PhoneBanner.new()
-	_banner.chat_requested.connect(open_chat)
-	# Почты в телефоне нет — щелчок только убирает уведомление.
-	_banner.mail_requested.connect(func() -> void:
-		if HAS_MAIL:
-			open("mail"))
-	add_child(_banner)
+	for i: int in MAX_BANNERS:
+		var one := PhoneBanner.new()
+		one.chat_requested.connect(open_chat)
+		# Почты в телефоне нет — щелчок только убирает уведомление.
+		one.mail_requested.connect(func() -> void:
+			if HAS_MAIL:
+				open("mail"))
+		one.visibility_changed.connect(func() -> void:
+			if not one.visible:
+				_place_banners())
+		add_child(one)
+		_banners.append(one)
 	get_viewport().size_changed.connect(_apply)
 
 
@@ -499,8 +532,13 @@ func status() -> PhoneStatus:
 	return _status
 
 
+## Последнее уведомление.
 func banner() -> PhoneBanner:
-	return _banner
+	return _banners.back() as PhoneBanner
+
+
+func banner_count() -> int:
+	return _banners.filter(func(one: PhoneBanner) -> bool: return one.visible).size()
 
 
 func app_node() -> Control:
