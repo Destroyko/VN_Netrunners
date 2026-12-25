@@ -221,6 +221,18 @@ func test_scene_removed_while_darkening_does_not_leave_the_screen_black() -> voi
 	assert_true(_cover("дальше"), "следующий переход работает")
 
 
+## Загрузили игру, пока экран гаснет: прежний переход в загруженную партию не попадает (бот-хаос, 25.12.2026).
+func test_loading_while_darkening_drops_the_old_action() -> void:
+	_cover("старая дверь")
+	await get_tree().process_frame
+	EventBus.game_loaded.emit("test")
+	await _clear()
+	assert_eq(_done.size(), 0)
+	assert_true(_cover("новая дверь"))
+	await _clear()
+	assert_eq(_done.size(), 1)
+
+
 ## Пока гаснет, управление заперто, как в разговоре (разработчик, 25.12.2026): Esc не открывает паузу, клавиши
 ## не достают телефон и инвентарь. Просветлело — всё снова работает.
 func test_keys_do_nothing_while_darkening() -> void:

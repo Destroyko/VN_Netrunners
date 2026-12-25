@@ -73,6 +73,18 @@ func _init() -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_black)
 	_phase = Phase.CLEARING
+	EventBus.game_loaded.connect(_on_game_loaded)
+
+
+## Загрузили игру, пока экран гаснет: просьба осталась в прежней партии, просто проясняемся.
+func _on_game_loaded(_slot: String) -> void:
+	_action = Callable()
+	_make_interlude = Callable()
+	if _interlude != null:
+		_interlude.queue_free()
+		_interlude = null
+	if _phase == Phase.INTERLUDE:
+		_phase = Phase.HOLDING
 
 
 func _start(seconds: float, action: Callable, hold: float, clear_seconds: float, interlude: Callable) -> bool:
