@@ -217,7 +217,21 @@ if os.path.exists(albedo_dir + "/scrmask.exr"):
                 for dx in (-1, 0, 1):
                     a2_ += np.roll(np.roll(acc_, dy, 0), dx, 1); c2_ += np.roll(np.roll(cnt_, dy, 0), dx, 1)
             acc_, cnt_ = a2_, c2_
-        frame_ = al[..., :3] * (acc_ / np.maximum(cnt_, 1e-6))
+        rat3_ = np.repeat(acc_ / np.maximum(cnt_, 1e-6), 3, axis=2)
+        # в полосу попадает и стена за монитором. Серый свет делал её каймой вокруг корпуса, а бутылка, стоящая за
+        # монитором, оказывалась поверх каймы, будто внутри него (25.12.2026). Рядом есть такая же поверхность
+        # (похожий цвет) — свет берётся у неё, вместе с оттенком; нет (сама рамка) — остаётся серый
+        own3_ = res / np.maximum(al[..., :3], 0.02)
+        sum_, wsum_ = np.zeros_like(res), np.zeros_like(out_)
+        for dy in range(-5, 6):
+            for dx in range(-5, 6):
+                mv_ = lambda x: np.roll(np.roll(x, dy, 0), dx, 1)
+                far_ = np.abs(mv_(al[..., :3]) - al[..., :3]).max(axis=2, keepdims=True)
+                ww_ = mv_(out_) * np.exp(-far_ / 0.02) * np.exp(-(dx * dx + dy * dy) / 12.0)
+                sum_ += mv_(own3_) * ww_; wsum_ += ww_
+        like_ = np.clip(wsum_ / 0.3, 0, 1)
+        rat3_ = rat3_ * (1 - like_) + sum_ / np.maximum(wsum_, 1e-6) * like_
+        frame_ = al[..., :3] * rat3_
         scol_ = np.median(res[core_], axis=0) if core_.any() else np.zeros(3, np.float32)
         fix_ = frame_ * (1 - sm_) + scol_ * sm_
         res = np.where(band_[..., None], fix_, res)
