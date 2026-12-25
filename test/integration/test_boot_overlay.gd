@@ -101,6 +101,20 @@ func test_failed_boot_leaves_the_error_on_the_monitor() -> void:
 	assert_eq(BootOverlay.mode(), "", "вне комнаты экрана нет")
 
 
+## Меню паузы и то, что из него открыто, — над экраном ПК на мониторе (баг разработчика 25.12.2026).
+func test_pause_menu_is_above_the_monitor() -> void:
+	var room: Control = _desk()
+	_boot_old()
+	_wait_until_done()
+	var pause: PauseMenu = room.call("pause_menu") as PauseMenu
+	pause.open()
+	assert_gt((pause.get_canvas_layer_node() as CanvasLayer).layer, BootOverlay.layer)
+	pause.open_load()
+	assert_eq((pause._over as Control).get_canvas_layer_node(), pause.get_canvas_layer_node())
+	pause.close()
+	_leave_desk(room)
+
+
 func test_click_on_monitor_while_booting_opens_it_large() -> void:
 	var opened: Array[bool] = []
 	var usual: Callable = BootOverlay.enter_pc

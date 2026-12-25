@@ -93,7 +93,7 @@ var _boot_from: float = 0.0
 var _off: Button
 var _perspective: ShaderMaterial
 var _error: BootErrorScreen
-var _leave: Button
+var _leave: PassageButton
 ## Герой сел за ПК, пока он загружается.
 var _seated: bool = false
 ## Герой в месте, откуда монитора не видно: загрузка идёт без него.
@@ -153,6 +153,15 @@ func _on_boot_started(install: bool, minutes: int) -> void:
 		var total: float = float(minutes) + float(_shutdown_minutes())
 		_boot_from = float(_shutdown_minutes()) / total if total > 0.0 else 0.0
 	_show(INSTALL if install else BOOT)
+
+
+## Кнопка питания — интерфейс игры, а не экран ПК: вид как у остальных её кнопок.
+func _fit_off() -> void:
+	var unit: float = RoomHud.unit_for(_off.get_viewport_rect().size)
+	DialogueSkin.style_action(_off, "", unit)
+	_off.add_theme_font_override("font", GameTheme.font("heading"))
+	_off.add_theme_font_size_override("font_size", roundi(PassageButton.FONT_SIZE * unit))
+	_off.reset_size()
 
 
 static func _shutdown_minutes() -> int:
@@ -265,7 +274,6 @@ func _place() -> void:
 		_display.material = null
 		_display.mouse_filter = Control.MOUSE_FILTER_IGNORE if _away else Control.MOUSE_FILTER_STOP
 		_off.position = view - _off.get_combined_minimum_size() - Vector2(48, 48)
-		_leave.position = Vector2(48, view.y - _leave.get_combined_minimum_size().y - 48)
 
 
 func _in_location() -> bool:
@@ -441,10 +449,9 @@ func _build() -> void:
 	_off.focus_mode = Control.FOCUS_NONE
 	_off.pressed.connect(func() -> void: PcPower.abort_boot())
 	add_child(_off)
-	_leave = Button.new()
+	_fit_off()
+	get_viewport().size_changed.connect(_fit_off)
+	_leave = PassageButton.leave_pc(stand_up)
 	_leave.name = "StandUp"
-	_leave.text = Loc.t("Отойти от компьютера")
-	_leave.focus_mode = Control.FOCUS_NONE
 	_leave.visible = false
-	_leave.pressed.connect(stand_up)
 	add_child(_leave)

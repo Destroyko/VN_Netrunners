@@ -61,7 +61,12 @@ func _ready() -> void:
 	_build()
 	_pause = PauseMenu.new()
 	_pause.main_menu_requested.connect(_on_menu)
-	add_child(_pause)
+	# Свой слой: экран ПК на мониторе, подписи и телефон лежат слоями выше комнаты и закрывали бы меню.
+	var over := CanvasLayer.new()
+	over.name = "PauseLayer"
+	over.layer = PauseMenu.LAYER
+	add_child(over)
+	over.add_child(_pause)
 	DebugConsole.attach(self)
 	PhoneOverlay.attach(self)
 	# Сон и ожидание идут из будильника в телефоне; итог — строкой внизу.

@@ -1014,15 +1014,7 @@ func is_emergency() -> bool:
 func _make_boot_error() -> Control:
 	var screen := BootErrorScreen.new()
 	screen.show_lines(Room.failed_screen())
-	var back := Button.new()
-	back.name = "BackToRoom"
-	back.text = Loc.t("Отойти от компьютера")
-	back.focus_mode = Control.FOCUS_NONE
-	# Тёмная кнопка, как на экране загрузки: светлая тема стола на чёрном слепит.
-	back.theme = ThemeDB.get_default_theme()
-	back.pressed.connect(func() -> void: leave_to(Screens.ROOM))
-	screen.add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, BootErrorScreen.MARGIN)
+	screen.add_child(PassageButton.leave_pc(func() -> void: leave_to(Screens.ROOM)))
 	return screen
 
 
@@ -1038,15 +1030,14 @@ func _make_emergency(lines: PackedStringArray) -> Control:
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(box)
 
-	var back := Button.new()
-	back.name = "BackToRoom"
-	back.text = Loc.t("Отойти от компьютера")
-	back.pressed.connect(func() -> void: leave_to(Screens.ROOM))
-	box.add_child(back)
-
 	var view := TerminalView.new()
 	view.setup(terminal)
 	view.print_lines(lines)
 	_connect_view(view)
 	box.add_child(view)
+	# Под консолью остаётся полоса для плашки: на строку ввода она лечь не должна.
+	var strip := Control.new()
+	strip.custom_minimum_size.y = 72.0
+	box.add_child(strip)
+	root.add_child(PassageButton.leave_pc(func() -> void: leave_to(Screens.ROOM)))
 	return root

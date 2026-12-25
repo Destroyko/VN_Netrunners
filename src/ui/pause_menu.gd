@@ -7,6 +7,8 @@ extends Control
 ## свои экраны поверх паузы.
 
 const PAUSE_REASON: String = "menu"
+## Слой меню в комнате: над экраном ПК (1), телефоном (40) и полоской трейса (45), под затемнением (48).
+const LAYER: int = 47
 
 signal main_menu_requested
 

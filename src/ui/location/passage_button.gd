@@ -3,6 +3,8 @@ extends Button
 ## Кнопка перехода между кадрами (docs/gameplay/locations.md, «Кнопки перехода»): плашка интерфейса комнаты
 ## со стрелкой и названием. `turn` — у левого или правого края, `back` — внизу по центру. Вид один во всех
 ## локациях: из данных берутся только подпись и сторона.
+##
+## Ею же герой отходит от ПК, у которого нет стола (`leave_pc`): чёрный экран загрузки, ошибка, консоль.
 
 enum Edge { LEFT, RIGHT, DOWN }
 
@@ -22,6 +24,21 @@ var side: Edge = Edge.DOWN
 var _unit: float = 1.0
 ## За кем прятаться: на время разговора плашка гаснет вместе с интерфейсом комнаты.
 var _hud: CanvasItem
+
+
+## «Отойти от ПК» поверх чёрного экрана: та же плашка и на том же месте, что в кадре у стола.
+static func leave_pc(on_press: Callable) -> PassageButton:
+	var button := PassageButton.new()
+	button.name = "BackToRoom"
+	button.pressed.connect(on_press)
+	button.ready.connect(func() -> void:
+		button.fit()
+		button.get_viewport().size_changed.connect(button.fit))
+	return button
+
+
+func fit() -> void:
+	setup(Loc.t("Отойти от ПК"), Edge.DOWN, RoomHud.unit_for(get_viewport_rect().size), null)
 
 
 func setup(title: String, at: Edge, unit: float, hud: CanvasItem) -> void:
@@ -65,6 +82,8 @@ func _process(_delta: float) -> void:
 
 
 func _follow_hud() -> void:
+	if _hud == null:
+		return
 	modulate.a = _hud.modulate.a
 	visible = _hud.visible
 
